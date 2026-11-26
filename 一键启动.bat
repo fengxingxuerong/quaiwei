@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title 趣AI味 QuAiWei v0.9.92 - 一键启动
+title 趣AI味 QuAiWei v0.9.93 - 一键启动
 cd /d "%~dp0"
 
 echo ================================================

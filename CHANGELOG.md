@@ -2,6 +2,80 @@
 
 > 完整版本历史，细节以对应 Git 提交为准。
 
+## v0.9.93 更新（CLI `--version`、发布器流式上传、覆盖率门禁修复，2026-11-26）
+
+这一版没有动引擎判据——`humanize()` 的规则与 v0.9.92 逐字相同。改的是**交付链路本身**：
+CLI 没法自报版本、209MB 包上传会撞固定超时、发布器判定逻辑没有回归测试、而补测试又把
+覆盖率门禁压红了。
+
+### 一、`--version` / `-v`
+
+```bash
+ai-humanizer --version     # 只打版本号本身，脚本可直接用
+V=$(ai-humanizer --version)
+```
+
+版本号读取收敛到 `src/pkg-version.ts`：从最近的 `package.json` 读，读不到报 `unknown`。
+MCP 的 `serverInfo.version` 走同一入口，删掉了 `src/mcp/server.ts` 里的重复实现。
+
+### 二、209MB 上传不再撞 undici 固定超时
+
+v0.9.92 首发时 zip 上传在 285 秒撞上 undici **固定的** 300s `headersTimeout` —— 这个值
+`RequestInit` 调不了（它不是 socket 空闲超时，而是「请求发出后多久必须见到响应头」）。
+结果是 Release 建好了、资产没传上。现在改 `https.request` + `createReadStream` 流式发送，
+`setTimeout(0)` 关掉空闲超时，每 15 秒报一次进度。
+
+⚠️ 排查提醒：客户端抛 `UND_ERR_HEADERS_TIMEOUT` **不等于**上传失败。那条栈回溯退出时
+GitHub 侧可能已经收全 —— 先核对资产 size，再决定要不要重传。
+
+### 三、发布器判定逻辑收敛 + `--dry-run`
+
+- `planAsset(exists, replace)`：`--replace` 语义只定义一次。此前 zip 与 sha256 各写一遍
+  if 链，sha256 漏跟过一次（zip 更新了、校验码还是旧的）。
+- `checkBuildInfo(info, ctx)`：四条「发错包」防线从 precheck 提出，改成**一次报全**
+  （原来分三次 `die`，修一个撞下一个）。
+- `--dry-run`：自检、网络探测、取凭据、核对远端 sha 全走真（四步全只读），然后逐条打印
+  「这次会 PATCH / POST / DELETE 什么」再 `return`，一条不执行。
+- 结构：顶层 IIFE → `async function main()` + `require.main === module` 守卫，纯函数可被
+  `require` 而不触发真实发版。
+
+### 四、覆盖率门禁：93.9 / 91.0 / 95.0 → 94.3 / 91.3 / 96.4 / 95.0
+
+上一节的代价：发布器扩了 233 行，但只测了判定逻辑，上传/下载/解析/流式路径零覆盖
+（文件自身 16.7%），把总覆盖率从 96.3% 拖到 93.9%，`test:cov` 三项不达标。
+
+修法不是降阈值，也不是给网络写 mock（那违反发布器文件头部的既定纪律）：
+
+- 抽 5 个可离线验证的函数：`extractSection`（章节边界 + 6000 字截断）、`dirtyCodeLines`
+  （哪些改动算进产物指纹面）、`parseCredentialToken`、`sha256Line`、`remoteShaOf`；
+- 导出 `git()` / `probeTcp()` —— 测试只跑 `rev-parse` / `hash-object` 这类只读子命令与
+  `127.0.0.1` 临时端口，`apiCall` / `readToken` / `token` 仍然不进测试进程；
+- `publish-logic.test.ts` 16 → **40 条**；
+- `coverage-gate` 加 `--serial`：本机可用内存常年 2.5~3GB，11 个 worker 并行时
+  `humanize-cli-stdin` 等重用例会随机超时（单跑全过）。串行 4m47s 拿确定性结果，
+  阈值与四项判据一字未动。
+
+### 五、顺手修掉两个真隐患
+
+- **凭据尾部回车**：credential helper 在 Windows 上可能吐 CRLF，`/^password=(.+)$/m` 会把
+  `\r` 一并吃进捕获组，于是 `Authorization` 头尾部带一个回车 —— 请求被拒且看不出原因。
+  `parseCredentialToken` 现在会 `trim()`。
+- **远端 sha 为 undefined**：原写法 `(await apiCall(...)).object.sha` 在响应形状变化时得到
+  `undefined`，而下游比对是 `remoteSha !== localHead` —— undefined 永远不等于，于是报
+  「推送后远端 undefined ≠ 本地 HEAD」这种误导性消息。`remoteShaOf` 现在直接拒绝。
+
+### 六、能力数字口径下调
+
+异源双席复核（DeepSeek v4.1-flash + Bailu 2.8，21 对 42 票）：全量强制改写 **73.8%**
+（p=2.9e-3）；按默认行为切子集为 84.6% / 56.3%。引用一律写 **73.8%~87.0%（评委家族相关）**，
+不再单说 87%。
+
+### 实测
+
+- 全量：**129 文件 / 2283 用例，0 失败 0 跳过**（串行 4m47s）
+- 覆盖率：Stmt 94.3 / Branch 91.3 / Func 96.4 / Lines 95.0（阈值 94/91/95/95）
+- `tsc -b` 0 错、`eslint src/ scripts/` 0 错
+
 ## v0.9.92 更新（思考型模型不再空转、报告凭证脱敏，2026-11-26）
 
 这一版修的是**只有跑真实链路才会暴露、门禁完全看不见**的两件事：思考型模型把 token 全烧在
