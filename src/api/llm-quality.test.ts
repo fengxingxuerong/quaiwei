@@ -7,6 +7,7 @@ import {
   fabricationIssues,
   truncationIssues,
   fabricationReview,
+  semanticSpecificityIssues,
   deletionStubIssues,
   inflationIssues,
   structureIssues,
@@ -500,6 +501,7 @@ describe("fabricationReview 取值兜底（v0.9.14）", () => {
     );
     await fabricationReview("原文。", "改写。", cfg);
     expect(system).toContain("观点、评价、建议、因果解释、使用体验或动作细节");
+    expect(system).toContain("趋势判断、最高级或全称强化");
   });
 
   /* 2026-10-05 分支补测：extractJsonObject 的三条失败路径此前从未被执行——
@@ -576,6 +578,21 @@ describe("fabricationReview 取值兜底（v0.9.14）", () => {
     const r = await processCandidate("原文：营收增长23%。", "改写稿：营收增长23%。", cfg, 0.6);
     expect(r.qc.pass).toBe(false);
     expect(r.qc.issues.join()).toMatch(/可疑改写/);
+  });
+});
+
+describe("semanticSpecificityIssues（新增时间跨度）", () => {
+  it("原文没有时间范围，改写新增“这两年”必须上报", () => {
+    expect(
+      semanticSpecificityIssues(
+        "受益于下游新能源汽车行业的持续高景气，公司主营业务收入实现较快增长。",
+        "下游新能源汽车这两年一直不错，公司主营业务收入实现较快增长。",
+      ),
+    ).toEqual(["新增时间跨度「这两年」：原文没有这个时间范围"]);
+  });
+
+  it("原文已有同款时间范围时不误报", () => {
+    expect(semanticSpecificityIssues("这两年行业持续高景气。", "这两年行业一直不错。")).toEqual([]);
   });
 });
 

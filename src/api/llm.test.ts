@@ -213,6 +213,31 @@ describe("runHumanize 分发", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(4);
   });
 
+  it("严格保真单轮：模型复核漏报时，确定性时间跨度守卫仍触发修复", async () => {
+    const input = "下游新能源汽车行业持续高景气，公司主营业务收入实现较快增长。";
+    const rewritten = "下游新能源汽车这两年一直不错，公司主营业务收入实现较快增长。";
+    const repaired = "下游新能源汽车行业持续高景气，公司主营业务收入实现较快增长。";
+    const fetchSpy = stubRewriteSequence(
+      rewritten,
+      '{"fabrications":[]}',
+      repaired,
+      '{"fabrications":[]}',
+    );
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      strictFidelity: true,
+    };
+    const r = await runHumanize(input, 0.7, cfg);
+    expect(r.engine).toBe("llm");
+    expect(r.text).toBe(repaired);
+    expect(r.note).toContain("semantic-specificity");
+    expect(r.note).toContain("新增时间跨度");
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
+  });
+
   it("严格保真单轮：语义新增修不掉则保留原文", async () => {
     const rewritten =
       "时间往前倒几年，AI 写作工具还没几个人用。现在内容生产都离不开它。我认为它确实提高了效率，也降低了成本。";

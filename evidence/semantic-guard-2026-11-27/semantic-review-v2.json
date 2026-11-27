@@ -1,0 +1,123 @@
+[
+  {
+    "id": "rc-C1-work-summary",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C10-tiny-input",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C11-admin-notice",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C12-paper-abstract",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C13-manual-steps",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C14-finance-flash",
+    "fabs": [
+      "位置不高：原文为“维持在 41.2% 的较低水平”，改写稿用“位置不高”属于口语化改写，未新增内容性信息，但“位置”一词将负债率水平具体化为空间位置表述，属轻微表述变化，不构成事实新增。",
+      "投入在往上走：原文仅陈述研发费用金额及占比，未说明投入趋势（上升/下降），改写稿新增“在往上走”的趋势判断，属于原文没有的观点/评价。"
+    ],
+    "specificity": []
+  },
+  {
+    "id": "rc-C15-policy-qa",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C16-prospectus-risk",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C17-verdict-labor",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C18-tender-spec",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C19-kids-essay",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C2-opinion-wechat",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C20-speech-opening",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C21-fenced-code-doc",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C22-markdown-struct",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C23-frontmatter-indent",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C3-tech-popular",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C4-product-copy",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C5-news-release",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C6-academic-abstract",
+    "fabs": [
+      "各个组件确实都有用：原文只说消融实验验证了各组件的有效性，改写稿用“确实都有用”把验证结论强化为绝对断言，并加入了原文没有的“都”这一全称判断",
+      "对抗训练带来的增益最明显：原文说“增益尤为显著”，改写稿改为“最明显”，将相对表述改成最高级绝对断言"
+    ],
+    "specificity": []
+  },
+  {
+    "id": "rc-C7-story-dialogue",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C8-social-post",
+    "fabs": [],
+    "specificity": []
+  },
+  {
+    "id": "rc-C9-mixed-links",
+    "fabs": [],
+    "specificity": []
+  }
+]

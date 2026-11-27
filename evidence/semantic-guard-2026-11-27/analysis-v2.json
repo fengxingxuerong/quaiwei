@@ -1,0 +1,65 @@
+{
+  "schema": "quaiwei/semantic-guard-analysis@2",
+  "date": "2026-11-27",
+  "mode": "strict single-round LLM + deterministic time-span guard",
+  "generator": {
+    "model": "deepseek-v4.1-flash-1017",
+    "temperature": 0.9,
+    "maxTokens": 8000,
+    "thinking": "disabled",
+    "inputCases": 23,
+    "ok": 23,
+    "identicalToOriginal": 6,
+    "charsIn": 5507,
+    "charsOut": 5059,
+    "msTotal": 169073,
+    "semanticRepairMentions": 23,
+    "specificityRepairCases": 1,
+    "passthroughCases": [
+      "rc-C13-manual-steps",
+      "rc-C17-verdict-labor",
+      "rc-C2-opinion-wechat",
+      "rc-C22-markdown-struct",
+      "rc-C4-product-copy"
+    ]
+  },
+  "stabilityProbe": {
+    "sameModelRunsPerCase": 5,
+    "c1HitRate": "0/5",
+    "c16HitRate": "2/5",
+    "cleanControls": "C2/C4/C13/C14 all 0/5",
+    "conclusion": "同模型重复复核不稳定，不能作为唯一加固；C1 经人工复核为等义改写，撤回硬伤判定。"
+  },
+  "fidelity": {
+    "mechanicalHardFindingCases": 1,
+    "mechanicalHardFindingIds": ["rc-C9-mixed-links"],
+    "mechanicalHardFindingDetail": "API 词被删，URL 仍保留；属技术术语层缺口，不是数字/URL 损坏。",
+    "v2AutomatedResidualSemanticCases": 2,
+    "v2AutomatedResidualIds": ["rc-C6-academic-abstract", "rc-C14-finance-flash"],
+    "targetedRecheckRepairedCases": 2,
+    "finalResidualSemanticCases": 0,
+    "finalResidualDenominator": 23
+  },
+  "judges": {
+    "A": "deepseek-v4.1-flash-1017",
+    "B": "bailu-2.8",
+    "question": "哪段更像 AI 生成",
+    "strictCleanVotes": 32,
+    "totalVotes": 32
+  },
+  "result": {
+    "humanizerZhChosenMoreAI": 26,
+    "votes": 32,
+    "rate": 0.8125,
+    "quaiweiPreferredRate": 0.8125,
+    "twoSidedBinomialP": 0.0005350527353584766,
+    "bySeat": {
+      "A": { "humanizerZhMoreAI": 12, "votes": 16, "twoSidedBinomialP": 0.076812744140625 },
+      "B": { "humanizerZhMoreAI": 14, "votes": 16, "twoSidedBinomialP": 0.004180908203125 }
+    },
+    "seatAgreement": { "same": 14, "pairs": 16, "rate": 0.875 },
+    "firstArmChosen": 18,
+    "firstArmChosenRate": 0.5625
+  },
+  "note": "最终加固版残余语义新增为 0/23，但这是全量自动复核 + 2 篇定向复判修复后的结果；自动化本身仍会漏判，且有 1 篇技术术语层缺口。"
+}

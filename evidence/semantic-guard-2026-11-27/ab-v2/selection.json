@@ -1,0 +1,66 @@
+{
+  "eligible": [
+    "rc-C1-work-summary",
+    "rc-C10-tiny-input",
+    "rc-C11-admin-notice",
+    "rc-C12-paper-abstract",
+    "rc-C14-finance-flash",
+    "rc-C15-policy-qa",
+    "rc-C16-prospectus-risk",
+    "rc-C18-tender-spec",
+    "rc-C19-kids-essay",
+    "rc-C20-speech-opening",
+    "rc-C3-tech-popular",
+    "rc-C4-product-copy",
+    "rc-C5-news-release",
+    "rc-C6-academic-abstract",
+    "rc-C8-social-post",
+    "rc-C9-mixed-links"
+  ],
+  "excluded": [
+    {
+      "id": "rc-C13-manual-steps",
+      "reasons": [
+        "quaiwei-identical-to-original"
+      ]
+    },
+    {
+      "id": "rc-C17-verdict-labor",
+      "reasons": [
+        "humanizer-identical-to-original"
+      ]
+    },
+    {
+      "id": "rc-C2-opinion-wechat",
+      "reasons": [
+        "quaiwei-identical-to-original"
+      ]
+    },
+    {
+      "id": "rc-C21-fenced-code-doc",
+      "reasons": [
+        "quaiwei-identical-to-original"
+      ]
+    },
+    {
+      "id": "rc-C22-markdown-struct",
+      "reasons": [
+        "quaiwei-identical-to-original"
+      ]
+    },
+    {
+      "id": "rc-C23-frontmatter-indent",
+      "reasons": [
+        "quaiwei-identical-to-original"
+      ]
+    },
+    {
+      "id": "rc-C7-story-dialogue",
+      "reasons": [
+        "quaiwei-identical-to-original",
+        "humanizer-identical-to-original",
+        "arms-identical"
+      ]
+    }
+  ]
+}

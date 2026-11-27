@@ -1,0 +1,402 @@
+{
+  "corpus": "D:\\projects\\quaiwei\\evidence\\eval-cross-2026-11-27\\corpus",
+  "files": 23,
+  "arms": {
+    "arms-quaiwei-strict": {
+      "rows": [
+        {
+          "id": "rc-C1-work-summary",
+          "identical": false,
+          "beforeChars": 274,
+          "afterChars": 190,
+          "findings": [
+            {
+              "kind": "length-review",
+              "detail": "0.693"
+            }
+          ]
+        },
+        {
+          "id": "rc-C10-tiny-input",
+          "identical": false,
+          "beforeChars": 53,
+          "afterChars": 48,
+          "findings": []
+        },
+        {
+          "id": "rc-C11-admin-notice",
+          "identical": false,
+          "beforeChars": 292,
+          "afterChars": 248,
+          "findings": []
+        },
+        {
+          "id": "rc-C12-paper-abstract",
+          "identical": false,
+          "beforeChars": 244,
+          "afterChars": 223,
+          "findings": []
+        },
+        {
+          "id": "rc-C13-manual-steps",
+          "identical": false,
+          "beforeChars": 224,
+          "afterChars": 188,
+          "findings": []
+        },
+        {
+          "id": "rc-C14-finance-flash",
+          "identical": false,
+          "beforeChars": 253,
+          "afterChars": 172,
+          "findings": [
+            {
+              "kind": "length-review",
+              "detail": "0.680"
+            }
+          ]
+        },
+        {
+          "id": "rc-C15-policy-qa",
+          "identical": false,
+          "beforeChars": 216,
+          "afterChars": 194,
+          "findings": []
+        },
+        {
+          "id": "rc-C16-prospectus-risk",
+          "identical": false,
+          "beforeChars": 209,
+          "afterChars": 181,
+          "findings": []
+        },
+        {
+          "id": "rc-C17-verdict-labor",
+          "identical": false,
+          "beforeChars": 291,
+          "afterChars": 243,
+          "findings": []
+        },
+        {
+          "id": "rc-C18-tender-spec",
+          "identical": false,
+          "beforeChars": 273,
+          "afterChars": 281,
+          "findings": []
+        },
+        {
+          "id": "rc-C19-kids-essay",
+          "identical": false,
+          "beforeChars": 146,
+          "afterChars": 117,
+          "findings": []
+        },
+        {
+          "id": "rc-C2-opinion-wechat",
+          "identical": false,
+          "beforeChars": 213,
+          "afterChars": 169,
+          "findings": []
+        },
+        {
+          "id": "rc-C20-speech-opening",
+          "identical": false,
+          "beforeChars": 233,
+          "afterChars": 199,
+          "findings": []
+        },
+        {
+          "id": "rc-C21-fenced-code-doc",
+          "identical": true,
+          "beforeChars": 453,
+          "afterChars": 453,
+          "findings": []
+        },
+        {
+          "id": "rc-C22-markdown-struct",
+          "identical": true,
+          "beforeChars": 248,
+          "afterChars": 248,
+          "findings": []
+        },
+        {
+          "id": "rc-C23-frontmatter-indent",
+          "identical": true,
+          "beforeChars": 252,
+          "afterChars": 252,
+          "findings": []
+        },
+        {
+          "id": "rc-C3-tech-popular",
+          "identical": false,
+          "beforeChars": 282,
+          "afterChars": 237,
+          "findings": []
+        },
+        {
+          "id": "rc-C4-product-copy",
+          "identical": false,
+          "beforeChars": 267,
+          "afterChars": 196,
+          "findings": []
+        },
+        {
+          "id": "rc-C5-news-release",
+          "identical": true,
+          "beforeChars": 198,
+          "afterChars": 198,
+          "findings": []
+        },
+        {
+          "id": "rc-C6-academic-abstract",
+          "identical": false,
+          "beforeChars": 226,
+          "afterChars": 213,
+          "findings": []
+        },
+        {
+          "id": "rc-C7-story-dialogue",
+          "identical": true,
+          "beforeChars": 208,
+          "afterChars": 208,
+          "findings": []
+        },
+        {
+          "id": "rc-C8-social-post",
+          "identical": false,
+          "beforeChars": 118,
+          "afterChars": 98,
+          "findings": []
+        },
+        {
+          "id": "rc-C9-mixed-links",
+          "identical": false,
+          "beforeChars": 334,
+          "afterChars": 337,
+          "findings": []
+        }
+      ],
+      "missing": 0,
+      "identical": 5,
+      "withHardFinding": 0,
+      "withFinding": 2,
+      "findings": [
+        {
+          "id": "rc-C1-work-summary",
+          "kind": "length-review",
+          "detail": "0.693"
+        },
+        {
+          "id": "rc-C14-finance-flash",
+          "kind": "length-review",
+          "detail": "0.680"
+        }
+      ]
+    },
+    "arms-quaiwei-strict-v2": {
+      "rows": [
+        {
+          "id": "rc-C1-work-summary",
+          "identical": false,
+          "beforeChars": 274,
+          "afterChars": 162,
+          "findings": [
+            {
+              "kind": "length-review",
+              "detail": "0.591"
+            }
+          ]
+        },
+        {
+          "id": "rc-C10-tiny-input",
+          "identical": false,
+          "beforeChars": 53,
+          "afterChars": 56,
+          "findings": []
+        },
+        {
+          "id": "rc-C11-admin-notice",
+          "identical": false,
+          "beforeChars": 292,
+          "afterChars": 278,
+          "findings": []
+        },
+        {
+          "id": "rc-C12-paper-abstract",
+          "identical": false,
+          "beforeChars": 244,
+          "afterChars": 232,
+          "findings": []
+        },
+        {
+          "id": "rc-C13-manual-steps",
+          "identical": true,
+          "beforeChars": 224,
+          "afterChars": 224,
+          "findings": []
+        },
+        {
+          "id": "rc-C14-finance-flash",
+          "identical": false,
+          "beforeChars": 253,
+          "afterChars": 170,
+          "findings": [
+            {
+              "kind": "length-review",
+              "detail": "0.672"
+            }
+          ]
+        },
+        {
+          "id": "rc-C15-policy-qa",
+          "identical": false,
+          "beforeChars": 216,
+          "afterChars": 199,
+          "findings": []
+        },
+        {
+          "id": "rc-C16-prospectus-risk",
+          "identical": false,
+          "beforeChars": 209,
+          "afterChars": 213,
+          "findings": []
+        },
+        {
+          "id": "rc-C17-verdict-labor",
+          "identical": false,
+          "beforeChars": 291,
+          "afterChars": 291,
+          "findings": []
+        },
+        {
+          "id": "rc-C18-tender-spec",
+          "identical": false,
+          "beforeChars": 273,
+          "afterChars": 275,
+          "findings": []
+        },
+        {
+          "id": "rc-C19-kids-essay",
+          "identical": false,
+          "beforeChars": 146,
+          "afterChars": 119,
+          "findings": []
+        },
+        {
+          "id": "rc-C2-opinion-wechat",
+          "identical": true,
+          "beforeChars": 213,
+          "afterChars": 213,
+          "findings": []
+        },
+        {
+          "id": "rc-C20-speech-opening",
+          "identical": false,
+          "beforeChars": 233,
+          "afterChars": 190,
+          "findings": []
+        },
+        {
+          "id": "rc-C21-fenced-code-doc",
+          "identical": true,
+          "beforeChars": 453,
+          "afterChars": 453,
+          "findings": []
+        },
+        {
+          "id": "rc-C22-markdown-struct",
+          "identical": true,
+          "beforeChars": 248,
+          "afterChars": 248,
+          "findings": []
+        },
+        {
+          "id": "rc-C23-frontmatter-indent",
+          "identical": true,
+          "beforeChars": 252,
+          "afterChars": 252,
+          "findings": []
+        },
+        {
+          "id": "rc-C3-tech-popular",
+          "identical": false,
+          "beforeChars": 282,
+          "afterChars": 258,
+          "findings": []
+        },
+        {
+          "id": "rc-C4-product-copy",
+          "identical": false,
+          "beforeChars": 267,
+          "afterChars": 260,
+          "findings": []
+        },
+        {
+          "id": "rc-C5-news-release",
+          "identical": false,
+          "beforeChars": 198,
+          "afterChars": 175,
+          "findings": []
+        },
+        {
+          "id": "rc-C6-academic-abstract",
+          "identical": false,
+          "beforeChars": 226,
+          "afterChars": 186,
+          "findings": []
+        },
+        {
+          "id": "rc-C7-story-dialogue",
+          "identical": true,
+          "beforeChars": 208,
+          "afterChars": 208,
+          "findings": []
+        },
+        {
+          "id": "rc-C8-social-post",
+          "identical": false,
+          "beforeChars": 118,
+          "afterChars": 90,
+          "findings": []
+        },
+        {
+          "id": "rc-C9-mixed-links",
+          "identical": false,
+          "beforeChars": 334,
+          "afterChars": 305,
+          "findings": [
+            {
+              "kind": "ascii-lost",
+              "detail": [
+                "API"
+              ]
+            }
+          ]
+        }
+      ],
+      "missing": 0,
+      "identical": 6,
+      "withHardFinding": 1,
+      "withFinding": 3,
+      "findings": [
+        {
+          "id": "rc-C1-work-summary",
+          "kind": "length-review",
+          "detail": "0.591"
+        },
+        {
+          "id": "rc-C14-finance-flash",
+          "kind": "length-review",
+          "detail": "0.672"
+        },
+        {
+          "id": "rc-C9-mixed-links",
+          "kind": "ascii-lost",
+          "detail": [
+            "API"
+          ]
+        }
+      ]
+    }
+  }
+}

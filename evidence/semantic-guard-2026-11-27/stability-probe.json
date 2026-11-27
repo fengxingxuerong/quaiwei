@@ -1,0 +1,156 @@
+[
+  {
+    "id": "rc-C1-work-summary",
+    "runs": [
+      {
+        "run": 1,
+        "fabs": []
+      },
+      {
+        "run": 2,
+        "fabs": []
+      },
+      {
+        "run": 3,
+        "fabs": []
+      },
+      {
+        "run": 4,
+        "fabs": []
+      },
+      {
+        "run": 5,
+        "fabs": []
+      }
+    ]
+  },
+  {
+    "id": "rc-C16-prospectus-risk",
+    "runs": [
+      {
+        "run": 1,
+        "fabs": []
+      },
+      {
+        "run": 2,
+        "fabs": []
+      },
+      {
+        "run": 3,
+        "fabs": []
+      },
+      {
+        "run": 4,
+        "fabs": [
+          "下游新能源汽车这两年一直不错：原文只说“持续高景气”，未提“这两年”这一具体时间跨度，属于凭空新增的时间线。"
+        ]
+      },
+      {
+        "run": 5,
+        "fabs": [
+          "下游新能源汽车这两年一直不错：原文只说“持续高景气”，未提“这两年”这一具体时间跨度，属于凭空添加的时间线。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rc-C2-opinion-wechat",
+    "runs": [
+      {
+        "run": 1,
+        "fabs": []
+      },
+      {
+        "run": 2,
+        "fabs": []
+      },
+      {
+        "run": 3,
+        "fabs": []
+      },
+      {
+        "run": 4,
+        "fabs": []
+      },
+      {
+        "run": 5,
+        "fabs": []
+      }
+    ]
+  },
+  {
+    "id": "rc-C4-product-copy",
+    "runs": [
+      {
+        "run": 1,
+        "fabs": []
+      },
+      {
+        "run": 2,
+        "fabs": []
+      },
+      {
+        "run": 3,
+        "fabs": []
+      },
+      {
+        "run": 4,
+        "fabs": []
+      },
+      {
+        "run": 5,
+        "fabs": []
+      }
+    ]
+  },
+  {
+    "id": "rc-C13-manual-steps",
+    "runs": [
+      {
+        "run": 1,
+        "fabs": []
+      },
+      {
+        "run": 2,
+        "fabs": []
+      },
+      {
+        "run": 3,
+        "fabs": []
+      },
+      {
+        "run": 4,
+        "fabs": []
+      },
+      {
+        "run": 5,
+        "fabs": []
+      }
+    ]
+  },
+  {
+    "id": "rc-C14-finance-flash",
+    "runs": [
+      {
+        "run": 1,
+        "fabs": []
+      },
+      {
+        "run": 2,
+        "fabs": []
+      },
+      {
+        "run": 3,
+        "fabs": []
+      },
+      {
+        "run": 4,
+        "fabs": []
+      },
+      {
+        "run": 5,
+        "fabs": []
+      }
+    ]
+  }
+]

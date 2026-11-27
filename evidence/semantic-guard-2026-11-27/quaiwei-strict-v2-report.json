@@ -1,0 +1,655 @@
+{
+  "ts": "2026-11-27T02:31:42.600Z",
+  "args": {
+    "input": "evidence/eval-cross-2026-11-27/corpus",
+    "out": "evidence/semantic-guard-2026-11-27/arms-quaiwei-strict-v2",
+    "intensity": 0.7,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "https://discovery-api.intern-ai.org.cn/v1",
+    "model": "deepseek-v4.1-flash-1017",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 1,
+    "maxCalls": 8,
+    "maxWait": 0,
+    "llmTimeout": 300,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": true,
+    "target": 0,
+    "strict": true,
+    "structural": false,
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence/semantic-guard-2026-11-27/quaiwei-strict-v2-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 2,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 23,
+    "ok": 23,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 10,
+    "skippedLowRisk": 0,
+    "structuralApplied": 0,
+    "pinApplied": 0,
+    "pinFallback": 2,
+    "pinRetried": 2,
+    "charsIn": 5507,
+    "charsOut": 5059,
+    "msTotal": 169073
+  },
+  "reports": [
+    {
+      "file": "rc-C1-work-summary.txt",
+      "ms": 7623,
+      "charsIn": 274,
+      "charsOut": 162,
+      "detectBefore": 33,
+      "detectAfter": 21,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "",
+      "degrade": [],
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C1-work-summary.humanized.txt"
+    },
+    {
+      "file": "rc-C10-tiny-input.txt",
+      "ms": 6884,
+      "charsIn": 53,
+      "charsOut": 56,
+      "detectBefore": 28,
+      "detectAfter": 29,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C10-tiny-input.humanized.txt"
+    },
+    {
+      "file": "rc-C11-admin-notice.txt",
+      "ms": 3376,
+      "charsIn": 292,
+      "charsOut": 278,
+      "detectBefore": 40,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C11-admin-notice.humanized.txt"
+    },
+    {
+      "file": "rc-C12-paper-abstract.txt",
+      "ms": 6272,
+      "charsIn": 244,
+      "charsOut": 232,
+      "detectBefore": 25,
+      "detectAfter": 24,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-specificity:新增时间跨度「这几年」：原文没有这个时间范围） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 92,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C12-paper-abstract.humanized.txt"
+    },
+    {
+      "file": "rc-C13-manual-steps.txt",
+      "ms": 8668,
+      "charsIn": 224,
+      "charsOut": 224,
+      "detectBefore": 32,
+      "detectAfter": 32,
+      "registerBefore": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "passthrough",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-added:说明没连上：原文只说指示灯红色闪烁时恢复出厂设置，未解释红色闪烁的原因或含义；定向修复失败（语义修复后仍有新增：semantic-added:就算开机了：原文只说长按电源键至指示灯蓝色常亮是第一步，未说明该状态代表“开机”，改写稿新增了状态含义的判断） —— 已保留原文。LLM 稿未通过保真门禁（semantic-added:说明没连上：原文只说指示灯红色闪烁时恢复出厂设置，未解释红色闪烁的原因或含义；semantic-added:再重来一遍：原文没有恢复出厂设置后需重新配对的后续动作说明；semantic-added:这步只清本地配置：原文只说不会清除云端数据，未说明会清除本地配置）；定向修复失败（语义修复后仍有新增：semantic-added:就算开机了：原文只说长按电源键至指示灯蓝色常亮是第一步，未说明该状态代表“开机”，改写稿新增了状态含义的判断），已保留原文 （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [
+        "LLM 保真否决：semantic-added:说明没连上：原文只说指示灯红色闪烁时恢复出厂设置，未解释红色闪烁的原因或含义；定向修复失败（语义修复后仍有新增：semantic-added:就算开机了：原文只说长按电源键至指示灯蓝色常亮是第一步，未说明该状态代表“开机”，改写稿新增了状态含义的判断） —— 已保留原文"
+      ],
+      "registerAfter": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C13-manual-steps.humanized.txt"
+    },
+    {
+      "file": "rc-C14-finance-flash.txt",
+      "ms": 3796,
+      "charsIn": 253,
+      "charsOut": 176,
+      "detectBefore": 29,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C14-finance-flash.humanized.txt"
+    },
+    {
+      "file": "rc-C15-policy-qa.txt",
+      "ms": 6031,
+      "charsIn": 216,
+      "charsOut": 199,
+      "detectBefore": 44,
+      "detectAfter": 40,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:这种行为不按本条处理：原文只说“依照《环境影响评价法》第三十一条予以处罚”，未明确说明该情形不按第三十三条处理，改写稿新增了排除性定性） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C15-policy-qa.humanized.txt"
+    },
+    {
+      "file": "rc-C16-prospectus-risk.txt",
+      "ms": 9952,
+      "charsIn": 209,
+      "charsOut": 213,
+      "detectBefore": 47,
+      "detectAfter": 29,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:我觉得得结合成本端去拆：原文没有第一人称观点，也没有“结合成本端拆解”这一分析建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 4,
+        "label": "口语"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C16-prospectus-risk.humanized.txt"
+    },
+    {
+      "file": "rc-C17-verdict-labor.txt",
+      "ms": 2756,
+      "charsIn": 291,
+      "charsOut": 291,
+      "detectBefore": 28,
+      "detectAfter": 27,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ 数字保真否决：产出新增了原文没有的数字：18（内容失真，请核对；严格保真模式会因此回退原稿） —— 整稿改由本地引擎产出（非 LLM）。严格保真：LLM 稿丢了原文的数字，已回退本地引擎稿 （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [
+        "数字保真否决：产出新增了原文没有的数字：18（内容失真，请核对；严格保真模式会因此回退原稿） —— 整稿改由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C17-verdict-labor.humanized.txt"
+    },
+    {
+      "file": "rc-C18-tender-spec.txt",
+      "ms": 4111,
+      "charsIn": 273,
+      "charsOut": 275,
+      "detectBefore": 26,
+      "detectAfter": 30,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C18-tender-spec.humanized.txt"
+    },
+    {
+      "file": "rc-C19-kids-essay.txt",
+      "ms": 2355,
+      "charsIn": 146,
+      "charsOut": 119,
+      "detectBefore": 15,
+      "detectAfter": 15,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C19-kids-essay.humanized.txt"
+    },
+    {
+      "file": "rc-C2-opinion-wechat.txt",
+      "ms": 21403,
+      "charsIn": 213,
+      "charsOut": 213,
+      "detectBefore": 45,
+      "detectAfter": 45,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "passthrough",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-added:这一点我信：原文没有第一人称态度表达，改写稿新增了“我信”的个人立场；定向修复失败（语义修复后仍有新增：semantic-added:这一步不清楚，后面全是瞎忙：原文只说需要建立清晰的自我认知体系，改写稿新增了“不清楚就会导致后面全是瞎忙”的因果断言） —— 已保留原文。LLM 稿未通过保真门禁（semantic-added:这一点我信：原文没有第一人称态度表达，改写稿新增了“我信”的个人立场；semantic-added:别指望三个月脱胎换骨：原文没有“三个月”这一具体时间线，改写稿凭空给出时长预期；semantic-added:耐心这东西没法速成，只能靠一次次忍住不换赛道磨出来：原文只说“保持长期主义的耐心”，改写稿新增了“忍住不换赛道”的具体动作细节和因果解释；semantic-added:这话对了一半，问题在于马拉松好歹有终点，成长没有：原文将成长比作马拉松且未加限定，改写稿新增了“马拉松有终点、成长没有”的对比观点与评价；semantic-added:所以别老想着什么时候能到，先看今天这一步有没有白走：原文没有这一建议和动作细节，改写稿新增了具体行动建议）；定向修复失败（语义修复后仍有新增：semantic-added:这一步不清楚，后面全是瞎忙：原文只说需要建立清晰的自我认知体系，改写稿新增了“不清楚就会导致后面全是瞎忙”的因果断言），已保留原文 （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [
+        "LLM 保真否决：semantic-added:这一点我信：原文没有第一人称态度表达，改写稿新增了“我信”的个人立场；定向修复失败（语义修复后仍有新增：semantic-added:这一步不清楚，后面全是瞎忙：原文只说需要建立清晰的自我认知体系，改写稿新增了“不清楚就会导致后面全是瞎忙”的因果断言） —— 已保留原文"
+      ],
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C2-opinion-wechat.humanized.txt"
+    },
+    {
+      "file": "rc-C20-speech-opening.txt",
+      "ms": 6633,
+      "charsIn": 233,
+      "charsOut": 190,
+      "detectBefore": 33,
+      "detectAfter": 18,
+      "registerBefore": {
+        "index": 81,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C20-speech-opening.humanized.txt"
+    },
+    {
+      "file": "rc-C21-fenced-code-doc.txt",
+      "ms": 3403,
+      "charsIn": 453,
+      "charsOut": 453,
+      "detectBefore": 41,
+      "detectAfter": 41,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:硬顶没意义：原文只建议暂停10秒再试，未对继续重试作评价，改写稿新增了“硬顶没意义”这一观点/评价） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "pinRetried": true,
+      "pins": {
+        "requested": 2,
+        "applied": 2,
+        "unmatched": 0,
+        "fallbackToOriginal": true,
+        "missingTokens": [
+          0,
+          1
+        ]
+      },
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C21-fenced-code-doc.humanized.txt"
+    },
+    {
+      "file": "rc-C22-markdown-struct.txt",
+      "ms": 3771,
+      "charsIn": 248,
+      "charsOut": 248,
+      "detectBefore": 54,
+      "detectAfter": 54,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "passthrough",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：table-rows-changed；定向修复失败（修复稿仍未通过：table-rows-changed） —— 已保留原文。LLM 稿未通过保真门禁（table-rows-changed）；定向修复失败（修复稿仍未通过：table-rows-changed），已保留原文 （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [
+        "LLM 保真否决：table-rows-changed；定向修复失败（修复稿仍未通过：table-rows-changed） —— 已保留原文"
+      ],
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C22-markdown-struct.humanized.txt"
+    },
+    {
+      "file": "rc-C23-frontmatter-indent.txt",
+      "ms": 26169,
+      "charsIn": 252,
+      "charsOut": 252,
+      "detectBefore": 47,
+      "detectAfter": 47,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "pinRetried": true,
+      "pins": {
+        "requested": 1,
+        "applied": 1,
+        "unmatched": 0,
+        "fallbackToOriginal": true,
+        "missingTokens": [
+          0
+        ]
+      },
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C23-frontmatter-indent.humanized.txt"
+    },
+    {
+      "file": "rc-C3-tech-popular.txt",
+      "ms": 17514,
+      "charsIn": 282,
+      "charsOut": 258,
+      "detectBefore": 39,
+      "detectAfter": 32,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:不用像 RNN 那样一个接一个往下传：原文未提及 RNN 或顺序传递的对比，属于新增的对比对象与机制描述） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C3-tech-popular.humanized.txt"
+    },
+    {
+      "file": "rc-C4-product-copy.txt",
+      "ms": 5751,
+      "charsIn": 267,
+      "charsOut": 260,
+      "detectBefore": 36,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 89,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ 数字保真否决：产出新增了原文没有的数字：1500（内容失真，请核对；严格保真模式会因此回退原稿） —— 整稿改由本地引擎产出（非 LLM）。严格保真：LLM 稿丢了原文的数字，已回退本地引擎稿 （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [
+        "数字保真否决：产出新增了原文没有的数字：1500（内容失真，请核对；严格保真模式会因此回退原稿） —— 整稿改由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 91,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C4-product-copy.humanized.txt"
+    },
+    {
+      "file": "rc-C5-news-release.txt",
+      "ms": 4365,
+      "charsIn": 198,
+      "charsOut": 175,
+      "detectBefore": 34,
+      "detectAfter": 32,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（quote-changed） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C5-news-release.humanized.txt"
+    },
+    {
+      "file": "rc-C6-academic-abstract.txt",
+      "ms": 2758,
+      "charsIn": 226,
+      "charsOut": 182,
+      "detectBefore": 38,
+      "detectAfter": 29,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "",
+      "degrade": [],
+      "registerAfter": {
+        "index": 90,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C6-academic-abstract.humanized.txt"
+    },
+    {
+      "file": "rc-C7-story-dialogue.txt",
+      "ms": 4719,
+      "charsIn": 208,
+      "charsOut": 208,
+      "detectBefore": 18,
+      "detectAfter": 18,
+      "registerBefore": {
+        "index": 12,
+        "label": "口语"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（quote-changed） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 12,
+        "label": "口语"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C7-story-dialogue.humanized.txt"
+    },
+    {
+      "file": "rc-C8-social-post.txt",
+      "ms": 3483,
+      "charsIn": 118,
+      "charsOut": 90,
+      "detectBefore": 3,
+      "detectAfter": 9,
+      "registerBefore": {
+        "index": 0,
+        "label": "口语"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C8-social-post.humanized.txt"
+    },
+    {
+      "file": "rc-C9-mixed-links.txt",
+      "ms": 7280,
+      "charsIn": 334,
+      "charsOut": 305,
+      "detectBefore": 28,
+      "detectAfter": 24,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:别再往上挂新东西：原文只说旧地址将于2026-12-31停止服务，改写稿新增了“不要再往上挂新东西”这一操作建议） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\semantic-guard-2026-11-27\\arms-quaiwei-strict-v2\\rc-C9-mixed-links.humanized.txt"
+    }
+  ]
+}

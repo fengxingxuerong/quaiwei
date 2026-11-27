@@ -272,7 +272,8 @@ const FAB_REVIEW_SYSTEM = `你是事实核查员。对比【原文】与【改�
 2. 原文没有的人物、地点、机构、职能细节（如原文泛指"管理者"，改写稿具体化出"中层""老板"）；
 3. 把原文的概率表述改成绝对断言（原文"往往"，改写稿写"一定""确实"）；
 4. 第一人称经验：原文没有"我"的经历，改写稿出现"我见过/我踩过坑/我试过/我原来总觉得"；
-5. 原文没有的观点、评价、建议、因果解释、使用体验或动作细节（如"效率提升40%""实际打个折也够""不给权限搜不到设备"）。
+5. 原文没有的观点、评价、建议、因果解释、使用体验或动作细节（如"效率提升40%""实际打个折也够""不给权限搜不到设备"）；
+6. 原文没有的趋势判断、最高级或全称强化（如"投入在往上走""最明显""确实都有用"）。
 同义改写、删套话、语序调整、标点变化和单纯口语化不算新增。不评风格、不评 AI 味、不管通顺，只抓内容性新增。每条给出改写稿中的证据片段加简短说明。
 只输出 JSON，格式：{"fabrications": ["证据片段：说明", "……"]}。无新增输出 {"fabrications": []}。`;
 
@@ -341,6 +342,14 @@ export async function fabricationReview(
     return [];
   }
   return fabs.filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+}
+
+const TIME_SPAN_RE = /(?:这|近|最近|过去|前)(?:两|三|几|多)?年(?:来|间)?/g;
+
+export function semanticSpecificityIssues(original: string, rewritten: string): string[] {
+  const source = new Set(original.match(TIME_SPAN_RE) ?? []);
+  const added = [...new Set(rewritten.match(TIME_SPAN_RE) ?? [])].filter((x) => !source.has(x));
+  return added.map((x) => `新增时间跨度「${x}」：原文没有这个时间范围`);
 }
 
 /** v0.9.5 P4 删减残留检测：修订轮把长句删到只剩一个名词性孤词独立成句。

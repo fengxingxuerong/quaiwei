@@ -31,7 +31,7 @@ import {
 import { chat, resetApiCallCount } from "./llm-chat";
 import { errMsg } from "./llm-judge";
 import { llmOutputIssues } from "./llm-output-guard";
-import { fabricationReview } from "./llm-quality";
+import { fabricationReview, semanticSpecificityIssues } from "./llm-quality";
 import { restoreMixedSpacing } from "../engine/humanize-shuffle.ts";
 
 /** 实际产出这一稿的引擎。`usedApi` 只回答"有没有调用过 API"，
@@ -203,16 +203,21 @@ export async function enforceLlmOutputGuard(
     return { text, issues: [], initialIssues, repaired };
   }
 
-  let semanticIssues: string[];
+  let semanticIssues = semanticSpecificityIssues(original, text).map(
+    (issue) => `semantic-specificity:${issue}`,
+  );
   try {
     const fabs = await fabricationReview(original, text, cfg, true);
-    semanticIssues = fabs.map((fab) => `semantic-added:${fab}`);
+    semanticIssues = [
+      ...new Set([...semanticIssues, ...fabs.map((fab) => `semantic-added:${fab}`)]),
+    ];
   } catch (error) {
     const message = `semantic-review-error:${errMsg(error)}`;
+    const issues = [...semanticIssues, message];
     return {
       text: original,
-      issues: [message],
-      initialIssues: [...initialIssues, message],
+      issues,
+      initialIssues: [...initialIssues, ...issues],
       repaired: false,
       repairError: "语义保真复核未能完成，严格模式拒绝交付",
     };
@@ -250,8 +255,14 @@ export async function enforceLlmOutputGuard(
       };
     }
     const fixed = crossChunkCleanup(restoreMixedSpacing(original, response.content));
-    const remaining = await fabricationReview(original, fixed, cfg, true);
-    if (!remaining.length) {
+    const remaining = [
+      ...semanticSpecificityIssues(original, fixed).map((issue) => `semantic-specificity:${issue}`),
+      ...(await fabricationReview(original, fixed, cfg, true)).map(
+        (fab) => `semantic-added:${fab}`,
+      ),
+    ];
+    const uniqueRemaining = [...new Set(remaining)];
+    if (!uniqueRemaining.length) {
       return {
         text: fixed,
         issues: [],
@@ -261,10 +272,10 @@ export async function enforceLlmOutputGuard(
     }
     return {
       text: original,
-      issues: remaining.map((fab) => `semantic-added:${fab}`),
+      issues: uniqueRemaining,
       initialIssues: [...initialIssues, ...semanticIssues],
       repaired: false,
-      repairError: `语义修复后仍有新增：${remaining[0]}`,
+      repairError: `语义修复后仍有新增：${uniqueRemaining[0]}`,
     };
   } catch (error) {
     return {
