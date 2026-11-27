@@ -253,7 +253,7 @@ describe("runHumanize 分发", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(4);
   });
 
-  it("严格保真单轮：语义新增修不掉则保留原文", async () => {
+  it("严格保真单轮：语义新增修不掉则回退本地引擎", async () => {
     const rewritten =
       "时间往前倒几年，AI 写作工具还没几个人用。现在内容生产都离不开它。我认为它确实提高了效率，也降低了成本。";
     const fetchSpy = stubRewriteSequence(
@@ -271,9 +271,9 @@ describe("runHumanize 分发", () => {
     };
     const r = await runHumanize(SAMPLE, 0.7, cfg);
     expect(r.usedApi).toBe(true);
-    expect(r.engine).toBe("passthrough");
-    expect(r.text).toBe(SAMPLE);
-    expect(r.degrade.join("")).toContain("LLM 保真否决");
+    expect(r.engine).toBe("local");
+    expect(r.text).not.toBe(SAMPLE);
+    expect(r.degrade.join("")).toContain("本地引擎");
     expect(r.note).toContain("semantic-added");
     expect(fetchSpy).toHaveBeenCalledTimes(4);
   });
@@ -290,8 +290,8 @@ describe("runHumanize 分发", () => {
       strictFidelity: true,
     };
     const r = await runHumanize(SAMPLE, 0.7, cfg);
-    expect(r.engine).toBe("passthrough");
-    expect(r.text).toBe(SAMPLE);
+    expect(r.engine).toBe("local");
+    expect(r.text).not.toBe(SAMPLE);
     expect(r.note).toContain("语义保真复核未能完成");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });

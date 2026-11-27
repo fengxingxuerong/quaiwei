@@ -1,0 +1,200 @@
+{
+  "ts": "2026-11-27T03:46:55.579Z",
+  "args": {
+    "input": "evidence/longform-blindtest-2026-11-27/pilot-corpus",
+    "out": "evidence/longform-blindtest-2026-11-27/pilot-strict",
+    "intensity": 0.7,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "https://discovery-api.intern-ai.org.cn/v1",
+    "model": "deepseek-v4.1-flash-1017",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 1,
+    "maxCalls": 8,
+    "maxWait": 0,
+    "llmTimeout": 300,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": true,
+    "target": 0,
+    "strict": true,
+    "structural": false,
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence/longform-blindtest-2026-11-27/pilot-strict-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 2,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 5,
+    "ok": 5,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 4,
+    "skippedLowRisk": 0,
+    "structuralApplied": 0,
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 11184,
+    "charsOut": 11012,
+    "msTotal": 194212
+  },
+  "reports": [
+    {
+      "file": "AI-DR-01.txt",
+      "ms": 18588,
+      "charsIn": 1099,
+      "charsOut": 1099,
+      "detectBefore": 26,
+      "detectAfter": 26,
+      "registerBefore": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "passthrough",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：quote-changed；定向修复失败（修复稿仍未通过：quote-changed） —— 已保留原文。LLM 稿未通过保真门禁（quote-changed）；定向修复失败（修复稿仍未通过：quote-changed），已保留原文 （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [
+        "LLM 保真否决：quote-changed；定向修复失败（修复稿仍未通过：quote-changed） —— 已保留原文"
+      ],
+      "registerAfter": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict\\AI-DR-01.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-gov-1200.txt",
+      "ms": 18654,
+      "charsIn": 1080,
+      "charsOut": 1080,
+      "detectBefore": 43,
+      "detectAfter": 43,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "passthrough",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：quote-changed；定向修复失败（修复稿仍未通过：quote-changed） —— 已保留原文。LLM 稿未通过保真门禁（quote-changed）；定向修复失败（修复稿仍未通过：quote-changed），已保留原文",
+      "degrade": [
+        "LLM 保真否决：quote-changed；定向修复失败（修复稿仍未通过：quote-changed） —— 已保留原文"
+      ],
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict\\AI-LONG-gov-1200.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-mkt-2400.txt",
+      "ms": 22683,
+      "charsIn": 2070,
+      "charsOut": 1898,
+      "detectBefore": 24,
+      "detectAfter": 24,
+      "registerBefore": {
+        "index": 57,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict\\AI-LONG-mkt-2400.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-4800.txt",
+      "ms": 88084,
+      "charsIn": 4586,
+      "charsOut": 4586,
+      "detectBefore": 33,
+      "detectAfter": 33,
+      "registerBefore": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "passthrough",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：quote-changed；定向修复失败（修复稿仍未通过：quote-changed） —— 已保留原文。LLM 稿未通过保真门禁（quote-changed）；定向修复失败（修复稿仍未通过：quote-changed），已保留原文",
+      "degrade": [
+        "LLM 保真否决：quote-changed；定向修复失败（修复稿仍未通过：quote-changed） —— 已保留原文"
+      ],
+      "registerAfter": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict\\AI-LONG-wiki-4800.humanized.txt"
+    },
+    {
+      "file": "H-01.txt",
+      "ms": 46203,
+      "charsIn": 2349,
+      "charsOut": 2349,
+      "detectBefore": 31,
+      "detectAfter": 31,
+      "registerBefore": {
+        "index": 68,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "passthrough",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：added-numbers:10000千；定向修复失败（修复稿仍未通过：added-numbers:10000千） —— 已保留原文。LLM 稿未通过保真门禁（added-numbers:10000千）；定向修复失败（修复稿仍未通过：added-numbers:10000千），已保留原文",
+      "degrade": [
+        "LLM 保真否决：added-numbers:10000千；定向修复失败（修复稿仍未通过：added-numbers:10000千） —— 已保留原文"
+      ],
+      "registerAfter": {
+        "index": 68,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict\\H-01.humanized.txt"
+    }
+  ]
+}

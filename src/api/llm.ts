@@ -393,12 +393,32 @@ export async function runHumanize(
         const guarded = await enforceLlmOutputGuard(text, outText, cfg, intensity);
         outText = guarded.text;
         if (guarded.issues.length) {
-          engine = "passthrough";
-          shrinkRatio = 1;
-          degrade.push(
-            `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 已保留原文`,
-          );
-          note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}）；定向修复失败（${guarded.repairError ?? "仍未通过"}），已保留原文`;
+          if (cfg.strictFidelity) {
+            const r = runLocal(
+              text,
+              intensity,
+              enhancementMode,
+              genre,
+              cfg.style,
+              local,
+              collectTrace,
+            );
+            outText = r.text;
+            bestOf = r.bestOf;
+            trace = r.trace;
+            engine = "local";
+            degrade.push(
+              `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 整稿改由本地引擎产出`,
+            );
+            note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}），严格模式已回退本地引擎稿`;
+          } else {
+            engine = "passthrough";
+            shrinkRatio = 1;
+            degrade.push(
+              `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 已保留原文`,
+            );
+            note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}）；定向修复失败（${guarded.repairError ?? "仍未通过"}），已保留原文`;
+          }
           return {
             text: outText,
             before,
@@ -511,12 +531,32 @@ export async function runHumanize(
         const guarded = await enforceLlmOutputGuard(text, outText, cfg, intensity);
         outText = guarded.text;
         if (guarded.issues.length) {
-          engine = "passthrough";
-          shrinkRatio = 1;
-          degrade.push(
-            `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 已保留原文`,
-          );
-          note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}）；定向修复失败（${guarded.repairError ?? "仍未通过"}），已保留原文`;
+          if (cfg.strictFidelity) {
+            const r = runLocal(
+              text,
+              intensity,
+              enhancementMode,
+              genre,
+              cfg.style,
+              local,
+              collectTrace,
+            );
+            outText = r.text;
+            bestOf = r.bestOf;
+            trace = r.trace;
+            engine = "local";
+            degrade.push(
+              `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 整稿改由本地引擎产出`,
+            );
+            note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}），严格模式已回退本地引擎稿`;
+          } else {
+            engine = "passthrough";
+            shrinkRatio = 1;
+            degrade.push(
+              `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 已保留原文`,
+            );
+            note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}）；定向修复失败（${guarded.repairError ?? "仍未通过"}），已保留原文`;
+          }
         } else if (guarded.repaired) {
           const rc = (s: string) => s.replace(/\s+/g, "").length;
           shrinkRatio = rc(text) > 0 ? +(rc(outText) / rc(text)).toFixed(2) : undefined;

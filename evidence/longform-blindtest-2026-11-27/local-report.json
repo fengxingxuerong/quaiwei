@@ -1,0 +1,1022 @@
+{
+  "ts": "2026-11-27T03:43:22.776Z",
+  "args": {
+    "input": "evidence/longform-blindtest-2026-11-27/corpus",
+    "out": "evidence/longform-blindtest-2026-11-27/arms-local",
+    "intensity": 0.7,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20261127,
+    "api": false,
+    "baseUrl": "",
+    "model": "",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": true,
+    "contest": 1,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": false,
+    "structural": false,
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence/longform-blindtest-2026-11-27/local-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 50,
+    "ok": 50,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 39,
+    "skippedLowRisk": 0,
+    "structuralApplied": 0,
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 102220,
+    "charsOut": 102999,
+    "msTotal": 750
+  },
+  "reports": [
+    {
+      "file": "AI-DR-01.txt",
+      "ms": 46,
+      "charsIn": 1099,
+      "charsOut": 1093,
+      "detectBefore": 26,
+      "detectAfter": 21,
+      "registerBefore": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-01.humanized.txt"
+    },
+    {
+      "file": "AI-DR-02.txt",
+      "ms": 11,
+      "charsIn": 1072,
+      "charsOut": 1067,
+      "detectBefore": 21,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 57,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-02.humanized.txt"
+    },
+    {
+      "file": "AI-DR-03.txt",
+      "ms": 14,
+      "charsIn": 1068,
+      "charsOut": 1052,
+      "detectBefore": 34,
+      "detectAfter": 26,
+      "registerBefore": {
+        "index": 76,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-03.humanized.txt"
+    },
+    {
+      "file": "AI-DR-04.txt",
+      "ms": 14,
+      "charsIn": 1159,
+      "charsOut": 1157,
+      "detectBefore": 24,
+      "detectAfter": 22,
+      "registerBefore": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 56,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-04.humanized.txt"
+    },
+    {
+      "file": "AI-DR-05.txt",
+      "ms": 7,
+      "charsIn": 1064,
+      "charsOut": 1062,
+      "detectBefore": 21,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 77,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 71,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-05.humanized.txt"
+    },
+    {
+      "file": "AI-DR-06.txt",
+      "ms": 8,
+      "charsIn": 1023,
+      "charsOut": 1010,
+      "detectBefore": 33,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 93,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-06.humanized.txt"
+    },
+    {
+      "file": "AI-DR-07.txt",
+      "ms": 10,
+      "charsIn": 1043,
+      "charsOut": 1057,
+      "detectBefore": 19,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 86,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 85,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-07.humanized.txt"
+    },
+    {
+      "file": "AI-DR-08.txt",
+      "ms": 10,
+      "charsIn": 1112,
+      "charsOut": 1103,
+      "detectBefore": 21,
+      "detectAfter": 20,
+      "registerBefore": {
+        "index": 70,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-08.humanized.txt"
+    },
+    {
+      "file": "AI-DR-09.txt",
+      "ms": 6,
+      "charsIn": 1078,
+      "charsOut": 1077,
+      "detectBefore": 25,
+      "detectAfter": 23,
+      "registerBefore": {
+        "index": 71,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 71,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-09.humanized.txt"
+    },
+    {
+      "file": "AI-DR-10.txt",
+      "ms": 12,
+      "charsIn": 1148,
+      "charsOut": 1145,
+      "detectBefore": 21,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-10.humanized.txt"
+    },
+    {
+      "file": "AI-DR-11.txt",
+      "ms": 11,
+      "charsIn": 1073,
+      "charsOut": 1062,
+      "detectBefore": 24,
+      "detectAfter": 20,
+      "registerBefore": {
+        "index": 84,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 64,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-11.humanized.txt"
+    },
+    {
+      "file": "AI-DR-12.txt",
+      "ms": 11,
+      "charsIn": 1091,
+      "charsOut": 1085,
+      "detectBefore": 31,
+      "detectAfter": 23,
+      "registerBefore": {
+        "index": 91,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 84,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-12.humanized.txt"
+    },
+    {
+      "file": "AI-DR-13.txt",
+      "ms": 8,
+      "charsIn": 1096,
+      "charsOut": 1092,
+      "detectBefore": 25,
+      "detectAfter": 20,
+      "registerBefore": {
+        "index": 37,
+        "label": "偏口语"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 37,
+        "label": "偏口语"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-13.humanized.txt"
+    },
+    {
+      "file": "AI-DR-14.txt",
+      "ms": 8,
+      "charsIn": 1085,
+      "charsOut": 1086,
+      "detectBefore": 23,
+      "detectAfter": 22,
+      "registerBefore": {
+        "index": 85,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-14.humanized.txt"
+    },
+    {
+      "file": "AI-DR-15.txt",
+      "ms": 10,
+      "charsIn": 1053,
+      "charsOut": 1072,
+      "detectBefore": 26,
+      "detectAfter": 18,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 71,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-15.humanized.txt"
+    },
+    {
+      "file": "AI-DR-16.txt",
+      "ms": 7,
+      "charsIn": 1094,
+      "charsOut": 1085,
+      "detectBefore": 33,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 82,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-DR-16.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-gov-1200.txt",
+      "ms": 10,
+      "charsIn": 1080,
+      "charsOut": 1124,
+      "detectBefore": 43,
+      "detectAfter": 32,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-gov-1200.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-gov-2400.txt",
+      "ms": 16,
+      "charsIn": 2182,
+      "charsOut": 2185,
+      "detectBefore": 37,
+      "detectAfter": 34,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 97,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-gov-2400.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-gov-4800.txt",
+      "ms": 26,
+      "charsIn": 4544,
+      "charsOut": 4550,
+      "detectBefore": 38,
+      "detectAfter": 37,
+      "registerBefore": {
+        "index": 91,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 85,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-gov-4800.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-gov-600.txt",
+      "ms": 5,
+      "charsIn": 661,
+      "charsOut": 695,
+      "detectBefore": 39,
+      "detectAfter": 29,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-gov-600.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-mkt-1200.txt",
+      "ms": 7,
+      "charsIn": 1074,
+      "charsOut": 1101,
+      "detectBefore": 16,
+      "detectAfter": 13,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-mkt-1200.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-mkt-2400.txt",
+      "ms": 16,
+      "charsIn": 2070,
+      "charsOut": 2133,
+      "detectBefore": 24,
+      "detectAfter": 18,
+      "registerBefore": {
+        "index": 57,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-mkt-2400.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-mkt-4800.txt",
+      "ms": 24,
+      "charsIn": 4285,
+      "charsOut": 4283,
+      "detectBefore": 20,
+      "detectAfter": 17,
+      "registerBefore": {
+        "index": 57,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-mkt-4800.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-mkt-600.txt",
+      "ms": 4,
+      "charsIn": 517,
+      "charsOut": 516,
+      "detectBefore": 17,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-mkt-600.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-1200-v2.txt",
+      "ms": 12,
+      "charsIn": 1638,
+      "charsOut": 1695,
+      "detectBefore": 42,
+      "detectAfter": 30,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 90,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-1200-v2.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-1200-v3.txt",
+      "ms": 10,
+      "charsIn": 1884,
+      "charsOut": 1879,
+      "detectBefore": 42,
+      "detectAfter": 33,
+      "registerBefore": {
+        "index": 72,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 61,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-1200-v3.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-1200-v4.txt",
+      "ms": 17,
+      "charsIn": 2088,
+      "charsOut": 2138,
+      "detectBefore": 38,
+      "detectAfter": 29,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-1200-v4.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-1200-x4.txt",
+      "ms": 13,
+      "charsIn": 1645,
+      "charsOut": 1685,
+      "detectBefore": 37,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 91,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-1200-x4.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-1200.txt",
+      "ms": 10,
+      "charsIn": 1166,
+      "charsOut": 1218,
+      "detectBefore": 35,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 99,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 97,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-1200.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-2400-v2.txt",
+      "ms": 23,
+      "charsIn": 3099,
+      "charsOut": 3147,
+      "detectBefore": 46,
+      "detectAfter": 36,
+      "registerBefore": {
+        "index": 96,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-2400-v2.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-2400-v3.txt",
+      "ms": 24,
+      "charsIn": 3111,
+      "charsOut": 3157,
+      "detectBefore": 42,
+      "detectAfter": 36,
+      "registerBefore": {
+        "index": 72,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 70,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-2400-v3.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-2400-v5.txt",
+      "ms": 12,
+      "charsIn": 2383,
+      "charsOut": 2369,
+      "detectBefore": 39,
+      "detectAfter": 34,
+      "registerBefore": {
+        "index": 99,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 82,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-2400-v5.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-4800-v2.txt",
+      "ms": 25,
+      "charsIn": 4926,
+      "charsOut": 4916,
+      "detectBefore": 40,
+      "detectAfter": 33,
+      "registerBefore": {
+        "index": 90,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 84,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-4800-v2.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-4800-v3.txt",
+      "ms": 23,
+      "charsIn": 4220,
+      "charsOut": 4205,
+      "detectBefore": 35,
+      "detectAfter": 33,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 80,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-4800-v3.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-4800.txt",
+      "ms": 31,
+      "charsIn": 4586,
+      "charsOut": 4636,
+      "detectBefore": 33,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 85,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-4800.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-600-v3.txt",
+      "ms": 9,
+      "charsIn": 1002,
+      "charsOut": 1045,
+      "detectBefore": 38,
+      "detectAfter": 25,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 96,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-600-v3.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-600-v4.txt",
+      "ms": 5,
+      "charsIn": 826,
+      "charsOut": 823,
+      "detectBefore": 31,
+      "detectAfter": 24,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-600-v4.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-600-v5.txt",
+      "ms": 5,
+      "charsIn": 862,
+      "charsOut": 863,
+      "detectBefore": 35,
+      "detectAfter": 30,
+      "registerBefore": {
+        "index": 82,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 74,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-600-v5.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-600-x2.txt",
+      "ms": 7,
+      "charsIn": 740,
+      "charsOut": 752,
+      "detectBefore": 35,
+      "detectAfter": 29,
+      "registerBefore": {
+        "index": 96,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 95,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-600-x2.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-600.txt",
+      "ms": 5,
+      "charsIn": 606,
+      "charsOut": 618,
+      "detectBefore": 37,
+      "detectAfter": 29,
+      "registerBefore": {
+        "index": 94,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\AI-LONG-wiki-600.humanized.txt"
+    },
+    {
+      "file": "H-01.txt",
+      "ms": 12,
+      "charsIn": 2349,
+      "charsOut": 2347,
+      "detectBefore": 31,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 68,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 62,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\H-01.humanized.txt"
+    },
+    {
+      "file": "H-02.txt",
+      "ms": 18,
+      "charsIn": 2500,
+      "charsOut": 2528,
+      "detectBefore": 23,
+      "detectAfter": 20,
+      "registerBefore": {
+        "index": 97,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 90,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\H-02.humanized.txt"
+    },
+    {
+      "file": "H-03.txt",
+      "ms": 26,
+      "charsIn": 3679,
+      "charsOut": 3724,
+      "detectBefore": 23,
+      "detectAfter": 18,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 88,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\H-03.humanized.txt"
+    },
+    {
+      "file": "H-04.txt",
+      "ms": 16,
+      "charsIn": 2421,
+      "charsOut": 2490,
+      "detectBefore": 30,
+      "detectAfter": 25,
+      "registerBefore": {
+        "index": 77,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 70,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\H-04.humanized.txt"
+    },
+    {
+      "file": "H-05.txt",
+      "ms": 26,
+      "charsIn": 4147,
+      "charsOut": 4131,
+      "detectBefore": 18,
+      "detectAfter": 14,
+      "registerBefore": {
+        "index": 69,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 67,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\H-05.humanized.txt"
+    },
+    {
+      "file": "H-06.txt",
+      "ms": 26,
+      "charsIn": 3293,
+      "charsOut": 3368,
+      "detectBefore": 26,
+      "detectAfter": 18,
+      "registerBefore": {
+        "index": 65,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 60,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\H-06.humanized.txt"
+    },
+    {
+      "file": "H-07.txt",
+      "ms": 12,
+      "charsIn": 2031,
+      "charsOut": 2055,
+      "detectBefore": 21,
+      "detectAfter": 17,
+      "registerBefore": {
+        "index": 65,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 61,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\H-07.humanized.txt"
+    },
+    {
+      "file": "H-08.txt",
+      "ms": 23,
+      "charsIn": 3896,
+      "charsOut": 3890,
+      "detectBefore": 20,
+      "detectAfter": 17,
+      "registerBefore": {
+        "index": 70,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 59,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\H-08.humanized.txt"
+    },
+    {
+      "file": "H-09.txt",
+      "ms": 24,
+      "charsIn": 4453,
+      "charsOut": 4488,
+      "detectBefore": 20,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 96,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "registerAfter": {
+        "index": 95,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\H-09.humanized.txt"
+    },
+    {
+      "file": "H-10.txt",
+      "ms": 35,
+      "charsIn": 4898,
+      "charsOut": 4940,
+      "detectBefore": 22,
+      "detectAfter": 19,
+      "registerBefore": {
+        "index": 94,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "registerAfter": {
+        "index": 89,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\arms-local\\H-10.humanized.txt"
+    }
+  ]
+}

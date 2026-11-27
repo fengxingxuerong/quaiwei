@@ -1,10 +1,22 @@
 import { describe, it, expect } from "vitest";
 import {
+  SYSTEM_PROMPT,
   pickExemplarBlock,
   personaDirective,
   styleDirective,
   intensityDirective,
 } from "./llm-prompts";
+
+describe("SYSTEM_PROMPT 长文保真硬约束", () => {
+  it("引语必须逐字保留", () => {
+    expect(SYSTEM_PROMPT).toContain("引号内的内容必须逐字保留");
+  });
+
+  it("中文数字与量纲不得换算", () => {
+    expect(SYSTEM_PROMPT).toContain("中文数字与量纲必须按原文保留");
+    expect(SYSTEM_PROMPT).toContain("万千条");
+  });
+});
 
 /** v0.9.5 P3 范例条件注入：按体裁选范例组（议论默认 / 叙事判体 / 科普启发式 / academic 跳过） */
 describe("pickExemplarBlock（范例条件注入）", () => {

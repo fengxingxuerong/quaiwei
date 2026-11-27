@@ -1,0 +1,302 @@
+[
+  {
+    "blindCode": "L001",
+    "id": "AI-LONG-gov-2400",
+    "group": "ai-long",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L002",
+    "id": "AI-DR-01",
+    "group": "ai-detectrl",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L003",
+    "id": "AI-LONG-gov-4800",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L004",
+    "id": "AI-LONG-wiki-1200-v2",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L005",
+    "id": "AI-LONG-wiki-4800-v2",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L006",
+    "id": "H-02",
+    "group": "human-control",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L007",
+    "id": "AI-LONG-wiki-4800-v3",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L008",
+    "id": "AI-LONG-wiki-2400-v3",
+    "group": "ai-long",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L009",
+    "id": "AI-LONG-wiki-600-v3",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L010",
+    "id": "AI-LONG-mkt-4800",
+    "group": "ai-long",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L011",
+    "id": "AI-LONG-wiki-1200-v4",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L012",
+    "id": "AI-LONG-wiki-600-v5",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L013",
+    "id": "AI-DR-08",
+    "group": "ai-detectrl",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L014",
+    "id": "AI-DR-05",
+    "group": "ai-detectrl",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L015",
+    "id": "AI-LONG-wiki-600-x2",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L016",
+    "id": "AI-LONG-wiki-600-v4",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L017",
+    "id": "AI-LONG-mkt-2400",
+    "group": "ai-long",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L018",
+    "id": "H-04",
+    "group": "human-control",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L019",
+    "id": "H-03",
+    "group": "human-control",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L020",
+    "id": "AI-DR-10",
+    "group": "ai-detectrl",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L021",
+    "id": "H-01",
+    "group": "human-control",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L022",
+    "id": "AI-DR-16",
+    "group": "ai-detectrl",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L023",
+    "id": "AI-LONG-wiki-1200",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L024",
+    "id": "AI-LONG-wiki-4800",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L025",
+    "id": "H-05",
+    "group": "human-control",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L026",
+    "id": "AI-DR-06",
+    "group": "ai-detectrl",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L027",
+    "id": "AI-LONG-wiki-1200-x4",
+    "group": "ai-long",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L028",
+    "id": "AI-DR-03",
+    "group": "ai-detectrl",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L029",
+    "id": "AI-LONG-wiki-600",
+    "group": "ai-long",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L030",
+    "id": "AI-LONG-wiki-2400-v5",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L031",
+    "id": "AI-DR-07",
+    "group": "ai-detectrl",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L032",
+    "id": "H-08",
+    "group": "human-control",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L033",
+    "id": "H-06",
+    "group": "human-control",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L034",
+    "id": "AI-DR-11",
+    "group": "ai-detectrl",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L035",
+    "id": "AI-LONG-wiki-2400-v2",
+    "group": "ai-long",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L036",
+    "id": "AI-DR-13",
+    "group": "ai-detectrl",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L037",
+    "id": "AI-DR-02",
+    "group": "ai-detectrl",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L038",
+    "id": "H-10",
+    "group": "human-control",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L039",
+    "id": "AI-DR-04",
+    "group": "ai-detectrl",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L040",
+    "id": "AI-DR-12",
+    "group": "ai-detectrl",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L041",
+    "id": "AI-LONG-mkt-1200",
+    "group": "ai-long",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L042",
+    "id": "AI-LONG-gov-600",
+    "group": "ai-long",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L043",
+    "id": "AI-DR-14",
+    "group": "ai-detectrl",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L044",
+    "id": "H-07",
+    "group": "human-control",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L045",
+    "id": "AI-DR-15",
+    "group": "ai-detectrl",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L046",
+    "id": "H-09",
+    "group": "human-control",
+    "aIsOriginal": false
+  },
+  {
+    "blindCode": "L047",
+    "id": "AI-DR-09",
+    "group": "ai-detectrl",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L048",
+    "id": "AI-LONG-mkt-600",
+    "group": "ai-long",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L049",
+    "id": "AI-LONG-wiki-1200-v3",
+    "group": "ai-long",
+    "aIsOriginal": true
+  },
+  {
+    "blindCode": "L050",
+    "id": "AI-LONG-gov-1200",
+    "group": "ai-long",
+    "aIsOriginal": true
+  }
+]
