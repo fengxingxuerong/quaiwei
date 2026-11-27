@@ -66,6 +66,12 @@ npx tsx scripts/humanize-cli.ts in.txt --out out.txt --intensity 0.6 --seed 2026
 邻类不算同类，已排除：`hexiecs/talk-normal`（让 LLM 回答别啰嗦，管的是回复不是文稿）、
 `zenstory-ai/oh-story-claudecode`（AI 写网文）。
 
+> **2026-11-27 同稿横比**：同一 DeepSeek 模型、同一批 23 篇语料，筛掉无差异/回退样本后，
+> QuAiWei LLM 臂 vs `op7418/Humanizer-zh` 为 **31/34 = 91.2%** 更受偏爱（p=7.66e-7）；
+> 默认本地引擎臂为 **35/38 = 92.1%**（p=6.68e-8）。但逐篇复核发现 LLM 臂 **13/17** 篇含原文没有的
+> 评价、建议或细节，4 篇高严重度；所以这里只写“更受偏爱”，不写“更忠实/全面领先”。
+> 证据与复现见 [同稿横比报告](evidence/eval-cross-2026-11-27/README.md)。
+
 五处要照实说的短处：
 
 1. **星数差四个数量级。** 头部 71,124，本仓 4。形态是主因：对面 `npx skills add` 一行装完，

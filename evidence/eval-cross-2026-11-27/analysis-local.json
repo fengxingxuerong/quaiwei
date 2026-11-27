@@ -1,0 +1,53 @@
+{
+  "schema": "quaiwei/eval-cross-analysis@1",
+  "comparison": "quaiwei-local vs Humanizer-zh",
+  "generator": {
+    "quaiwei": "local deterministic engine",
+    "intensity": 0.7,
+    "seed": 20261127,
+    "inputCases": 23,
+    "ok": 23,
+    "identicalToOriginal": 2,
+    "charsIn": 5507,
+    "charsOut": 5467,
+    "msTotal": 236
+  },
+  "humanizerZh": {
+    "model": "deepseek-v4.1-flash-1017",
+    "temperature": 0.9,
+    "maxTokens": 8000,
+    "thinking": "disabled",
+    "ok": 23,
+    "identicalToOriginal": 2,
+    "charsIn": 5507,
+    "charsOut": 5047,
+    "msTotal": 78291
+  },
+  "selection": { "eligiblePairs": 19, "excluded": 4 },
+  "judges": {
+    "A": "deepseek-v4.1-flash-1017",
+    "B": "bailu-2.8",
+    "question": "哪段更像 AI 生成",
+    "strictCleanVotes": 38,
+    "totalVotes": 38
+  },
+  "result": {
+    "humanizerZhChosenMoreAI": 3,
+    "votes": 38,
+    "rate": 0.07894736842105263,
+    "quaiweiPreferredRate": 0.9210526315789473,
+    "twoSidedBinomialP": 6.677873898297548e-8,
+    "bySeat": {
+      "A": { "humanizerZhMoreAI": 0, "votes": 19, "twoSidedBinomialP": 0.000003814697265625 },
+      "B": { "humanizerZhMoreAI": 3, "votes": 19, "twoSidedBinomialP": 0.004425048828125 }
+    },
+    "seatAgreement": { "same": 16, "pairs": 19, "rate": 0.8421052631578947 },
+    "firstArmChosen": 20,
+    "firstArmChosenRate": 0.5263157894736842
+  },
+  "fidelity": {
+    "quaiweiLocal": { "hardFindingCases": 0, "reviewFindingCases": 0, "identicalToOriginal": 2 },
+    "humanizerZh": { "hardFindingCases": 0, "reviewFindingCases": 3, "identicalToOriginal": 2 }
+  },
+  "note": "本地引擎没有 LLM 式新增观点，但产出更保守；本轮只说明双席更偏爱，不代表语义质量或官方过检率。"
+}

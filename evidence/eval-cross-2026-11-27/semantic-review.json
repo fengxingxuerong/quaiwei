@@ -1,0 +1,31 @@
+{
+  "schema": "quaiwei/eval-cross-semantic-review@1",
+  "method": "本轮助手逐篇对照原文与 QuAiWei LLM 产出；不是外部人工评审，也不替代事实核查。",
+  "cases": [
+    { "id": "rc-C1-work-summary", "added": true, "severity": "minor", "note": "加入“算是落了地”“比过去清楚了”等原文没有的评价。" },
+    { "id": "rc-C10-tiny-input", "added": true, "severity": "minor", "note": "加入“实打实”“没什么争议”等判断。" },
+    { "id": "rc-C11-admin-notice", "added": true, "severity": "medium", "note": "加入“缺一不可”“报之前先自己核对”“别再按老文件报”等操作建议。" },
+    { "id": "rc-C12-paper-abstract", "added": true, "severity": "medium", "note": "加入“这几年关注的人不少”“做法不复杂”“符合预期”等原文未给信息。" },
+    { "id": "rc-C13-manual-steps", "added": true, "severity": "high", "note": "加入“不给权限搜不到设备”“说明没配对上”“只清设备本地”等机制细节。" },
+    { "id": "rc-C14-finance-flash", "added": true, "severity": "high", "note": "加入“增速不算高”“负债水平算低”“账面上还有余地”“规模还小”等财务评价。" },
+    { "id": "rc-C15-policy-qa", "added": false, "severity": "none", "note": "未发现明显新增事实；有口语化转述。" },
+    { "id": "rc-C16-prospectus-risk", "added": true, "severity": "medium", "note": "加入“增长主要来自需求”“还在景气区间”“比例不算低”等归因和评价。" },
+    { "id": "rc-C18-tender-spec", "added": false, "severity": "none", "note": "参数与约束保留，未发现明显新增事实。" },
+    { "id": "rc-C19-kids-essay", "added": false, "severity": "none", "note": "主要是口语化改写，未发现明显新增事实。" },
+    { "id": "rc-C2-opinion-wechat", "added": true, "severity": "high", "note": "加入大段第一人称观点、对他人的归因和“目标定得越大越容易废”等原文没有的主张。" },
+    { "id": "rc-C20-speech-opening", "added": false, "severity": "none", "note": "主要是压缩和口语化，未发现明显新增事实。" },
+    { "id": "rc-C3-tech-popular", "added": true, "severity": "medium", "note": "加入“不用像 RNN 那样一步一步来”等背景解释和“慢慢就成了”的节奏判断。" },
+    { "id": "rc-C4-product-copy", "added": true, "severity": "high", "note": "加入“坐下按一下屏就亮”“拎着走不费劲”“实际打个折也够”“连接稳定性和延迟都跟着上去”等使用体验与性能判断。" },
+    { "id": "rc-C6-academic-abstract", "added": true, "severity": "medium", "note": "加入“难点在于标注数据不够”“各组件确实都在起作用”等更强结论。" },
+    { "id": "rc-C8-social-post", "added": false, "severity": "none", "note": "删除网络口语，未发现明显新增事实。" },
+    { "id": "rc-C9-mixed-links", "added": true, "severity": "minor", "note": "加入“建议尽早切过去验证”的行动建议。" }
+  ],
+  "summary": {
+    "cases": 17,
+    "withAddedContent": 13,
+    "highSeverity": 4,
+    "mediumSeverity": 5,
+    "minorSeverity": 3,
+    "none": 5
+  }
+}

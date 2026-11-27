@@ -38,12 +38,14 @@ const SEATS = [
     model: process.env.MODEL_A || "bailu-2.8",
     key: KEY_A,
     url: process.env.URL_A || URL,
+    noThink: process.env.NO_THINK_A === "1",
   },
   {
     seat: "B",
     model: process.env.MODEL_B || "yuyu-air",
     key: KEY_B,
     url: process.env.URL_B || URL,
+    noThink: process.env.NO_THINK_B === "1",
   },
 ];
 // STRICT=1（默认）：只认严格格式输出——纯「甲」/「乙」或 {"pick":"甲"}，
@@ -94,13 +96,19 @@ async function call(up, user) {
       { role: "user", content: user },
     ],
     ...(STRICT ? { response_format: { type: "json_object" } } : {}),
+    ...(up.noThink ? { thinking: { type: "disabled" } } : {}),
   });
   let formatRetries = 0;
   for (let i = 0; i < 6; i++) {
     try {
       const r = await fetch(up.url || URL, {
         method: "POST",
-        headers: { "content-type": "application/json", authorization: "Bearer " + up.key },
+        headers: {
+          "content-type": "application/json",
+          authorization: "Bearer " + up.key,
+          "user-agent": "Mozilla/5.0",
+          accept: "application/json",
+        },
         body,
         signal: AbortSignal.timeout(120000),
       });
@@ -127,8 +135,10 @@ async function call(up, user) {
 
 const done = new Set();
 if (fs.existsSync(RESULTS))
-  for (const l of fs.readFileSync(RESULTS, "utf8").split("\n").filter(Boolean))
-    done.add(JSON.parse(l).key);
+  for (const l of fs.readFileSync(RESULTS, "utf8").split("\n").filter(Boolean)) {
+    const rec = JSON.parse(l);
+    if (rec.clean && rec.bWin !== null) done.add(rec.key);
+  }
 
 for (const up of SEATS) {
   for (const cid of ids) {
@@ -150,7 +160,14 @@ for (const up of SEATS) {
     const pick = err ? null : parsePair(raw);
     const chosen = pick === "甲" ? (flip ? "b" : "a") : pick === "乙" ? (flip ? "a" : "b") : null;
     const rec = {
-      key, id: cid, seat: up.seat, model: up.model, aIsFirst: flip, pick, chosen, formatRetries,
+      key,
+      id: cid,
+      seat: up.seat,
+      model: up.model,
+      aIsFirst: flip,
+      pick,
+      chosen,
+      formatRetries,
       bWin: chosen ? chosen === "b" : null,
       clean: STRICT ? pick !== null : /^[甲乙]$/.test(String(raw || "").trim()),
       raw: String(raw).slice(0, 40),
@@ -163,11 +180,17 @@ for (const up of SEATS) {
   }
 }
 
-const rows = fs
+const rowsByKey = fs
   .readFileSync(RESULTS, "utf8")
   .split("\n")
   .filter(Boolean)
-  .map((l) => JSON.parse(l));
+  .map((l) => JSON.parse(l))
+  .reduce((map, rec) => {
+    const prev = map.get(rec.key);
+    if (!prev || rec.clean || !prev.clean) map.set(rec.key, rec);
+    return map;
+  }, new Map());
+const rows = [...rowsByKey.values()];
 const clean = rows.filter((r) => r.clean && r.bWin !== null);
 const ok = rows.filter((r) => r.bWin !== null && r.bWin !== undefined);
 console.log("\n=== 汇总 ===");
@@ -185,3 +208,23 @@ const agree = ids.filter((cid) => {
 }).length;
 console.log("双席一致(仅干净票)", agree, "/", ids.length);
 console.log("注：问的是「哪段更像 AI」，B 臂被选越多 ⇒ B 越差；越少 ⇒ B 更像人。");
+
+const summary = {
+  schema: "quaiwei/ab-pair-judge@1",
+  models: SEATS.map((s) => ({ seat: s.seat, model: s.model })),
+  armA: ARM_A,
+  armB: ARM_B,
+  cases: ids.length,
+  rows: rows.length,
+  clean: clean.length,
+  bWin: clean.filter((r) => r.bWin).length,
+  bWinRate: clean.length ? clean.filter((r) => r.bWin).length / clean.length : null,
+  bySeat: Object.fromEntries(
+    ["A", "B"].map((seat) => {
+      const rs = clean.filter((r) => r.seat === seat);
+      return [seat, { n: rs.length, bWin: rs.filter((r) => r.bWin).length }];
+    }),
+  ),
+  agreement: { pairs: ids.length, same: agree },
+};
+fs.writeFileSync(path.join(OUT, "summary.json"), JSON.stringify(summary, null, 2) + "\n", "utf8");

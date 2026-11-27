@@ -1,0 +1,12 @@
+{
+  "source": "op7418/Humanizer-zh",
+  "skillPath": "../_quaiwei-tmp/eval-cross-2026-11-27/competitors/Humanizer-zh/SKILL.md",
+  "skillSha256": "dc87c4a46ba0ac587db9328cfd532fab6984884d2f3e288051ada1141c337c0d",
+  "model": "deepseek-v4.1-flash-1017",
+  "temperature": 0.9,
+  "maxTokens": 8000,
+  "noThink": true,
+  "files": 23,
+  "ok": 23,
+  "errors": 0
+}

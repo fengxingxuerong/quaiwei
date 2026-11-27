@@ -1,0 +1,48 @@
+{
+  "schema": "quaiwei/eval-cross-analysis@1",
+  "comparison": "quaiwei-llm vs Humanizer-zh",
+  "generator": {
+    "model": "deepseek-v4.1-flash-1017",
+    "temperature": 0.9,
+    "maxTokens": 8000,
+    "thinking": "disabled",
+    "inputCases": 23,
+    "quaiwei": { "ok": 23, "identicalToOriginal": 5, "charsIn": 5507, "charsOut": 5277, "msTotal": 108898 },
+    "humanizerZh": { "ok": 23, "identicalToOriginal": 2, "charsIn": 5507, "charsOut": 5047, "msTotal": 78291 }
+  },
+  "selection": { "eligiblePairs": 17, "excluded": 6 },
+  "judges": {
+    "A": "deepseek-v4.1-flash-1017",
+    "B": "bailu-2.8",
+    "question": "哪段更像 AI 生成",
+    "strictCleanVotes": 34,
+    "totalVotes": 34
+  },
+  "result": {
+    "humanizerZhChosenMoreAI": 31,
+    "votes": 34,
+    "rate": 0.9117647058823529,
+    "quaiweiPreferredRate": 0.9117647058823529,
+    "twoSidedBinomialP": 7.660128176212311e-7,
+    "bySeat": {
+      "A": { "humanizerZhMoreAI": 14, "votes": 17, "twoSidedBinomialP": 0.012725830078125 },
+      "B": { "humanizerZhMoreAI": 17, "votes": 17, "twoSidedBinomialP": 0.0000152587890625 }
+    },
+    "seatAgreement": { "same": 14, "pairs": 17, "rate": 0.8235294117647058 },
+    "firstArmChosen": 18,
+    "firstArmChosenRate": 0.5294117647058824
+  },
+  "fidelity": {
+    "quaiweiLlm": { "hardFindingCases": 0, "reviewFindingCases": 2, "identicalToOriginal": 5 },
+    "humanizerZh": { "hardFindingCases": 0, "reviewFindingCases": 3, "identicalToOriginal": 2 }
+  },
+  "semanticReview": {
+    "method": "本轮助手逐篇对照，不是外部人工评审",
+    "cases": 17,
+    "withAddedContent": 13,
+    "highSeverity": 4,
+    "mediumSeverity": 5,
+    "minorSeverity": 3,
+    "none": 5
+  }
+}
