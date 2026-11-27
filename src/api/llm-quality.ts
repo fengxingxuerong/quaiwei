@@ -267,13 +267,14 @@ export function structureIssues(original: string, rewritten: string): string[] {
  * 设计：用交叉评判模型（与改写模型不同家族，消除自评偏差）对【原文 vs 最终稿】
  * 做独立事实核查，只抓事实性新增（经历/案例/数字/时间线/人物细节/概率变绝对），
  * 不评风格不评 AI 味。temperature=0 保证审查口径稳定。 */
-const FAB_REVIEW_SYSTEM = `你是事实核查员。对比【原文】与【改写稿】，只做一件事：找出改写稿中"原文没有的事实性新增"。包括：
+const FAB_REVIEW_SYSTEM = `你是事实核查员。对比【原文】与【改写稿】，只做一件事：找出改写稿中"原文没有的内容性新增"。包括：
 1. 凭空出现的具体经历、案例、数字、时间线（如原文没提时长，改写稿却写"喊了好几年""花了好几周"）；
 2. 原文没有的人物、地点、机构、职能细节（如原文泛指"管理者"，改写稿具体化出"中层""老板"）；
 3. 把原文的概率表述改成绝对断言（原文"往往"，改写稿写"一定""确实"）；
-4. 第一人称经验：原文没有"我"的经历，改写稿出现"我见过/我踩过坑/我试过/我原来总觉得"。
-不评风格、不评 AI 味、不管通顺，只抓事实性编造。每条给出改写稿中的证据片段加简短说明。
-只输出 JSON，格式：{"fabrications": ["证据片段：说明", "……"]}。无编造输出 {"fabrications": []}。`;
+4. 第一人称经验：原文没有"我"的经历，改写稿出现"我见过/我踩过坑/我试过/我原来总觉得"；
+5. 原文没有的观点、评价、建议、因果解释、使用体验或动作细节（如"效率提升40%""实际打个折也够""不给权限搜不到设备"）。
+同义改写、删套话、语序调整、标点变化和单纯口语化不算新增。不评风格、不评 AI 味、不管通顺，只抓内容性新增。每条给出改写稿中的证据片段加简短说明。
+只输出 JSON，格式：{"fabrications": ["证据片段：说明", "……"]}。无新增输出 {"fabrications": []}。`;
 
 /** 从 LLM 输出中提取第一个平衡的 {...} 块（容忍模型在 JSON 前后加说明文字，
  *  字符串内的花括号与引号转义用状态机处理，避免被内容里的 { 截断） */
@@ -317,6 +318,7 @@ export async function fabricationReview(
   original: string,
   finalText: string,
   cfg: ApiConfig,
+  strictShape = false,
 ): Promise<string[]> {
   const r = await chat(
     cfg,
@@ -334,7 +336,10 @@ export async function fabricationReview(
   const obj = extractJsonObject(r.content || r.reasoning);
   if (!obj) throw new Error("编造复核：模型未返回有效 JSON");
   const fabs = obj.fabrications;
-  if (!Array.isArray(fabs)) return [];
+  if (!Array.isArray(fabs)) {
+    if (strictShape) throw new Error("编造复核：fabrications 不是数组");
+    return [];
+  }
   return fabs.filter((x): x is string => typeof x === "string" && x.trim().length > 0);
 }
 

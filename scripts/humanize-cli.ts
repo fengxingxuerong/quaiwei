@@ -317,6 +317,8 @@ const USAGE =
   "max_tokens 全烧在 reasoning 上、正文恒空（实测 4096 tokens / 29.9s / 0 字节），翻倍预算无效；" +
   "加这个字段后同一提示词 3.6s 出稿。**不是所有网关都认**——OFM 中继 glm/glm-5.3-flash 对 thinking.* " +
   "直接报 1210「不支持关闭思考」，那类通道改用 --reasoning-effort low。默认不开，请求体逐字不变。\n" +
+  "  --strict：严格保真。除数字/格式门外，单轮与分块 LLM 稿还会对照原文复核观点、建议、使用体验等语义新增；" +
+  "能修复则交付修复稿，修不掉或复核失败则保留原文。默认关，额外增加调用。\n" +
   "  --detector-url：接**任意**外部检测器（把 {text} POST 过去，按 --detector-path 取分，" +
   "默认 0-100 刻度）。原文与产出各送一次，前后分与降幅写进 --report 的 detector 段；" +
   "**可重复**——给多个 --detector-url 就逐档送检、横向对比（紧跟其后的 key/path/scale 只作用在这一档）。" +

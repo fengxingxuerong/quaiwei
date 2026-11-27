@@ -31,6 +31,7 @@ import {
 import { chat, resetApiCallCount } from "./llm-chat";
 import { errMsg } from "./llm-judge";
 import { llmOutputIssues } from "./llm-output-guard";
+import { fabricationReview } from "./llm-quality";
 import { restoreMixedSpacing } from "../engine/humanize-shuffle.ts";
 
 /** 实际产出这一稿的引擎。`usedApi` 只回答"有没有调用过 API"，
@@ -146,22 +147,95 @@ export async function enforceLlmOutputGuard(
   intensity: number,
 ): Promise<LlmGuardResult> {
   const initialIssues = llmOutputIssues(original, candidate);
-  if (!initialIssues.length) {
-    return { text: candidate, issues: [], initialIssues, repaired: false };
+  let text = candidate;
+  let repaired = false;
+  if (initialIssues.length) {
+    try {
+      const response = await chat(
+        cfg,
+        [
+          { role: "system", content: buildSystemPrompt(cfg, intensity, original) },
+          {
+            role: "user",
+            content:
+              `下面这版改写未通过客观保真门禁，请只修复列出的问题，尽量保留其余改写。\n` +
+              `问题清单：\n${initialIssues.map((issue) => `- ${issue}`).join("\n")}\n\n` +
+              `数字缺失、新增或单位变化必须按原文恢复；语言漂移必须改回原文语言；引语、代码、标题、链接、表格和步骤必须保住原文内容与结构；严重缩水或增殖必须恢复到合理篇幅。\n` +
+              `不要新增事实、例子、数据或观点，只输出修复后的全文。\n\n` +
+              `【原文】\n${original}\n\n【待修复改写】\n${candidate}`,
+          },
+        ],
+        { temperature: 0.2, maxTokens: 16000 },
+      );
+      if (!response.content.trim()) {
+        return {
+          text: original,
+          issues: initialIssues,
+          initialIssues,
+          repaired: false,
+          repairError: "模型无输出",
+        };
+      }
+      text = crossChunkCleanup(restoreMixedSpacing(original, response.content));
+      const remainingIssues = llmOutputIssues(original, text);
+      if (remainingIssues.length) {
+        return {
+          text: original,
+          issues: remainingIssues,
+          initialIssues,
+          repaired: false,
+          repairError: `修复稿仍未通过：${remainingIssues.join("；")}`,
+        };
+      }
+      repaired = true;
+    } catch (error) {
+      return {
+        text: original,
+        issues: initialIssues,
+        initialIssues,
+        repaired: false,
+        repairError: errMsg(error),
+      };
+    }
   }
+
+  if (!cfg.strictFidelity || cfg.deepMode || text.trim() === original.trim()) {
+    return { text, issues: [], initialIssues, repaired };
+  }
+
+  let semanticIssues: string[];
+  try {
+    const fabs = await fabricationReview(original, text, cfg, true);
+    semanticIssues = fabs.map((fab) => `semantic-added:${fab}`);
+  } catch (error) {
+    const message = `semantic-review-error:${errMsg(error)}`;
+    return {
+      text: original,
+      issues: [message],
+      initialIssues: [...initialIssues, message],
+      repaired: false,
+      repairError: "语义保真复核未能完成，严格模式拒绝交付",
+    };
+  }
+  if (!semanticIssues.length) return { text, issues: [], initialIssues, repaired };
+
   try {
     const response = await chat(
       cfg,
       [
-        { role: "system", content: buildSystemPrompt(cfg, intensity, original) },
+        {
+          role: "system",
+          content:
+            buildSystemPrompt(cfg, intensity, original) +
+            "\n\n【语义保真修复】只修下列内容性新增，不追降 AI 味。原文没有的观点、评价、建议、因果解释、使用体验和动作细节必须删除或改回原文已有信息；不要用另一处新增替换。",
+        },
         {
           role: "user",
-          content:
-            `下面这版改写未通过客观保真门禁，请只修复列出的问题，尽量保留其余改写。\n` +
-            `问题清单：\n${initialIssues.map((issue) => `- ${issue}`).join("\n")}\n\n` +
-            `数字缺失、新增或单位变化必须按原文恢复；语言漂移必须改回原文语言；引语、代码、标题、链接、表格和步骤必须保住原文内容与结构；严重缩水或增殖必须恢复到合理篇幅。\n` +
-            `不要新增事实、例子、数据或观点，只输出修复后的全文。\n\n` +
-            `【原文】\n${original}\n\n【待修复改写】\n${candidate}`,
+          content: `下面这版改写存在原文没有的内容性新增，请逐条修复：\n${semanticIssues
+            .map((issue) => `- ${issue}`)
+            .join(
+              "\n",
+            )}\n\n只输出修复后的全文。\n\n【原文】\n${original}\n\n【待修复改写】\n${text}`,
         },
       ],
       { temperature: 0.2, maxTokens: 16000 },
@@ -169,29 +243,34 @@ export async function enforceLlmOutputGuard(
     if (!response.content.trim()) {
       return {
         text: original,
-        issues: initialIssues,
-        initialIssues,
+        issues: semanticIssues,
+        initialIssues: [...initialIssues, ...semanticIssues],
         repaired: false,
-        repairError: "模型无输出",
+        repairError: "语义修复模型无输出",
       };
     }
-    const repaired = crossChunkCleanup(restoreMixedSpacing(original, response.content));
-    const remainingIssues = llmOutputIssues(original, repaired);
-    if (!remainingIssues.length) {
-      return { text: repaired, issues: [], initialIssues, repaired: true };
+    const fixed = crossChunkCleanup(restoreMixedSpacing(original, response.content));
+    const remaining = await fabricationReview(original, fixed, cfg, true);
+    if (!remaining.length) {
+      return {
+        text: fixed,
+        issues: [],
+        initialIssues: [...initialIssues, ...semanticIssues],
+        repaired: true,
+      };
     }
     return {
       text: original,
-      issues: remainingIssues,
-      initialIssues,
+      issues: remaining.map((fab) => `semantic-added:${fab}`),
+      initialIssues: [...initialIssues, ...semanticIssues],
       repaired: false,
-      repairError: `修复稿仍未通过：${remainingIssues.join("；")}`,
+      repairError: `语义修复后仍有新增：${remaining[0]}`,
     };
   } catch (error) {
     return {
       text: original,
-      issues: initialIssues,
-      initialIssues,
+      issues: semanticIssues,
+      initialIssues: [...initialIssues, ...semanticIssues],
       repaired: false,
       repairError: errMsg(error),
     };
@@ -308,7 +387,7 @@ export async function runHumanize(
           degrade.push(
             `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 已保留原文`,
           );
-          note = `LLM 稿未通过客观保真门禁（${guarded.initialIssues.join("；")}）；定向修复失败（${guarded.repairError ?? "仍未通过"}），已保留原文`;
+          note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}）；定向修复失败（${guarded.repairError ?? "仍未通过"}），已保留原文`;
           return {
             text: outText,
             before,
@@ -426,7 +505,7 @@ export async function runHumanize(
           degrade.push(
             `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 已保留原文`,
           );
-          note = `LLM 稿未通过客观保真门禁（${guarded.initialIssues.join("；")}）；定向修复失败（${guarded.repairError ?? "仍未通过"}），已保留原文`;
+          note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}）；定向修复失败（${guarded.repairError ?? "仍未通过"}），已保留原文`;
         } else if (guarded.repaired) {
           const rc = (s: string) => s.replace(/\s+/g, "").length;
           shrinkRatio = rc(text) > 0 ? +(rc(outText) / rc(text)).toFixed(2) : undefined;

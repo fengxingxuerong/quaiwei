@@ -1,0 +1,10 @@
+API 这次升级，几件事得说清楚。
+
+接口地址换成 https://api.example.com/v2/gateway 了。旧地址还能用到 2026-12-31，到期就停。技术对接发邮件到 dev-support@example.com。
+
+调用大概是这样：
+
+const resp = await fetch(url, { method: "POST", headers: { "X-Token": token } });
+if (!resp.ok) throw new Error("gateway 5xx");
+
+有两处变化容易踩坑。一是请求频率，QPS 上限 20。二是返回结果里的 user_id，类型从 number 改成了 string，请务必做好兼容处理。

@@ -164,6 +164,98 @@ describe("runHumanize 分发", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
+  it("严格保真单轮：语义复核干净时交付 LLM 稿，只多一次复核调用", async () => {
+    const rewritten =
+      "时间往前倒几年，AI 写作工具还没几个人用。现在内容生产、办公协作和团队沟通都离不开这类工具。它确实提高了效率，也降低了成本，但同质化、原创性和使用规范的问题也随之而来。";
+    const fetchSpy = stubRewriteSequence(rewritten, '{"fabrications":[]}');
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      strictFidelity: true,
+    };
+    const r = await runHumanize(SAMPLE, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(r.text).toBe(rewritten);
+    expect(r.degrade).toEqual([]);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    const reviewBody = JSON.parse(fetchSpy.mock.calls[1][1]?.body ?? "{}") as {
+      messages: { content: string }[];
+    };
+    expect(reviewBody.messages[0].content).toContain("事实核查员");
+  });
+
+  it("严格保真单轮：语义新增修复成功则交付修复稿", async () => {
+    const rewritten =
+      "时间往前倒几年，AI 写作工具还没几个人用。现在内容生产都离不开它。我认为它确实提高了效率，也降低了成本。";
+    const repaired =
+      "时间往前倒几年，AI 写作工具还没几个人用。现在内容生产、办公协作和团队沟通都离不开这类工具。它确实提高了效率，也降低了成本。";
+    const fetchSpy = stubRewriteSequence(
+      rewritten,
+      '{"fabrications":["我认为：原文没有第一人称观点"]}',
+      repaired,
+      '{"fabrications":[]}',
+    );
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      strictFidelity: true,
+    };
+    const r = await runHumanize(SAMPLE, 0.7, cfg);
+    expect(r.engine).toBe("llm");
+    expect(r.text).toBe(repaired);
+    expect(r.note).toContain("保真修复 1 次");
+    expect(r.note).toContain("semantic-added");
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
+  });
+
+  it("严格保真单轮：语义新增修不掉则保留原文", async () => {
+    const rewritten =
+      "时间往前倒几年，AI 写作工具还没几个人用。现在内容生产都离不开它。我认为它确实提高了效率，也降低了成本。";
+    const fetchSpy = stubRewriteSequence(
+      rewritten,
+      '{"fabrications":["我认为：原文没有第一人称观点"]}',
+      rewritten,
+      '{"fabrications":["我认为：原文没有第一人称观点"]}',
+    );
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      strictFidelity: true,
+    };
+    const r = await runHumanize(SAMPLE, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("passthrough");
+    expect(r.text).toBe(SAMPLE);
+    expect(r.degrade.join("")).toContain("LLM 保真否决");
+    expect(r.note).toContain("semantic-added");
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
+  });
+
+  it("严格保真单轮：语义复核通道失败时拒绝交付 LLM 稿", async () => {
+    const rewritten =
+      "时间往前倒几年，AI 写作工具还没几个人用。现在内容生产、办公协作和团队沟通都离不开这类工具。它确实提高了效率，也降低了成本。";
+    const fetchSpy = stubRewriteSequence(rewritten, new Response("down", { status: 404 }));
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      strictFidelity: true,
+    };
+    const r = await runHumanize(SAMPLE, 0.7, cfg);
+    expect(r.engine).toBe("passthrough");
+    expect(r.text).toBe(SAMPLE);
+    expect(r.note).toContain("语义保真复核未能完成");
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
   it("API 失败（404 无退避）：回退本地引擎，note 注明原因，结果不丢", async () => {
     vi.stubGlobal(
       "fetch",

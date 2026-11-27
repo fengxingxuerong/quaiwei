@@ -1,0 +1,100 @@
+[
+  {
+    "id": "rc-C1-work-summary",
+    "fabs": [
+      "制度这块动了真格：原文只说“修订了”，改写稿用“动了真格”加入原文没有的评价性断言",
+      "岗位职责和协作流程比过去清楚了不少：原文只说“进一步明确了”，改写稿加入“比过去清楚了不少”这一原文没有的效果评价",
+      "团队的专业素养有提升：原文为“有效提升了团队的整体专业素养”，改写稿弱化为“有提升”，但“有提升”仍是原文已有的效果表述，不算新增；此条不成立，应删除"
+    ]
+  },
+  {
+    "id": "rc-C10-tiny-input",
+    "fabs": []
+  },
+  {
+    "id": "rc-C11-admin-notice",
+    "fabs": []
+  },
+  {
+    "id": "rc-C12-paper-abstract",
+    "fabs": []
+  },
+  {
+    "id": "rc-C13-manual-steps",
+    "fabs": []
+  },
+  {
+    "id": "rc-C14-finance-flash",
+    "fabs": []
+  },
+  {
+    "id": "rc-C15-policy-qa",
+    "fabs": []
+  },
+  {
+    "id": "rc-C16-prospectus-risk",
+    "fabs": [
+      "下游新能源汽车这两年一直不错：原文只说“持续高景气”，未提“这两年”这一时间跨度，属于凭空添加的时间线。"
+    ]
+  },
+  {
+    "id": "rc-C17-verdict-labor",
+    "fabs": []
+  },
+  {
+    "id": "rc-C18-tender-spec",
+    "fabs": []
+  },
+  {
+    "id": "rc-C19-kids-essay",
+    "fabs": []
+  },
+  {
+    "id": "rc-C2-opinion-wechat",
+    "fabs": []
+  },
+  {
+    "id": "rc-C20-speech-opening",
+    "fabs": []
+  },
+  {
+    "id": "rc-C21-fenced-code-doc",
+    "fabs": []
+  },
+  {
+    "id": "rc-C22-markdown-struct",
+    "fabs": []
+  },
+  {
+    "id": "rc-C23-frontmatter-indent",
+    "fabs": []
+  },
+  {
+    "id": "rc-C3-tech-popular",
+    "fabs": []
+  },
+  {
+    "id": "rc-C4-product-copy",
+    "fabs": []
+  },
+  {
+    "id": "rc-C5-news-release",
+    "fabs": []
+  },
+  {
+    "id": "rc-C6-academic-abstract",
+    "fabs": []
+  },
+  {
+    "id": "rc-C7-story-dialogue",
+    "fabs": []
+  },
+  {
+    "id": "rc-C8-social-post",
+    "fabs": []
+  },
+  {
+    "id": "rc-C9-mixed-links",
+    "fabs": []
+  }
+]

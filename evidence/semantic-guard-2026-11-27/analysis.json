@@ -1,0 +1,59 @@
+{
+  "schema": "quaiwei/semantic-guard-analysis@1",
+  "date": "2026-11-27",
+  "mode": "strict single-round LLM",
+  "generator": {
+    "model": "deepseek-v4.1-flash-1017",
+    "temperature": 0.9,
+    "maxTokens": 8000,
+    "thinking": "disabled",
+    "inputCases": 23,
+    "ok": 23,
+    "identicalToOriginal": 5,
+    "charsIn": 5507,
+    "charsOut": 4893,
+    "msTotal": 238878,
+    "semanticRepairCases": 9,
+    "passthroughCases": ["rc-C22-markdown-struct"]
+  },
+  "fidelity": {
+    "mechanicalHardFindingCases": 0,
+    "mechanicalReviewFindingCases": 2,
+    "residualSemanticCases": 2,
+    "residualSemanticIds": ["rc-C1-work-summary", "rc-C16-prospectus-risk"],
+    "residualValidItems": 3,
+    "baselineNonStrictSemanticCases": 13,
+    "baselineDenominator": 17
+  },
+  "judges": {
+    "A": "deepseek-v4.1-flash-1017",
+    "B": "bailu-2.8",
+    "question": "哪段更像 AI 生成",
+    "strictCleanVotes": 34,
+    "totalVotes": 34
+  },
+  "result": {
+    "humanizerZhChosenMoreAI": 28,
+    "votes": 34,
+    "rate": 0.8235294117647058,
+    "quaiweiPreferredRate": 0.8235294117647058,
+    "twoSidedBinomialP": 0.00019512558355927467,
+    "bySeat": {
+      "A": { "humanizerZhMoreAI": 14, "votes": 17, "twoSidedBinomialP": 0.012725830078125 },
+      "B": { "humanizerZhMoreAI": 14, "votes": 17, "twoSidedBinomialP": 0.012725830078125 }
+    },
+    "seatAgreement": { "same": 15, "pairs": 17, "rate": 0.8823529411764706 },
+    "firstArmChosen": 15,
+    "firstArmChosenRate": 0.4411764705882353
+  },
+  "comparisonToNonStrict": {
+    "nonStrictPreferredRate": 0.9117647058823529,
+    "strictPreferredRate": 0.8235294117647058,
+    "preferenceDelta": -0.08823529411764706,
+    "nonStrictSemanticCases": 13,
+    "nonStrictDenominator": 17,
+    "strictResidualSemanticCases": 2,
+    "strictDenominator": 23
+  },
+  "note": "严格模式用约 8.8 个百分点的人味偏好换取了显著更低的新增内容率；仍是模型复核，C1/C16 有残余漏网。"
+}

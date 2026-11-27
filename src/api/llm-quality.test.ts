@@ -478,6 +478,30 @@ describe("fabricationReview 取值兜底（v0.9.14）", () => {
     await expect(fabricationReview("原文。", "改写。", cfg)).rejects.toThrow(/未返回有效 JSON/);
   });
 
+  it("严格形状模式下 fabrications 不是数组必须抛错，不能静默放行", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => resp({ choices: [{ message: { content: '{"fabrications":null}' } }] })),
+    );
+    await expect(fabricationReview("原文。", "改写。", cfg, true)).rejects.toThrow(
+      /fabrications 不是数组/,
+    );
+  });
+
+  it("复核提示词明确覆盖观点、建议和使用体验新增", async () => {
+    let system = "";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: unknown, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body));
+        system = body.messages[0].content;
+        return resp({ choices: [{ message: { content: '{"fabrications":[]}' } }] });
+      }),
+    );
+    await fabricationReview("原文。", "改写。", cfg);
+    expect(system).toContain("观点、评价、建议、因果解释、使用体验或动作细节");
+  });
+
   /* 2026-10-05 分支补测：extractJsonObject 的三条失败路径此前从未被执行——
      解析成功但不是对象（数组/原始值）、JSON 语法坏、以及字符串扫完没遇到闭合括号。
      全部表现为同一个对外契约：抛「未返回有效 JSON」，绝不返回半个结果。 */
