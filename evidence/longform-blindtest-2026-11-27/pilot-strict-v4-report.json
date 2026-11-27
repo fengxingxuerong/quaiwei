@@ -1,0 +1,198 @@
+{
+  "ts": "2026-11-27T04:26:57.162Z",
+  "args": {
+    "input": "evidence/longform-blindtest-2026-11-27/pilot-corpus",
+    "out": "evidence/longform-blindtest-2026-11-27/pilot-strict-v4",
+    "intensity": 0.7,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "https://discovery-api.intern-ai.org.cn/v1",
+    "model": "deepseek-v4.1-flash-1017",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 1,
+    "maxCalls": 8,
+    "maxWait": 0,
+    "llmTimeout": 300,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": true,
+    "target": 0,
+    "strict": true,
+    "structural": false,
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence/longform-blindtest-2026-11-27/pilot-strict-v4-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 2,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 5,
+    "ok": 5,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 4,
+    "skippedLowRisk": 0,
+    "structuralApplied": 0,
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 11184,
+    "charsOut": 11011,
+    "msTotal": 163284
+  },
+  "reports": [
+    {
+      "file": "AI-DR-01.txt",
+      "ms": 30670,
+      "charsIn": 1099,
+      "charsOut": 863,
+      "detectBefore": 26,
+      "detectAfter": 19,
+      "registerBefore": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict-v4\\AI-DR-01.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-gov-1200.txt",
+      "ms": 9638,
+      "charsIn": 1080,
+      "charsOut": 1128,
+      "detectBefore": 43,
+      "detectAfter": 33,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ 数字保真否决：产出缺少原文中的数字：1A（内容失真，请核对；严格保真模式会因此回退原稿） —— 整稿改由本地引擎产出（非 LLM）。严格保真：LLM 稿丢了原文的数字，已回退本地引擎稿",
+      "degrade": [
+        "数字保真否决：产出缺少原文中的数字：1A（内容失真，请核对；严格保真模式会因此回退原稿） —— 整稿改由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict-v4\\AI-LONG-gov-1200.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-mkt-2400.txt",
+      "ms": 8835,
+      "charsIn": 2070,
+      "charsOut": 2126,
+      "detectBefore": 24,
+      "detectAfter": 18,
+      "registerBefore": {
+        "index": 57,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 1，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict-v4\\AI-LONG-mkt-2400.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-4800.txt",
+      "ms": 89427,
+      "charsIn": 4586,
+      "charsOut": 4660,
+      "detectBefore": 33,
+      "detectAfter": 29,
+      "registerBefore": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-specificity:新增时间跨度「近年」：原文没有这个时间范围；定向修复失败（语义修复后仍有新增：semantic-specificity:新增时间跨度「近年」：原文没有这个时间范围） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（semantic-specificity:新增时间跨度「近年」：原文没有这个时间范围；semantic-added:真正系统推起来是2015年之后：原文只说2015年印发指导意见，未用“真正系统推起来”这种时间线判断，属于新增的趋势/阶段定性；semantic-added:差距摆在那儿：原文只列漏损率10%以上和“十四五”目标9%以内，未作“差距摆在那儿”的评价；semantic-added:把城市排水防涝的短板暴露得很彻底：原文为“暴露出城市排水防涝体系的突出短板”，改写稿“很彻底”属程度强化，接近绝对化表述；semantic-added:管网失效的后果，往往不是一个系统的事：原文为“其影响往往超出单一系统的范围”，改写稿改为“往往不是一个系统的事”，语义偏移且新增断言式概括；semantic-added:管网同样是底子：原文无此评价性比喻，属新增观点；semantic-added:地下管网对城市空间的组织方式也有影响：原文为“塑造着城市空间的组织方式”，改写稿弱化并新增“也有影响”的泛化判断，属改写新增表述；semantic-added:一条完整的链已经形成：原文为“形成了……完整产业链”，改写稿“一条完整的链已经形成”属同义，但“已经形成”较原文更绝对，属强化；semantic-added:对扩大有效投资、带动就业都有作用：原文为“在扩大有效投资、带动就业方面发挥重要作用”，改写稿“都有作用”属程度弱化但新增全称判断，属表述新增；semantic-added:很大程度上还是由地下管网的建设与维护水平决定的：原文为“仍将在很大程度上决定”，改写稿改为现在时断言“还是由……决定的”，属时态与绝对化强化），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：semantic-specificity:新增时间跨度「近年」：原文没有这个时间范围；定向修复失败（语义修复后仍有新增：semantic-specificity:新增时间跨度「近年」：原文没有这个时间范围） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 83,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict-v4\\AI-LONG-wiki-4800.humanized.txt"
+    },
+    {
+      "file": "H-01.txt",
+      "ms": 24714,
+      "charsIn": 2349,
+      "charsOut": 2234,
+      "detectBefore": 31,
+      "detectAfter": 26,
+      "registerBefore": {
+        "index": 68,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict-v4\\H-01.humanized.txt"
+    }
+  ]
+}

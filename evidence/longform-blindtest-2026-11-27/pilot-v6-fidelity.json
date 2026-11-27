@@ -1,0 +1,50 @@
+{
+  "corpus": "D:\\projects\\quaiwei\\evidence\\longform-blindtest-2026-11-27\\pilot-corpus",
+  "files": 5,
+  "arms": {
+    "pilot-strict-v6": {
+      "rows": [
+        {
+          "id": "AI-DR-01",
+          "identical": false,
+          "beforeChars": 1099,
+          "afterChars": 838,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-gov-1200",
+          "identical": false,
+          "beforeChars": 1080,
+          "afterChars": 1043,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-mkt-2400",
+          "identical": false,
+          "beforeChars": 2070,
+          "afterChars": 1951,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-4800",
+          "identical": false,
+          "beforeChars": 4586,
+          "afterChars": 4435,
+          "findings": []
+        },
+        {
+          "id": "H-01",
+          "identical": false,
+          "beforeChars": 2349,
+          "afterChars": 2153,
+          "findings": []
+        }
+      ],
+      "missing": 0,
+      "identical": 0,
+      "withHardFinding": 0,
+      "withFinding": 0,
+      "findings": []
+    }
+  }
+}

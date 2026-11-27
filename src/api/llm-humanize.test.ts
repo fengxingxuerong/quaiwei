@@ -5,6 +5,8 @@ import {
   FabricationVetoError,
   buildSystemPrompt,
   emptyContentError,
+  prepareAutoPins,
+  restoreAutoPins,
 } from "./llm-humanize.ts";
 import { DEFAULT_API } from "./llm-config.ts";
 import { buildRevisionPrompt } from "./llm-prompts.ts";
@@ -166,6 +168,91 @@ describe("LLM 空输出防护", () => {
     ).rejects.toThrow(/空内容|本地引擎/);
     // 默认档 + token 预算翻倍档 = 2 次尝试（未配 altModel，故无第三档）
     expect(calls).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("自动钉住引语与中文数字量纲", () => {
+  const cfg = { ...DEFAULT_API, enabled: true, apiKey: "test-key" };
+
+  it("引语和中文数字量纲被替换为标记，普通‘一下’不误钉", () => {
+    const prepared = prepareAutoPins("他说“中台供数、前台用数”，地上落下万千条瀑布，先看一下。");
+    expect(prepared.pins).toHaveLength(2);
+    expect(prepared.text).toContain("⟦逐字保留Q0⟧");
+    expect(prepared.text).toContain("⟦逐字保留Q1⟧");
+    expect(prepared.text).not.toContain("中台供数、前台用数");
+    expect(prepared.text).not.toContain("万千条");
+    expect(prepared.text).toContain("看一下");
+  });
+
+  it("还原要求每个标记恰好出现一次", () => {
+    const pins = [
+      { marker: "⟦逐字保留Q0⟧", original: "“原话”" },
+      { marker: "⟦逐字保留Q1⟧", original: "万千条" },
+    ];
+    expect(restoreAutoPins("甲⟦逐字保留Q0⟧乙⟦逐字保留Q1⟧丙", pins)).toEqual({
+      text: "甲“原话”乙万千条丙",
+      missing: [],
+      duplicate: [],
+    });
+    expect(restoreAutoPins("甲⟦逐字保留Q0⟧乙", pins).missing).toEqual([1]);
+    expect(restoreAutoPins("⟦逐字保留Q0⟧⟦逐字保留Q0⟧⟦逐字保留Q1⟧", pins).duplicate).toEqual([0]);
+  });
+
+  it("单轮 LLM 请求携带自动标记，产出还原后引语和中文数字逐字不变", async () => {
+    let requestUser = "";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        requestUser = body.messages[1].content;
+        return okJson({
+          choices: [
+            {
+              message: {
+                content: "改写后的正文，保留⟦逐字保留Q0⟧，还有⟦逐字保留Q1⟧，其余表达更自然。",
+              },
+            },
+          ],
+        });
+      }),
+    );
+    const out = await humanizeViaApi("他说“中台供数、前台用数”，地上落下万千条瀑布。", cfg);
+    expect(requestUser).toContain("⟦逐字保留Q0⟧");
+    expect(requestUser).toContain("⟦逐字保留Q1⟧");
+    expect(out).toContain("“中台供数、前台用数”");
+    expect(out).toContain("万千条");
+  });
+
+  it("自动标记丢失时拒绝交付，交由上层回退", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        okJson({ choices: [{ message: { content: "改写后的正文，标记不见了。" } }] }),
+      ),
+    );
+    await expect(humanizeViaApi("他说“中台供数、前台用数”。", cfg)).rejects.toThrow(
+      /自动保真标记未通过/,
+    );
+  });
+
+  it("自动标记丢失时进行一次低温重试，成功后还原", async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        calls++;
+        const content =
+          calls === 1
+            ? "改写后的正文，标记不见了。"
+            : "改写后的正文，保留⟦逐字保留Q0⟧，其余更自然。";
+        return okJson({ choices: [{ message: { content } }] });
+      }),
+    );
+    const out = await humanizeViaApi("他说“中台供数、前台用数”。", cfg);
+    expect(calls).toBe(2);
+    expect(out).toContain("“中台供数、前台用数”");
   });
 });
 

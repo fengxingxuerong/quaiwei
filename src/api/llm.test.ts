@@ -621,7 +621,19 @@ describe("runHumanize 边界与深度路径补深（1~5）", () => {
     const low =
       "为深入贯彻落实数字化转型战略部署，本单位结合业务实际，制定了三年行动方案。方案明确，到 2028 年，核心业务系统上云率不低于 90%，数据治理体系基本建成，跨部门协同机制运转顺畅。";
     expect(aiScore(low).score).toBeLessThan(35);
-    stubRewrite("方案定了三年目标，云上系统要全覆盖，数据也得管起来，各部门协作的规矩得写清楚。");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_u: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const markers = body.messages[1].content.match(/⟦逐字保留Q\d+⟧/g) ?? [];
+        return okJson(
+          "方案定了三年目标，云上系统要全覆盖，数据也得管起来，各部门协作的规矩得写清楚。" +
+            markers.join(""),
+        );
+      }),
+    );
     const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
     const r = await runHumanize(low, 0.7, cfg);
     expect(r.usedApi).toBe(true); // tip 条件：before.score < 35 && usedApi（llm.ts:285）

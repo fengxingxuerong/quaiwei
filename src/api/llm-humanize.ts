@@ -21,6 +21,7 @@ import {
 import { chat, resetApiCallCount, getApiCallCount } from "./llm-chat";
 import { processCandidate, fabricationReview, addedContentSignals } from "./llm-quality";
 import { restoreMixedSpacing } from "../engine/humanize-shuffle.ts";
+import { quotedSpans, type TextSpan } from "../engine/text-shield.ts";
 import { fingerprintCheck } from "../engine/humanize.ts";
 import { checkFidelityLocal } from "../engine/humanize-metrics";
 import { voiceDirectiveBlock } from "../engine/voice-profile";
@@ -34,6 +35,80 @@ export function pinDirectiveBlock(count?: number): string {
     `\n\n【最高优先级 · 逐字保留标记】原文里有 ${count} 个形如 ⟦逐字保留0⟧ 的标记。` +
     `改写时每个标记都必须**原样、逐字**出现在你的输出里（包括方括号与数字），` +
     `不得翻译、不得改写、不得删除、不得替换成别的内容。它们代表用户要求保真的事实片段，之后会被还原。`
+  );
+}
+
+const AUTO_PIN_OPEN = "⟦逐字保留Q";
+const AUTO_PIN_CLOSE = "⟧";
+const CHINESE_FACT_RE =
+  /(?:第)?[零〇一二两三四五六七八九十百千万亿半几]+(?:[百千万亿]+[零〇一二两三四五六七八九十]?)?(?:个|名|条|场|次|份|人|余|年|季度|天|小时|分钟|秒钟|岁|元|万元|亿元|倍|成|点)/g;
+
+interface AutoPin {
+  marker: string;
+  original: string;
+}
+
+export interface AutoPinPrepared {
+  text: string;
+  pins: AutoPin[];
+}
+
+export function prepareAutoPins(text: string): AutoPinPrepared {
+  if (!text || text.includes(AUTO_PIN_OPEN) || text.includes(AUTO_PIN_CLOSE)) {
+    return { text, pins: [] };
+  }
+  const chineseSpans: TextSpan[] = [];
+  for (const match of text.matchAll(CHINESE_FACT_RE)) {
+    chineseSpans.push({ start: match.index ?? 0, end: (match.index ?? 0) + match[0].length });
+  }
+  const candidates = [...quotedSpans(text), ...chineseSpans].sort(
+    (a, b) => b.end - b.start - (a.end - a.start),
+  );
+  const selected: TextSpan[] = [];
+  for (const span of candidates) {
+    if (selected.some((s) => span.start < s.end && span.end > s.start)) continue;
+    selected.push(span);
+  }
+  selected.sort((a, b) => b.start - a.start);
+  let out = text;
+  const pins: AutoPin[] = [];
+  for (const span of selected) {
+    const original = text.slice(span.start, span.end);
+    const marker = `${AUTO_PIN_OPEN}${pins.length}${AUTO_PIN_CLOSE}`;
+    out = out.slice(0, span.start) + marker + out.slice(span.end);
+    pins.push({ marker, original });
+  }
+  return { text: out, pins };
+}
+
+export function restoreAutoPins(
+  out: string,
+  pins: AutoPin[],
+): { text: string; missing: number[]; duplicate: number[] } {
+  let text = out;
+  const missing: number[] = [];
+  const duplicate: number[] = [];
+  for (let i = 0; i < pins.length; i++) {
+    const count = text.split(pins[i].marker).length - 1;
+    if (count === 0) {
+      missing.push(i);
+      continue;
+    }
+    if (count > 1) {
+      duplicate.push(i);
+      continue;
+    }
+    text = text.replace(pins[i].marker, pins[i].original);
+  }
+  return { text, missing, duplicate };
+}
+
+function autoPinDirective(count: number): string {
+  if (count <= 0) return "";
+  return (
+    `\n\n【最高优先级 · 自动逐字保留】原文里有 ${count} 个形如 ⟦逐字保留Q0⟧ 的标记，` +
+    `代表必须逐字保留的引语或中文数字量纲。每个标记都必须原样出现在输出里（包括 Q 与数字），` +
+    `不得删除、改写、翻译或替换；它们会在之后还原。`
   );
 }
 
@@ -216,12 +291,17 @@ export async function humanizeViaApi(
   // 16000 token）就直接回退本地引擎——实测本地 GLM 23 篇里 C4 耗 274s 仍回退。
   // 改为与深度路径同款的降级重试（默认 → token 翻倍 → 换 altModel），提高单轮可用性。
   // 单轮没有调用预算概念，传 () => false 让降级链跑完；判据/提示词/产出格式均不变。
+  const auto = prepareAutoPins(text);
+  const messages: { role: "system" | "user"; content: string }[] = [
+    {
+      role: "system",
+      content: buildSystemPrompt(cfg, intensity, text) + autoPinDirective(auto.pins.length),
+    },
+    { role: "user", content: auto.text },
+  ];
   const r = await chatNonEmpty(
     cfg,
-    [
-      { role: "system", content: buildSystemPrompt(cfg, intensity, text) },
-      { role: "user", content: text },
-    ],
+    messages,
     { temperature: cfg.temperature, maxTokens: 16000 },
     cfg.altModel,
     () => false,
@@ -230,8 +310,40 @@ export async function humanizeViaApi(
   if (!r.content) {
     throw emptyContentError(r.failure);
   }
+  const restored = restoreAutoPins(r.content, auto.pins);
+  if (!restored.missing.length && !restored.duplicate.length) {
+    return restoreMixedSpacing(text, restored.text);
+  }
+  if (!auto.pins.length) {
+    throw new Error(
+      `自动保真标记未通过：缺失 ${restored.missing.length}，重复 ${restored.duplicate.length}`,
+    );
+  }
+
+  const retry = await chatNonEmpty(
+    cfg,
+    [
+      {
+        role: "system",
+        content:
+          messages[0].content +
+          "\n\n【自动保重重试】上一轮丢失了逐字保留标记。本轮只改写标记外的文字，所有 ⟦逐字保留Q数字⟧ 标记必须原样、完整、恰好出现一次。",
+      },
+      messages[1],
+    ],
+    { temperature: Math.min(cfg.temperature, 0.4), maxTokens: 16000 },
+    cfg.altModel,
+    () => false,
+  );
+  if (!retry.content) throw emptyContentError(retry.failure);
+  const retried = restoreAutoPins(retry.content, auto.pins);
+  if (retried.missing.length || retried.duplicate.length) {
+    throw new Error(
+      `自动保真标记未通过：缺失 ${retried.missing.length}，重复 ${retried.duplicate.length}`,
+    );
+  }
   // v0.8.9：回填被 LLM 压掉的中英/中数空格（提示词管不住，改确定性后处理）
-  return restoreMixedSpacing(text, r.content);
+  return restoreMixedSpacing(text, retried.text);
 }
 
 /**

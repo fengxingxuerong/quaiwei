@@ -502,6 +502,7 @@ describe("fabricationReview 取值兜底（v0.9.14）", () => {
     await fabricationReview("原文。", "改写。", cfg);
     expect(system).toContain("观点、评价、建议、因果解释、使用体验或动作细节");
     expect(system).toContain("趋势判断、最高级或全称强化");
+    expect(system).toContain("不要仅因轻度弱化/强化、时态或语态变化而报新增");
   });
 
   /* 2026-10-05 分支补测：extractJsonObject 的三条失败路径此前从未被执行——
@@ -593,6 +594,10 @@ describe("semanticSpecificityIssues（新增时间跨度）", () => {
 
   it("原文已有同款时间范围时不误报", () => {
     expect(semanticSpecificityIssues("这两年行业持续高景气。", "这两年行业一直不错。")).toEqual([]);
+  });
+
+  it("近年来与近年属于同一时间范围，不误报", () => {
+    expect(semanticSpecificityIssues("近年来行业持续高景气。", "近年行业不错。")).toEqual([]);
   });
 });
 

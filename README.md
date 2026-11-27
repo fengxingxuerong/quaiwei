@@ -39,28 +39,28 @@ npx tsx scripts/humanize-cli.ts in.txt --out out.txt --intensity 0.6 --seed 2026
 
 ### 快速开始
 
-| 入口 | 适合谁 | 怎么用 |
-|---|---|---|
-| **网页版**（零安装） | 想先试试 | [在线试玩](https://fengxingxuerong.github.io/quaiwei/)，浏览器直接跑 |
-| **Windows 桌面版** | 不想碰命令行 | [release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest)下载 zip，解压双击 `QuAiWei.exe` |
-| **CLI 批量** | 目录/多文件/.docx 进出 | `npx tsx scripts/humanize-cli.ts ./稿箱 --out ./out` |
-| **LLM 深度改写** | 要结构级去味（打散总分总/句序重排） | 设置里填 OpenAI 兼容 API，或 CLI `--api`；失败自动回退本地引擎 |
-| **外部检测器闭环** | 送检前自检 | CLI `--detector-url <url> --report rep.json`，任意 POST-`{text}`→JSON 接口，可多档横向 |
-| **MCP / Agent Skill** | Claude Code / Cursor / Codex | `node dist-cli/quaiwei-mcp.mjs`（先 `npm run build:cli`）；Skill 见 [SKILL.md](SKILL.md) |
+| 入口                  | 适合谁                              | 怎么用                                                                                                   |
+| --------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **网页版**（零安装）  | 想先试试                            | [在线试玩](https://fengxingxuerong.github.io/quaiwei/)，浏览器直接跑                                     |
+| **Windows 桌面版**    | 不想碰命令行                        | [release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest)下载 zip，解压双击 `QuAiWei.exe` |
+| **CLI 批量**          | 目录/多文件/.docx 进出              | `npx tsx scripts/humanize-cli.ts ./稿箱 --out ./out`                                                     |
+| **LLM 深度改写**      | 要结构级去味（打散总分总/句序重排） | 设置里填 OpenAI 兼容 API，或 CLI `--api`；失败自动回退本地引擎                                           |
+| **外部检测器闭环**    | 送检前自检                          | CLI `--detector-url <url> --report rep.json`，任意 POST-`{text}`→JSON 接口，可多档横向                   |
+| **MCP / Agent Skill** | Claude Code / Cursor / Codex        | `node dist-cli/quaiwei-mcp.mjs`（先 `npm run build:cli`）；Skill 见 [SKILL.md](SKILL.md)                 |
 
 本地引擎离线运行：不联网、不需要 Key、固定 seed 同输入同产出。要保持这个特性就什么都不用配。
 
 ### 同类项目对比（2026-11-19 实时星数，抓取脚本 `node scripts/scan-github-sector.mjs --md`）
 
-| 项目 | ★ | 离线 | 中文 | 结构级改写 | 外部检测器接入 | 数字/格式守卫 |
-|---|---:|:--:|:--:|:--:|:--:|:--:|
-| blader/humanizer | 71,124 | ✗ | ✗ | 由 LLM 决定 | ✗ | ✗ |
-| op7418/Humanizer-zh | 23,304 | ✗ | ✓ | 由 LLM 决定 | ✗ | ✗ |
-| hardikpandya/stop-slop | 19,061 | ✗ | ✗ | 由 LLM 决定 | ✗ | ✗ |
-| petergyang/no-ai-slop | 13,637 | ✗ | ✗ | 由 LLM 决定 | ✗ | ✗ |
-| sgaofen/humanizer-local-model | 998 | ✓ | ✓ | ✓（12B 本地权重） | ✗ | 自报 149/204 中文改写无事实问题 |
-| swaylq/humanize-chinese | 31 | ✓ | ✓ | ✗ | ✗ | ✗ |
-| **quaiwei（本仓）** | **4** | **✓** | **✓** | LLM 深度模式 | **✓ 任意 HTTP 接口，可多档横向** | **✓ 23 条结构不变式 + 数字守卫** |
+| 项目                          |      ★ | 离线  | 中文  |    结构级改写     |          外部检测器接入          |          数字/格式守卫           |
+| ----------------------------- | -----: | :---: | :---: | :---------------: | :------------------------------: | :------------------------------: |
+| blader/humanizer              | 71,124 |   ✗   |   ✗   |    由 LLM 决定    |                ✗                 |                ✗                 |
+| op7418/Humanizer-zh           | 23,304 |   ✗   |   ✓   |    由 LLM 决定    |                ✗                 |                ✗                 |
+| hardikpandya/stop-slop        | 19,061 |   ✗   |   ✗   |    由 LLM 决定    |                ✗                 |                ✗                 |
+| petergyang/no-ai-slop         | 13,637 |   ✗   |   ✗   |    由 LLM 决定    |                ✗                 |                ✗                 |
+| sgaofen/humanizer-local-model |    998 |   ✓   |   ✓   | ✓（12B 本地权重） |                ✗                 | 自报 149/204 中文改写无事实问题  |
+| swaylq/humanize-chinese       |     31 |   ✓   |   ✓   |         ✗         |                ✗                 |                ✗                 |
+| **quaiwei（本仓）**           |  **4** | **✓** | **✓** |   LLM 深度模式    | **✓ 任意 HTTP 接口，可多档横向** | **✓ 23 条结构不变式 + 数字守卫** |
 
 完整榜（33 项，含繁体/日韩俄/学术分支）跑 `node scripts/scan-github-sector.mjs --md` 自己出表。
 邻类不算同类，已排除：`hexiecs/talk-normal`（让 LLM 回答别啰嗦，管的是回复不是文稿）、
@@ -93,11 +93,11 @@ npx tsx scripts/humanize-cli.ts in.txt --out out.txt --intensity 0.6 --seed 2026
    "我们没量到"和"我们量到了 11%"不是同一句话，但不该让读者分不清，所以这里把两边的原话都摆出来。
 5. **名字撞两次，三个仓库不是一回事。** 站内搜 `quaiwei` 会同时出三个，先分清再点：
 
-   | 仓库 | ★ | 是什么 | 与本仓关系 |
-   |---|---:|---|---|
-   | `fengxingxuerong/quaiwei` | 3 | 本仓：本地确定性引擎 + CLI / MCP / 桌面 / 网页 | — |
+   | 仓库                            |   ★ | 是什么                                                       | 与本仓关系   |
+   | ------------------------------- | --: | ------------------------------------------------------------ | ------------ |
+   | `fengxingxuerong/quaiwei`       |   3 | 本仓：本地确定性引擎 + CLI / MCP / 桌面 / 网页               | —            |
    | `LifelongLazyLearner/qu-ai-wei` | 697 | 简体中文去 AI 味 skill（Shell，v0.9.1，最后提交 2026-09-10） | 无关，仅撞名 |
-   | `baibanbao/qu-ai-wei` | 73 | 简体中文去 AI 味 skill（最后提交 2026-09-23） | 无关，仅撞名 |
+   | `baibanbao/qu-ai-wei`           |  73 | 简体中文去 AI 味 skill（最后提交 2026-09-23）                | 无关，仅撞名 |
 
    三家主张都是"保留事实和作者声口"，差别在形态：那两家是 `npx skills add` 装的规则文件，
    本仓是能离线跑的引擎，外加检测器接入与数字/格式守卫。星数是它们多。
@@ -111,10 +111,10 @@ npx tsx scripts/humanize-cli.ts in.txt --out out.txt --intensity 0.6 --seed 2026
 > ⚠️ **尤其注意**：内置 `detectAI` 与去味引擎共用一套词表，去味后分数必然好看——
 > **不要用界面上的降幅判断安全性**，请以真实检测器为准。两边分数量级参考：
 > · 2026-09-19 在回归套件的存档样本上现测（`npm run test:regress12` 同源文本，seed=20260826）：
->   原文 `detectAI.probability` 22~48 → 去味后 **19~23**，看着已经"像人写"；同一批文本自带 aiScore
->   从 7~46 掉到 **0~8**（两个内部指标一起给低分，正是共用词表的必然结果）。
+> 原文 `detectAI.probability` 22~48 → 去味后 **19~23**，看着已经"像人写"；同一批文本自带 aiScore
+> 从 7~46 掉到 **0~8**（两个内部指标一起给低分，正是共用词表的必然结果）。
 > · 更早一批**真网关**实测稿记的是"自带分 13~22、独立指标仍在 41~59"——**那批独立指标数字
->   没有在当前引擎上复测过**，别当成守恒结论；它在这里的价值只是说明"自带分低 ≠ 过得了检"。
+> 没有在当前引擎上复测过**，别当成守恒结论；它在这里的价值只是说明"自带分低 ≠ 过得了检"。
 >
 > ⚠️ **aiScore 测的是什么（2026-10-14 外部语料实测，21 篇维基百科正文 / 17.2 万字）**：
 >
@@ -127,14 +127,15 @@ npx tsx scripts/humanize-cli.ts in.txt --out out.txt --intensity 0.6 --seed 2026
 >   真人写的百科长文能到 95 分，短散文只有 8 分，差的是**体裁与长度**不是"像不像 AI 写"。
 > - **判别力验证**（确定性注入，零 LLM 调用）：
 >
->   | 实验 | 方向 | 方向正确率 | Δ 均值 |
->   |---|---|---|---|
->   | 注入 AI 套话 | 正向·应升 | **19/21 = 90%** | **+14.6** |
->   | 书面体改口语体 | 反向·应降 | **2/21 = 10%** | **−0.6** |
+>   | 实验           | 方向      | 方向正确率      | Δ 均值    |
+>   | -------------- | --------- | --------------- | --------- |
+>   | 注入 AI 套话   | 正向·应升 | **19/21 = 90%** | **+14.6** |
+>   | 书面体改口语体 | 反向·应降 | **2/21 = 10%**  | **−0.6**  |
 >
 >   ⇒ **它测的是"词表命中的套话/公式化表达"，不是抽象的"语体书面度"**——
 >   把书面体改成口语体（56 处替换）分数几乎不动。词汇层面的语体变化，
 >   只有**恰好命中引擎词表**时才影响分数。
+>
 > - 因此：**高分 ≈ 有明显套话/公式化痕迹**，但**低分不等于"像人写的"**。
 >   别拿绝对分去和别人的稿子比，也别把高分直接当成"必须处理"。
 > - **语体是另一个盲区，已补第二把尺**（registerIndex，独立指标，不并入 aiScore）：
@@ -157,11 +158,11 @@ npx tsx scripts/humanize-cli.ts in.txt --out out.txt --intensity 0.6 --seed 2026
 - **去味强度可调**：0~100% 滑块，轻度润色到重度改写。
 - **前后 AI 味评分对比**：直观看到降幅。
 - **评分三通道（口径各不同，别混为一谈）**：
-  - *本地代理分*：零成本、确定性，只用于看趋势，与官方分无标定关系。
-  - *LLM 评判*：用你配的模型当"检测员"给去味后文本打分（0~100）。**它是模型意见，不是官方真值**；
+  - _本地代理分_：零成本、确定性，只用于看趋势，与官方分无标定关系。
+  - _LLM 评判_：用你配的模型当"检测员"给去味后文本打分（0~100）。**它是模型意见，不是官方真值**；
     未单独配置 `judgeModel` 时评委与改写模型同源同 Key 池，属闭环自评，且实测人工认可稿仍被
     打出 62~90（单模型方差 29），只可当"同一评委跨轮趋势"看。
-  - *外部检测器*：设置里填一个检测器接口，把 `{text}` POST 过去按 JSON 路径取
+  - _外部检测器_：设置里填一个检测器接口，把 `{text}` POST 过去按 JSON 路径取
     AI 概率——**这是三者中唯一的外部真值**，但需要你有可用接口。
   - **两把尺打架时界面会说出来**（v0.9.15）：外部分 ≥60 且比本地分高出 ≥30 时，对标面板直接挂横幅——
     本地分落在人写带（≤27）而外部判成 AI 属**红档**，会明写「不要用降幅判断安全性」。
@@ -207,6 +208,7 @@ npx tsx scripts/humanize-cli.ts in.txt --out out.txt --intensity 0.6 --seed 2026
 唯一的环境要求是 [Node.js 22.12+](https://nodejs.org/)（20.19+ 亦可；这是 vite 8 的 `engines` 要求，
 旧文档写的「18+」已不成立）。详见压缩包内《使用说明.txt》；
 手把手教程（含**一键配置 API**：双击 `一键配置API.bat` 选服务商、贴 Key、自动填好）见 **[使用教程.md](使用教程.md)**。
+
 > 桌面版（`QuAiWei.exe`）与在线试用**都不需要 Node**——Node 只在「从源码跑 Web 版 / 自己构建」这条路上才是前提。
 
 ---
@@ -360,8 +362,9 @@ ai-humanizer - --explain < 稿子.txt          # 附「为什么这么改」清�
   "API 调用失败"分开显示，因为这是主动拒收一份有问题的稿，不是通路故障。默认关闭（每候选多一次复核）。
 - **语义保真门禁（2026-11-27）**：同一「严格保真」开关现在也覆盖单轮与分块 LLM 出口。
   复核范围从事实/数字扩大到**观点、评价、建议、因果解释、使用体验、动作细节、趋势/最高级强化**；
-  另用确定性守卫抓“这两年/这几年”等新增时间跨度。能定向修复则交付修复稿，修不掉或复核失败则保留原文。
+  另用确定性守卫抓“这两年/这几年”等新增时间跨度。能定向修复则交付修复稿，修不掉或复核失败则严格模式回退本地引擎。
   真实 23 篇复测中触发 9 篇语义修复，v2 全量残余 2 篇、定向复判修复后 0；最终双席偏好 26/32 = 81.25%。
+  单轮/分块 LLM 还会自动钉住引语和中文数字量纲，标记丢失时低温重试；长文 5 篇试点达到 **5/5 LLM 直接交付**，机械硬伤 0、残余语义新增 0。
   它仍是模型复核，不承诺零漏判。
 - **技术术语保真（2026-11-27）**：LLM 客观门禁新增大写缩写与技术标识符检查，`API`、`QPS`、`user_id`、
   `torch.compile`、`Wi-Fi` 等丢失会触发定向修复；普通英文词和 `real-time`/`well-known` 不误伤。
@@ -502,6 +505,7 @@ Agent 宿主 / CI 服务 / Session 0 这类会话起不了任何 GUI（实测连
 ## 手机端（Web 版，已做响应式）
 
 没有原生 App。手机直接用浏览器打开 Web 版即可，功能与桌面完全一致：
+
 - 开发态：`npm run dev` 后手机同局域网访问 `http://<你的IP>:5173`
 - 发布态：把 `dist/` 托管到任意静态空间（GitHub Pages / Vercel / 对象存储），手机访问该地址
 
@@ -603,10 +607,10 @@ npm run bench          # 性能基准，纯打印给人看；判定在 src/engin
 
 现在按"被打分的那段文本冻不冻在仓库里"分成两组，各测各的：
 
-| 组 | 输入 | 能改动它的只有 | 拦法 |
-|----|------|----------------|------|
+| 组               | 输入                                           | 能改动它的只有     | 拦法                          |
+| ---------------- | ---------------------------------------------- | ------------------ | ----------------------------- |
 | **D 评分器漂移** | 10 段冻结文本（9 条 v2 存档 + 论说原文字面量） | `humanize-metrics` | D1 绝对刻度守卫 + D2 方向棘轮 |
-| **E 引擎退化** | 8 档当前引擎产物（同一 seed=20260826） | `humanize` | 只降不升棘轮，基线在锁文件里 |
+| **E 引擎退化**   | 8 档当前引擎产物（同一 seed=20260826）         | `humanize`         | 只降不升棘轮，基线在锁文件里  |
 
 **D1 绝对刻度守卫**不依赖任何历史数字，只比对导出的刻度常量：人写原文 ≤ 27、
 三条 AI 原文 ≥ 30、人机分离度 ≥ 20（HEAD 实测 33−7=26）。评分器以后换权重、加词表，
@@ -650,30 +654,30 @@ npx tsx scripts/regression-12samples.ts --rebaseline "<为什么这批数字是�
 调研了英文系商业 humanizer（Undetectable AI / HIX Bypass / Phrasly：改写+内置检测验证闭环、
 文风与强度档位是标配）和中文系降 AIGC 工具。本版移植了其中可确定性落地的部分：
 
-| 移植项 | 说明 |
-|---|---|
-| 中英空格处理 | **v0.9 改为跟随原文排版**：原文带空格就保留，没空格就不加。原实现无条件剥离，对技术文档是破坏性的（"从 Webpack 迁移到 Vite"→"从Webpack迁移到Vite"，连 optimizeDeps.include 都难辨认），而空格并非可靠的 AI 语义特征。旧剥离能力保留为 `stripCJKSpaces` 开关（`src/engine/humanize-primitives.ts:46`），回归探针仍在覆盖。<br>⚠️ 2026-10-04 核实：**该开关目前没有入口** —— UI 与 CLI 都不传这个字段，实际恒为 `false`，只能改代码调用；需要旧行为的话请提 issue 或直接调 `humanize(text, { stripCJKSpaces: true })` |
-| 让步句重构 | "虽然A，但是B"→"你可能觉得A？其实B" |
-| 总结类过渡词直删 | 综上所述/总而言之直接删（比替换更有效） |
-| 半角逗号微混入 | 模拟人类手滑，双重限频（~4% 概率 + 全文 ≤5% 硬上限） |
-| 文风预设 | 自然口语 / 平实书面（报告公众号）/ 学术体（论文降AIGC，保术语删套话）——知网 4.0 会抓"拼凑式改写/风格断层"，学术档全文统一处理 |
-| 强度滑块作用于 LLM | 轻度保结构只修刺眼痕迹 / 重度允许打散句序段落 |
+| 移植项             | 说明                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 中英空格处理       | **v0.9 改为跟随原文排版**：原文带空格就保留，没空格就不加。原实现无条件剥离，对技术文档是破坏性的（"从 Webpack 迁移到 Vite"→"从Webpack迁移到Vite"，连 optimizeDeps.include 都难辨认），而空格并非可靠的 AI 语义特征。旧剥离能力保留为 `stripCJKSpaces` 开关（`src/engine/humanize-primitives.ts:46`），回归探针仍在覆盖。<br>⚠️ 2026-10-04 核实：**该开关目前没有入口** —— UI 与 CLI 都不传这个字段，实际恒为 `false`，只能改代码调用；需要旧行为的话请提 issue 或直接调 `humanize(text, { stripCJKSpaces: true })` |
+| 让步句重构         | "虽然A，但是B"→"你可能觉得A？其实B"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 总结类过渡词直删   | 综上所述/总而言之直接删（比替换更有效）                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 半角逗号微混入     | 模拟人类手滑，双重限频（~4% 概率 + 全文 ≤5% 硬上限）                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 文风预设           | 自然口语 / 平实书面（报告公众号）/ 学术体（论文降AIGC，保术语删套话）——知网 4.0 会抓"拼凑式改写/风格断层"，学术档全文统一处理                                                                                                                                                                                                                                                                                                                                                                                       |
+| 强度滑块作用于 LLM | 轻度保结构只修刺眼痕迹 / 重度允许打散句序段落                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 英文竞品有而我们过去没有的：**接入真实检测器 API 做闭环验证**。本项目现已提供通用
 HTTP 检测器钩子，用户配置自己的接口与凭证即可使用。
 
 ### 2026-09 竞品对标补全（v0.8.6）
 
-| 竞品能力 | 竞品代表 | 本项目状态 |
-|---|---|---|
-| 中文术语零改动 | 言笔/笔灵/SpeedAI（核心卖点） | ✅ v0.8.6 `term-protect.ts` 内置 58 项；v0.9.15 起「设置 → 自定义保护术语」可由用户扩充（此前只有 API，无入口） |
-| 批量文件处理 | 嘎嘎降AI/零感AI/千笔AI（标配） | ✅ v0.8.6 `scripts/humanize-cli.ts`；v0.9.15 起 `--api` 可走 LLM 深度模式（此前只接了本地引擎） |
-| 目标 AI 率设定 | 文必过（"设定降至30%"） | ⚠️ **部分**：深度模式确有达标线与评判闭环，但达标线是**硬编码常量** `DEEP_TARGET_SCORE = 10`（`src/api/llm-config.ts:218`），UI 只**显示**它、CLI 无开关 ⇒ 用户目前**不能自行设定**目标值（2026-10-04 核实更正，此前标"✅ 已有"） |
-| .docx 导入导出（纯文本） | 零感AI/降重侠（"文档模式"） | ✅ v0.9.16（零依赖 OOXML 读写；富文本格式如加粗/公式不保留） |
-| 多检测平台适配策略 | 零感AI（知网/维普/格子达分策略） | ⏳ 未适配厂商专用规则，仅提供通用 HTTP 接口 |
-| 不达标退款 | 降宝AI/ThouPen | N/A（本地工具零成本，无售后概念） |
-| 交叉模型评判 | —（多数竞品无此能力） | ✅ 领先：glm-5.2 交叉 + 痕迹定向修法（多数竞品单模型黑盒） |
-| 本地离线零成本 | —（竞品全部 SaaS 按字收费 1~8 元/千字） | ✅ 领先：纯本地引擎不联网不花钱（PPL 首次需联网下载一次约 99MB 模型，之后离线） |
+| 竞品能力                 | 竞品代表                                | 本项目状态                                                                                                                                                                                                                        |
+| ------------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 中文术语零改动           | 言笔/笔灵/SpeedAI（核心卖点）           | ✅ v0.8.6 `term-protect.ts` 内置 58 项；v0.9.15 起「设置 → 自定义保护术语」可由用户扩充（此前只有 API，无入口）                                                                                                                   |
+| 批量文件处理             | 嘎嘎降AI/零感AI/千笔AI（标配）          | ✅ v0.8.6 `scripts/humanize-cli.ts`；v0.9.15 起 `--api` 可走 LLM 深度模式（此前只接了本地引擎）                                                                                                                                   |
+| 目标 AI 率设定           | 文必过（"设定降至30%"）                 | ⚠️ **部分**：深度模式确有达标线与评判闭环，但达标线是**硬编码常量** `DEEP_TARGET_SCORE = 10`（`src/api/llm-config.ts:218`），UI 只**显示**它、CLI 无开关 ⇒ 用户目前**不能自行设定**目标值（2026-10-04 核实更正，此前标"✅ 已有"） |
+| .docx 导入导出（纯文本） | 零感AI/降重侠（"文档模式"）             | ✅ v0.9.16（零依赖 OOXML 读写；富文本格式如加粗/公式不保留）                                                                                                                                                                      |
+| 多检测平台适配策略       | 零感AI（知网/维普/格子达分策略）        | ⏳ 未适配厂商专用规则，仅提供通用 HTTP 接口                                                                                                                                                                                       |
+| 不达标退款               | 降宝AI/ThouPen                          | N/A（本地工具零成本，无售后概念）                                                                                                                                                                                                 |
+| 交叉模型评判             | —（多数竞品无此能力）                   | ✅ 领先：glm-5.2 交叉 + 痕迹定向修法（多数竞品单模型黑盒）                                                                                                                                                                        |
+| 本地离线零成本           | —（竞品全部 SaaS 按字收费 1~8 元/千字） | ✅ 领先：纯本地引擎不联网不花钱（PPL 首次需联网下载一次约 99MB 模型，之后离线）                                                                                                                                                   |
 
 ### 开源同类对标（GitHub，Agent Skill 生态）· 2026-10-17 实测刷新
 
@@ -687,29 +691,29 @@ Claude Code / Codex）。历经三次复测：首测 2026-10-03、2026-10-05 用
 > `github.com/<repo>` 页面内嵌的 `stargazerCount` 字段，末更时间取 `/commits.atom` 的首个 `<updated>`。
 > **复跑：`node scripts/scan-github-sector.mjs`**（无需 token，项目清单在脚本里改）。
 
-| 项目 | star | 末更 | 形态 | 交付内容 |
-|---|---|---|---|---|
-| [blader/humanizer](https://github.com/blader/humanizer) | 57.5k | 2026-09-28 | Agent Skill | 品类开创者。维基《Signs of AI writing》→ v3 收敛为 25 条；**语气校准**（喂素材学作者口吻） |
-| [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) | 19.9k | 2026-09-23 | Agent Skill | blader 官方汉化，24 条模式 + 五维打分与 35/50 阈值 |
-| [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) | 18.1k | 2026-03-17 | Agent Skill | 8 条规则 + 12 项快检，全文 2.6KB 常驻不吃 context；**已半年未更新** |
-| 🆕 [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) | 12.4k | 2026-09-02 | Agent Skill | **三模式**：改写 / **只检测**（dry-run 不改稿）/ 反讽（故意写最油的 AI 文做对照）；保留作者个人语气 |
-| 🆕 [zenstory-ai/oh-story-claudecode](https://github.com/zenstory-ai/oh-story-claudecode) | 7.7k | 2026-10-16 | Skill 包（13 个） | 网文流水线：扫榜→拆文→写作→去AI味→封面图。**用文件系统当记忆**，配确定性检查与门禁 |
-| [epoko77-ai/im-not-ai](https://github.com/epoko77-ai/im-not-ai) | 6.0k | 2026-10-12 | Agent Skill | **韩文**去味（71 种痕迹），非中文赛道 |
-| 🆕 [KKKKhazix/human-writing](https://github.com/KKKKhazix/human-writing) | 4.1k | 2026-08-05 | Agent Skill | 中文写作全流程（材料→推进→中文三关）。v1.1 把**字面禁令升级为动作禁令**——禁的是「先立假误解再推翻」这个动作，不管它穿什么句式（版本差异描述转引自第三方评测） |
-| [lynote-ai/humanize-text](https://github.com/lynote-ai/humanize-text) | 3.4k | 2026-10-13 | 改写管线 | 两轮 LLM 重写（temp 1.3）+ 跨两个 NMT 引擎双向跳跃，**公开每步中间产物** |
-| [Nanako0129/sepia](https://github.com/Nanako0129/sepia) | 3.2k | 2026-10-15 | Agent Skill | 基于 12 篇论文的三遍协议：叙事架构→话语流→表面文风 |
-| [larashero3-dotcom/lieflat-less-ai-tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone) | 2.8k | 2026-08-24 | Agent Skill | 规则清单（283 万字语料实测） |
-| [AIScientists-Dev/academic-humanizer](https://github.com/AIScientists-Dev/academic-humanizer) | 2.2k | 2026-07-03 | Agent Skill | 论文 / 基金本向 |
-| [MrGeDiao/shuorenhua](https://github.com/MrGeDiao/shuorenhua) | 2.1k | 2026-10-16 | Agent Skill | 规则清单 |
-| [iniwap/AIWriteX](https://github.com/iniwap/AIWriteX) | 2.1k | 2026-09-17 | 发布流水线 | 公众号全自动发布，宣称「去AI味」 |
-| 🆕 [hexiecs/talk-normal](https://github.com/hexiecs/talk-normal) | 1.9k | 2026-04-22 | System Prompt | 一份让模型**长期说人话**的系统提示词；不是 skill，也不做文本改写 |
-| [Raymondhou0917/speak-human-tw](https://github.com/Raymondhou0917/speak-human-tw) | 1.1k | 2026-10-16 | Agent Skill | **繁体**「說人話」，38 种痕迹 |
-| [LifelongLazyLearner/qu-ai-wei](https://github.com/LifelongLazyLearner/qu-ai-wei) | 660 | 2026-09-10 | Agent Skill | 同名撞车（见下）；五语 README |
-| [redbaronyyyyy-eng/humanizer-zh-academic](https://github.com/redbaronyyyyy-eng/humanizer-zh-academic) | 320 | 2026-02-24 | Agent Skill | 中文学术向 |
-| [Hyacehila/humanizer-zh-next](https://github.com/Hyacehila/humanizer-zh-next) | 194 | 2026-10-15 | Agent Skill | 基于 blader + op7418 二次开发 |
-| [baibanbao/qu-ai-wei](https://github.com/baibanbao/qu-ai-wei) | 71 | 2026-09-23 | Agent Skill | 同名撞车；合并三家规则并**逐条裁决 7 处矛盾** |
-| [pengong101/ai-humanizer-cn](https://github.com/pengong101/ai-humanizer-cn) | 1 | 2026-03-25 | Python 包 | pip；质量评分而非 AI 检测 |
-| **本项目**（[fengxingxuerong/quaiwei](https://github.com/fengxingxuerong/quaiwei)） | **3** | 2026-10-16 | **Electron + Web + CLI + Skill** | 内置启发式检测打分 + 外部检测器闭环（任意厂商、可多档对比）+ 2295 条用例回归；免安装 exe / 静态站 / CLI / SKILL.md |
+| 项目                                                                                                  | star  | 末更       | 形态                             | 交付内容                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------- | ----- | ---------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [blader/humanizer](https://github.com/blader/humanizer)                                               | 57.5k | 2026-09-28 | Agent Skill                      | 品类开创者。维基《Signs of AI writing》→ v3 收敛为 25 条；**语气校准**（喂素材学作者口吻）                                                                    |
+| [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh)                                         | 19.9k | 2026-09-23 | Agent Skill                      | blader 官方汉化，24 条模式 + 五维打分与 35/50 阈值                                                                                                            |
+| [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop)                                   | 18.1k | 2026-03-17 | Agent Skill                      | 8 条规则 + 12 项快检，全文 2.6KB 常驻不吃 context；**已半年未更新**                                                                                           |
+| 🆕 [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop)                                  | 12.4k | 2026-09-02 | Agent Skill                      | **三模式**：改写 / **只检测**（dry-run 不改稿）/ 反讽（故意写最油的 AI 文做对照）；保留作者个人语气                                                           |
+| 🆕 [zenstory-ai/oh-story-claudecode](https://github.com/zenstory-ai/oh-story-claudecode)              | 7.7k  | 2026-10-16 | Skill 包（13 个）                | 网文流水线：扫榜→拆文→写作→去AI味→封面图。**用文件系统当记忆**，配确定性检查与门禁                                                                            |
+| [epoko77-ai/im-not-ai](https://github.com/epoko77-ai/im-not-ai)                                       | 6.0k  | 2026-10-12 | Agent Skill                      | **韩文**去味（71 种痕迹），非中文赛道                                                                                                                         |
+| 🆕 [KKKKhazix/human-writing](https://github.com/KKKKhazix/human-writing)                              | 4.1k  | 2026-08-05 | Agent Skill                      | 中文写作全流程（材料→推进→中文三关）。v1.1 把**字面禁令升级为动作禁令**——禁的是「先立假误解再推翻」这个动作，不管它穿什么句式（版本差异描述转引自第三方评测） |
+| [lynote-ai/humanize-text](https://github.com/lynote-ai/humanize-text)                                 | 3.4k  | 2026-10-13 | 改写管线                         | 两轮 LLM 重写（temp 1.3）+ 跨两个 NMT 引擎双向跳跃，**公开每步中间产物**                                                                                      |
+| [Nanako0129/sepia](https://github.com/Nanako0129/sepia)                                               | 3.2k  | 2026-10-15 | Agent Skill                      | 基于 12 篇论文的三遍协议：叙事架构→话语流→表面文风                                                                                                            |
+| [larashero3-dotcom/lieflat-less-ai-tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone)   | 2.8k  | 2026-08-24 | Agent Skill                      | 规则清单（283 万字语料实测）                                                                                                                                  |
+| [AIScientists-Dev/academic-humanizer](https://github.com/AIScientists-Dev/academic-humanizer)         | 2.2k  | 2026-07-03 | Agent Skill                      | 论文 / 基金本向                                                                                                                                               |
+| [MrGeDiao/shuorenhua](https://github.com/MrGeDiao/shuorenhua)                                         | 2.1k  | 2026-10-16 | Agent Skill                      | 规则清单                                                                                                                                                      |
+| [iniwap/AIWriteX](https://github.com/iniwap/AIWriteX)                                                 | 2.1k  | 2026-09-17 | 发布流水线                       | 公众号全自动发布，宣称「去AI味」                                                                                                                              |
+| 🆕 [hexiecs/talk-normal](https://github.com/hexiecs/talk-normal)                                      | 1.9k  | 2026-04-22 | System Prompt                    | 一份让模型**长期说人话**的系统提示词；不是 skill，也不做文本改写                                                                                              |
+| [Raymondhou0917/speak-human-tw](https://github.com/Raymondhou0917/speak-human-tw)                     | 1.1k  | 2026-10-16 | Agent Skill                      | **繁体**「說人話」，38 种痕迹                                                                                                                                 |
+| [LifelongLazyLearner/qu-ai-wei](https://github.com/LifelongLazyLearner/qu-ai-wei)                     | 660   | 2026-09-10 | Agent Skill                      | 同名撞车（见下）；五语 README                                                                                                                                 |
+| [redbaronyyyyy-eng/humanizer-zh-academic](https://github.com/redbaronyyyyy-eng/humanizer-zh-academic) | 320   | 2026-02-24 | Agent Skill                      | 中文学术向                                                                                                                                                    |
+| [Hyacehila/humanizer-zh-next](https://github.com/Hyacehila/humanizer-zh-next)                         | 194   | 2026-10-15 | Agent Skill                      | 基于 blader + op7418 二次开发                                                                                                                                 |
+| [baibanbao/qu-ai-wei](https://github.com/baibanbao/qu-ai-wei)                                         | 71    | 2026-09-23 | Agent Skill                      | 同名撞车；合并三家规则并**逐条裁决 7 处矛盾**                                                                                                                 |
+| [pengong101/ai-humanizer-cn](https://github.com/pengong101/ai-humanizer-cn)                           | 1     | 2026-03-25 | Python 包                        | pip；质量评分而非 AI 检测                                                                                                                                     |
+| **本项目**（[fengxingxuerong/quaiwei](https://github.com/fengxingxuerong/quaiwei)）                   | **3** | 2026-10-16 | **Electron + Web + CLI + Skill** | 内置启发式检测打分 + 外部检测器闭环（任意厂商、可多档对比）+ 2303 条用例回归；免安装 exe / 静态站 / CLI / SKILL.md                                            |
 
 **同名撞车（2026-10-17 复核，仍未解）**：GitHub 上另有两个也叫 `qu-ai-wei` 的仓库
 （`LifelongLazyLearner` 660★、`baibanbao` 71★），与本项目 Electron **包名**同名，
@@ -723,7 +727,7 @@ Claude Code / Codex）。历经三次复测：首测 2026-10-03、2026-10-05 用
 （看布局 / 动效 / 信息密度）——五者纯属关键词撞车，与本赛道无关。
 
 **结论（诚实版）**：同类**绝大多数**仍是「给 LLM 的规则清单」，无一具备内置检测打分、闭环复测或
-桌面交付；规则清单型项目也没有回归测试可言（本项目 129 个测试文件、2295 条用例，CI 每次提交全跑）。
+桌面交付；规则清单型项目也没有回归测试可言（本项目 129 个测试文件、2303 条用例，CI 每次提交全跑）。
 ⇒ **引擎侧仍是能力超集**，本次刷新后这一点依然成立。
 
 分发形态那条差距 **v0.9.24 已补**：根目录薄壳 `SKILL.md` 指向 `scripts/humanize-cli.ts`，
@@ -735,20 +739,19 @@ Claude Code / Codex）。历经三次复测：首测 2026-10-03、2026-10-05 用
 
 **剩下的差距集中在发现性与四个产品能力**（2026-10-17 盘点，按优先级）：
 
-| 缺什么 | 谁已经有 | 本项目现状 |
-|---|---|---|
-| 仓库名不含产品关键词 | ——（全部头部都自带关键词） | 仓库叫 `clear`，三个搜索词全部搜不到；改名待决策 |
-| 在线试玩 | 头部靠「一句话装进 Agent」零摩擦 | 无 Pages 托管，试玩要么 clone 装 Node、要么下载约 203MB 免安装包 |
-| **语气克隆**（喂 2–3 段作者自己的文字，学他的口吻） | blader 语气校准、no-ai-slop（核心卖点） | 仅 `--persona` 三档**预置**人格，无样本驱动 |
-| ~~detector-only 审题模式~~ | no-ai-slop detect 模式 | ✅ **已补（v0.9.52）**：CLI `--detect-only` + 界面「审题」按钮，出逐句痕迹地图（第几句 / 风险 / 命中哪类特征 / 建议怎么动），**一个字都不改、不落盘**、不需要 Key |
-| **缺信息就提问**（而不是事后否决） | blader 铁律 | 是**事后**「编造否决 + 回退」，写完了才发现，成本高 |
-| **动作级禁令**（禁这个修辞动作，不管穿什么句式） | KKKKhazix/human-writing | 守卫仍停在字面 / 形态层 |
-| 中文以外的语种 | 几乎所有头部 | 纯简体中文 |
+| 缺什么                                              | 谁已经有                                | 本项目现状                                                                                                                                                        |
+| --------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 仓库名不含产品关键词                                | ——（全部头部都自带关键词）              | 仓库叫 `clear`，三个搜索词全部搜不到；改名待决策                                                                                                                  |
+| 在线试玩                                            | 头部靠「一句话装进 Agent」零摩擦        | 无 Pages 托管，试玩要么 clone 装 Node、要么下载约 203MB 免安装包                                                                                                  |
+| **语气克隆**（喂 2–3 段作者自己的文字，学他的口吻） | blader 语气校准、no-ai-slop（核心卖点） | 仅 `--persona` 三档**预置**人格，无样本驱动                                                                                                                       |
+| ~~detector-only 审题模式~~                          | no-ai-slop detect 模式                  | ✅ **已补（v0.9.52）**：CLI `--detect-only` + 界面「审题」按钮，出逐句痕迹地图（第几句 / 风险 / 命中哪类特征 / 建议怎么动），**一个字都不改、不落盘**、不需要 Key |
+| **缺信息就提问**（而不是事后否决）                  | blader 铁律                             | 是**事后**「编造否决 + 回退」，写完了才发现，成本高                                                                                                               |
+| **动作级禁令**（禁这个修辞动作，不管穿什么句式）    | KKKKhazix/human-writing                 | 守卫仍停在字面 / 形态层                                                                                                                                           |
+| 中文以外的语种                                      | 几乎所有头部                            | 纯简体中文                                                                                                                                                        |
 
 ---
 
 ## 许可
-
 
 MIT（见 LICENSE）。
 
@@ -761,4 +764,3 @@ MIT（见 LICENSE）。
 ## 更新日志
 
 完整版本历史见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.9.93**（以 `package.json` 的 `version` 为准）。
-

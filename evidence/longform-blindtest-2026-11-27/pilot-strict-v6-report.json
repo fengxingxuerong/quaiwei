@@ -1,0 +1,192 @@
+{
+  "ts": "2026-11-27T04:34:19.670Z",
+  "args": {
+    "input": "evidence/longform-blindtest-2026-11-27/pilot-corpus",
+    "out": "evidence/longform-blindtest-2026-11-27/pilot-strict-v6",
+    "intensity": 0.7,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "https://discovery-api.intern-ai.org.cn/v1",
+    "model": "deepseek-v4.1-flash-1017",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 1,
+    "maxCalls": 8,
+    "maxWait": 0,
+    "llmTimeout": 300,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": true,
+    "target": 0,
+    "strict": true,
+    "structural": false,
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence/longform-blindtest-2026-11-27/pilot-strict-v6-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 2,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 5,
+    "ok": 5,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 4,
+    "skippedLowRisk": 0,
+    "structuralApplied": 0,
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 11184,
+    "charsOut": 10420,
+    "msTotal": 171534
+  },
+  "reports": [
+    {
+      "file": "AI-DR-01.txt",
+      "ms": 11360,
+      "charsIn": 1099,
+      "charsOut": 838,
+      "detectBefore": 26,
+      "detectAfter": 21,
+      "registerBefore": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict-v6\\AI-DR-01.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-gov-1200.txt",
+      "ms": 14413,
+      "charsIn": 1080,
+      "charsOut": 1043,
+      "detectBefore": 43,
+      "detectAfter": 42,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "",
+      "degrade": [],
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict-v6\\AI-LONG-gov-1200.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-mkt-2400.txt",
+      "ms": 29347,
+      "charsIn": 2070,
+      "charsOut": 1951,
+      "detectBefore": 24,
+      "detectAfter": 23,
+      "registerBefore": {
+        "index": 57,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 54,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict-v6\\AI-LONG-mkt-2400.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-4800.txt",
+      "ms": 91439,
+      "charsIn": 4586,
+      "charsOut": 4435,
+      "detectBefore": 33,
+      "detectAfter": 34,
+      "registerBefore": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（6 块） · 保真修复 1 次（semantic-added:国内是近十来年才真正系统推开的：原文只说“综合管廊建设在这一时期获得系统性推进”，未给出“近十来年”这一时间判断，改写稿新增了时间范围断言。）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 58,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict-v6\\AI-LONG-wiki-4800.humanized.txt"
+    },
+    {
+      "file": "H-01.txt",
+      "ms": 24975,
+      "charsIn": 2349,
+      "charsOut": 2153,
+      "detectBefore": 31,
+      "detectAfter": 26,
+      "registerBefore": {
+        "index": 68,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 53,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\pilot-strict-v6\\H-01.humanized.txt"
+    }
+  ]
+}
