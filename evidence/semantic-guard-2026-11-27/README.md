@@ -61,7 +61,7 @@ C6 的“最明显/确实都有用”和 C14 的“投入在往上走”由强�
 
 1. 最终 0/23 是“全量自动复核 + 2 篇定向复判修复”的结果，不是自动门禁零漏判承诺。
 2. 语义复核仍是 LLM，存在随机漏判；确定性守卫只覆盖时间跨度这一窄面。
-3. C9 暴露技术术语层缺口：删掉“API”词但 URL 还在，现有数字/URL 守卫抓不到。
+3. C9 曾暴露技术术语层缺口：删掉“API”词但 URL 还在。已新增大写缩写/技术标识符守卫；真实问题产出修复前 `lost-tech-term:API`，修复后 0 问题。
 4. 本轮只有 23 篇短稿，未覆盖长文、所有文体和商业检测器。
 5. 严格模式额外增加调用与等待，默认关闭。
 
@@ -89,3 +89,5 @@ QUAIWEI_API_KEY="$KEY" NODE_USE_ENV_PROXY=1 \
 | `quaiwei-strict-v2-report.json` | v2 生成报告                 |
 | `ab-v2/out-node/results.jsonl`  | 最终 32 票盲测原始记录      |
 | `ab-v2/out-node/summary.json`   | 最终双席汇总                |
+| `tech-term-c9-repair.json`      | C9 技术术语修复前后记录     |
+| `tech-term-c9-repaired.txt`     | C9 修复后的最终文本         |

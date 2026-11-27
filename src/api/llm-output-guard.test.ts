@@ -54,6 +54,24 @@ describe("LLM 客观保真门禁", () => {
     ).toContain("lost-url:https://example.com/docs");
   });
 
+  it("大写缩写与技术标识符丢失必须拦截", () => {
+    expect(
+      llmOutputIssues(
+        "本次 API 升级后，QPS 上限为 20，user_id 类型改为 string，torch.compile 仍可用，支持 Wi-Fi 7。",
+        "本次升级后，请求频率上限为 20，返回字段类型改为字符串，编译仍可用，支持无线连接。",
+      ),
+    ).toContain("lost-tech-term:API,QPS,Wi-Fi,torch.compile,user_id");
+  });
+
+  it("普通英文词与常见连字符词允许被中文改写", () => {
+    expect(
+      llmOutputIssues(
+        "这个方案本身就是 real-time 的，而且在行业里也算 well-known。",
+        "这个方案本身就是实时的，而且在行业里也算知名。",
+      ),
+    ).toEqual([]);
+  });
+
   it("标题、链接、代码块和步骤标记必须保持", () => {
     const original = [
       "# Title",

@@ -14,6 +14,9 @@ const LINK_TARGET_RE = /\]\(([^\n)]+)\)/g;
 const TABLE_ROW_RE = /^\|.*\|$/gm;
 const STEP_MARKER_RE = /^\d+[.)]\s/gm;
 const EXPLICIT_ID_RE = /<[^>]+\bid="[^"]+"[^>]*>/g;
+const ACRONYM_RE = /\b[A-Z][A-Z0-9_]{1,}\b/g;
+const IDENTIFIER_RE = /\b[A-Za-z][A-Za-z0-9_]*(?:_[A-Za-z0-9_]+|[.][A-Za-z][A-Za-z0-9_]*)\b/g;
+const HYPHEN_TECH_RE = /\b(?=[A-Za-z0-9-]*[A-Z0-9])[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+\b/g;
 const CJK_RE = /[\u3400-\u9fff]/g;
 const LATIN_RE = /[A-Za-z]/g;
 
@@ -69,6 +72,17 @@ export function llmOutputIssues(original: string, rewritten: string): string[] {
   const rewrittenMails = new Set(grab(rewritten, MAIL_RE));
   const lostMails = originalMails.filter((mail) => !rewrittenMails.has(mail));
   if (lostMails.length) issues.push(`lost-email:${lostMails.join(",")}`);
+
+  const techTerms = (text: string) =>
+    uniqueSorted([
+      ...grab(text, ACRONYM_RE),
+      ...grab(text, IDENTIFIER_RE),
+      ...grab(text, HYPHEN_TECH_RE),
+    ]);
+  const originalTechTerms = techTerms(original);
+  const rewrittenTechTerms = new Set(techTerms(rewritten));
+  const lostTechTerms = originalTechTerms.filter((term) => !rewrittenTechTerms.has(term));
+  if (lostTechTerms.length) issues.push(`lost-tech-term:${lostTechTerms.join(",")}`);
 
   const originalQuotes = quotedContents(original).map(normalizeQuoteTypography);
   const rewrittenQuotes = new Set(quotedContents(rewritten).map(normalizeQuoteTypography));

@@ -131,6 +131,21 @@ describe("runHumanize 分发", () => {
     expect(repairBody.messages[1].content).toContain("【待修复改写】");
   });
 
+  it("单轮 LLM 删除 API 缩写：定向修复成功则交付修复稿", async () => {
+    const input = "本次 API 升级说明如下，调用方式保持不变。";
+    const fetchSpy = stubRewriteSequence(
+      "本次升级说明如下，调用方式保持不变。",
+      "本次 API 升级说明如下，调用方式保持不变。",
+    );
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(input, 0.7, cfg);
+    expect(r.engine).toBe("llm");
+    expect(r.text).toBe("本次 API 升级说明如下，调用方式保持不变。");
+    expect(r.note).toContain("保真修复 1 次");
+    expect(r.note).toContain("lost-tech-term:API");
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
   it("单轮 LLM 新增数字：修复仍失败则保留原文", async () => {
     const input = "这套方案稳定可靠、快速响应、易于维护。";
     const fetchSpy = stubRewriteSequence(

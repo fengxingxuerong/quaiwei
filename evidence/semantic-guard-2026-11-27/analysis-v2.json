@@ -61,5 +61,12 @@
     "firstArmChosen": 18,
     "firstArmChosenRate": 0.5625
   },
-  "note": "最终加固版残余语义新增为 0/23，但这是全量自动复核 + 2 篇定向复判修复后的结果；自动化本身仍会漏判，且有 1 篇技术术语层缺口。"
+  "techTermFix": {
+    "case": "rc-C9-mixed-links",
+    "before": ["lost-tech-term:API"],
+    "after": [],
+    "repaired": true,
+    "guard": "大写缩写、下划线/点号标识符、含大写或数字的连字符技术词"
+  },
+  "note": "最终加固版残余语义新增为 0/23，但这是全量自动复核 + 2 篇定向复判修复后的结果；自动化本身仍会漏判。C9 的 API 术语缺口已由新增技术术语守卫修复。"
 }
