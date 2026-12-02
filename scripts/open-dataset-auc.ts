@@ -23,7 +23,12 @@ import { aiScore } from "../src/engine/humanize-metrics";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
-const argOf = (k: string, d?: string) => args.find((a) => a.startsWith(`--${k}=`))?.split("=").slice(1).join("=") ?? d;
+const argOf = (k: string, d?: string) =>
+  args
+    .find((a) => a.startsWith(`--${k}=`))
+    ?.split("=")
+    .slice(1)
+    .join("=") ?? d;
 const DATA = path.join(ROOT, argOf("data", "artifacts/open-datasets/detectrl-zh-dev.json")!);
 const OUT = path.join(ROOT, argOf("out", "evidence/open-dataset-detectrl-2026-11-21")!);
 fs.mkdirSync(OUT, { recursive: true });
@@ -128,11 +133,17 @@ const corr = (xs: number[], ys: number[]) => {
  * 机器长文每一块确实少套话 —— 缺的是语篇特征，不是归一化方式。
  */
 const GENRE_RULES = [
-  { name: "official", re: /根据《|的决定|通知|公告|会议|记者从|停电|任免|人民政府|条例|办法|关于印发|现将|特此/g },
+  {
+    name: "official",
+    re: /根据《|的决定|通知|公告|会议|记者从|停电|任免|人民政府|条例|办法|关于印发|现将|特此/g,
+  },
   { name: "review", re: /让人|味道|口感|店内|服务|体验|这家|影片|美食|食材|环境|装修|价格|推荐/g },
 ] as const;
 const genreOf = (text: string) => {
-  const hits = GENRE_RULES.map((g) => ({ name: g.name as string, n: (text.match(g.re) ?? []).length }));
+  const hits = GENRE_RULES.map((g) => ({
+    name: g.name as string,
+    n: (text.match(g.re) ?? []).length,
+  }));
   hits.sort((a, b) => b.n - a.n);
   return hits[0].n >= 2 ? hits[0].name : "other";
 };
@@ -153,18 +164,56 @@ const byGenre = ["official", "review", "other"].flatMap((g) =>
       n: sub.length,
       human: h.length,
       machine: m.length,
-      auc: h.length >= 15 && m.length >= 15 ? +auc(sub.map((r) => r.score), sub.map((r) => r.label)).toFixed(3) : null,
+      auc:
+        h.length >= 15 && m.length >= 15
+          ? +auc(
+              sub.map((r) => r.score),
+              sub.map((r) => r.label),
+            ).toFixed(3)
+          : null,
     };
   }),
 );
 const lengthBias = {
-  corrHuman: +corr(human.map((r) => r.chars), human.map((r) => r.score)).toFixed(3),
-  corrMachine: +corr(machine.map((r) => r.chars), machine.map((r) => r.score)).toFixed(3),
-  corrAll: +corr(scored.map((r) => r.chars), scored.map((r) => r.score)).toFixed(3),
+  corrHuman: +corr(
+    human.map((r) => r.chars),
+    human.map((r) => r.score),
+  ).toFixed(3),
+  corrMachine: +corr(
+    machine.map((r) => r.chars),
+    machine.map((r) => r.score),
+  ).toFixed(3),
+  corrAll: +corr(
+    scored.map((r) => r.chars),
+    scored.map((r) => r.score),
+  ).toFixed(3),
 };
+/**
+ * 数据健全性：DetectRL-ZH 的 human 全部无空行分段（100% 单段），machine 平均 6.75 段。
+ * 这是采集/清洗管线的差异，不是写作风格 —— 长档因此**不同管线**混在一起，
+ * 该档任何 AUC（含 0.398）都无法归因为判据好坏。见 evidence/diag-prose-features-2026-12-03/。
+ */
+const singleParaRate = (label: number) => {
+  const sub = data.filter((d) => d.label === label);
+  const one = sub.filter(
+    (d) =>
+      d.text
+        .split(/\n{2,}/)
+        .map((x) => x.trim())
+        .filter(Boolean).length <= 1,
+  );
+  return +(one.length / sub.length).toFixed(3);
+};
+const dataSanity = {
+  humanSingleParaRate: singleParaRate(0),
+  machineSingleParaRate: singleParaRate(1),
+};
+const formatLeaky = dataSanity.humanSingleParaRate > 0.9 || dataSanity.machineSingleParaRate > 0.9;
+
 const longBand = bands[bands.length - 1];
-const verdict =
-  longBand.auc < 0.5 && lengthBias.corrMachine < -0.2
+const verdict = formatLeaky
+  ? "长档不可归因：两侧排版格式不同（采集管线差异），该档 AUC 既不能证明反向也不能证明无判别力；只有格式可比的档位可用"
+  : longBand.auc < 0.5 && lengthBias.corrMachine < -0.2
     ? "长档无判别力：分项 avgLen/burstiness 反向，套话与句数仍正向；节奏项跨集方向不稳，不据此改权重"
     : "长档判别力未跌破随机；仍不可跨体裁/跨长度比较";
 
@@ -185,7 +234,13 @@ const COMPONENTS = [
 ] as const;
 const componentAuc = (rows: typeof scored) =>
   Object.fromEntries(
-    COMPONENTS.map(([k, name]) => [name, +auc(rows.map((r) => r[k]), rows.map((r) => r.label)).toFixed(3)]),
+    COMPONENTS.map(([k, name]) => [
+      name,
+      +auc(
+        rows.map((r) => r[k]),
+        rows.map((r) => r.label),
+      ).toFixed(3),
+    ]),
   );
 const byComponent = {
   all: componentAuc(scored),
@@ -208,6 +263,7 @@ const report = {
   lengthBias,
   byGenre,
   byComponent,
+  dataSanity,
   verdict,
   thresholdSweep: [20, 27, 35, 45, 55, 65].map((t) => ({
     threshold: t,
@@ -235,7 +291,9 @@ for (const b of bands) {
 console.log("\n长度偏置（Pearson，分数 vs 字数）：");
 console.log(
   `  human ${lengthBias.corrHuman}  machine ${lengthBias.corrMachine}  全体 ${lengthBias.corrAll}` +
-    (lengthBias.corrMachine < -0.2 ? "  ← 机器分随长度下降；主因见分项 AUC，不是套话词种被稀释" : ""),
+    (lengthBias.corrMachine < -0.2
+      ? "  ← 机器分随长度下降；主因见分项 AUC，不是套话词种被稀释"
+      : ""),
 );
 const shown = byGenre.filter((r) => r.auc !== null);
 if (shown.length) {
@@ -251,8 +309,14 @@ const comps = Object.keys(byComponent.all);
 for (const name of comps) {
   const a = byComponent.all[name];
   const l = byComponent.long[name];
-  console.log(`  ${name.padEnd(6)} 全档 ${String(a).padEnd(6)} 长档 ${l}${l < 0.5 ? "  ← 反向" : ""}`);
+  console.log(
+    `  ${name.padEnd(6)} 全档 ${String(a).padEnd(6)} 长档 ${l}${l < 0.5 ? "  ← 反向" : ""}`,
+  );
 }
+console.log(
+  `\n数据健全性：human 单段 ${dataSanity.humanSingleParaRate} · machine ${dataSanity.machineSingleParaRate}` +
+    (formatLeaky ? "  ← 排版格式不同，长档不可比" : ""),
+);
 console.log(`\n判定：${verdict}`);
 console.log("\n阈值扫描（score≥t 判机器）：");
 for (const s of report.thresholdSweep) {

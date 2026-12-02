@@ -1,0 +1,123 @@
+{
+  "n": 2800,
+  "sanity": {
+    "humanSingleParaRate": 1,
+    "machineSingleParaRate": 0.139
+  },
+  "paraLeaky": true,
+  "bands": {
+    "q25": 398,
+    "q50": 558,
+    "q75": 742
+  },
+  "table": [
+    {
+      "feature": "paraCv",
+      "短": 0.793,
+      "中短": 0.878,
+      "中长": 0.982,
+      "长": 0.996,
+      "leaky": true,
+      "stable": false
+    },
+    {
+      "feature": "connStartRatio",
+      "短": 0.574,
+      "中短": 0.601,
+      "中长": 0.681,
+      "长": 0.686,
+      "leaky": true,
+      "stable": false
+    },
+    {
+      "feature": "dupBigramRate",
+      "短": 0.38,
+      "中短": 0.527,
+      "中长": 0.681,
+      "长": 0.665,
+      "leaky": false,
+      "stable": false
+    },
+    {
+      "feature": "dashPer1k",
+      "短": 0.534,
+      "中短": 0.589,
+      "中长": 0.596,
+      "长": 0.587,
+      "leaky": false,
+      "stable": false
+    },
+    {
+      "feature": "colonPer1k",
+      "短": 0.232,
+      "中短": 0.234,
+      "中长": 0.308,
+      "长": 0.571,
+      "leaky": false,
+      "stable": false
+    },
+    {
+      "feature": "quotePer1k",
+      "短": 0.283,
+      "中短": 0.194,
+      "中长": 0.309,
+      "长": 0.531,
+      "leaky": false,
+      "stable": false
+    },
+    {
+      "feature": "listPer1k",
+      "短": 0.5,
+      "中短": 0.5,
+      "中长": 0.5,
+      "长": 0.5,
+      "leaky": false,
+      "stable": false
+    },
+    {
+      "feature": "charTypeRatio",
+      "短": 0.664,
+      "中短": 0.599,
+      "中长": 0.484,
+      "长": 0.467,
+      "leaky": false,
+      "stable": false
+    },
+    {
+      "feature": "digitPer1k",
+      "短": 0.327,
+      "中短": 0.442,
+      "中长": 0.446,
+      "长": 0.303,
+      "leaky": false,
+      "stable": false
+    },
+    {
+      "feature": "sentCv",
+      "短": 0.144,
+      "中短": 0.089,
+      "中长": 0.084,
+      "长": 0.094,
+      "leaky": false,
+      "stable": false
+    },
+    {
+      "feature": "sentPerPara",
+      "短": 0.207,
+      "中短": 0.056,
+      "中长": 0.008,
+      "长": 0.007,
+      "leaky": true,
+      "stable": false
+    },
+    {
+      "feature": "paraLenMean",
+      "短": 0.239,
+      "中短": 0.122,
+      "中长": 0.01,
+      "长": 0.002,
+      "leaky": true,
+      "stable": false
+    }
+  ]
+}

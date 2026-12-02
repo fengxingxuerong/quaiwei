@@ -171,7 +171,11 @@
       "句数": 0.756
     }
   },
-  "verdict": "长档无判别力：分项 avgLen/burstiness 反向，套话与句数仍正向；节奏项跨集方向不稳，不据此改权重",
+  "dataSanity": {
+    "humanSingleParaRate": 1,
+    "machineSingleParaRate": 0.139
+  },
+  "verdict": "长档不可归因：两侧排版格式不同（采集管线差异），该档 AUC 既不能证明反向也不能证明无判别力；只有格式可比的档位可用",
   "thresholdSweep": [
     {
       "threshold": 20,
