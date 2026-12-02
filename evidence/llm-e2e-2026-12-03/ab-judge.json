@@ -1,0 +1,22 @@
+{
+  "judge": "bailu-2.8",
+  "protocol": "单席×2轮位置翻转，问「哪段更像 AI」",
+  "rows": [
+    {
+      "pair": "LLM(bailu)非严格 vs 原文",
+      "round1_raw": "",
+      "round1": "?",
+      "round2_raw": "B",
+      "round2": "B",
+      "engineWin": "1/2"
+    },
+    {
+      "pair": "本地引擎 vs 原文",
+      "round1_raw": "A",
+      "round1": "A",
+      "round2_raw": "B",
+      "round2": "B",
+      "engineWin": "2/2"
+    }
+  ]
+}
