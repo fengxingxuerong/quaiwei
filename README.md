@@ -11,8 +11,16 @@
 数据与局限见 [五席复测](evidence/five-seat-2026-12-02/README.md)、[三席复测](evidence/three-seat-2026-12-02/README.md)、
 [评测原文](docs/eval-dual-2026-11-06.md)、[异源双席复核](evidence/cap-hetero-2026-11-26/) 和 [成绩页](SCORECARD.md) 第 4 节。
 
-默认不配置任何 API 也能用（本地引擎离线、零成本、固定 seed 可复现），
-想更强就接一个 OpenAI 兼容的 LLM（各家通吃，实测支持 OpenRouter / SenseNova / OpenAI）。
+默认不配置任何 API 也能用（本地引擎离线、零成本、固定 seed 可复现）。
+想结构级重写再接 OpenAI 兼容的 LLM（各家通吃，实测支持 Bailu / SenseNova / OpenRouter / OpenAI）。
+
+⚠️ **配了 key 不等于能交付。** 2026-12-03 用真实网关整轮实测 7 项任务（含结构化 Markdown、
+1704 字长文、严格模式），LLM 只拿到 1 份产出；而那份把「才能真正释放数据的价值」说成
+「数据的价值才出不来」—— 因果说反，数字/术语守卫都抓不到。开 `--strict` 后，同一篇连同
+15 处原文没有的评价性断言被整篇回退（255 秒白跑）。守卫是按设计工作的，结论是：
+**当前可得模型在保真口径下大概率回退，默认路径仍应是本地引擎**。
+明细见 [LLM 实测报告](evidence/llm-e2e-2026-12-03/REPORT.md)。
+
 定位：中文 AI 文本**去味预处理工具 + 自检清单**——可接入任意 HTTP 检测接口做外部验证。
 
 **在线试玩**（无需安装，浏览器直接跑，✅ 已上线）：<https://fengxingxuerong.github.io/quaiwei/> ｜
@@ -48,7 +56,7 @@ npx tsx scripts/humanize-cli.ts in.txt --out out --intensity 0.6 --seed 20260905
 | **网页版**（零安装）  | 想先试试                            | [在线试玩](https://fengxingxuerong.github.io/quaiwei/)，浏览器直接跑                                     |
 | **Windows 桌面版**    | 不想碰命令行                        | [release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest)下载 zip，解压双击 `QuAiWei.exe` |
 | **CLI 批量**          | 目录/多文件/.docx 进出              | `npx tsx scripts/humanize-cli.ts ./稿箱 --out ./out`                                                     |
-| **LLM 深度改写**      | 要结构级去味（打散总分总/句序重排） | 设置里填 OpenAI 兼容 API，或 CLI `--api`；失败自动回退本地引擎                                           |
+| **LLM 深度改写**      | 要结构级去味（打散总分总/句序重排） | 设置里填 OpenAI 兼容 API，或 CLI `--api`；失败自动回退本地引擎。⚠️ 保真口径下多数会被回退（2026-12-03 实测 7 项仅 1 次真产出） |
 | **外部检测器闭环**    | 送检前自检                          | CLI `--detector-url <url> --report rep.json`，任意 POST-`{text}`→JSON 接口，可多档横向                   |
 | **MCP / Agent Skill** | Claude Code / Cursor / Codex        | `node dist-cli/quaiwei-mcp.mjs`（先 `npm run build:cli`）；Skill 见 [SKILL.md](SKILL.md)                 |
 
@@ -299,6 +307,7 @@ npx tsx scripts/humanize-cli.ts ./docs-txt --out ./out
 # LLM 深度模式（与界面同一条闭环；Key 走环境变量，别写进命令行历史）
 QUAIWEI_API_KEY=sk-xxx npx tsx scripts/humanize-cli.ts ./in --api \
   --base-url https://token.sensenova.cn/v1 --model deepseek-v4-flash --judge-model glm-5.2
+# ⚠️ 加 --strict 更安全，但耗时 3~4 倍、且当前模型下大概率整篇回退；先拿一篇试，再批量
 
 # 常用可选项
 --seed 20260905      # 本地引擎种子（默认 20260905，可改以便复现）
