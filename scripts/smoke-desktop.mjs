@@ -12,6 +12,11 @@
  *   不带参数启动则进 REPL 卡死。看起来像"桌面版坏了"，实际是环境变量。
  *   → 本脚本启动前会把它从子进程环境里摘掉，并当场自证（先跑一次 `--version` 看输出形态）。
  *
+ * 坑二：`0x80000003`（STATUS_BREAKPOINT）此前一律误报成「缺 VC++ / 安全软件 / 产物不完整」。
+ *   2026-10-23 与 2026-12-02 两次实测：这个码也来自「会话没有交互式桌面」——
+ *   notepad 对照在同一会话里返回 status=0 / ETIMEDOUT 交替，判据不稳定 ⇒ 不当闸门。
+ *   失败时如实报「无交互桌面」与「产物/运行库」两种可能，避免误导人去重装运行库。
+ *
  * 用法：node scripts/smoke-desktop.mjs [--exe <路径>] [--wait <秒>]
  * 退出码：0 起来并存活；1 启动即退；2 找不到产物/用法错
  */
@@ -48,8 +53,10 @@ function cleanEnv() {
 }
 
 /** 自证：干净环境下 `--version` 应该打 Electron 版本（v43.x），而不是 Node 版本 */
+let versionExitCode = null;
 function selfCheck() {
   const r = spawnSync(EXE, ["--version"], { env: cleanEnv(), encoding: "utf-8", timeout: 20_000 });
+  versionExitCode = r.status;
   const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim();
   const m = /v(\d+)\.(\d+)\.(\d+)/.exec(out);
   if (!m) {
@@ -72,8 +79,10 @@ const child = spawn(EXE, [], {
   stdio: "ignore",
 });
 let exited = false;
+let lastExitCode = null;
 child.on("exit", (code) => {
   exited = true;
+  lastExitCode = code;
   console.log(`   ⚠️ 进程提前退出，code=${code}`);
 });
 child.unref();
@@ -111,6 +120,21 @@ if (ok) {
   console.log(`✅ 启动后存活 ≥${WAIT_SEC / 2}s，主进程没有立即崩（窗口是否可见请肉眼确认一次）`);
   process.exit(0);
 }
-console.error("❌ 启动即退：可能是缺 VC++ 运行库 / 被安全软件拦 / 产物不完整");
-console.error("   排查顺序：事件查看器 → 应用程序日志（找 QuAiWei.exe 的 Application Error）→ 重跑 repack");
-process.exit(1);
+// STATUS_BREAKPOINT（0x80000003）有两种成因，脚本无法自动区分（2026-12-02 实测：
+// 同一会话里 notepad 对照返回 status=0 / ETIMEDOUT 交替，判据不稳定，不能当闸门）：
+//   ① 会话没有交互式桌面（Agent/CI/Session 0）—— 不是产物问题；
+//   ② Chromium 真的初始化失败（缺 VC++ / 被拦 / 产物不完整）。
+// 所以如实报两种可能，让人在真机上按第一条判据排除，而不是误导性地说「产物坏了」。
+if (!ok) {
+  const bp = lastExitCode === 2147483651 || versionExitCode === 2147483651;
+  if (bp) {
+    console.error("❌ 启动即退 code=0x80000003（STATUS_BREAKPOINT）—— 两种可能，按序排除：");
+    console.error("   ① 当前会话没有交互式桌面（Agent 宿主 / CI / Session 0）⇒ 不是产物问题。");
+    console.error("      换到用户桌面终端重跑本脚本；能起 → 到此为止，别再查产物。");
+    console.error("   ② 真机上也起不来 ⇒ 事件查看器 → 应用程序日志（QuAiWei.exe 的 Application Error）");
+    console.error("      → 看 faulting module（缺 VC++ 常在 VCRUNTIME140.dll）→ 重跑 repack。");
+  } else {
+    console.error("❌ 启动即退：进程有退出码但非 STATUS_BREAKPOINT，按事件查看器 → repack 顺序排查");
+  }
+  process.exit(1);
+}
