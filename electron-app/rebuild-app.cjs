@@ -41,6 +41,8 @@ const APP_ENTRIES = [
   "main.js",
   "preload.js",
   "ppl-engine.cjs",
+  // safeStorage 串行读改原子替换的实现文件（v0.9.93）；main.js 顶层 require，缺它桌面端起不来。
+  "secure-store.cjs",
   "package.json",
   "index.html",
   "assets",
