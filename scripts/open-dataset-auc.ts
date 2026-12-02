@@ -22,8 +22,10 @@ import { fileURLToPath } from "node:url";
 import { aiScore } from "../src/engine/humanize-metrics";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DATA = path.join(ROOT, "artifacts/open-datasets/detectrl-zh-dev.json");
-const OUT = path.join(ROOT, "evidence/open-dataset-detectrl-2026-11-21");
+const args = process.argv.slice(2);
+const argOf = (k: string, d?: string) => args.find((a) => a.startsWith(`--${k}=`))?.split("=").slice(1).join("=") ?? d;
+const DATA = path.join(ROOT, argOf("data", "artifacts/open-datasets/detectrl-zh-dev.json")!);
+const OUT = path.join(ROOT, argOf("out", "evidence/open-dataset-detectrl-2026-11-21")!);
 fs.mkdirSync(OUT, { recursive: true });
 
 type Item = { text: string; label: number };
@@ -54,11 +56,18 @@ const med = (a: number[]) => {
 };
 const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 
-const scored = data.map((it) => ({
-  label: it.label,
-  chars: visLen(it.text),
-  score: aiScore(it.text).score,
-}));
+const scored = data.map((it) => {
+  const b = aiScore(it.text);
+  return {
+    label: it.label,
+    chars: visLen(it.text),
+    score: b.score,
+    hits: b.formulaicHits,
+    avgLen: b.avgLen,
+    burstiness: b.burstiness,
+    sents: b.sentenceCount,
+  };
+});
 
 const scores = scored.map((r) => r.score);
 const labels = scored.map((r) => r.label);
@@ -91,6 +100,98 @@ const bands = [
   medScoreMachine: med(b.rows.filter((r) => r.label === 1).map((r) => r.score)),
 }));
 
+/** Pearson 相关；量化「分数是否被长度单向拉扯」 */
+const corr = (xs: number[], ys: number[]) => {
+  const n = xs.length;
+  if (!n) return 0;
+  const mx = xs.reduce((a, b) => a + b, 0) / n;
+  const my = ys.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0;
+  let sxx = 0;
+  let syy = 0;
+  for (let i = 0; i < n; i++) {
+    sxy += (xs[i] - mx) * (ys[i] - my);
+    sxx += (xs[i] - mx) ** 2;
+    syy += (ys[i] - my) ** 2;
+  }
+  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0;
+};
+
+/**
+ * 体裁代理分层（粗粒度、只用于诊断，不参与评分）。
+ *
+ * 2026-12-03 归因：长档 AUC 0.398 不是「引擎在长文上判反」，而是两个已知边界叠加——
+ *   ① aiScore 命中的是**套话词种数**（每个词最多计 1 次），长文天然稀释
+ *      ⇒ corr(chars, score) machine −0.315 / human −0.096，790 字以上 medM 14→8；
+ *   ② 长档 human 混编体育财经快讯与寓言故事，machine 是带「标题/正文」的新闻通稿 ⇒ 体裁错配。
+ * 分块聚合（400 字块 median/mean/p75）实测修不动（长档 0.38/0.34/0.36）：
+ * 机器长文每一块确实少套话 —— 缺的是语篇特征，不是归一化方式。
+ */
+const GENRE_RULES = [
+  { name: "official", re: /根据《|的决定|通知|公告|会议|记者从|停电|任免|人民政府|条例|办法|关于印发|现将|特此/g },
+  { name: "review", re: /让人|味道|口感|店内|服务|体验|这家|影片|美食|食材|环境|装修|价格|推荐/g },
+] as const;
+const genreOf = (text: string) => {
+  const hits = GENRE_RULES.map((g) => ({ name: g.name as string, n: (text.match(g.re) ?? []).length }));
+  hits.sort((a, b) => b.n - a.n);
+  return hits[0].n >= 2 ? hits[0].name : "other";
+};
+const withGenre = scored.map((r, i) => ({ ...r, genre: genreOf(data[i].text) }));
+const byGenre = ["official", "review", "other"].flatMap((g) =>
+  [
+    { name: "短", lo: 0, hi: q1 },
+    { name: "中短", lo: q1, hi: q2 },
+    { name: "中长", lo: q2, hi: q3 },
+    { name: "长", lo: q3, hi: Infinity },
+  ].map((b) => {
+    const sub = withGenre.filter((r) => r.genre === g && r.chars >= b.lo && r.chars < b.hi);
+    const h = sub.filter((r) => r.label === 0);
+    const m = sub.filter((r) => r.label === 1);
+    return {
+      genre: g,
+      band: b.name,
+      n: sub.length,
+      human: h.length,
+      machine: m.length,
+      auc: h.length >= 15 && m.length >= 15 ? +auc(sub.map((r) => r.score), sub.map((r) => r.label)).toFixed(3) : null,
+    };
+  }),
+);
+const lengthBias = {
+  corrHuman: +corr(human.map((r) => r.chars), human.map((r) => r.score)).toFixed(3),
+  corrMachine: +corr(machine.map((r) => r.chars), machine.map((r) => r.score)).toFixed(3),
+  corrAll: +corr(scored.map((r) => r.chars), scored.map((r) => r.score)).toFixed(3),
+};
+const longBand = bands[bands.length - 1];
+const verdict =
+  longBand.auc < 0.5 && lengthBias.corrMachine < -0.2
+    ? "长档无判别力：分项 avgLen/burstiness 反向，套话与句数仍正向；节奏项跨集方向不稳，不据此改权重"
+    : "长档判别力未跌破随机；仍不可跨体裁/跨长度比较";
+
+/**
+ * 分项 AUC：定位长档反向到底出在哪一项。
+ *
+ * 2026-12-03 实测（dev）：长档 score 0.398，拆开是
+ *   hits 0.592（方向对）/ sents 0.756（方向对）/ avgLen 0.202（强反向）/ burstiness 0.388（反向）。
+ * ⇒ 套话词表本身在长文上仍有效，是**节奏类分项**把总分拖到随机线以下。
+ * 但 avgLen 在自建集方向相反（11-21 已记），给反向权重就是过拟合 ⇒ 只报告，不改公式。
+ */
+const COMPONENTS = [
+  ["score", "总分"],
+  ["hits", "套话命中数"],
+  ["avgLen", "平均句长"],
+  ["burstiness", "句长抖动"],
+  ["sents", "句数"],
+] as const;
+const componentAuc = (rows: typeof scored) =>
+  Object.fromEntries(
+    COMPONENTS.map(([k, name]) => [name, +auc(rows.map((r) => r[k]), rows.map((r) => r.label)).toFixed(3)]),
+  );
+const byComponent = {
+  all: componentAuc(scored),
+  long: componentAuc(band(q3, Infinity)),
+};
+
 const report = {
   source: "NLPCC-2025 Task1 / DetectRL-ZH dev.json (github.com/NLP2CT/NLPCC-2025-Task1)",
   n: scored.length,
@@ -104,6 +205,10 @@ const report = {
   medCharsHuman: med(human.map((r) => r.chars)),
   medCharsMachine: med(machine.map((r) => r.chars)),
   bands,
+  lengthBias,
+  byGenre,
+  byComponent,
+  verdict,
   thresholdSweep: [20, 27, 35, 45, 55, 65].map((t) => ({
     threshold: t,
     tpr: +(machine.filter((r) => r.score >= t).length / machine.length).toFixed(3),
@@ -127,6 +232,28 @@ for (const b of bands) {
       `AUC=${b.auc} score中位 H${b.medScoreHuman}/M${b.medScoreMachine}`,
   );
 }
+console.log("\n长度偏置（Pearson，分数 vs 字数）：");
+console.log(
+  `  human ${lengthBias.corrHuman}  machine ${lengthBias.corrMachine}  全体 ${lengthBias.corrAll}` +
+    (lengthBias.corrMachine < -0.2 ? "  ← 机器分随长度下降；主因见分项 AUC，不是套话词种被稀释" : ""),
+);
+const shown = byGenre.filter((r) => r.auc !== null);
+if (shown.length) {
+  console.log("\n体裁 × 长度（只列两侧各 ≥15 条的格；体裁为粗代理，仅诊断）：");
+  for (const r of shown) {
+    console.log(
+      `  ${r.genre.padEnd(9)} ${r.band.padEnd(3)} n=${String(r.n).padStart(4)} H/M=${r.human}/${r.machine} AUC=${r.auc}`,
+    );
+  }
+}
+console.log("\n分项 AUC（看长档反向出在哪一项；<0.5 = 反向）：");
+const comps = Object.keys(byComponent.all);
+for (const name of comps) {
+  const a = byComponent.all[name];
+  const l = byComponent.long[name];
+  console.log(`  ${name.padEnd(6)} 全档 ${String(a).padEnd(6)} 长档 ${l}${l < 0.5 ? "  ← 反向" : ""}`);
+}
+console.log(`\n判定：${verdict}`);
 console.log("\n阈值扫描（score≥t 判机器）：");
 for (const s of report.thresholdSweep) {
   console.log(`  t=${s.threshold}  TPR=${s.tpr}  FPR=${s.fpr}`);

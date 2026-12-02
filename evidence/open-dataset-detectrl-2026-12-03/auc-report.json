@@ -1,0 +1,207 @@
+{
+  "source": "NLPCC-2025 Task1 / DetectRL-ZH dev.json (github.com/NLP2CT/NLPCC-2025-Task1)",
+  "n": 2800,
+  "human": 1100,
+  "machine": 1700,
+  "auc": 0.5749,
+  "medScoreHuman": 12,
+  "medScoreMachine": 15,
+  "meanScoreHuman": 14,
+  "meanScoreMachine": 18.3,
+  "medCharsHuman": 457,
+  "medCharsMachine": 615,
+  "bands": [
+    {
+      "name": "短(<398)",
+      "n": 698,
+      "human": 432,
+      "machine": 266,
+      "medChars": 323,
+      "auc": 0.615,
+      "medScoreHuman": 14,
+      "medScoreMachine": 20
+    },
+    {
+      "name": "中短(398-558)",
+      "n": 701,
+      "human": 272,
+      "machine": 429,
+      "medChars": 470,
+      "auc": 0.759,
+      "medScoreHuman": 10,
+      "medScoreMachine": 23
+    },
+    {
+      "name": "中长(558-742)",
+      "n": 701,
+      "human": 188,
+      "machine": 513,
+      "medChars": 643,
+      "auc": 0.603,
+      "medScoreHuman": 11,
+      "medScoreMachine": 15
+    },
+    {
+      "name": "长(≥742)",
+      "n": 700,
+      "human": 208,
+      "machine": 492,
+      "medChars": 874,
+      "auc": 0.398,
+      "medScoreHuman": 13,
+      "medScoreMachine": 8
+    }
+  ],
+  "lengthBias": {
+    "corrHuman": -0.096,
+    "corrMachine": -0.315,
+    "corrAll": -0.193
+  },
+  "byGenre": [
+    {
+      "genre": "official",
+      "band": "短",
+      "n": 10,
+      "human": 8,
+      "machine": 2,
+      "auc": null
+    },
+    {
+      "genre": "official",
+      "band": "中短",
+      "n": 33,
+      "human": 16,
+      "machine": 17,
+      "auc": 0.667
+    },
+    {
+      "genre": "official",
+      "band": "中长",
+      "n": 17,
+      "human": 6,
+      "machine": 11,
+      "auc": null
+    },
+    {
+      "genre": "official",
+      "band": "长",
+      "n": 32,
+      "human": 12,
+      "machine": 20,
+      "auc": null
+    },
+    {
+      "genre": "review",
+      "band": "短",
+      "n": 230,
+      "human": 82,
+      "machine": 148,
+      "auc": 0.614
+    },
+    {
+      "genre": "review",
+      "band": "中短",
+      "n": 181,
+      "human": 29,
+      "machine": 152,
+      "auc": 0.585
+    },
+    {
+      "genre": "review",
+      "band": "中长",
+      "n": 138,
+      "human": 21,
+      "machine": 117,
+      "auc": 0.704
+    },
+    {
+      "genre": "review",
+      "band": "长",
+      "n": 76,
+      "human": 21,
+      "machine": 55,
+      "auc": 0.485
+    },
+    {
+      "genre": "other",
+      "band": "短",
+      "n": 458,
+      "human": 342,
+      "machine": 116,
+      "auc": 0.751
+    },
+    {
+      "genre": "other",
+      "band": "中短",
+      "n": 487,
+      "human": 227,
+      "machine": 260,
+      "auc": 0.797
+    },
+    {
+      "genre": "other",
+      "band": "中长",
+      "n": 546,
+      "human": 161,
+      "machine": 385,
+      "auc": 0.558
+    },
+    {
+      "genre": "other",
+      "band": "长",
+      "n": 592,
+      "human": 175,
+      "machine": 417,
+      "auc": 0.384
+    }
+  ],
+  "byComponent": {
+    "all": {
+      "总分": 0.575,
+      "套话命中数": 0.748,
+      "平均句长": 0.422,
+      "句长抖动": 0.265,
+      "句数": 0.642
+    },
+    "long": {
+      "总分": 0.398,
+      "套话命中数": 0.592,
+      "平均句长": 0.202,
+      "句长抖动": 0.388,
+      "句数": 0.756
+    }
+  },
+  "verdict": "长档无判别力：分项 avgLen/burstiness 反向，套话与句数仍正向；节奏项跨集方向不稳，不据此改权重",
+  "thresholdSweep": [
+    {
+      "threshold": 20,
+      "tpr": 0.384,
+      "fpr": 0.293
+    },
+    {
+      "threshold": 27,
+      "tpr": 0.26,
+      "fpr": 0.111
+    },
+    {
+      "threshold": 35,
+      "tpr": 0.153,
+      "fpr": 0.036
+    },
+    {
+      "threshold": 45,
+      "tpr": 0.059,
+      "fpr": 0.008
+    },
+    {
+      "threshold": 55,
+      "tpr": 0.016,
+      "fpr": 0.001
+    },
+    {
+      "threshold": 65,
+      "tpr": 0.006,
+      "fpr": 0.001
+    }
+  ]
+}
