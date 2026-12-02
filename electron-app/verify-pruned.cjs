@@ -59,6 +59,7 @@ const mustKeep = [
   path.join(NM, "@img", "sharp-win32-x64"),
   path.join(APP, "main.js"),
   path.join(APP, "preload.js"),
+  path.join(APP, "secure-store.cjs"),
   path.join(APP, "ppl-engine.cjs"),
   path.join(APP, "index.html"),
   path.join(APP, "package.json"),

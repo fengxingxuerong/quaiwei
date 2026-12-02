@@ -14,7 +14,7 @@ passing any detector. See [the full evaluation](docs/eval-dual-2026-11-06.md),
 [the cross-family replication](evidence/cap-hetero-2026-11-26/) and [SCORECARD](SCORECARD.md) §4.
 
 Unlike most projects in this space (a list of rules handed to an LLM), this is a compiled
-TypeScript engine with a **2,259-case regression suite** — every rule is anchored to a real text
+TypeScript engine with a **2,362-case regression suite** — every rule is anchored to a real text
 sample and locked by a test.
 
 > 中文完整文档：[README.md](README.md) · [成绩页 SCORECARD](SCORECARD.md) · [CHANGELOG](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
@@ -29,15 +29,17 @@ sample and locked by a test.
 
 **Output** (intensity 0.6 · plain style · seed 20260905; proxy score 63→43):
 
-> 数字化转型已经成为企业发展的必然趋势。归结起来，借一贯的创新能力，企业不光能够提高自身的核心竞争力。更能够在激烈的市场竞争中立于不败之地。总的来看，这一进程标志着行业进入了新的发展阶段。企业需要构建全流程的数字化体系；再者，需要建完整回路的运营机制；需要以数据助力业务增长。
+> 数字化转型已经成为企业发展的必然趋势。归结起来，借连续的创新能力，企业不光能够提高自身的核心竞争力。更能够在激烈的市场竞争中立于不败之地。总的来看，这一进程标志着行业进入了新的发展阶段。企业需要构建全流程的数字化体系；再者，需要建完整回路的运营机制；需要以数据助力业务增长。
 
 Stock openers (`值得注意的是`, `综上所述`, `首先/其次/最后`) are gone; numbers and stance are
 untouched. Reproduce it yourself:
 
 ```bash
 git clone https://github.com/fengxingxuerong/quaiwei.git && cd quaiwei
-npx tsx scripts/humanize-cli.ts in.txt --out out.txt --intensity 0.6 --seed 20260905
+npx tsx scripts/humanize-cli.ts in.txt --out out --intensity 0.6 --seed 20260905
 ```
+
+The output lands at `out/in.humanized.txt` — `--out` takes a directory, not a filename.
 
 The proxy score is a **local heuristic** (stock-phrase density, sentence-length evenness) — it is
 useful for before/after trend on the same text, **not** calibrated to any vendor's detector.
@@ -48,7 +50,7 @@ useful for before/after trend on the same text, **not** calibrated to any vendor
 
 | | Rule-list skills (blader/humanizer, Humanizer-zh, stop-slop…) | QuAiWei |
 |---|---|---|
-| Engine | A markdown file the LLM reads | TypeScript engine, **2,259 test cases**, CI on every push |
+| Engine | A markdown file the LLM reads | TypeScript engine, **2,362 test cases**, CI on every push |
 | Runs offline | No (needs an LLM) | **Yes** — default path is local, costs nothing, sends nothing |
 | Reproducible | No | **Yes** — fixed seed; same input + same seed → same output (CLI / MCP) |
 | Built-in scoring | No | Yes — heuristic proxy score + explainable per-item trace (`--explain`) |
@@ -72,11 +74,11 @@ trade-offs are stated; pick per job.
 
 **Try it in your browser** — no install needed: **[online demo](https://fengxingxuerong.github.io/quaiwei/)** (live)
 
-**Desktop (Windows, no install, ~209 MB zip for v0.9.93):**
+**Desktop (Windows, no install, ~209 MB zip):**
 [latest release](https://github.com/fengxingxuerong/quaiwei/releases/latest) — unzip, double-click
-`QuAiWei.exe`. The desktop build matches v0.9.93. If the exe crashes on launch, run `启动 QuAiWei.bat` in the same folder (GPU compatibility switches).
+`QuAiWei.exe`. Check the release page for the current build version. If the exe crashes on launch, run `启动 QuAiWei.bat` in the same folder (GPU compatibility switches).
 
-**CLI** (needs the repo locally + Node ≥ 22.12):
+**CLI** (needs the repo locally + Node ≥ 20.19; 22.12+ recommended):
 
 ```bash
 git clone https://github.com/fengxingxuerong/quaiwei.git && cd quaiwei
@@ -113,7 +115,7 @@ had never been verified on this machine, so it was removed.
 | `--enhancement` | off | Injects additional expression features |
 | `--seed <n>` | `20260905` | Fixes randomness, makes runs reproducible |
 | `--explain` | off | Emits a per-edit trace: which rule fired, which table it came from |
-| `--strict` | off | Refuses delivery and rolls back if facts were invented |
+| `--strict` | off | Checks semantic additions as well as numbers/format; repairs them or falls back to the conservative local engine |
 | `--api` | off | LLM deep loop (otherwise pure local engine) |
 | `--detector-url <url>` | — | Any POST-`{text}`→JSON detector; repeatable for side-by-side vendors |
 | `--detector-path <json.path>` | — | JSON path to the AI-probability field of that detector |
@@ -141,6 +143,19 @@ Pure TypeScript, zero third-party dependencies at runtime, runs in browser and N
 
 Intensity below 0.35 does nothing (the ramp starts there — deliberately, after a cliff was
 measured at 0.40 between "merge on / split off" thresholds).
+
+---
+
+## Privacy
+
+The local engine never uploads your text. API mode sends text only to the endpoint you configure.
+Web API keys are stored in plain `localStorage`; the Electron desktop app encrypts keys with
+system `safeStorage`.
+
+History entries and drafts contain the full input/output and are stored in plain `localStorage`
+by default. Enable **“Do not save history or drafts”** in Settings to stop restoring drafts and
+writing new history/drafts; the current draft is cleared. Existing history is not deleted
+automatically—clear it manually from the History panel. This switch does not change API-key storage.
 
 ---
 

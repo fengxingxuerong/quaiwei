@@ -217,6 +217,7 @@ describe("verify-pruned.cjs", () => {
     // 必须保留项被点名
     expect(r.out).toContain("缺失：resources/app/main.js");
     expect(r.out).toContain("缺失：resources/app/preload.js");
+    expect(r.out).toContain("缺失：resources/app/secure-store.cjs");
     // 版本判据真的跑了（而不是被前面的失败短路掉）
     const rootVersion = JSON.parse(
       fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
@@ -273,6 +274,7 @@ describe("verify-pruned.cjs", () => {
         { rel: "resources/app/node_modules/@img/sharp-win32-x64/package.json", content: "{}" },
         { rel: "resources/app/main.js" },
         { rel: "resources/app/preload.js" },
+        { rel: "resources/app/secure-store.cjs" },
         { rel: "resources/app/ppl-engine.cjs" },
         { rel: "resources/app/index.html" },
         {

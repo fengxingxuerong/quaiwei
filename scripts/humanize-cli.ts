@@ -309,6 +309,8 @@ const USAGE =
   " 是同源代理专用写法（代理会剥掉 /sensenova 前缀再转发），CLI 直连勿带这段前缀。\n" +
   "  --llm-timeout <sec>：单次 LLM 请求超时，默认 90 秒（上限 600）。思考型模型 + 长提示词" +
   " 在慢网关上可能要 2~3 分钟，调大它可避免请求被掐断后误报「模型返回空内容」。\n" +
+  "  --max-calls <n>：整篇 LLM 逻辑调用硬上限（0=不限）；--max-wait <sec>：整篇时间硬上限（0=不限）。\n" +
+  "  达到任一上限后拒绝新调用，在途请求与退避等待也会按剩余时间截断；严格模式复核未完成会回退本地。\n" +
   "  --reasoning-effort <档>：推理强度（low/medium/high/max/x-high），只作用 --api 推理模型。\n" +
   "  --reasoning-format nested|top-level：推理参数的线格式。nested=reasoning:{effort}（OpenRouter，" +
   "默认）；top-level=reasoning_effort（OFM 中继 glm/glm-5.3-flash 直连专用——该模型始终思考，" +
@@ -318,7 +320,7 @@ const USAGE =
   "加这个字段后同一提示词 3.6s 出稿。**不是所有网关都认**——OFM 中继 glm/glm-5.3-flash 对 thinking.* " +
   "直接报 1210「不支持关闭思考」，那类通道改用 --reasoning-effort low。默认不开，请求体逐字不变。\n" +
   "  --strict：严格保真。除数字/格式门外，单轮与分块 LLM 稿还会对照原文复核观点、建议、使用体验等语义新增；" +
-  "能修复则交付修复稿，修不掉或复核失败则保留原文。默认关，额外增加调用。\n" +
+  "能修复则交付修复稿，修不掉或复核失败则回退保守本地引擎。默认关，额外增加调用。\n" +
   "  --detector-url：接**任意**外部检测器（把 {text} POST 过去，按 --detector-path 取分，" +
   "默认 0-100 刻度）。原文与产出各送一次，前后分与降幅写进 --report 的 detector 段；" +
   "**可重复**——给多个 --detector-url 就逐档送检、横向对比（紧跟其后的 key/path/scale 只作用在这一档）。" +

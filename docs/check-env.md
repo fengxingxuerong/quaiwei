@@ -41,7 +41,7 @@ npx tsx scripts/check-env.ts --repo <目录>   # 指到别的仓库/副本
 
 ```
 ══════════ 环境预检（check:env） ══════════
-  ✅ node 版本 vs engines       当前 22.22.2，要求 >=18
+  ✅ node 版本 vs engines       当前 22.22.2，要求 >=20.19.0
   ✅ node_modules/tsx          在场
   ✅ node_modules/vitest       在场
   ✅ 平台二进制（@esbuild/win32-x64）  esbuild.exe 11.2MB

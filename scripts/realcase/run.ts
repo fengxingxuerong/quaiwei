@@ -128,6 +128,37 @@ function check(before: string, after: string): Finding[] {
   const lostWords = wordsBefore.filter((w) => !after.includes(w));
   if (lostWords.length) push("HARD", "英文专名丢失", lostWords.slice(0, 8).join(" / "));
 
+  // 3a. 高风险语义替换：这些词不是同义改写，而是时态、范围或法律关系变化。
+  if (before.includes("持续") && !after.includes("持续") && /一贯|始终|一直/.test(after))
+    push("HARD", "语义漂移：持续", "持续被改成惯常/始终含义");
+  if (before.includes("或者") && !after.includes("或者") && after.includes("以及"))
+    push("HARD", "语义漂移：选择关系", "或者被改成并列关系");
+  if (before.includes("停业、关闭") && after.includes("停业以及关闭"))
+    push("HARD", "语义漂移：法律列举", "停业、关闭被改成停业以及关闭");
+  if (before.includes("问：") && after.includes("问，"))
+    push("HARD", "结构标记漂移", "问答标签 问：被改成 问，");
+  if (before.includes("答：") && after.includes("答，"))
+    push("HARD", "结构标记漂移", "问答标签 答：被改成 答，");
+  if (before.includes("停业、关闭") && /停业、关闭[呢吧啊嘛呀]/.test(after))
+    push("HARD", "法律语气词", "停业、关闭后新增句尾语气词");
+
+  // 3b. 中文正文不得新增半角逗号；中英混排保留原有标点习惯。
+  const cjkBefore = (before.match(/[\u4e00-\u9fa5]/g) ?? []).length;
+  const latinBefore = (before.match(/[A-Za-z]/g) ?? []).length;
+  const commaBefore = (before.match(/,/g) ?? []).length;
+  const commaAfter = (after.match(/,/g) ?? []).length;
+  if (cjkBefore > latinBefore * 2 && commaAfter > commaBefore)
+    push("SOFT", "中文半角逗号新增", `${commaBefore} → ${commaAfter}`);
+
+  // 3c. Markdown 结构行可以改写，但套话脚手架不能原样留下。
+  for (const line of after.split(/\r?\n/)) {
+    if (
+      /^\s*(?:\||>|[-*+]|\d+[.)])/.test(line) &&
+      /需要说明的是|归结起来|综上所述|总而言之/.test(line)
+    )
+      push("SOFT", "结构行套话残留", line.trim().slice(0, 60));
+  }
+
   // 4. 代码块 / 纯符号行必须原样保留
   for (const line of codeLines(before)) {
     if (!after.includes(line)) push("HARD", "代码行丢失/被改写", line.slice(0, 60));
@@ -263,7 +294,8 @@ const ranked = [...agg.values()].sort(
 );
 const hard = ranked.filter((x) => x.level === "HARD");
 const soft = ranked.filter((x) => x.level === "SOFT");
-const fmtHits = (h: string[]) => `${h.length}/${RUNS} 组（${h.slice(0, 3).join("、")}${h.length > 3 ? "…" : ""}）`;
+const fmtHits = (h: string[]) =>
+  `${h.length}/${RUNS} 组（${h.slice(0, 3).join("、")}${h.length > 3 ? "…" : ""}）`;
 
 if (!MATRIX) {
   /* ---------------- 单点模式：输出与 report.json 结构保持历史原样 ---------------- */

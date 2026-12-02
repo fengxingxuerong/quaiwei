@@ -69,11 +69,11 @@
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=纯人写稿"
     },
     "O2": {
-      "score": 7.6,
+      "score": 5,
       "note": "seed=20260826, intensity=0.7, enhancement=false, genre=论说文"
     },
     "O3": {
-      "score": 6.5,
+      "score": 4,
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=论说文"
     }
   },
@@ -151,6 +151,14 @@
         "E/D2:0→0.4",
         "E/O2:5→7.6",
         "E/O3:4→6.5"
+      ]
+    },
+    {
+      "at": "2026-12-01",
+      "reason": "2026-12-01 全面优化测试：E/O2 7.6→5、E/O3 6.5→4 当前实现已稳定优于旧基线，按棘轮收紧，无恶化放行",
+      "changes": [
+        "E/O2:7.6→5",
+        "E/O3:6.5→4"
       ]
     }
   ]

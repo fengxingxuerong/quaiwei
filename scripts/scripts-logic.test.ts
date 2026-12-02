@@ -3,7 +3,7 @@
  * CLI 的 parseArgs/collectTxtFiles 不依赖终端 I/O，直接导入测试；
  * 词表卫生用断言固化（原脚本以 exit code 表达，这里改成可读断言）。
  */
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "fs";
 import path from "path";
 import os from "os";
@@ -15,6 +15,7 @@ import { readPackageVersion } from "../src/pkg-version";
 import { FORMULAIC_EXTRA } from "../src/engine/humanize-vocab-extra";
 import { GUARD_AFTER, VERB_PHRASE_AFTER } from "../src/engine/humanize-guard";
 import { LOW_YIELD_FORMAL_PER_1K } from "../src/engine/low-yield";
+import { humanize } from "../src/engine/humanize";
 /* ---------------- 词表卫生（check-vocab-hygiene.ts 的核心规则固化） ---------------- */
 
 describe("词表卫生（check-vocab-hygiene 规则固化）", () => {
@@ -744,5 +745,40 @@ describe("版本号读取（src/pkg-version.ts）", () => {
     const v = readPackageVersion();
     expect(v).not.toBe("unknown");
     expect(v).toBe(pkg.version);
+  });
+
+  it("package.json 损坏时换候选，版本字段非法时返回 unknown", () => {
+    const spy = vi
+      .spyOn(fs, "readFileSync")
+      .mockImplementationOnce((() => "{bad json") as unknown as typeof fs.readFileSync)
+      .mockImplementationOnce((() =>
+        JSON.stringify({ version: "9.9.9" })) as unknown as typeof fs.readFileSync)
+      .mockImplementation((() =>
+        JSON.stringify({ version: 123 })) as unknown as typeof fs.readFileSync);
+    try {
+      expect(readPackageVersion()).toBe("9.9.9");
+      expect(readPackageVersion()).toBe("unknown");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+/**
+ * README 首屏把「真实引擎输出，可直接复现」当承诺。示例漂移过一次
+ * （引擎输出「借连续」，文档仍写「借一贯」），所以用测试把它钉住：
+ * 同一输入、强度、seed 跑出的输出必须与 README 逐字一致。
+ */
+describe("README 30 秒示例可复现", () => {
+  it("同一输入、强度、seed 跑出的输出与 README 逐字一致", () => {
+    const readme = fs
+      .readFileSync(new URL("../README.md", import.meta.url), "utf8")
+      .replace(/\r\n/g, "\n");
+    const section = readme.split("### 30 秒看到效果")[1]?.split("### 快速开始")[0] ?? "";
+    const input = section.match(/\*\*输入\*\*[^\n]*\n\n> (.+)/)?.[1];
+    const output = section.match(/\*\*输出\*\*[^\n]*\n\n> (.+)/)?.[1];
+    expect(input).toBeTruthy();
+    expect(output).toBeTruthy();
+    expect(humanize(input!, { intensity: 0.6, seed: 20260905, style: "plain" })).toBe(output);
   });
 });
