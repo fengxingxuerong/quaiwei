@@ -2,7 +2,7 @@
  * 趣AI味 · 评分面板：深度轮次分、LLM 评判、外部检测器与引擎体裁联动。
  */
 import { useState, useMemo, useEffect } from "react";
-import { DEEP_TARGET_SCORE, type ApiConfig } from "../api/llm";
+import { DEEP_TARGET_SCORE, effectiveKeys, type ApiConfig } from "../api/llm";
 import type { DetectorConfig } from "../api/detector";
 import type { ScoreBreakdown } from "../engine/humanize";
 import { classifyGenre, GENRE_ZH, type GenreResult } from "../engine/classify-genre.ts";
@@ -127,7 +127,7 @@ export function BenchmarkPanel({
         <button
           className="ghost sm"
           onClick={onJudge}
-          disabled={!api.enabled || !api.apiKey || judging}
+          disabled={!api.enabled || effectiveKeys(api).length === 0 || judging}
         >
           {judging ? "评判中…" : "用 LLM 评判"}
         </button>

@@ -17,14 +17,22 @@ const EXPLICIT_ID_RE = /<[^>]+\bid="[^"]+"[^>]*>/g;
 const ACRONYM_RE = /\b[A-Z][A-Z0-9_]{1,}\b/g;
 const IDENTIFIER_RE = /\b[A-Za-z][A-Za-z0-9_]*(?:_[A-Za-z0-9_]+|[.][A-Za-z][A-Za-z0-9_]*)\b/g;
 const HYPHEN_TECH_RE = /\b(?=[A-Za-z0-9-]*[A-Z0-9])[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+\b/g;
+const REPEATED_LATIN_RE = /\b[a-z][a-z-]{5,}\b/g;
 const CJK_RE = /[\u3400-\u9fff]/g;
 const LATIN_RE = /[A-Za-z]/g;
 
 const uniqueSorted = (values: string[]) => [...new Set(values)].sort();
 const grab = (text: string, re: RegExp) =>
-  uniqueSorted(text.match(re) ?? []).map((value) =>
-    re === URL_RE ? value.replace(/[.,;:!?]+$/g, "") : value,
-  );
+  (text.match(re) ?? [])
+    .map((value) => (re === URL_RE ? value.replace(/[.,;:!?]+$/g, "") : value))
+    .sort();
+const repeatedLatinTerms = (text: string) => {
+  const counts = new Map<string, number>();
+  for (const term of text.match(REPEATED_LATIN_RE) ?? []) {
+    counts.set(term, (counts.get(term) ?? 0) + 1);
+  }
+  return [...counts].filter(([, n]) => n >= 2).map(([term]) => term);
+};
 const quotedContents = (text: string) =>
   spanTexts(text, quotedSpans(text)).map((value) => value.slice(1, -1));
 const normalizeQuoteTypography = (quote: string) =>
@@ -39,7 +47,18 @@ const normalizeQuoteTypography = (quote: string) =>
 const spanTexts = (text: string, spans: TextSpan[]) =>
   spans.map((span) => text.slice(span.start, span.end));
 const sameList = (before: string[], after: string[]) =>
-  JSON.stringify(uniqueSorted(before)) === JSON.stringify(uniqueSorted(after));
+  JSON.stringify([...before].sort()) === JSON.stringify([...after].sort());
+const missingItems = (before: string[], after: string[]) => {
+  const remaining = new Map<string, number>();
+  for (const item of after) remaining.set(item, (remaining.get(item) ?? 0) + 1);
+  const missing = new Set<string>();
+  for (const item of before) {
+    const count = remaining.get(item) ?? 0;
+    if (count === 0) missing.add(item);
+    else remaining.set(item, count - 1);
+  }
+  return [...missing];
+};
 const visibleLength = (text: string) => text.replace(/\s/g, "").length;
 
 function languageDrift(original: string, rewritten: string): boolean {
@@ -65,12 +84,10 @@ export function llmOutputIssues(original: string, rewritten: string): string[] {
   if (languageDrift(original, rewritten)) issues.push("language-drift");
 
   const originalUrls = grab(original, URL_RE);
-  const rewrittenUrls = new Set(grab(rewritten, URL_RE));
-  const lostUrls = originalUrls.filter((url) => !rewrittenUrls.has(url));
+  const lostUrls = missingItems(originalUrls, grab(rewritten, URL_RE));
   if (lostUrls.length) issues.push(`lost-url:${lostUrls.join(",")}`);
   const originalMails = grab(original, MAIL_RE);
-  const rewrittenMails = new Set(grab(rewritten, MAIL_RE));
-  const lostMails = originalMails.filter((mail) => !rewrittenMails.has(mail));
+  const lostMails = missingItems(originalMails, grab(rewritten, MAIL_RE));
   if (lostMails.length) issues.push(`lost-email:${lostMails.join(",")}`);
 
   const techTerms = (text: string) =>
@@ -78,6 +95,7 @@ export function llmOutputIssues(original: string, rewritten: string): string[] {
       ...grab(text, ACRONYM_RE),
       ...grab(text, IDENTIFIER_RE),
       ...grab(text, HYPHEN_TECH_RE),
+      ...repeatedLatinTerms(text),
     ]);
   const originalTechTerms = techTerms(original);
   const rewrittenTechTerms = new Set(techTerms(rewritten));
@@ -85,8 +103,8 @@ export function llmOutputIssues(original: string, rewritten: string): string[] {
   if (lostTechTerms.length) issues.push(`lost-tech-term:${lostTechTerms.join(",")}`);
 
   const originalQuotes = quotedContents(original).map(normalizeQuoteTypography);
-  const rewrittenQuotes = new Set(quotedContents(rewritten).map(normalizeQuoteTypography));
-  if (originalQuotes.some((quote) => !rewrittenQuotes.has(quote))) issues.push("quote-changed");
+  const rewrittenQuotes = quotedContents(rewritten).map(normalizeQuoteTypography);
+  if (!sameList(originalQuotes, rewrittenQuotes)) issues.push("quote-changed");
   if (
     !sameList(
       spanTexts(original, fencedCodeSpans(original)),
@@ -104,9 +122,8 @@ export function llmOutputIssues(original: string, rewritten: string): string[] {
     issues.push("frontmatter-changed");
   }
   const originalInlineCode = spanTexts(original, inlineCodeSpans(original));
-  const rewrittenInlineCode = new Set(spanTexts(rewritten, inlineCodeSpans(rewritten)));
-  if (originalInlineCode.some((code) => !rewrittenInlineCode.has(code)))
-    issues.push("inline-code-lost");
+  const rewrittenInlineCode = spanTexts(rewritten, inlineCodeSpans(rewritten));
+  if (missingItems(originalInlineCode, rewrittenInlineCode).length) issues.push("inline-code-lost");
 
   if (!sameList(grab(original, HEADING_RE), grab(rewritten, HEADING_RE)))
     issues.push("headings-changed");

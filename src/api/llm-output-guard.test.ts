@@ -63,6 +63,15 @@ describe("LLM 客观保真门禁", () => {
     ).toContain("lost-tech-term:API,QPS,Wi-Fi,torch.compile,user_id");
   });
 
+  it("重复出现的小写技术词丢失也要拦截", () => {
+    expect(
+      llmOutputIssues(
+        "码头前沿装卸 subsystem、堆场作业 subsystem、水平运输 subsystem 共同构成体系。",
+        "码头前沿装卸、堆场作业、水平运输共同构成体系。",
+      ),
+    ).toContain("lost-tech-term:subsystem");
+  });
+
   it("普通英文词与常见连字符词允许被中文改写", () => {
     expect(
       llmOutputIssues(
@@ -70,6 +79,23 @@ describe("LLM 客观保真门禁", () => {
         "这个方案本身就是实时的，而且在行业里也算知名。",
       ),
     ).toEqual([]);
+  });
+
+  it("空输出、量纲变化、邮箱丢失、frontmatter 和表格变化必须拦截", () => {
+    expect(llmOutputIssues("原文", "   ")).toContain("empty-output");
+    expect(llmOutputIssues("耗时 14 小时。", "耗时 14 分钟。")).toContain(
+      "changed-units:14小时 → 分钟",
+    );
+    expect(llmOutputIssues("请联系 dev@example.com。", "请联系开发。")).toContain(
+      "lost-email:dev@example.com",
+    );
+    expect(llmOutputIssues("---\ntitle: 标题\n---\n正文", "正文")).toContain("frontmatter-changed");
+    expect(
+      llmOutputIssues(
+        "| 参数 | 值 |\n| --- | --- |\n| A | 1 |",
+        "| 参数 | 值 |\n| --- | --- |\n| A | 2 |",
+      ),
+    ).toContain("table-rows-changed");
   });
 
   it("标题、链接、代码块和步骤标记必须保持", () => {
@@ -119,6 +145,36 @@ describe("LLM 客观保真门禁", () => {
     expect(llmOutputIssues("Use the `/export` endpoint.", "Use the endpoint.")).toContain(
       "inline-code-lost",
     );
+  });
+
+  it("重复引语、行内代码、链接和邮箱删重必须拦截", () => {
+    expect(llmOutputIssues("他说“好的”。他又说“好的”。", "他说“好的”。")).toContain(
+      "quote-changed",
+    );
+    expect(llmOutputIssues("甲 `x`，乙 `x`。", "甲 `x`。")).toContain("inline-code-lost");
+    expect(
+      llmOutputIssues(
+        "参考 https://example.com/a，再次参考 https://example.com/a。",
+        "参考 https://example.com/a。",
+      ),
+    ).toContain("lost-url:https://example.com/a");
+    expect(llmOutputIssues("甲 a@b.com，乙 a@b.com。", "甲 a@b.com。")).toContain(
+      "lost-email:a@b.com",
+    );
+  });
+
+  it("重复标题、表格行、代码块和步骤标记删重必须拦截", () => {
+    expect(llmOutputIssues("# 标题\n\n# 标题", "# 标题")).toContain("headings-changed");
+    expect(llmOutputIssues("| A |\n| A |", "| A |")).toContain("table-rows-changed");
+    expect(llmOutputIssues("```ts\nx\n```\n\n```ts\nx\n```", "```ts\nx\n```")).toContain(
+      "fenced-code-changed",
+    );
+    expect(llmOutputIssues("1. 甲\n1. 乙", "1. 甲")).toContain("step-markers-changed");
+  });
+
+  it("重复结构全部保留时不误拦", () => {
+    const text = "# 标题\n\n# 标题\n\n| A |\n| A |\n\n1. 甲\n1. 乙\n\n甲 `x`，乙 `x`。";
+    expect(llmOutputIssues(text, text)).toEqual([]);
   });
 
   it("严重缩水和大幅增殖必须拦截", () => {

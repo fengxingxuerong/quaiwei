@@ -18,6 +18,24 @@ export const DEEP_TARGET_SCORE = 10;
 /** 深度去味最大轮数：UI 提示、分块收敛与主循环统一引用，避免文案与逻辑脱节 */
 export const DEEP_MAX_ROUNDS = 4;
 
+export const API_BUDGET: unique symbol = Symbol("quaiwei.apiBudget");
+export interface ApiBudget {
+  calls: number;
+  deadline: number | null;
+}
+
+export function freshApiBudget(cfg: ApiConfig): ApiBudget {
+  const seconds = cfg.maxWaitSeconds ?? 0;
+  return {
+    calls: 0,
+    deadline: seconds > 0 ? Date.now() + seconds * 1000 : null,
+  };
+}
+
+export function withApiBudget(cfg: ApiConfig): ApiConfig {
+  return cfg[API_BUDGET] ? cfg : { ...cfg, [API_BUDGET]: freshApiBudget(cfg) };
+}
+
 export interface ApiConfig {
   enabled: boolean;
   baseUrl: string;
@@ -74,13 +92,12 @@ export interface ApiConfig {
    *  单次要 88~180 秒，90 秒硬编码会把可用请求掐断，最终被误报成「模型返回空内容」。
    *  上限 600000（10 分钟），下限 1000，避免误填 0 或负数把请求立刻掐掉。 */
   requestTimeoutMs?: number;
-  /** 深度模式最长等待时间（秒）：0 = 不限制，超过后带当前最优结果收场。
-   *  推理模型（Ox Alpha max 档约 50s/轮）跑 4 轮可能 3-4 分钟，用户可设 60/120/300 控制耐心。 */
+  /** 深度模式最长等待时间（秒）：0 = 不限制。达到截止时间后拒绝新调用，并截断在途请求与退避等待。 */
   maxWaitSeconds?: number;
-  /** 深度模式最大 LLM 调用次数（0 = 不限制，v0.8.5）：时间预算之外再给次数预算——
-   *  计费类网关按调用计费，一篇深度闭环约消耗 4~6 次（改写+质检+评判），竞争模式首轮翻倍。
-   *  粒度说明：轮间检查，轮内不中断，超预算后带当前最优结果收场。 */
+  /** 深度模式最大 LLM 逻辑调用次数（0 = 不限制）。达到上限后拒绝新调用；重试/换 Key 不重复计数。 */
   maxApiCalls?: number;
+  /** 内部运行期预算；Symbol 不参与 JSON 序列化，不会写入用户配置。 */
+  [API_BUDGET]?: ApiBudget;
   /**
    * v0.9.62 深度模式达标线：LLM 评判 ≤ 此分即视为"压到目标以下"、提前收手。
    *
@@ -95,8 +112,8 @@ export interface ApiConfig {
   deepTargetScore?: number;
   /** v0.9.4 P1 严格保真模式：财经/新闻/学术等事实敏感场景开启。
    *  背景：实测深度闭环超时/未达标收场时，最后一轮未修复的编造类质检项
-   *  （如现编「我见过不少例子」）会随最优稿交付。开启后：收稿前做一轮预算外
-   *  定向补偿修订（只修事实错误不追分数），修不掉则保留原稿并在 note 显式警告。
+   *  （如现编「我见过不少例子」）会随最优稿交付。开启后：收稿前做一轮定向补偿修订
+   *  （只修事实错误不追分数）；若预算不足无法完成复核，则拒绝 LLM 稿并回退本地。
    *  语义保真门禁：单轮与分块 LLM 出口也接同一道复核，观点/建议/使用体验等新增
    *  同样修复或回退；默认仍关闭，避免增加调用与误伤。 */
   strictFidelity?: boolean;

@@ -2,7 +2,7 @@
  * 趣AI味 · OpenAI 兼容底层对话调用（超时/重试/错误归一）
  */
 
-import { ApiConfig, effectiveKeys } from "./llm-config";
+import { API_BUDGET, ApiConfig, effectiveKeys, freshApiBudget } from "./llm-config";
 import { resolveDesktopBaseUrl } from "./desktop-proxy";
 
 /* ----------------------------- 底层调用 ----------------------------- */
@@ -12,18 +12,38 @@ interface ChatMessage {
   content: string;
 }
 
-/* ----------------------------- 调用计数（v0.8.5 预算） -----------------------------
- * 深度闭环一篇最多能烧 15+ 次调用（竞争/改写/质检/修复/评判），maxWaitSeconds 只限
- * 时间不限次数——计费类网关还需要次数预算。粒度说明：按逻辑调用计（重试/换 Key 不
- * 重复计），深度闭环在轮间检查预算，轮内不中断，超了带当前最优结果收场。 */
+/* ----------------------------- 调用计数与硬预算 -----------------------------
+ * 按逻辑调用计（重试/换 Key 不重复计）；达到次数或时间上限后不再发起新调用。 */
 let apiCallCount = 0;
 
-export function resetApiCallCount(): void {
-  apiCallCount = 0;
+export function resetApiCallCount(cfg?: ApiConfig): void {
+  const budget = cfg?.[API_BUDGET];
+  if (budget) Object.assign(budget, freshApiBudget(cfg));
+  else apiCallCount = 0;
 }
 
-export function getApiCallCount(): number {
-  return apiCallCount;
+export function getApiCallCount(cfg?: ApiConfig): number {
+  return cfg?.[API_BUDGET]?.calls ?? apiCallCount;
+}
+
+export function getApiBudgetRemainingMs(cfg: ApiConfig): number | null {
+  const deadline = cfg[API_BUDGET]?.deadline;
+  return deadline == null ? null : Math.max(0, deadline - Date.now());
+}
+
+export function isApiBudgetExhausted(cfg: ApiConfig): boolean {
+  const maxCalls = cfg.maxApiCalls ?? 0;
+  const remaining = getApiBudgetRemainingMs(cfg);
+  return (maxCalls > 0 && getApiCallCount(cfg) >= maxCalls) || remaining === 0;
+}
+
+async function waitBeforeRetry(ms: number, cfg: ApiConfig): Promise<void> {
+  const remaining = getApiBudgetRemainingMs(cfg);
+  if (remaining === 0) throw new BudgetStoppedError();
+  await new Promise((resolve) =>
+    setTimeout(resolve, remaining === null ? ms : Math.min(ms, remaining)),
+  );
+  if (getApiBudgetRemainingMs(cfg) === 0) throw new BudgetStoppedError();
 }
 
 /**
@@ -32,7 +52,7 @@ export function getApiCallCount(): number {
  */
 export class BudgetStoppedError extends Error {
   constructor() {
-    super("已达调用预算/时限，停止后续重试");
+    super("已达调用预算/时限，停止后续调用");
     this.name = "BudgetStopped";
   }
 }
@@ -52,20 +72,22 @@ export async function chat(
   cfg: ApiConfig,
   messages: ChatMessage[],
   opts: { temperature: number; maxTokens: number; model?: string },
-  /** 调用方传入才生效，且**只用于决定是否继续重试/换 Key**——首个请求永远允许发出。
-   *  预算的语义只有调用方知道：这里是"别再烧下一轮"，而收稿终审那类安全调用
-   *  必须允许越过时限跑完（否则"未核查的稿"会被静默交付）。 */
+  /** 调用方可额外提前停止重试；cfg 内的次数/时间硬预算始终生效，收稿终审也不能越过。 */
   overBudget?: () => boolean,
 ): Promise<{ content: string; reasoning: string }> {
+  if (isApiBudgetExhausted(cfg)) throw new BudgetStoppedError();
   // 桌面版要把「/sensenova/v1」这种相对路径改写成本机转发服务的绝对地址
   // （file:// 页取不到 file:// URL，且 CSP 原先只放行 https——见 desktop-proxy.ts）。
   // Web/dev 下没有 window.proxy，resolveDesktopBaseUrl 原样返回，行为不变。
   const url = (await resolveDesktopBaseUrl(cfg.baseUrl)).replace(/\/+$/, "") + "/chat/completions";
+  if (isApiBudgetExhausted(cfg)) throw new BudgetStoppedError();
   // Key 池：429/401/403 先换下一个 Key 立即重试（Key 轮换），池耗尽或网络瞬断
   // 再走指数退避（深度模式一轮发多次请求，网关限流常见）
   const keys = effectiveKeys(cfg);
   if (keys.length === 0) throw new Error("未配置 API Key");
-  apiCallCount++;
+  const budget = cfg[API_BUDGET];
+  if (budget) budget.calls++;
+  else apiCallCount++;
   let keyIdx = 0;
   const backoffs = [2000, 5000, 12000];
   // v0.8.7 鉴权失效记忆：401/403 表示 Key 本身无效（配额封禁/被删），重试无意义——
@@ -80,8 +102,9 @@ export async function chat(
   // kimi-k3 网关限制 temperature 只能为 1（实测 400 报错）
   const temperature = /kimi/i.test(model) ? 1 : opts.temperature;
   for (let attempt = 0; ; attempt++) {
-    // 到点就不再发起**下一次**尝试（首个请求已在上面发出）。429 换 Key 与退避都走这里。
-    if (attempt > 0 && overBudget?.()) throw new BudgetStoppedError();
+    // 到点就不再发起下一次尝试；硬预算在 chat 入口和每次重试前双重检查。
+    if (attempt > 0 && (overBudget?.() || isApiBudgetExhausted(cfg)))
+      throw new BudgetStoppedError();
     // 仅退避后重选 Key：跳过已鉴权失效的（401/403），首个可用 Key 优先。
     // 不能按 attempt>0 判断——换 Key 立即重试也是新 attempt，会覆盖 keyIdx++ 轮换。
     if (afterBackoff) {
@@ -97,7 +120,12 @@ export async function chat(
     try {
       resp = await fetch(url, {
         method: "POST",
-        signal: AbortSignal.timeout(resolveRequestTimeoutMs(cfg)),
+        signal: AbortSignal.timeout(
+          Math.min(
+            resolveRequestTimeoutMs(cfg),
+            getApiBudgetRemainingMs(cfg) ?? Number.POSITIVE_INFINITY,
+          ),
+        ),
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${keys[keyIdx]}`,
@@ -134,7 +162,7 @@ export async function chat(
       // 网络瞬断也走退避重试
       if (attempt < backoffs.length) {
         afterBackoff = true;
-        await new Promise((r) => setTimeout(r, backoffs[attempt]));
+        await waitBeforeRetry(backoffs[attempt], cfg);
         continue;
       }
       throw e;
@@ -153,7 +181,7 @@ export async function chat(
     if ((resp.status === 429 || resp.status >= 500) && attempt < backoffs.length) {
       keyIdx = 0;
       afterBackoff = true;
-      await new Promise((r) => setTimeout(r, backoffs[attempt]));
+      await waitBeforeRetry(backoffs[attempt], cfg);
       continue;
     }
     if (resp.status !== 429 && (resp.status === 401 || resp.status === 403)) authDead.add(keyIdx);
@@ -180,6 +208,7 @@ export async function chat(
       );
     }
     const data = await resp.json();
+    if (getApiBudgetRemainingMs(cfg) === 0) throw new BudgetStoppedError();
     const msg = data?.choices?.[0]?.message ?? {};
     return {
       content: String(msg.content ?? "").trim(),

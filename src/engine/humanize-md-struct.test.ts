@@ -120,6 +120,21 @@ describe("紧凑 Markdown 结构行：不许被插空行（v0.9.54 续）", () =
     expect(changed).toBeGreaterThan(0);
   });
 
+  it("表格、列表和引用中的套话脚手架被清理，结构仍保持连续", () => {
+    const source = `${HEAD}\n\n${TABLE}\n\n${LIST}\n\n${QUOTE}\n\n${TAIL}`;
+    for (const intensity of LEVELS) {
+      for (const seed of SEEDS) {
+        const out = humanize(source, { intensity, seed });
+        expect(out, `i=${intensity} seed=${seed}\n${out}`).not.toMatch(
+          /需要说明的是|归结起来|综上所述|总而言之/,
+        );
+        expect(out).toContain("| 参数 | 说明 |\n| --- | --- |");
+        expect(out.split("\n").filter((l) => l.startsWith("- ")).length).toBe(3);
+        expect(out).toContain("。\n> ");
+      }
+    }
+  });
+
   it("YAML frontmatter 四行保持连续且逐字不变（插空行 frontmatter 就废了）", () => {
     const fm = ["---", "title: 项目周报", "date: 2026-10-18", "---"].join("\n");
     for (const intensity of LEVELS) {

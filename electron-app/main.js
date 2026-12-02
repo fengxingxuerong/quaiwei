@@ -121,52 +121,15 @@ function createWindowWhenReady() {
 /* ----------------------------- 安全存储（safeStorage 加密 API Key） ----------------------------- */
 // 在桌面版上把 API Key 用系统级加密落盘到 userData/secure-config.json，
 // 而非明文 localStorage。Web 版仍用 localStorage（见 store.ts 检测 bridge）。
+const { createSecureStore } = require("./secure-store.cjs");
 const SECURE_FILE = path.join(app.getPath("userData"), "secure-config.json");
-
-function readSecureStore() {
-  try {
-    return JSON.parse(fs.readFileSync(SECURE_FILE, "utf8"));
-  } catch {
-    return {};
-  }
-}
-
-// 读改写串行化：并发 set 相互覆盖会丢更新，这里排队逐个落盘
-let writeChain = Promise.resolve();
-
-function writeSecureStore(data) {
-  writeChain = writeChain.then(() => {
-    fs.writeFileSync(SECURE_FILE, JSON.stringify(data), "utf8");
-  });
-  return writeChain;
-}
+const secureStore = createSecureStore({ filePath: SECURE_FILE, safeStorage });
 
 function registerSecureStore() {
   // 无论系统是否支持加密都必须注册通道：不注册会让渲染层 invoke 报
   // "No handler registered"。加密不可用时由处理器返回兜底值（退回 localStorage）。
-
-  ipcMain.handle("secure-store-get", (_event, key) => {
-    if (!safeStorage.isEncryptionAvailable()) return null;
-    const enc = readSecureStore()[key];
-    if (!enc) return null;
-    try {
-      return safeStorage.decryptString(Buffer.from(enc, "base64"));
-    } catch {
-      return null; // 损坏/迁移后清零
-    }
-  });
-
-  ipcMain.handle("secure-store-set", (_event, key, value) => {
-    if (!safeStorage.isEncryptionAvailable()) return false;
-    const data = readSecureStore();
-    if (!value) {
-      delete data[key];
-    } else {
-      data[key] = safeStorage.encryptString(String(value)).toString("base64");
-    }
-    writeSecureStore(data);
-    return true;
-  });
+  ipcMain.handle("secure-store-get", (_event, key) => secureStore.get(key));
+  ipcMain.handle("secure-store-set", (_event, key, value) => secureStore.set(key, value));
 }
 
 /* ----------------------------- 预置 Key 池（随本地包分发） ----------------------------- */

@@ -58,6 +58,8 @@ export function relaxDunhao(text: string, rng: () => number, p: number): string 
     const prevSeg = run.slice(0, last).split("、").pop() ?? "";
     if (/(?:第?[一二三四五六七八九十百千零\d]+条?|[一二三四五六七八九十]+|\d+)$/.test(prevSeg))
       return run;
+    // 法律列举的顿号承载并列关系，换成「以及」会改变法条表述。
+    if (/停业|关闭|吊销|罚款|处罚|责令|有期徒刑|拘役|罚金/.test(run)) return run;
     // v0.8.5 去掉"跟"：「X拓宽跟搭台子」式连读拗口且命中接跟探针
     const joint = hasConj || verbish ? "，" : pick(rng, ["以及", "和", "，"]);
     return run.slice(0, last) + joint + run.slice(last + 1);
@@ -76,6 +78,8 @@ export function relaxColon(text: string, rng: () => number, p: number): string {
       // 现状的引号场景实际由前瞻兜住：`他说：“开始吧”` 整段不匹配、原样返回。
       const next = text[offset + 1];
       if (next === '"' || next === "\u201c" || next === "\u201d") return _m;
+      if ((pre === "问" || pre === "答") && (offset === 0 || /[\n。！？]/.test(text[offset - 1])))
+        return _m;
       return rng() < p ? pre + pick(rng, ["，", "，", "："]) : _m;
     },
   );
@@ -232,6 +236,9 @@ export function reframeConcessives(text: string, rng: () => number, p: number): 
 
 export function injectHalfWidth(text: string, rng: () => number, p: number): string {
   if (p <= 0) return text;
+  const cjk = (text.match(/[\u3400-\u9fff]/g) || []).length;
+  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  if (cjk > latin * 2) return text;
   const total = (text.match(/，/g) || []).length;
   if (total < 10) return text;
   const cap = Math.max(1, Math.floor(total * 0.05));
@@ -298,6 +305,36 @@ const EXTRA_STRIP_RES: [RegExp, RegExp][] = EXTRA_STRIP_CONNECTIVES.map((w) => [
   new RegExp("^" + escapeForRe(w) + "[，,]?"),
 ]);
 
+const MARKDOWN_OPENER =
+  /^(?:此外|另外|还有|再说|综上所述|总而言之|总的来看|归结起来|总的来说)[，,]\s*/;
+const MARKDOWN_FILLER =
+  /^(?:(?:此外|另外|还有|再说|综上所述|总而言之|总的来看|归结起来|总的来说)[，,]\s*)?需要说明的是[，,]\s*/;
+const MARKDOWN_ENUM_FILLER = /^(首先|其次|最后|再者)[，,]\s*需要说明的是[，,]\s*/;
+
+function stripMarkdownFillers(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      if (/^\s*\|/.test(line)) {
+        return line
+          .replace(
+            /(\|[^|\n]*\|\s*)(?:此外|另外|还有|再说|综上所述|总而言之|总的来看|归结起来|总的来说)[，,]\s*/,
+            "$1",
+          )
+          .replace(/(\|[^|\n]*\|\s*)需要说明的是[，,]\s*/, "$1");
+      }
+      const prefix = /^(\s*(?:>|[-*+]|\d+[.)])\s*)/.exec(line)?.[1];
+      if (!prefix) return line;
+      const body = line
+        .slice(prefix.length)
+        .replace(MARKDOWN_ENUM_FILLER, "$1，")
+        .replace(MARKDOWN_FILLER, "")
+        .replace(MARKDOWN_OPENER, "");
+      return prefix + body;
+    })
+    .join("\n");
+}
+
 export function stripAICliches(text: string): string {
   let out = text;
   // 只在**小句起始位**删除：MECH_CLICHES 里混着两类东西——句首脚手架（综上所述，/在当今社会）
@@ -313,7 +350,7 @@ export function stripAICliches(text: string): string {
   for (const [re, to] of CLICHE_REWRITE_RES) {
     out = out.replace(re, to);
   }
-  return out;
+  return stripMarkdownFillers(out);
 }
 
 export function stripLeadingConnectivesHard(text: string): string {

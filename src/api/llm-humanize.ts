@@ -4,9 +4,13 @@
 
 import {
   ApiConfig,
+  ApiBudget,
+  API_BUDGET,
   ADAPTIVE_CONTEST_CHARS,
   DEEP_MAX_ROUNDS,
   DEEP_TARGET_SCORE,
+  freshApiBudget,
+  withApiBudget,
 } from "./llm-config";
 import {
   SYSTEM_PROMPT,
@@ -18,7 +22,7 @@ import {
   TRANSLATE_TO_EN_PROMPT,
   BACK_TRANSLATE_HINT,
 } from "./llm-prompts";
-import { chat, resetApiCallCount, getApiCallCount } from "./llm-chat";
+import { chat, resetApiCallCount, getApiCallCount, isApiBudgetExhausted } from "./llm-chat";
 import { processCandidate, fabricationReview, addedContentSignals } from "./llm-quality";
 import { restoreMixedSpacing } from "../engine/humanize-shuffle.ts";
 import { quotedSpans, type TextSpan } from "../engine/text-shield.ts";
@@ -27,6 +31,8 @@ import { checkFidelityLocal } from "../engine/humanize-metrics";
 import { voiceDirectiveBlock } from "../engine/voice-profile";
 import { numericFidelityWarning } from "../engine/number-fidelity";
 import { errMsg } from "./llm-judge";
+
+const deepBudgets = new WeakMap<ApiConfig, ApiBudget>();
 
 /** v0.9.89：事实钉住标记指令。原文里的 ⟦逐字保留N⟧ 是硬占位符，必须原样带回。 */
 export function pinDirectiveBlock(count?: number): string {
@@ -158,9 +164,10 @@ const JUDGE_GOOD_BAND = 28;
  */
 export class FabricationVetoError extends Error {
   readonly fabrications: string[];
-  constructor(fabs: string[]) {
+  constructor(fabs: string[], message?: string) {
     super(
-      `编造复核否决：交付稿有 ${fabs.length} 处原文没有的事实性新增（如「${(fabs[0] ?? "").slice(0, 28)}」），已拒绝交付`,
+      message ??
+        `编造复核否决：交付稿有 ${fabs.length} 处原文没有的事实性新增（如「${(fabs[0] ?? "").slice(0, 28)}」），已拒绝交付`,
     );
     this.name = "FabricationVetoError";
     this.fabrications = fabs;
@@ -284,9 +291,10 @@ async function backTranslationRound(
 /** 单轮 LLM 去味 */
 export async function humanizeViaApi(
   text: string,
-  cfg: ApiConfig,
+  cfgInput: ApiConfig,
   intensity = 0.6,
 ): Promise<string> {
+  const cfg = withApiBudget(cfgInput);
   // v0.9.90：单轮此前裸调一次 chat()，思考型模型偶发 content 空（reasoning 吃光
   // 16000 token）就直接回退本地引擎——实测本地 GLM 23 篇里 C4 耗 274s 仍回退。
   // 改为与深度路径同款的降级重试（默认 → token 翻倍 → 换 altModel），提高单轮可用性。
@@ -457,7 +465,7 @@ export interface DeepResult {
  *  全程保留"质检通过且评分最低"版本。v0.5.1：配置 altModel 时首轮双模型竞争择优。 */
 export async function humanizeViaApiDeep(
   text: string,
-  cfg: ApiConfig,
+  cfgInput: ApiConfig,
   onProgress?: (round: number, score: number | null, stage?: string) => void,
   target = DEEP_TARGET_SCORE,
   maxRounds = DEEP_MAX_ROUNDS,
@@ -467,18 +475,21 @@ export async function humanizeViaApiDeep(
    *  而非按块重置。单篇独立调用保持默认 false，行为不变。 */
   budgetShared = false,
 ): Promise<DeepResult> {
-  const startTime = Date.now();
+  let budget = cfgInput[API_BUDGET] ?? (budgetShared ? deepBudgets.get(cfgInput) : undefined);
+  if (!budget) {
+    budget = freshApiBudget(cfgInput);
+    deepBudgets.set(cfgInput, budget);
+  }
+  const cfg = cfgInput[API_BUDGET] ? cfgInput : { ...cfgInput, [API_BUDGET]: budget };
   // 用户设的最长等待时间（秒）：0 = 不限制
   const maxWaitSec = cfg.maxWaitSeconds || 0;
-  // v0.8.5 调用预算（次）：0 = 不限制。轮间检查，轮内不中断。
+  // v0.8.5 调用预算（次）：0 = 不限制。达到上限后 chat 会直接拒绝新调用。
   const maxCalls = cfg.maxApiCalls || 0;
-  if (!budgetShared) resetApiCallCount(); // 闭环从零计数（历史调用不占本次预算）；分块共享预算时由外层统一 reset
-  const isOverBudget = () =>
-    (maxWaitSec > 0 && (Date.now() - startTime) / 1000 > maxWaitSec) ||
-    (maxCalls > 0 && getApiCallCount() >= maxCalls);
+  if (!budgetShared) resetApiCallCount(cfg); // 闭环从零计数；分块共享预算时由外层统一 reset
+  const isOverBudget = () => isApiBudgetExhausted(cfg);
   const budgetReason = () =>
-    maxCalls > 0 && getApiCallCount() >= maxCalls
-      ? `已达调用上限 ${maxCalls} 次（实际 ${getApiCallCount()} 次）`
+    maxCalls > 0 && getApiCallCount(cfg) >= maxCalls
+      ? `已达调用上限 ${maxCalls} 次（实际 ${getApiCallCount(cfg)} 次）`
       : `已达最长等待 ${maxWaitSec}s`;
   const roundScores: number[] = [];
   const qcPassed: boolean[] = [];
@@ -565,11 +576,9 @@ export async function humanizeViaApiDeep(
         if (fabs.length) throw new FabricationVetoError(fabs);
       } catch (e) {
         if (e instanceof FabricationVetoError) throw e; // 否决不能被"通道异常"吞掉
-        // 复核通道本身异常不阻断交付（不把通路打死），但**必须说出来**：
-        // 静默跳过等于让用户以为稿子过了事实核查，而它根本没查。
-        finalNote = appendNote(
-          finalNote,
-          `⚠️ 编造复核未能完成（${(e as Error).message.slice(0, 40)}），本次未做否决——交付稿未经事实核查`,
+        throw new FabricationVetoError(
+          [],
+          `编造复核未能完成，严格模式拒绝交付：${(e as Error).message.slice(0, 160)}`,
         );
       }
     }

@@ -19,6 +19,8 @@ import {
   saveVariant,
   loadPplEnabled,
   savePplEnabled,
+  loadPrivacyMode,
+  savePrivacyMode,
   loadLocal,
   saveLocal,
   loadProtectedTerms,
@@ -45,6 +47,21 @@ import { DEFAULT_DETECTOR } from "./api/detector";
 
 beforeEach(() => {
   localStorage.clear();
+});
+
+describe("隐私模式持久化", () => {
+  it("默认关闭，保存后刷新仍保持开启", () => {
+    expect(loadPrivacyMode()).toBe(false);
+    savePrivacyMode(true);
+    expect(loadPrivacyMode()).toBe(true);
+    savePrivacyMode(false);
+    expect(loadPrivacyMode()).toBe(false);
+  });
+
+  it("非法值按关闭处理", () => {
+    localStorage.setItem("aihumanizer.privacyMode", JSON.stringify({ enabled: true }));
+    expect(loadPrivacyMode()).toBe(false);
+  });
 });
 
 describe("自定义保护术语持久化（v0.9.15）", () => {

@@ -41,7 +41,23 @@ export function PipelineTracePanel({
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [expandAll, setExpandAll] = useState(false);
 
-  if (!trace) return null;
+  if (!trace) {
+    const reason =
+      bestOfTried !== undefined
+        ? `本次开启了多候选择优（${bestOfTried} 个候选）。逐个候选的流水线会互相穿插，因此不提供合并流水线。`
+        : llmPath
+          ? "这一稿由 LLM 产出，执行过程在远端，本地无法逐步记录。"
+          : "";
+    if (!reason) return null;
+    return (
+      <section className="pipe">
+        <div className="pipe-head">
+          <span className="pipe-title">◈ 流水线追踪 · 本次无本地逐步记录</span>
+        </div>
+        <p className="pipe-tip">{reason}</p>
+      </section>
+    );
+  }
 
   const toggle = (id: string) =>
     setOpen((prev) => {

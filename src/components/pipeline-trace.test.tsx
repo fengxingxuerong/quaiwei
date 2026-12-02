@@ -19,9 +19,22 @@ const SRC =
 const trace = runTracedHumanize(SRC, { intensity: 0.9, seed: 20261015 });
 
 describe("PipelineTracePanel", () => {
-  it("没有 trace 时什么都不渲染（宁可空着，也不画假进度条）", () => {
+  it("没有 trace 且没有路径说明时什么都不渲染（宁可空着，也不画假进度条）", () => {
     const { container } = render(<PipelineTracePanel trace={null} />);
     expect(container.innerHTML).toBe("");
+  });
+
+  it("没有 trace 的 LLM 路径仍说明执行过程在远端", () => {
+    const { container } = render(<PipelineTracePanel trace={null} llmPath />);
+    expect(container.textContent).toContain("执行过程在远端");
+    expect(container.querySelector(".pipe-list")).toBeNull();
+  });
+
+  it("没有 trace 的多候选路径仍说明为什么不提供合并流水线", () => {
+    const { container } = render(<PipelineTracePanel trace={null} bestOfTried={3} />);
+    expect(container.textContent).toContain("3 个候选");
+    expect(container.textContent).toContain("不提供合并流水线");
+    expect(container.querySelector(".pipe-list")).toBeNull();
   });
 
   it("每个阶段的名称与「为什么」都上屏——这是逻辑透明的主体", () => {

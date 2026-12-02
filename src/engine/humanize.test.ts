@@ -51,6 +51,40 @@ describe("humanize 引擎", () => {
     expect(r3.replace(/\s/g, "").length).toBeLessThanOrEqual(r1.replace(/\s/g, "").length * 1.2);
   });
 
+  it("conservative 模式关闭自问自答新增", () => {
+    const sample =
+      "在今天这个快速发展的时代背景下，数字化转型已经成为了各行各业不可逆转的必然趋势。综上所述，企业如果想要在激烈的市场竞争中保持自身的优势地位，就必须加快推进数字化转型的战略布局。具体来说，可以从以下三个方面入手：首先，企业需要加大研发投入；其次，企业需要重视数据资产治理；最后，企业需要培养复合型人才。值得注意的是，数字化转型至关重要。";
+    const qa = ["为什么呢？", "这么说有依据吗？", "有没有反例？", "这个判断可靠吗？"];
+    const seeds = [1, 7, 42, 2026, 20261127];
+    const normalHasQA = seeds.some((seed) =>
+      qa.some((phrase) =>
+        humanize(sample, { intensity: 0.9, seed, style: "plain", enhancementMode: true }).includes(
+          phrase,
+        ),
+      ),
+    );
+    expect(normalHasQA).toBe(true);
+    for (const seed of seeds) {
+      const out = humanize(sample, { intensity: 0.9, seed, style: "plain", conservative: true });
+      expect(qa.some((phrase) => out.includes(phrase))).toBe(false);
+    }
+  });
+
+  it("structural 开关会回报是否真的发生相邻句交换", () => {
+    const sample =
+      "在今天这个快速发展的时代背景下，数字化转型已经成为了各行各业不可逆转的必然趋势。综上所述，企业如果想要在激烈的市场竞争中保持自身的优势地位，就必须加快推进数字化转型的战略布局。具体来说，可以从以下三个方面入手：首先，企业需要加大研发投入；其次，企业需要重视数据资产治理；最后，企业需要培养复合型人才。值得注意的是，数字化转型至关重要。";
+    let applied: boolean | undefined;
+    humanize(sample, {
+      intensity: 0.9,
+      seed: 42,
+      structural: true,
+      onStructuralApplied: (value) => {
+        applied = value;
+      },
+    });
+    expect(typeof applied).toBe("boolean");
+  });
+
   it("countPadHeads 基础口径", () => {
     expect(countPadHeads("正常的文本没有垫词。")).toBe(0);
     expect(countPadHeads(`你懂的。就这么回事。`)).toBe(2);

@@ -20,7 +20,13 @@ import { humanizeBestOf } from "../engine/humanize-bestof";
 import { numericFidelityWarning } from "../engine/number-fidelity";
 import { aggregateStages, type PipelineTrace } from "../engine/pipeline-trace";
 import type { StageTrace } from "../engine/humanize-primitives";
-import { ApiConfig, DEEP_MAX_ROUNDS, DEEP_TARGET_SCORE, effectiveKeys } from "./llm-config";
+import {
+  ApiConfig,
+  DEEP_MAX_ROUNDS,
+  DEEP_TARGET_SCORE,
+  effectiveKeys,
+  withApiBudget,
+} from "./llm-config";
 import { CHUNK_THRESHOLD, splitIntoChunks } from "./llm-chunk";
 import {
   humanizeViaApi,
@@ -31,7 +37,11 @@ import {
 import { chat, resetApiCallCount } from "./llm-chat";
 import { errMsg } from "./llm-judge";
 import { llmOutputIssues } from "./llm-output-guard";
-import { fabricationReview, semanticSpecificityIssues } from "./llm-quality";
+import {
+  fabricationReview,
+  semanticSpecificityIssues,
+  semanticAdditionIssues,
+} from "./llm-quality";
 import { restoreMixedSpacing } from "../engine/humanize-shuffle.ts";
 
 /** 实际产出这一稿的引擎。`usedApi` 只回答"有没有调用过 API"，
@@ -71,6 +81,8 @@ export interface LocalOptions {
   candidates?: number;
   /** v0.9.82：受限句序重排（默认关；与 CLI --structural / MCP structural 同一开关） */
   structural?: boolean;
+  /** 严格保真兜底：关闭自问自答等新增表达。 */
+  conservative?: boolean;
 }
 
 /** 本地引擎统一出口：按是否开启择优分流（API 失败回退同样尊重该设置） */
@@ -96,6 +108,7 @@ function runLocal(
       genre,
       candidates: local.candidates,
       structural: local.structural,
+      conservative: local.conservative,
     });
     // 多候选择优：N 个候选各自跑完整条流水线，逐步记录会互相穿插，
     // 这里刻意不产出 trace（UI 侧说明原因，而不是给一份会误导人的合并记录）
@@ -113,6 +126,7 @@ function runLocal(
       style,
       genre,
       structural: local?.structural,
+      conservative: local?.conservative,
       onStage: (s: StageTrace) => events.push(s),
     });
     return {
@@ -128,6 +142,7 @@ function runLocal(
     style,
     genre,
     structural: local?.structural,
+    conservative: local?.conservative,
   });
   return { text: out, after: aiScore(out), bestOf: undefined };
 }
@@ -203,9 +218,10 @@ export async function enforceLlmOutputGuard(
     return { text, issues: [], initialIssues, repaired };
   }
 
-  let semanticIssues = semanticSpecificityIssues(original, text).map(
-    (issue) => `semantic-specificity:${issue}`,
-  );
+  let semanticIssues = [
+    ...semanticSpecificityIssues(original, text).map((issue) => `semantic-specificity:${issue}`),
+    ...semanticAdditionIssues(original, text).map((issue) => `semantic-added:${issue}`),
+  ];
   try {
     const fabs = await fabricationReview(original, text, cfg, true);
     semanticIssues = [
@@ -257,6 +273,7 @@ export async function enforceLlmOutputGuard(
     const fixed = crossChunkCleanup(restoreMixedSpacing(original, response.content));
     const remaining = [
       ...semanticSpecificityIssues(original, fixed).map((issue) => `semantic-specificity:${issue}`),
+      ...semanticAdditionIssues(original, fixed).map((issue) => `semantic-added:${issue}`),
       ...(await fabricationReview(original, fixed, cfg, true)).map(
         (fab) => `semantic-added:${fab}`,
       ),
@@ -292,7 +309,7 @@ export async function enforceLlmOutputGuard(
 export async function runHumanize(
   text: string,
   intensity: number,
-  cfg: ApiConfig,
+  cfgInput: ApiConfig,
   onProgress?: (round: number, score: number | null, stage?: string) => void,
   enhancementMode?: boolean,
   genre?: "main" | "narrative" | "dialogue" | "humanHand",
@@ -303,7 +320,9 @@ export async function runHumanize(
    */
   collectTrace?: boolean,
 ): Promise<RunResult> {
+  const cfg = withApiBudget(cfgInput);
   const before = aiScore(text);
+  const strictLocal = cfg.strictFidelity ? { ...local, conservative: true } : local;
   // v0.9.4 P1 边界守卫：超短文本透传。实测「短。」发给 LLM 被当成用户指令，
   // 模型回复「好的，请把原文发给我」这类元话语并拿到 3 分"达标"——质检与评判
   // 都识别不了"答非所问"。10 字以内直接跳过 API 路径（本地引擎同样透传）。
@@ -343,7 +362,7 @@ export async function runHumanize(
         let localChunks = 0;
         // v0.8.6 调用预算跨块共享：整篇 reset 一次，各块累计计数，
         // maxApiCalls 语义从"每块一次"修正为"整篇一次"
-        resetApiCallCount();
+        resetApiCallCount(cfg);
         for (let i = 0; i < chunks.length; i++) {
           const stage = `块 ${i + 1}/${chunks.length} `;
           if (cfg.deepMode) {
@@ -400,7 +419,7 @@ export async function runHumanize(
               enhancementMode,
               genre,
               cfg.style,
-              local,
+              strictLocal,
               collectTrace,
             );
             outText = r.text;
@@ -514,7 +533,7 @@ export async function runHumanize(
             enhancementMode,
             genre,
             cfg.style,
-            local,
+            strictLocal,
             collectTrace,
           );
           outText = r.text;
@@ -538,7 +557,7 @@ export async function runHumanize(
               enhancementMode,
               genre,
               cfg.style,
-              local,
+              strictLocal,
               collectTrace,
             );
             outText = r.text;
@@ -568,7 +587,15 @@ export async function runHumanize(
       }
     } catch (e: unknown) {
       // 回退本地引擎时同样尊重择优设置
-      const r = runLocal(text, intensity, enhancementMode, genre, cfg.style, local, collectTrace);
+      const r = runLocal(
+        text,
+        intensity,
+        enhancementMode,
+        genre,
+        cfg.style,
+        strictLocal,
+        collectTrace,
+      );
       outText = r.text;
       bestOf = r.bestOf;
       trace = r.trace;
@@ -576,17 +603,30 @@ export async function runHumanize(
       // v0.9.14：编造否决与"API 失败"是两件事，必须分开说——前者是我们主动拦下
       // 一份有事实性新增的稿（用户该知道 LLM 稿被拒收），后者是通路故障。
       const veto = e instanceof FabricationVetoError;
+      const message = errMsg(e);
+      const strictReviewFailure = message.startsWith("质检通道异常，严格模式拒绝交付");
       degrade.push(
-        veto
-          ? "编造复核否决：LLM 稿含原文没有的事实性新增，整稿改由本地引擎产出（非 LLM；复核本身有漏判率，不担保干净）"
+        veto || strictReviewFailure
+          ? `${message}；整稿改由本地引擎产出（非 LLM）`
           : "API 调用失败，整稿由本地引擎产出（非 LLM）",
       );
-      note = veto
-        ? `编造否决，已回退本地引擎：${errMsg(e)}`
-        : `API 调用失败，已回退本地引擎：${errMsg(e)}`;
+      note =
+        veto && message.startsWith("编造复核否决")
+          ? `编造否决，已回退本地引擎：${message}`
+          : veto || strictReviewFailure
+            ? `${message}，已回退本地引擎`
+            : `API 调用失败，已回退本地引擎：${message}`;
     }
   } else {
-    const r = runLocal(text, intensity, enhancementMode, genre, cfg.style, local, collectTrace);
+    const r = runLocal(
+      text,
+      intensity,
+      enhancementMode,
+      genre,
+      cfg.style,
+      strictLocal,
+      collectTrace,
+    );
     outText = r.text;
     bestOf = r.bestOf;
     trace = r.trace;

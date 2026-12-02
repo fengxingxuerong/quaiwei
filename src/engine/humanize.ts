@@ -387,7 +387,8 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // P7-D：humanHand 强约束——强度硬钳制到 ≤0.48，避免过度改写
   const intensity = Math.min(Math.max(0, Math.min(1, opts.intensity ?? 0.6)), knobs.intensityCap);
   // P7-D：humanHand 强制关闭表达增强
-  const enhancementOn = (opts.enhancementMode ?? false) && !knobs.disableEnhancement;
+  const enhancementOn =
+    (opts.enhancementMode ?? false) && !knobs.disableEnhancement && !opts.conservative;
   // v0.9.54：围栏代码块整块冻结。
   //
   // 原实现 `text.split(/\n+/)` 把**每一行**都当独立段落，再 `join("\n\n")` 把段间距
@@ -565,7 +566,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       enhancementMode: enhancementOn,
       expoForceP3: knobs.expoForceP3(intensity),
       skipSceneInject: knobs.skipSceneInject,
-      skipSelfQA: knobs.skipSelfQA || officialDoc, // v0.9.1：narrative/humanHand 跳过结构层自问自答；v0.9.49：公文/学术签名同样跳过
+      skipSelfQA: knobs.skipSelfQA || officialDoc || opts.conservative, // v0.9.1：narrative/humanHand 跳过结构层自问自答；v0.9.49：公文/学术签名同样跳过
       // v0.9 专家修复 P5：文风透传到结构层（academic 禁口语承接头/自问自答）
       // v0.9.8 P0 收敛（七）：兜底风格对齐 DEFAULT_API（casual → plain）
       style: opts.style ?? "plain",

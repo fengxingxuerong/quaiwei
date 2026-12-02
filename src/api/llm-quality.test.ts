@@ -8,6 +8,7 @@ import {
   truncationIssues,
   fabricationReview,
   semanticSpecificityIssues,
+  semanticAdditionIssues,
   deletionStubIssues,
   inflationIssues,
   structureIssues,
@@ -598,6 +599,48 @@ describe("semanticSpecificityIssues（新增时间跨度）", () => {
 
   it("近年来与近年属于同一时间范围，不误报", () => {
     expect(semanticSpecificityIssues("近年来行业持续高景气。", "近年行业不错。")).toEqual([]);
+  });
+});
+
+describe("semanticAdditionIssues（新增评价/建议/优先级）", () => {
+  it("真实案例 C1/C4/C12/C17 的新增内容必须上报", () => {
+    const cases: Array<[string, string, RegExp]> = [
+      [
+        "下一季度继续聚焦交付质量和运营效率。跨部门协同效率仍需提升。",
+        "跨部门协同效率仍需提升，这两块是下一步要重点盯的。",
+        /优先级/,
+      ],
+      [
+        "X200 搭载 8 核处理器，续航 14 小时。",
+        "X200 搭载 8 核处理器，定位就清楚了，便携和显示两头都顾到了。这个时长够不够，得看你一天开几个会。",
+        /评价|建议/,
+      ],
+      ["领域判别器与任务模型联合优化。", "做法不复杂，领域判别器与任务模型联合优化。", /评价/],
+      [
+        "根据劳动合同法第十条、第八十二条之规定，应当支付二倍工资。",
+        "劳动合同法第十条、第八十二条写得很清楚，应当支付二倍工资。",
+        /评价/,
+      ],
+    ];
+    for (const [original, rewritten, expected] of cases) {
+      const issues = semanticAdditionIssues(original, rewritten);
+      expect(issues.join(" / "), rewritten).toMatch(expected);
+      expect(localHardGate(original, rewritten).join(" / ")).toMatch(/semantic-added/);
+    }
+  });
+
+  it("原文已有同款表达时不误报", () => {
+    const original = "下一步要重点盯跨部门协同。做法不复杂，写得很清楚。";
+    expect(semanticAdditionIssues(original, original)).toEqual([]);
+  });
+
+  it("正常改写不新增评价或建议时不误报", () => {
+    expect(
+      semanticAdditionIssues(
+        "先长按电源键 3 秒，再打开手机 App。",
+        "先按住电源键 3 秒，然后打开手机上的应用。",
+      ),
+    ).toEqual([]);
   });
 });
 

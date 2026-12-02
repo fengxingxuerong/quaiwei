@@ -203,6 +203,24 @@ describe("addedNumericFacts（新增数字）", () => {
   });
 });
 
+describe("数量事实多重集", () => {
+  it("同一数量事实出现两次时，删掉其中一次也要报丢失", () => {
+    expect(missingNumericFacts("甲 12万元，乙 12万元。", "甲 12万元。")).toEqual(["12万"]);
+  });
+
+  it("同一数值一处保真、另一处改量纲，仍要报单位变化", () => {
+    expect(changedUnits("甲 14小时，乙 14小时。", "甲 14小时，乙 14分钟。")).toEqual([
+      "14小时 → 分钟",
+    ]);
+  });
+
+  it("次数与量纲都保留时不误报", () => {
+    const text = "甲 12万元，乙 12万元，耗时十四小时。";
+    expect(missingNumericFacts(text, text)).toEqual([]);
+    expect(changedUnits(text, text)).toEqual([]);
+  });
+});
+
 describe("伪量词排除（升级/提升 不是升数）", () => {
   it("「这一升级」「显著提升」不再被当成 1升 / 著升", () => {
     const a = "本项目完成了全面升级，这一升级带来了显著的性能提升。";

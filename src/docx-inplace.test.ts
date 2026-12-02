@@ -62,6 +62,49 @@ describe("rewriteDocumentXml（段落原地改写）", () => {
     });
     for (const s of seen) expect(s).not.toContain("\n\n");
   });
+
+  it("自闭合段落与只有 br/tab 的段落原样保留，后者计入 skipped", () => {
+    const xml = `<w:document><w:body><w:p/><w:p><w:r><w:br/><w:tab/></w:r></w:p></w:body></w:document>`;
+    const r = rewriteDocumentXml(xml, { rewrite: (s) => `[改]${s}` });
+    expect(r.xml).toBe(xml);
+    expect(r.paragraphs).toBe(0);
+    expect(r.skipped).toBe(1);
+  });
+
+  it("空白段与空 <w:t/> 跳过", () => {
+    const xml = `<w:document><w:body><w:p><w:r><w:t>   </w:t></w:r></w:p><w:p><w:r><w:t/></w:r></w:p></w:body></w:document>`;
+    const r = rewriteDocumentXml(xml, { rewrite: (s) => `[改]${s}` });
+    expect(r.xml).toBe(xml);
+    expect(r.paragraphs).toBe(0);
+    expect(r.skipped).toBe(2);
+  });
+
+  it("collapseRuns:false 只回写单 run；多 run 段跳过", () => {
+    const single = `<w:p><w:r><w:t>值得注意</w:t></w:r></w:p>`;
+    const multi = `<w:p><w:r><w:t>值得</w:t></w:r><w:r><w:t>注意</w:t></w:r></w:p>`;
+    const xml = `<w:document><w:body>${single}${multi}</w:body></w:document>`;
+    const r = rewriteDocumentXml(xml, {
+      rewrite: (s) => s.replace("值得", ""),
+      collapseRuns: false,
+    });
+    expect(r.paragraphs).toBe(1);
+    expect(r.skipped).toBe(1);
+    expect(r.xml).toContain(`<w:t xml:space="preserve">注意</w:t>`);
+    expect(r.xml).toContain(`<w:t>值得</w:t>`);
+  });
+
+  it("XML 命名实体与数字实体解码后交给改写，回写时重新转义", () => {
+    const xml = `<w:p><w:r><w:t>A &amp; B &#x4E2D; &#25991; &lt;tag&gt;</w:t></w:r></w:p>`;
+    let seen = "";
+    const r = rewriteDocumentXml(xml, {
+      rewrite: (s) => {
+        seen = s;
+        return `${s}!`;
+      },
+    });
+    expect(seen).toBe("A & B 中 文 <tag>");
+    expect(r.xml).toContain("A &amp; B 中 文 &lt;tag&gt;!");
+  });
 });
 
 describe("rewriteDocxInplace（zip 层不变式）", () => {
@@ -107,5 +150,26 @@ describe("rewriteDocxInplace（zip 层不变式）", () => {
     expect(result.paragraphs).toBeGreaterThanOrEqual(1);
     // 文本提取仍可读
     expect(docxXmlToText(xml)).toContain("本项目完成了升级");
+  });
+
+  it("缺少 word/document.xml 时抛错，不产出半成品", async () => {
+    const buf = await buildZip([{ name: "word/styles.xml", data: ENC.encode("<w:styles/>") }]);
+    await expect(readDocumentXml(buf)).rejects.toThrow("找不到 word/document.xml");
+    await expect(rewriteDocxInplace(buf, { rewrite: (s) => s })).rejects.toThrow(
+      "找不到 word/document.xml",
+    );
+  });
+
+  it("接受 Uint8Array / ArrayBuffer / Blob 三种输入", async () => {
+    const { buf } = await makeDocx();
+    const u8 = new Uint8Array(buf);
+    const ab = u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+    const blob = new Blob([u8]);
+    for (const source of [u8, ab, blob]) {
+      const { result } = await rewriteDocxInplace(source, {
+        rewrite: (s) => s.replace("值得注意的是，", ""),
+      });
+      expect(result.paragraphs).toBeGreaterThanOrEqual(1);
+    }
   });
 });

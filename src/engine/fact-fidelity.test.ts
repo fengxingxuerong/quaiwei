@@ -15,6 +15,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { fragmentCanStand, humanize } from "./humanize";
+import { fragmentFrontCanStand } from "./humanize-primitives";
 
 const PROSE_FACTS: { name: string; text: string }[] = [
   {
@@ -122,6 +123,12 @@ describe("事实保真定点回归（v0.9.65）", () => {
     // 反向：不带比较状语的完整句照常可独立；名词短语不因「比」字被误伤
     expect(fragmentCanStand("内存占用上升到 3.8GB")).toBe(true);
     expect(fragmentCanStand("比赛已经开始")).toBe(true);
+  });
+
+  it("更重要的是/关键在于等话题框架不能独立成句", () => {
+    expect(fragmentFrontCanStand("更重要的是")).toBe(false);
+    expect(fragmentFrontCanStand("关键的是")).toBe(false);
+    expect(fragmentFrontCanStand("核心问题是效率")).toBe(true);
   });
 
   it("单位不会被插进垫词而脱离数字", () => {

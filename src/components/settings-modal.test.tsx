@@ -29,6 +29,7 @@ function base(overrides: Partial<Parameters<typeof SettingsModal>[0]> = {}) {
     pplEnabled: true,
     local: { ...DEFAULT_LOCAL },
     protectedTerms: "",
+    privacyMode: false,
     onClose: vi.fn(),
     onSave: vi.fn(),
     ...overrides,
@@ -56,6 +57,24 @@ describe("SettingsModal（设置弹窗）", () => {
     const { getByText } = render(<SettingsModal {...base()} />);
     expect(getByText("API 设置（可选）")).toBeTruthy();
     expect(getByText("保存")).toBeTruthy();
+  });
+
+  it("隐私模式开关随保存上抛，默认关闭且不污染 props", () => {
+    const onSave = vi.fn();
+    const p = base({ onSave });
+    const { container, getByText } = render(<SettingsModal {...p} />);
+    const privacy = rowControl(container, "不保存历史与草稿") as HTMLInputElement;
+    expect(privacy.checked).toBe(false);
+    fireEvent.click(privacy);
+    expect(privacy.checked).toBe(true);
+    fireEvent.click(getByText("保存"));
+    expect(onSave.mock.calls[0][6]).toBe(true);
+    expect(p.privacyMode).toBe(false);
+  });
+
+  it("初始开启隐私模式时复选框保持勾选", () => {
+    const { container } = render(<SettingsModal {...base({ privacyMode: true })} />);
+    expect((rowControl(container, "不保存历史与草稿") as HTMLInputElement).checked).toBe(true);
   });
 
   it("Esc 关闭模态", () => {

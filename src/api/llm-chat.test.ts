@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { chat, resolveRequestTimeoutMs } from "./llm-chat";
-import type { ApiConfig } from "./llm-config";
+import { chat, resolveRequestTimeoutMs, BudgetStoppedError } from "./llm-chat";
+import { withApiBudget, type ApiConfig } from "./llm-config";
 
 function resp(status: number, content = "改写后的文本。"): Response {
   return new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
@@ -291,6 +291,64 @@ describe("错误详情透传（v0.8.7：网关响应体里的具体原因）", (
       { temperature: 0.9, maxTokens: 100 },
     ).catch((e: unknown) => e)) as Error;
     expect(err.message).toBe('API 返回 400：{"message":"模型不存在"}');
+  });
+});
+
+describe("硬调用与时间预算", () => {
+  it("达到 maxApiCalls 后拒绝新调用，且不发出请求", async () => {
+    const fetchMock = vi.fn(async () => resp(200));
+    vi.stubGlobal("fetch", fetchMock);
+    const limited = withApiBudget({ ...cfg, apiKeys: undefined, maxApiCalls: 1 });
+    await chat(limited, [{ role: "user", content: "第一次" }], {
+      temperature: 0.9,
+      maxTokens: 100,
+    });
+    await expect(
+      chat(limited, [{ role: "user", content: "第二次" }], { temperature: 0.9, maxTokens: 100 }),
+    ).rejects.toBeInstanceOf(BudgetStoppedError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("达到 maxWaitSeconds 后拒绝新调用，且不发出请求", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => resp(200));
+    vi.stubGlobal("fetch", fetchMock);
+    const limited = withApiBudget({ ...cfg, maxWaitSeconds: 1 });
+    await vi.advanceTimersByTimeAsync(1001);
+    await expect(
+      chat(limited, [{ role: "user", content: "原文" }], { temperature: 0.9, maxTokens: 100 }),
+    ).rejects.toBeInstanceOf(BudgetStoppedError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("单次请求超时不会超过任务剩余时间", async () => {
+    vi.useFakeTimers();
+    const timeoutSpy = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValue(new AbortController().signal);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => resp(200)),
+    );
+    const limited = withApiBudget({ ...cfg, maxWaitSeconds: 10 });
+    await vi.advanceTimersByTimeAsync(8500);
+    await chat(limited, [{ role: "user", content: "原文" }], { temperature: 0.9, maxTokens: 100 });
+    expect(timeoutSpy).toHaveBeenCalledWith(1500);
+  });
+
+  it("退避等待到达截止时间后立即停止，不再重试", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => resp(429));
+    vi.stubGlobal("fetch", fetchMock);
+    const limited = withApiBudget({ ...cfg, apiKeys: undefined, maxWaitSeconds: 1 });
+    const pending = chat(limited, [{ role: "user", content: "原文" }], {
+      temperature: 0.9,
+      maxTokens: 100,
+    });
+    const assertion = expect(pending).rejects.toBeInstanceOf(BudgetStoppedError);
+    await vi.advanceTimersByTimeAsync(1000);
+    await assertion;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 

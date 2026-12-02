@@ -3,7 +3,7 @@
  * API 优先 / 失败回退本地 / 未启用 API 直走本地 / 本地择优透传 / 长文分块拼接。
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { runHumanize } from "./llm";
+import { enforceLlmOutputGuard, runHumanize } from "./llm";
 import { DEFAULT_API } from "./llm-config";
 import { aiScore } from "../engine/humanize";
 
@@ -163,6 +163,47 @@ describe("runHumanize 分发", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
+  it("客观保真修复返回空内容时保留原文并记录原因", async () => {
+    stubRewriteSequence("");
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await enforceLlmOutputGuard("这套方案稳定可靠。", "这套方案效率提升40%。", cfg, 0.7);
+    expect(r.text).toBe("这套方案稳定可靠。");
+    expect(r.repairError).toBe("模型无输出");
+  });
+
+  it("严格模式客观保真修复失败时回退保守本地引擎", async () => {
+    const input = "接口地址是 https://example.com/api，调用方式保持不变。";
+    const rewritten = "接口地址已经更新，调用方式保持不变。";
+    stubRewriteSequence(rewritten, rewritten);
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      strictFidelity: true,
+    };
+    const r = await runHumanize(input, 0.7, cfg);
+    expect(r.engine).toBe("local");
+    expect(r.degrade.join("")).toContain("本地引擎");
+    expect(r.note).toContain("lost-url");
+  });
+
+  it("严格模式语义修复返回空内容时回退保守本地引擎", async () => {
+    const rewritten =
+      "时间往前倒几年，AI 写作工具还没几个人用。现在内容生产都离不开它。我认为它确实提高了效率，也降低了成本。";
+    stubRewriteSequence(rewritten, '{"fabrications":["我认为：原文没有第一人称观点"]}', "");
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      strictFidelity: true,
+    };
+    const r = await runHumanize(SAMPLE, 0.7, cfg);
+    expect(r.engine).toBe("local");
+    expect(r.note).toContain("semantic-added");
+  });
+
   it("单轮 LLM 新增数字：修复 API 失败也保留原文，不转本地引擎", async () => {
     const input = "这套方案稳定可靠、快速响应、易于维护。";
     const fetchSpy = stubRewriteSequence(
@@ -177,6 +218,27 @@ describe("runHumanize 分发", () => {
     expect(r.degrade.join("")).toContain("定向修复失败");
     expect(r.note).toContain("API 返回 404");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("严格单轮：新增主观评价/建议会被确定性门禁拦截并修复", async () => {
+    const original =
+      "X200 智能会议终端搭载了 8 核处理器与 12GB 内存，能够在 0.3 秒内完成唤醒响应。机身采用航空级铝合金材质，整机重量仅为 1.28 千克，厚度 15.6 毫米。屏幕方面，该产品配备了一块 14 英寸 2.8K 分辨率的触控屏，支持 100% sRGB 色域覆盖。续航方面，内置的 65Wh 电池可支持长达 14 小时的视频会议。售价方面，标准版定价 4999 元，Pro 版定价 6499 元，均提供两年质保服务。值得一提的是，该设备还支持 Wi-Fi 7 与蓝牙 5.4，可以很好地满足现代办公场景下的多设备协同需求。";
+    const candidate =
+      "X200 这台会议终端，8 核处理器、12GB 内存，唤醒 0.3 秒。这几个数摆出来，定位就清楚了。\n\n机身航空级铝合金，1.28 千克，15.6 毫米厚，14 英寸触控屏，2.8K 分辨率，100% sRGB 色域。便携和显示两头都顾到了。\n\n续航是 65Wh 电池，视频会议能撑 14 小时。这个时长够不够，得看你一天开几个会。\n\n价格标准版 4999 元，Pro 版 6499 元，都带两年质保。Wi-Fi 7 和蓝牙 5.4 也配上了，多设备协同这块能覆盖现代办公场景的需求。";
+    const repaired = "X200 搭载 8 核处理器，内置 65Wh 电池，视频会议可支持 14 小时。";
+    const fetchSpy = stubRewriteSequence('{"fabrications":[]}', repaired, '{"fabrications":[]}');
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      strictFidelity: true,
+    };
+    const r = await enforceLlmOutputGuard(original, candidate, cfg, 0.7);
+    expect(r.repaired).toBe(true);
+    expect(r.text).toBe(repaired);
+    expect(r.initialIssues.join()).toMatch(/semantic-added/);
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
   });
 
   it("严格保真单轮：语义复核干净时交付 LLM 稿，只多一次复核调用", async () => {
@@ -294,6 +356,25 @@ describe("runHumanize 分发", () => {
     expect(r.text).not.toBe(SAMPLE);
     expect(r.note).toContain("语义保真复核未能完成");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("严格单轮：调用预算不足以完成语义复核时回退本地，不带病交付", async () => {
+    const rewritten =
+      "时间往前倒几年，AI 写作工具还没几个人用，现在内容生产、办公协作和团队沟通都离不开这类工具。它确实提高了效率，也降低了成本，但同质化、原创性和使用规范的问题也随之而来。";
+    const fetchSpy = stubRewrite(rewritten);
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      strictFidelity: true,
+      maxApiCalls: 1,
+    };
+    const r = await runHumanize(SAMPLE, 0.7, cfg);
+    expect(r.engine).toBe("local");
+    expect(r.text).not.toBe(rewritten);
+    expect(r.note).toMatch(/语义保真复核未能完成|预算/);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it("API 失败（404 无退避）：回退本地引擎，note 注明原因，结果不丢", async () => {
@@ -452,6 +533,17 @@ describe("编造否决在 runHumanize 里的落点（v0.9.14）", () => {
     expect(r.note).toContain("出门一天够用");
     expect(r.note).not.toContain("API 调用失败"); // 不能混成通路故障
     expect(r.text.length).toBeGreaterThan(0); // 本地稿照交付，用户不该拿到空结果
+  });
+
+  it("终审复核通道失败 → engine=local，note 写明未完成复核而非 API 故障", async () => {
+    stubStrictFidelity("我不是 JSON");
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", strictFidelity: true };
+    const r = await runHumanize(SAMPLE, 0.7, cfg);
+    expect(r.engine).toBe("local");
+    expect(r.degrade.join(" ")).toContain("编造复核未能完成");
+    expect(r.note).toContain("严格模式拒绝交付");
+    expect(r.note).not.toContain("API 调用失败");
+    expect(r.text.length).toBeGreaterThan(0);
   });
 
   it("终审干净 → 仍按 LLM 稿交付，不留降级痕迹", async () => {

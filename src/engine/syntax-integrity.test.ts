@@ -160,6 +160,26 @@ describe("句法/标点完整性（产出级不变量）", () => {
   }
 });
 
+describe("中文正文标点体例", () => {
+  it("中文主导文本不得新增半角逗号", () => {
+    for (const { id, text } of CORPUS) {
+      const cjk = (text.match(/[\u4e00-\u9fa5]/g) ?? []).length;
+      const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+      if (cjk <= latin * 2) continue;
+      const before = (text.match(/,/g) ?? []).length;
+      for (const intensity of LEVELS) {
+        for (const seed of SEEDS) {
+          const out = humanize(text, { intensity, seed });
+          expect(
+            (out.match(/,/g) ?? []).length,
+            `${id} @${intensity} seed=${seed}\n${out}`,
+          ).toBeLessThanOrEqual(before);
+        }
+      }
+    }
+  });
+});
+
 describe("判据自测（防止判据过宽/过窄）", () => {
   it("能抓出各类形态缺陷", () => {
     expect(formProblems("成本也更低但。")).toContain("句末悬空连接词：成本也更低但。");

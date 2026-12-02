@@ -38,6 +38,8 @@ import {
   loadDraft,
   saveDraft,
   clearDraft,
+  loadPrivacyMode,
+  savePrivacyMode,
   loadViewMode,
   saveViewMode,
   loadDetectorPresets,
@@ -132,7 +134,10 @@ export default function App({
   // v0.9.54 修正：改用惰性 useState —— 原先 `useRef(loadDraft())` 的参数在**每次
   // 渲染都会求值**（useRef 只丢弃返回值，不延迟参数），长文下每个按键都要同步
   // localStorage.getItem + JSON.parse 一份草稿（上限 1MB）。惰性初始化只在首渲染跑一次。
-  const [restoredDraft] = useState(loadDraft);
+  const [privacyMode, setPrivacyMode] = useState<boolean>(loadPrivacyMode);
+  const privacyModeRef = useRef(privacyMode);
+  privacyModeRef.current = privacyMode;
+  const [restoredDraft] = useState(() => (privacyMode ? null : loadDraft()));
   const [input, setInput] = useState(() => restoredDraft?.input ?? "");
   const [output, setOutput] = useState(() => restoredDraft?.output ?? "");
   const [intensity, setIntensity] = useState<number>(loadIntensity());
@@ -206,6 +211,8 @@ export default function App({
     pplProgress,
     pplNote,
     setPplNote,
+    setPplFeature,
+    setPplIssues,
     runPplFeature,
     ensurePpl,
   } = usePplFlow({
@@ -219,13 +226,15 @@ export default function App({
     setFingerprint(fingerprintCheck(target));
     setFidelity(fid);
     setPplNote(null);
-    void runPplFeature(target);
+    const seq = analysisSeqRef.current;
+    void runPplFeature(target, () => analysisSeqRef.current === seq);
   }
 
   // v0.9.54：去味任务令牌。热键此前不检查 loading（按钮 disabled 挡不住 Ctrl+Enter），
   // 且「清空/示例/导入」不使在途任务失效——后完成的旧任务会把整轮结果（output/note/历史）
   // 回写到已被用户清掉的界面上。每次发起任务自增令牌，await 回来后令牌不匹配即丢弃结果。
   const runSeqRef = useRef(0);
+  const analysisSeqRef = useRef(0);
 
   /** 作废在途去味任务（清空/示例/导入时调用），并复位 loading，避免旧任务 finally 不再清它 */
   function cancelPendingRun() {
@@ -233,10 +242,40 @@ export default function App({
     setLoading(false);
   }
 
+  /** 任一稿变化后，旧稿的评分、检测与流水线结论都不得继续显示或回写。 */
+  function invalidateAnalysis() {
+    analysisSeqRef.current += 1;
+    setBefore(null);
+    setAfter(null);
+    setRegisterCompare(null);
+    setJudgeScore(null);
+    setJudgeCritique([]);
+    setDetectorScore(null);
+    setRoundScores([]);
+    setFingerprint(null);
+    setFidelity(null);
+    setDetectIn(null);
+    setDetectOut(null);
+    setShowDetectFeatures(false);
+    setTrace(null);
+    setLastRun(null);
+    setExplainItems(null);
+    setReview(null);
+    setAcademic(null);
+    setJudging(false);
+    setDetecting(false);
+    setPplFeature(null);
+    setPplIssues(null);
+    setPplNote(null);
+    setNote("");
+  }
+
   async function handleHumanize() {
     if (loading) return; // 并发守卫：热键绕过按钮 disabled 的路径必须自己拦
     if (!input.trim()) return;
     const seq = ++runSeqRef.current;
+    invalidateAnalysis();
+    const analysisSeq = analysisSeqRef.current;
     setLoading(true);
     setNote("");
     setRoundScores([]);
@@ -268,7 +307,7 @@ export default function App({
           : undefined,
         true, // collectTrace：本地引擎路径下收集逐步执行记录
       );
-      if (runSeqRef.current !== seq) return; // 结果已被作废（用户点了清空/导入了新稿）：整轮丢弃
+      if (runSeqRef.current !== seq || analysisSeqRef.current !== analysisSeq) return; // 结果已被作废（用户点了清空/导入了新稿）：整轮丢弃
       /**
        * v0.9.81：地区用词校正（开了才跑）。后处理，不进去味管线——引擎与标定都不动。
        * 改的是 r.text 本体：下游的检测、指纹、历史、复制都读同一份产出，
@@ -318,28 +357,33 @@ export default function App({
       if (detector.enabled && detector.url.trim() && r.text.trim()) {
         try {
           const s = await scoreViaDetector(r.text, detector);
+          if (runSeqRef.current !== seq || analysisSeqRef.current !== analysisSeq) return;
           setDetectorScore(s);
           detectorNote = ` · 检测器自动送检：${s} 分`;
           detectorHit = { url: detector.url, score: s };
         } catch (de: unknown) {
+          if (runSeqRef.current !== seq || analysisSeqRef.current !== analysisSeq) return;
           detectorNote = " · 检测器送检失败：" + (de instanceof Error ? de.message : String(de));
         }
       }
+      if (runSeqRef.current !== seq || analysisSeqRef.current !== analysisSeq) return;
       const msg = buildHumanizeNote({ r, din, dout, detectorNote });
       setNote(msg + regionalNote);
-      // 保存到历史记录
-      const entry = makeHistoryEntry(
-        input,
-        r.text,
-        r.before,
-        r.after,
-        intensity,
-        r.usedApi,
-        r.engine,
-        detectorHit,
-      );
-      saveHistory(entry);
-      setHistory(loadHistory());
+      // 隐私模式只阻止后续正文落盘，已有历史仍可在历史面板手动清空。
+      if (!privacyModeRef.current) {
+        const entry = makeHistoryEntry(
+          input,
+          r.text,
+          r.before,
+          r.after,
+          intensity,
+          r.usedApi,
+          r.engine,
+          detectorHit,
+        );
+        saveHistory(entry);
+        setHistory(loadHistory());
+      }
     } catch (e: unknown) {
       if (runSeqRef.current === seq) {
         setNote("出错了：" + (e instanceof Error ? e.message : String(e)));
@@ -361,28 +405,36 @@ export default function App({
 
   async function handleJudge() {
     if (!api.enabled || effectiveKeys(api).length === 0 || !output) return;
+    const seq = ++analysisSeqRef.current;
+    const target = output;
     setJudging(true);
     try {
-      const r = await judgeScoreStable(output, api);
+      const r = await judgeScoreStable(target, api);
+      if (analysisSeqRef.current !== seq) return;
       setJudgeScore(r.score);
       setJudgeCritique(r.critique);
     } catch (e: unknown) {
+      if (analysisSeqRef.current !== seq) return;
       setNote("LLM 评判失败：" + (e instanceof Error ? e.message : String(e)));
     } finally {
-      setJudging(false);
+      if (analysisSeqRef.current === seq) setJudging(false);
     }
   }
 
   async function handleDetect() {
     if (!detector.enabled || !detector.url || !output) return;
+    const seq = ++analysisSeqRef.current;
+    const target = output;
     setDetecting(true);
     try {
-      const s = await scoreViaDetector(output, detector);
+      const s = await scoreViaDetector(target, detector);
+      if (analysisSeqRef.current !== seq) return;
       setDetectorScore(s);
     } catch (e: unknown) {
+      if (analysisSeqRef.current !== seq) return;
       setNote("检测器调用失败：" + (e instanceof Error ? e.message : String(e)));
     } finally {
-      setDetecting(false);
+      if (analysisSeqRef.current === seq) setDetecting(false);
     }
   }
 
@@ -403,6 +455,7 @@ export default function App({
     ppl: boolean,
     l: LocalSettings,
     terms: string,
+    privacy: boolean,
   ) {
     // 桌面版：主 API Key 与 Key 池都经 safeStorage 加密落盘（persistApiConfig 里判定，
     // 只有两个字段都确实写进加密存储才抹 localStorage 明文）；Web 版仍走 localStorage
@@ -418,6 +471,8 @@ export default function App({
     savePplEnabled(ppl);
     saveLocal(l);
     saveProtectedTerms(terms);
+    savePrivacyMode(privacy);
+    if (privacy) clearDraft();
     // 术语保护是模块级全局（term-protect 的 userTerms），存盘之外必须当场注入才生效
     setProtectedTerms(parseProtectedTerms(terms));
     setApi(a);
@@ -426,8 +481,13 @@ export default function App({
     setPplEnabled(ppl);
     setLocal(l);
     setProtectedTermsRaw(terms);
+    setPrivacyMode(privacy);
     setShowSettings(false);
-    setNote("设置已保存（仅存本地）");
+    setNote(
+      privacy
+        ? "设置已保存；隐私模式已开启，不再保存历史或草稿。已有历史请在历史面板清空。"
+        : "设置已保存（仅存本地）",
+    );
   }
 
   // 挂载时提示草稿已恢复（只跑一次）；时长文案见 src/app-messages.ts
@@ -480,12 +540,16 @@ export default function App({
   const draftSaveRef = useRef<number | undefined>(undefined);
   useEffect(() => {
     window.clearTimeout(draftSaveRef.current);
+    if (privacyMode) {
+      clearDraft();
+      return;
+    }
     draftSaveRef.current = window.setTimeout(() => {
       if (!input.trim() && !output.trim()) clearDraft();
       else saveDraft(input, output);
     }, 500);
     return () => window.clearTimeout(draftSaveRef.current);
-  }, [input, output]);
+  }, [input, output, privacyMode]);
 
   // 挂载时把持久化的自定义术语注入引擎（否则刷新后保护集只剩内置 58 项）
   useEffect(() => {
@@ -512,15 +576,14 @@ export default function App({
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") hotkeyRef.current();
   }, []);
   const handleInputChange = useCallback((v: string) => {
+    cancelPendingRun();
+    invalidateAnalysis();
     setInput(v);
-    setExplainItems(null); // 原文一改，旧的 diff 归因就作废了
-    setReview(null); // 痕迹地图也是按旧原文出的，一并作废
-    setAcademic(null); // 学术判定同样是按旧原文出的
   }, []);
   const handleOutputChange = useCallback((v: string) => {
+    cancelPendingRun();
+    invalidateAnalysis();
     setOutput(v);
-    setExplainItems(null); // 手工润色后，清单对不上新输出
-    setAcademic(null); // 判定对应的是旧产出
   }, []);
   const openSettings = useCallback(() => setShowSettings(true), []);
 
@@ -542,6 +605,7 @@ export default function App({
 
   function handleClear() {
     cancelPendingRun(); // 在途任务作废：清空后旧产出不许再写回
+    invalidateAnalysis();
     setInput("");
     setOutput("");
     setNote("");
@@ -564,7 +628,8 @@ export default function App({
   }
 
   function handleSample() {
-    cancelPendingRun(); // 在途任务作废：载入示例即换稿，旧产出不许再写回
+    cancelPendingRun();
+    invalidateAnalysis();
     setInput(SAMPLE_TEXT);
     setOutput("");
     setExplainItems(null);
@@ -605,7 +670,8 @@ export default function App({
     const f = files[0];
     void importFileToText(f).then((res) => {
       if (res.text) {
-        cancelPendingRun(); // 导入生效即换稿：在途任务作废，防止旧产出覆盖新导入
+        cancelPendingRun();
+        invalidateAnalysis();
         setInput(res.text);
         setOutput("");
       }
@@ -1075,6 +1141,7 @@ export default function App({
           api={api}
           intensity={intensity}
           enhancementMode={enhancementMode}
+          structural={structuralMode}
           genre={genreOverride ?? undefined}
           local={local}
           detector={detector}
@@ -1082,6 +1149,7 @@ export default function App({
           onClose={() => setBatchFiles(null)}
           onOpen={(text, outputText, name) => {
             cancelPendingRun();
+            invalidateAnalysis();
             setInput(text);
             setOutput(outputText);
             setBefore(aiScore(text));
@@ -1119,6 +1187,7 @@ export default function App({
           pplEnabled={pplEnabled}
           local={local}
           protectedTerms={protectedTermsRaw}
+          privacyMode={privacyMode}
           onClose={() => setShowSettings(false)}
           onSave={handleSaveSettings}
         />
@@ -1132,6 +1201,8 @@ export default function App({
         <HistoryPanel
           entries={history}
           onLoad={(e) => {
+            cancelPendingRun();
+            invalidateAnalysis();
             setInput(e.input);
             setOutput(e.output);
             setNote(`已载入历史记录（${e.timestamp}）`);

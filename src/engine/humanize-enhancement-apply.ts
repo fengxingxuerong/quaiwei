@@ -654,7 +654,8 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       // 是引述标记与口语气词的错位组合（对话体语料实测全种子复现，min repro: artifacts/_repro-v8.ts）。
       // 与 scan-bugs v8.0 探针「引述动词+语气词」共用 REPORTING_DAO_RE，判据天然对齐。
       const reportingTail = REPORTING_DAO_RE.test(stripped);
-      if (!formalityGuard && !tailForbiddenGenre && !reportingTail) {
+      const legalTail = /责令|处罚|罚款|停业|关闭|吊销|拘役|有期徒刑/.test(stripped);
+      if (!formalityGuard && !tailForbiddenGenre && !reportingTail && !legalTail) {
         // v0.9.8 P0 收敛（五）：废除 SOFT_TAIL_VARIANTS 句尾收束分支。
         //
         // 证据（A/B 实验，scripts/_ab_driver.ts）：单独关掉本分支，

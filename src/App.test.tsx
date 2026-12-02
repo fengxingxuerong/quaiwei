@@ -102,6 +102,14 @@ function makeRunResult(text: string, engine: string, usedApi = false, roundScore
   };
 }
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
 const INPUT_PLACEHOLDER_PREFIX = "把 AI 写的文章粘进来";
 
 async function renderApp() {
@@ -307,6 +315,20 @@ describe("App 去味闭环", () => {
     expect((getByPlaceholderText(/把 AI 写的文章粘进来/) as HTMLTextAreaElement).value).toBe("");
   });
 
+  it("去味进行中修改原文：旧任务不得把产出写回新稿", async () => {
+    const pending = deferred<ReturnType<typeof makeRunResult>>();
+    runHumanizeMock.mockReturnValue(pending.promise);
+    const { getByText, getByPlaceholderText } = await renderApp();
+    const pane = getByPlaceholderText(/把 AI 写的文章粘进来/);
+    fireEvent.change(pane, { target: { value: INPUT_TEXT } });
+    fireEvent.click(getByText("去味"));
+    await waitFor(() => expect(runHumanizeMock).toHaveBeenCalledTimes(1));
+    fireEvent.change(pane, { target: { value: "这是一篇刚刚替换的新稿，内容与旧任务无关。" } });
+    await act(async () => pending.resolve(makeRunResult(OUTPUT_TEXT, "local")));
+    expect((getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe("");
+    expect(loadHistory()).toEqual([]);
+  });
+
   it("runHumanize 抛错：界面给出错误提示且不崩", async () => {
     runHumanizeMock.mockRejectedValue(new Error("网关 504"));
     const { getByText, getByPlaceholderText } = await renderApp();
@@ -334,6 +356,50 @@ describe("App 持久化", () => {
     const entry = loadHistory()[0];
     expect(entry.input).toBe(INPUT_TEXT);
     expect(entry.output).toBe(OUTPUT_TEXT);
+  });
+
+  it("隐私模式开启时不恢复草稿，也不保存新历史或草稿", async () => {
+    localStorage.setItem("aihumanizer.privacyMode", "true");
+    saveDraft("旧草稿不应恢复", "旧产出不应恢复");
+    runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
+    const { getByText, getByPlaceholderText } = await renderApp();
+    expect((getByPlaceholderText(/把 AI 写的文章粘进来/) as HTMLTextAreaElement).value).toBe("");
+    fireEvent.change(getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: INPUT_TEXT },
+    });
+    fireEvent.click(getByText("去味"));
+    await waitFor(() => {
+      expect((getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe(
+        OUTPUT_TEXT,
+      );
+    });
+    await waitFor(() => expect(loadDraft()).toBeNull(), { timeout: 1500 });
+    expect(loadHistory()).toEqual([]);
+  });
+
+  it("设置中开启隐私模式会清除当前草稿，后续去味不写历史", async () => {
+    saveDraft("开启隐私前要清除的草稿", "");
+    runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
+    const { getByText, getByPlaceholderText } = await renderApp();
+    fireEvent.click(getByText("⚙ 设置"));
+    const privacy = getByText("不保存历史与草稿")
+      .closest("label")!
+      .querySelector('input[type="checkbox"]') as HTMLInputElement;
+    fireEvent.click(privacy);
+    fireEvent.click(getByText("保存"));
+    await waitFor(() => expect(getByText(/隐私模式已开启/)).toBeTruthy());
+    expect(loadDraft()).toBeNull();
+    expect(localStorage.getItem("aihumanizer.privacyMode")).toBe("true");
+    fireEvent.change(getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: INPUT_TEXT },
+    });
+    fireEvent.click(getByText("去味"));
+    await waitFor(() => {
+      expect((getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe(
+        OUTPUT_TEXT,
+      );
+    });
+    expect(loadHistory()).toEqual([]);
   });
 
   it("强度滑块变更写入 localStorage（300ms 防抖后落盘）", async () => {
@@ -579,6 +645,88 @@ describe("App 集成：评分 / 检测闭环 / 设置 / 历史 / 草稿 / 面板
     await waitFor(() => {
       expect(utils.getByText(/检测器送检失败：502/)).toBeTruthy();
     });
+  });
+
+  it("自动送检等待期间清空：旧分数和历史不得回写", async () => {
+    const pending = deferred<number>();
+    scoreViaDetectorMock.mockReturnValue(pending.promise);
+    const utils = render(<App initialDetector={ENABLED_DETECTOR} />);
+    const { getByText, getByPlaceholderText } = await humanizeFirst(utils);
+    await waitFor(() => expect(scoreViaDetectorMock).toHaveBeenCalledTimes(1));
+    fireEvent.click(getByText("清空"));
+    await act(async () => pending.resolve(21));
+    expect((getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe("");
+    expect(utils.queryByText(/检测器自动送检：21/)).toBeNull();
+    expect(utils.queryByText("检测器：21")).toBeNull();
+    expect(loadHistory()).toEqual([]);
+  });
+
+  it("手工修改产出后：旧套话指数、语体与检测分数一起失效", async () => {
+    scoreViaDetectorMock.mockResolvedValue(21);
+    const utils = render(<App initialDetector={ENABLED_DETECTOR} />);
+    const { getByPlaceholderText } = await humanizeFirst(utils);
+    await waitFor(() => expect(utils.getByText("检测器：21")).toBeTruthy());
+    expect(utils.container.querySelector(".scores")).not.toBeNull();
+    fireEvent.change(getByPlaceholderText(/点击「去味」生成/), {
+      target: { value: `${OUTPUT_TEXT}\n这是人工补写的一句。` },
+    });
+    expect(utils.container.querySelector(".scores")).toBeNull();
+    expect(utils.queryByText("检测器：21")).toBeNull();
+    expect(utils.queryByText(/使用本地引擎去味/)).toBeNull();
+  });
+
+  it("载入历史后：旧检测分数和评分条不得留在新记录上", async () => {
+    scoreViaDetectorMock.mockResolvedValue(21);
+    const utils = render(<App initialDetector={ENABLED_DETECTOR} />);
+    const { getByText } = await humanizeFirst(utils);
+    await waitFor(() => expect(utils.getByText("检测器：21")).toBeTruthy());
+    fireEvent.click(getByText("历史"));
+    const entry = utils
+      .getAllByText(new RegExp(INPUT_TEXT.slice(0, 20)))
+      .find((el) => el.tagName === "DIV");
+    fireEvent.click(entry!);
+    expect(utils.container.querySelector(".scores")).toBeNull();
+    expect(utils.queryByText("检测器：21")).toBeNull();
+  });
+
+  it("手工评判等待期间修改产出：旧评判结果不得回写", async () => {
+    const pending = deferred<{ score: number; critique: string[] }>();
+    judgeScoreStableMock.mockReturnValue(pending.promise);
+    const utils = render(<App initialApi={ENABLED_API} />);
+    const { getByText, getByPlaceholderText } = await humanizeFirst(utils);
+    fireEvent.click(getByText("用 LLM 评判"));
+    await waitFor(() => expect(judgeScoreStableMock).toHaveBeenCalledTimes(1));
+    fireEvent.change(getByPlaceholderText(/点击「去味」生成/), {
+      target: { value: `${OUTPUT_TEXT}\n人工修改。` },
+    });
+    await act(async () => pending.resolve({ score: 21, critique: ["旧稿痕迹"] }));
+    expect(utils.queryByText(/LLM 评判：21/)).toBeNull();
+    expect(utils.queryByText(/旧稿痕迹/)).toBeNull();
+  });
+
+  it("困惑度计算等待期间修改原文：旧特征不得回写", async () => {
+    const pending = deferred<{
+      meanNll: number;
+      winStd: number;
+      scoredChars: number;
+      windows: never[];
+    }>();
+    pplStatusMock.mockResolvedValue({ supported: true });
+    isPplReadyMock.mockReturnValue(true);
+    computePplFeatureMock.mockReturnValue(pending.promise);
+    const utils = await renderApp();
+    const pane = utils.getByPlaceholderText(/把 AI 写的文章粘进来/);
+    fireEvent.change(pane, { target: { value: INPUT_TEXT } });
+    fireEvent.click(utils.getByText("指纹体检"));
+    await waitFor(() => expect(computePplFeatureMock).toHaveBeenCalledTimes(1));
+    fireEvent.change(pane, {
+      target: { value: "这是一篇替换后的新稿，旧困惑度结果不能留在新稿上。" },
+    });
+    await act(async () =>
+      pending.resolve({ meanNll: 0.1, winStd: 0.01, scoredChars: 100, windows: [] }),
+    );
+    expect(utils.queryByText(/困惑度特征异常/)).toBeNull();
+    expect(utils.container.querySelector(".fingerprint")).toBeNull();
   });
 
   it("深度模式轮次回调：评分中与评分失败两种播报都不崩（最终文案以结果为准）", async () => {
@@ -973,11 +1121,11 @@ describe("App 守卫分支与面板回调（行覆盖补锁）", () => {
     expect(lastLocal?.structural).toBe(true);
   });
 
-  it("「用 LLM 评判」守卫：Key 全是空白时按钮可点但直接返回、不发请求", async () => {
+  it("「用 LLM 评判」守卫：Key 全是空白时按钮禁用，不发请求", async () => {
     const utils = render(<App initialApi={{ ...DEFAULT_API, enabled: true, apiKey: "   " }} />);
     await humanizeFirst(utils);
     const btn = utils.getByText("用 LLM 评判") as HTMLButtonElement;
-    expect(btn.disabled).toBe(false);
+    expect(btn.disabled).toBe(true);
     fireEvent.click(btn);
     expect(judgeScoreStableMock).not.toHaveBeenCalled();
     expect(utils.queryByText(/评判中…/)).toBeNull();

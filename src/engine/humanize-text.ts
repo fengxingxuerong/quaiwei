@@ -249,6 +249,8 @@ export const MECH_CLICHE_REWRITE: Record<string, string> = {
 
 // 机械层专用套话清除
 export const MECH_CLICHES = [
+  "需要说明的是，",
+  "需要说明的是",
   "值得注意的是，",
   "值得注意的是",
   "值得一提的是，",

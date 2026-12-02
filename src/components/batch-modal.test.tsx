@@ -119,6 +119,48 @@ describe("BatchModal", () => {
     expect((runHumanize.mock.calls[0][2] as ApiConfig).enabled).toBe(true);
   });
 
+  it("开启句序重排时把 structural 传给批量引擎", async () => {
+    const { getByText } = render(
+      <BatchModal
+        files={[new File(["甲"], "a.txt", { type: "text/plain" })]}
+        api={API}
+        intensity={0.6}
+        enhancementMode={false}
+        structural
+        local={{ bestOf: false, candidates: 8 }}
+        detector={DETECTOR_OFF}
+        onClose={() => {}}
+        onOpen={() => {}}
+      />,
+    );
+    fireEvent.click(getByText("开始处理"));
+    await waitFor(() => expect(runHumanize).toHaveBeenCalledTimes(1));
+    expect((runHumanize.mock.calls[0] as unknown[])[6]).toEqual({ structural: true });
+  });
+
+  it("批量同时开启多候选与句序重排时两个选项都保留", async () => {
+    const { getByText } = render(
+      <BatchModal
+        files={[new File(["甲"], "a.txt", { type: "text/plain" })]}
+        api={API}
+        intensity={0.6}
+        enhancementMode={false}
+        structural
+        local={{ bestOf: true, candidates: 3 }}
+        detector={DETECTOR_OFF}
+        onClose={() => {}}
+        onOpen={() => {}}
+      />,
+    );
+    fireEvent.click(getByText("开始处理"));
+    await waitFor(() => expect(runHumanize).toHaveBeenCalledTimes(1));
+    expect((runHumanize.mock.calls[0] as unknown[])[6]).toEqual({
+      bestOf: true,
+      candidates: 3,
+      structural: true,
+    });
+  });
+
   it("文件读取失败只标红该行，不中断后续文件", async () => {
     const { importFileToText } = await import("../app-fileio");
     vi.mocked(importFileToText).mockImplementationOnce(async (f: File) => ({

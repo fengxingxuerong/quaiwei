@@ -84,6 +84,19 @@ describe("BenchmarkPanel（对标评分面板）", () => {
     expect(getByText(/残留痕迹：口语对仗/)).toBeTruthy();
   });
 
+  it("仅配置 Key 池时评判按钮也可用", () => {
+    const onJudge = vi.fn();
+    const p = base({
+      api: { ...DEFAULT_API, enabled: true, apiKey: "", apiKeys: "sk-pool" },
+      onJudge,
+    });
+    const { getByText } = render(<BenchmarkPanel {...p} />);
+    const judge = getByText("用 LLM 评判").closest("button") as HTMLButtonElement;
+    expect(judge.disabled).toBe(false);
+    fireEvent.click(judge);
+    expect(onJudge).toHaveBeenCalledTimes(1);
+  });
+
   it("评判中/检测中状态：按钮换文案且禁用，点击不触发回调", () => {
     const onJudge = vi.fn();
     const onDetect = vi.fn();

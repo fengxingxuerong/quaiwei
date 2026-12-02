@@ -31,6 +31,8 @@ export interface HumanizeOptions {
    * 叙事/人写体裁不受此开关影响（保留作者结构是既有裁决）。
    */
   structural?: boolean;
+  /** 严格保真兜底：关闭自问自答等新增表达，只做换词、删套话和受限结构操作。 */
+  conservative?: boolean;
   /**
    * v0.9.85：受限句序重排的生效回报（只读回调，不改变产出）。
    *

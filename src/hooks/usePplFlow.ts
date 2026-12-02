@@ -37,7 +37,7 @@ export interface UsePplFlowResult {
   setPplNote: (v: string | null) => void;
   setPplFeature: (v: PplFeature | null) => void;
   setPplIssues: (v: PplIssueLite[] | null) => void;
-  runPplFeature: (target: string) => Promise<void>;
+  runPplFeature: (target: string, isCurrent?: () => boolean) => Promise<void>;
   ensurePpl: () => Promise<void>;
 }
 
@@ -50,29 +50,35 @@ export function usePplFlow(opts: UsePplFlowOptions = {}): UsePplFlowResult {
   const [pplNote, setPplNote] = useState<string | null>(null);
 
   // 第 8 项（困惑度）：模型就绪才推理；未下载转引导态；失败静默降级为仅 7 项
-  const runPplFeature = useCallback(async (target: string): Promise<void> => {
-    if (!loadPplEnabled()) return;
-    try {
-      const st = await pplStatus();
-      if (!st.supported) {
-        setPplState("unsupported");
-        return;
+  const runPplFeature = useCallback(
+    async (target: string, isCurrent: () => boolean = () => true): Promise<void> => {
+      if (!loadPplEnabled() || !isCurrent()) return;
+      try {
+        const st = await pplStatus();
+        if (!isCurrent()) return;
+        if (!st.supported) {
+          setPplState("unsupported");
+          return;
+        }
+        if (!isPplReady()) {
+          setPplState("need-download");
+          return;
+        }
+        setPplState("loading");
+        const feature = await computePplFeature(target);
+        if (!isCurrent()) return;
+        setPplFeature(feature);
+        setPplIssues(derivePplIssues(feature));
+        setPplState("done");
+      } catch {
+        if (!isCurrent()) return;
+        setPplFeature(null);
+        setPplIssues(null);
+        setPplState("error");
       }
-      if (!isPplReady()) {
-        setPplState("need-download");
-        return;
-      }
-      setPplState("loading");
-      const feature = await computePplFeature(target);
-      setPplFeature(feature);
-      setPplIssues(derivePplIssues(feature));
-      setPplState("done");
-    } catch {
-      setPplFeature(null);
-      setPplIssues(null);
-      setPplState("error");
-    }
-  }, []);
+    },
+    [],
+  );
 
   const ensurePpl = useCallback(async (): Promise<void> => {
     if (pplState === "downloading") return;

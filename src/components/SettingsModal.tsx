@@ -26,6 +26,7 @@ interface SettingsModalProps {
   local: LocalSettings;
   /** v0.9.15：自定义保护术语原文（换行/逗号分隔），实时注入 term-protect */
   protectedTerms: string;
+  privacyMode?: boolean;
   onClose: () => void;
   onSave: (
     api: ApiConfig,
@@ -34,6 +35,7 @@ interface SettingsModalProps {
     pplEnabled: boolean,
     local: LocalSettings,
     protectedTerms: string,
+    privacyMode: boolean,
   ) => void;
 }
 
@@ -57,6 +59,7 @@ export function SettingsModal({
   pplEnabled,
   local,
   protectedTerms,
+  privacyMode = false,
   onClose,
   onSave,
 }: SettingsModalProps) {
@@ -67,6 +70,7 @@ export function SettingsModal({
   const [draftPpl, setDraftPpl] = useState<boolean>(pplEnabled);
   const [draftLocal, setDraftLocal] = useState<LocalSettings>(local);
   const [draftTerms, setDraftTerms] = useState<string>(protectedTerms);
+  const [draftPrivacy, setDraftPrivacy] = useState<boolean>(privacyMode);
   // 温度输入中间态：允许清空/逐字编辑，失焦时才归一化进草稿（避免受控回弹跳值）
   const [tempText, setTempText] = useState(String(api.temperature));
   // v0.9.62 达标线输入中间态：同上，允许清空（清空 = 回默认 DEEP_TARGET_SCORE）
@@ -459,8 +463,9 @@ export function SettingsModal({
           多采几稿能把"运气差"的下限直接抹掉；代价是首轮调用数按倍数增长。
         </p>
         <p className="modal-tip" style={{ marginTop: -6 }}>
-          调用上限参考：每轮约消耗 5~6 次调用（改写 + 质检 + 评判 + 交叉评判）， 跑满{" "}
-          {DEEP_MAX_ROUNDS} 轮约需 20~24 次。填 10 实测只够 2 轮。
+          调用上限参考：每轮约消耗 5~6 次调用（改写 + 质检 + 评判 + 交叉评判），跑满{" "}
+          {DEEP_MAX_ROUNDS} 轮约需 20~24 次。调用次数与最长等待都是硬限制；填 10 可能只完成 1～2
+          轮， 严格模式也可能因复核预算不足回退本地。
         </p>
         <label className="row">
           <span>严格保真</span>
@@ -473,7 +478,7 @@ export function SettingsModal({
         <p className="modal-tip" style={{ marginTop: -6 }}>
           严格保真：财经/新闻/学术等事实敏感场景建议开启。除数字与格式外，还会对照原文复核
           观点、建议、使用体验等语义新增；深度闭环和单轮/分块 LLM 稿能修则修，修不掉或复核失败
-          则保留原文并明确警告。默认关闭，开启会增加调用。
+          则回退保守本地引擎并明确警告。默认关闭，开启会增加调用。
         </p>
         <label className="row">
           <span>回译洗稿</span>
@@ -514,6 +519,20 @@ export function SettingsModal({
             type="checkbox"
             checked={draftPpl}
             onChange={(e) => setDraftPpl(e.target.checked)}
+          />
+        </label>
+
+        <div className="modal-divider">隐私</div>
+        <p className="modal-tip">
+          历史与草稿默认保存在本机 localStorage（明文）。开启隐私模式后不再保存新的历史或草稿；
+          已有历史不会自动删除，请在「历史」面板手动清空。API Key 不受此开关影响。
+        </p>
+        <label className="row">
+          <span>不保存历史与草稿</span>
+          <input
+            type="checkbox"
+            checked={draftPrivacy}
+            onChange={(e) => setDraftPrivacy(e.target.checked)}
           />
         </label>
 
@@ -680,7 +699,15 @@ export function SettingsModal({
           <button
             className="primary"
             onClick={() =>
-              onSave(draftApi, draftDetector, draftEnhancement, draftPpl, draftLocal, draftTerms)
+              onSave(
+                draftApi,
+                draftDetector,
+                draftEnhancement,
+                draftPpl,
+                draftLocal,
+                draftTerms,
+                draftPrivacy,
+              )
             }
           >
             保存

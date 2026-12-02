@@ -14,6 +14,15 @@ const K_TERMS = "aihumanizer.protectedTerms";
 /** v0.9.15：编辑中的草稿（input/output）。此前刷新即丢——粘了三千字误触刷新全没，
  *  这是最劝退的一条。只存本地 localStorage，与其他配置一样不上传。 */
 const K_DRAFT = "aihumanizer.draft";
+const K_PRIVACY_MODE = "aihumanizer.privacyMode";
+
+export function loadPrivacyMode(): boolean {
+  return localStorage.getItem(K_PRIVACY_MODE) === "true";
+}
+
+export function savePrivacyMode(enabled: boolean): void {
+  localStorage.setItem(K_PRIVACY_MODE, String(enabled));
+}
 
 /** 本地引擎设置：多候选择优（自 C 盘副本 v0.6.0 吸收） */
 export interface LocalSettings {

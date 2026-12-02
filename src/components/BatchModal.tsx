@@ -38,6 +38,7 @@ interface BatchModalProps {
   api: ApiConfig;
   intensity: number;
   enhancementMode: boolean;
+  structural?: boolean;
   genre?: Genre;
   local: LocalSettings;
   /** 外部检测器配置 */
@@ -132,6 +133,7 @@ export function BatchModal({
   api,
   intensity,
   enhancementMode,
+  structural,
   genre,
   local,
   detector,
@@ -234,7 +236,12 @@ export function BatchModal({
           undefined,
           enhancementMode,
           genre,
-          local.bestOf ? { bestOf: true, candidates: local.candidates } : undefined,
+          local.bestOf || structural
+            ? {
+                ...(local.bestOf ? { bestOf: true, candidates: local.candidates } : {}),
+                ...(structural ? { structural: true } : {}),
+              }
+            : undefined,
         );
         /**
          * v0.9.81：地区用词校正。与单篇同一口径——挂在引擎之后做后处理，默认 none 时不动。

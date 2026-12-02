@@ -355,6 +355,31 @@ export function semanticSpecificityIssues(original: string, rewritten: string): 
   return added.map((x) => `新增时间跨度「${x}」：原文没有这个时间范围`);
 }
 
+const ADDED_CONTENT_RULES: Array<{ kind: string; re: RegExp }> = [
+  {
+    kind: "新增优先级安排",
+    re: /(?:下一步|接下来|后续|下阶段)[^。！？]{0,16}(?:重点|优先)[^。！？]{0,8}/g,
+  },
+  {
+    kind: "新增评价",
+    re: /(?:定位|性能|体验|方案|方法|做法|产品|系统|服务|功能|表现|效果|质量|效率|续航|屏幕|便携|法条|规定|写|讲|说)[^。！？]{0,12}(?:很清楚|清晰|明确|不复杂|很简单|不难|够用|不错|很好|很重要|两头都顾|都顾到了|就清楚了)/g,
+  },
+  {
+    kind: "新增建议或反问",
+    re: /够不够|好不好|值不值|要不要|得看你怎么|取决于你|看你一天|建议你|不妨/g,
+  },
+];
+
+export function semanticAdditionIssues(original: string, rewritten: string): string[] {
+  const issues: string[] = [];
+  for (const { kind, re } of ADDED_CONTENT_RULES) {
+    for (const match of new Set(rewritten.match(re) ?? [])) {
+      if (!original.includes(match)) issues.push(`${kind}「${match}」：原文没有这一表达`);
+    }
+  }
+  return issues;
+}
+
 /** v0.9.5 P4 删减残留检测：修订轮把长句删到只剩一个名词性孤词独立成句。
  *  实测 s3：原文「数字化转型是构建企业核心竞争力的必由之路」被删剩「竞争力。」——
  *  主谓残缺且与前后文断裂，属于删改型损伤（非编造），既有质检维度未覆盖。
@@ -453,6 +478,9 @@ export function localHardGate(original: string, rewritten: string): string[] {
   issues.push(...checkFidelityLocal(original, rewritten).problems);
   issues.push(...coherenceIssues(rewritten)); // v0.8.5：重排后的衔接断裂
   issues.push(...fabricationIssues(original, rewritten)); // v0.8.9：编造兜底
+  issues.push(
+    ...semanticAdditionIssues(original, rewritten).map((issue) => `semantic-added:${issue}`),
+  );
   issues.push(...truncationIssues(original, rewritten)); // v0.9.4：截断/严重缩水守卫（P0）
   issues.push(...inflationIssues(original, rewritten)); // v0.9.14：增殖守卫（缩水有守、膨胀没守的那半边）
   issues.push(...deletionStubIssues(original, rewritten)); // v0.9.5 P4：删减残留孤词句
@@ -537,12 +565,13 @@ export async function processCandidate(
       }
     }
   } catch (e) {
-    // 质检通道故障不能让整个流程停摆：放行并记为通过（靠提示词铁律兜底）。
-    // v0.8.6 可见化：放行原因写入 issues——qcPassed 数组下游只看 pass 布尔，
-    // 若不落痕迹，API 不稳时质检形同虚设且用户毫无感知
-    // v0.9.16：放行原因补记错误摘要（截断 120 字）——此前 catch {} 把根因吞掉，
-    // "质检通道异常"无法区分是配额预算耗尽还是网关故障，排障只能盲猜
     const reason = e instanceof Error ? e.message : String(e);
+    if (cfg.strictFidelity) {
+      throw new Error(`质检通道异常，严格模式拒绝交付：${reason.slice(0, 160)}`, {
+        cause: e,
+      });
+    }
+    // 非严格模式保留既有可用性策略，但必须显式记录本次未实际质检。
     qc = {
       pass: true,
       issues: [`质检通道异常，本轮放行（未实际质检）：${reason.slice(0, 120)}`],

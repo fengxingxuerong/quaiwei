@@ -182,14 +182,25 @@ export function numericFacts(text: string): string[] {
 export function missingNumericFacts(source: string, output: string): string[] {
   const want = quantityFacts(source);
   if (want.length === 0) return [];
-  const have = new Set(quantityFacts(output).map((f) => `${f.value}|${f.unit}`));
+  const have = new Map<string, number>();
+  for (const fact of quantityFacts(output)) {
+    const key = `${fact.value}|${fact.unit}`;
+    have.set(key, (have.get(key) ?? 0) + 1);
+  }
   const out = new Set<string>();
   for (const f of want) {
-    if (have.has(`${f.value}|${f.unit}`)) continue;
+    const key = `${f.value}|${f.unit}`;
+    const exact = have.get(key) ?? 0;
+    if (exact > 0) {
+      have.set(key, exact - 1);
+      continue;
+    }
     // 百分数与非百分数互认（12.7% ↔ 12.7）
     const alt = `${f.value}|${f.unit === "%" ? "" : "%"}`;
-    if (f.unit === "%" || f.unit === "") {
-      if (have.has(alt)) continue;
+    const alternate = have.get(alt) ?? 0;
+    if ((f.unit === "%" || f.unit === "") && alternate > 0) {
+      have.set(alt, alternate - 1);
+      continue;
     }
     out.add(f.unit ? `${f.value}${f.unit}` : f.value);
   }
@@ -237,20 +248,24 @@ export function addedNumericFacts(source: string, output: string): string[] {
 /** 原文有、产出里**量纲被换掉**的那些量（数值还在，量纲变了） */
 export function changedUnits(source: string, output: string): string[] {
   const outFacts = quantityFacts(output);
-  const byValue = new Map<string, Set<string>>();
-  for (const f of outFacts) {
-    if (!byValue.has(f.value)) byValue.set(f.value, new Set());
-    byValue.get(f.value)!.add(f.unit);
+  const exactCounts = new Map<string, number>();
+  for (const fact of outFacts) {
+    const key = `${fact.value}|${fact.unit}`;
+    exactCounts.set(key, (exactCounts.get(key) ?? 0) + 1);
   }
   const bad: string[] = [];
   for (const f of quantityFacts(source)) {
     if (!f.unit) continue; // 原文没有量纲，无从比较
-    const units = byValue.get(f.value);
-    if (!units || units.size === 0) continue; // 数值整个没了 → 交给缺失检查
-    if (!units.has(f.unit)) {
-      const shown = [...units].map((u) => u || "（无量纲）").join("/");
-      bad.push(`${f.value}${f.unit} → ${shown}`);
+    const key = `${f.value}|${f.unit}`;
+    const exact = exactCounts.get(key) ?? 0;
+    if (exact > 0) {
+      exactCounts.set(key, exact - 1);
+      continue;
     }
+    const alternatives = outFacts.filter((out) => out.value === f.value && out.unit !== f.unit);
+    if (alternatives.length === 0) continue; // 数值整个没了 → 交给缺失检查
+    const shown = [...new Set(alternatives.map((out) => out.unit || "（无量纲）"))].join("/");
+    bad.push(`${f.value}${f.unit} → ${shown}`);
   }
   return [...new Set(bad)];
 }

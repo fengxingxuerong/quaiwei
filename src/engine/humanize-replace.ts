@@ -157,7 +157,8 @@ export function replaceVocab(
           formalSubstituteBlocked && !INFORMAL_ONLY_KEYS.has(from)
             ? candidates.filter((c) => !FORMAL_FORBIDDEN_SUBSTITUTES.has(c))
             : candidates;
-        let rep = pick(rng, formalPool);
+        let rep = formalPool.length ? pick(rng, formalPool) : "";
+        if (!formalPool.length) rng();
         // v0.9.60：「推动→拉动」只对经济/需求类宾语成立。接「可持续发展/技术进步」
         // 会产出搭配病句（默认档实测 12/40），回退到同样正式的「推进」。
         if (from === "推动" && rep === "拉动" && !PULL_OBJECT_RE.test(base.slice(end, end + 12))) {

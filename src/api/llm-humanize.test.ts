@@ -11,6 +11,7 @@ import {
 import { DEFAULT_API } from "./llm-config.ts";
 import { buildRevisionPrompt } from "./llm-prompts.ts";
 import { pinDirectiveBlock } from "./llm-humanize.ts";
+import { runHumanize } from "./llm";
 /** 构造 OpenAI 兼容 200 响应 */
 function okJson(body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -671,13 +672,32 @@ describe("编造否决（strictFidelity 下终审不再只警告，v0.9.14）", 
     expect(deep.note).toContain("人写带");
   });
 
-  it("终审通道本身异常（模型没给 JSON）不阻断交付，但必须说明「未做否决」", async () => {
+  it("终审通道本身异常（模型没给 JSON）必须拒绝交付，不能带病放行", async () => {
     stubStrict("我不是 JSON");
-    const deep = await humanizeViaApiDeep(TEXT, cfg, undefined, 10, 2, 0.6);
-    expect(deep.text).toBe(GOOD);
-    // 静默跳过会让用户以为稿子过了事实核查——这比多一次失败更糟
-    expect(deep.note).toContain("编造复核未能完成");
-    expect(deep.note).toContain("未经事实核查");
+    await expect(humanizeViaApiDeep(TEXT, cfg, undefined, 10, 2, 0.6)).rejects.toThrow(
+      /编造复核未能完成/,
+    );
+  });
+
+  it("候选质检通道异常时严格模式拒绝交付，不能把未质检稿记为通过", async () => {
+    const ok = (content: string) =>
+      new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const sys = (JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] })
+          .messages[0].content;
+        if (sys.includes("质检员")) return new Response("not-json", { status: 200 });
+        if (sys.includes("改写专家")) return ok(GOOD);
+        return ok("句长过于均匀\n15");
+      }),
+    );
+    await expect(humanizeViaApiDeep(TEXT, cfg, undefined, 10, 1, 0.6)).rejects.toThrow(
+      /质检通道异常.*严格模式拒绝交付/,
+    );
   });
 });
 
@@ -729,7 +749,7 @@ describe("竞争段按最低分定锚（v0.9.14）", () => {
  * 后者会让用户以为事实核查出了故障，而实际是时间到了、核查根本没排上。
  */
 describe("预算到点的收场口径（v0.9.14）", () => {
-  it("超时限收场：note 讲预算，不出现「编造复核未能完成」", async () => {
+  it("严格模式超时且无法完成终审时拒绝交付，不能静默放行", async () => {
     const TEXT = "值得注意的是，人工智能正在深刻地改变着我们的生活方式。";
     const GOOD = "时间往前倒几年，这类工具还没几个人用，现在情况已经完全不一样了，值得慢慢琢磨。";
     let clock = 0;
@@ -763,10 +783,9 @@ describe("预算到点的收场口径（v0.9.14）", () => {
       maxApiCalls: 0,
     };
     try {
-      const deep = await humanizeViaApiDeep(TEXT, cfg, undefined, 10, 4, 0.6);
-      expect(deep.note).toContain("最长等待");
-      expect(deep.note).not.toContain("编造复核未能完成");
-      expect(deep.text.length).toBeGreaterThan(0); // 带已有最优稿收场，不空手
+      await expect(humanizeViaApiDeep(TEXT, cfg, undefined, 10, 4, 0.6)).rejects.toThrow(
+        /编造复核未能完成.*(?:预算|时限)/,
+      );
     } finally {
       Date.now = realNow;
       vi.unstubAllGlobals();
@@ -1142,6 +1161,8 @@ describe("竞争段单候选质检失败：另一个候选照常交付（目标�
               })
             : okJson({ choices: [{ message: { content: "PASS" } }] });
         }
+        if (sys.includes("事实核查员"))
+          return okJson({ choices: [{ message: { content: '{"fabrications":[]}' } }] });
         if (sys.includes("改写专家"))
           return okJson({ choices: [{ message: { content: GOOD_REWRITE } }] });
         return okJson({ choices: [{ message: { content: "句长过于均匀\n15" } }] });
@@ -1162,6 +1183,46 @@ describe("竞争段单候选质检失败：另一个候选照常交付（目标�
     expect(r.note).toContain(`${ALT}#2`);
     expect(r.roundScores.length).toBeGreaterThan(0);
     expect(n).toBeGreaterThan(1);
+  });
+});
+
+describe("并发任务调用预算隔离", () => {
+  it("两个任务各自只拿到一次调用，后启动任务不能重置先启动任务的预算", async () => {
+    const textA = "任务甲需要深度改写，并且保留原文中的事实与顺序。";
+    const textB = "任务乙需要深度改写，并且保留原文中的事实与顺序。";
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "test-key",
+      maxApiCalls: 1,
+      contestSamples: 1,
+      altModel: "",
+    };
+    let rewriteCalls = 0;
+    let totalCalls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        totalCalls++;
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const sys = body.messages[0]?.content ?? "";
+        if (sys.includes("改写专家")) {
+          rewriteCalls++;
+          return okJson({ choices: [{ message: { content: GOOD_REWRITE } }] });
+        }
+        throw new Error("预算耗尽后不应再发起质检或评判");
+      }),
+    );
+
+    const [a, b] = await Promise.all([runHumanize(textA, 0.6, cfg), runHumanize(textB, 0.6, cfg)]);
+    expect(rewriteCalls).toBe(2);
+    expect(totalCalls).toBe(2);
+    expect(a.engine).toBe("llm");
+    expect(b.engine).toBe("llm");
+    expect(a.note).toContain("已达调用上限 1 次");
+    expect(b.note).toContain("已达调用上限 1 次");
   });
 });
 
