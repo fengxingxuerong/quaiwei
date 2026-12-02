@@ -1,0 +1,34 @@
+{
+  "schema": "quaiwei/ab-pair-judge@1",
+  "models": [
+    {
+      "seat": "A",
+      "model": "deepseek-v4.1-flash-1017"
+    },
+    {
+      "seat": "B",
+      "model": "bailu-2.8"
+    }
+  ],
+  "armA": "arms-orig",
+  "armB": "arms-local09",
+  "cases": 23,
+  "rows": 46,
+  "clean": 46,
+  "bWin": 16,
+  "bWinRate": 0.34782608695652173,
+  "bySeat": {
+    "A": {
+      "n": 23,
+      "bWin": 8
+    },
+    "B": {
+      "n": 23,
+      "bWin": 8
+    }
+  },
+  "agreement": {
+    "pairs": 23,
+    "same": 15
+  }
+}

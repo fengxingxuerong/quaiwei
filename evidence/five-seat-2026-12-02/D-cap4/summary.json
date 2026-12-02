@@ -1,0 +1,22 @@
+{
+  "schema": "quaiwei/ab-pair-judge@1",
+  "models": [
+    {
+      "seat": "D",
+      "model": "glm-5.3"
+    }
+  ],
+  "armA": "arms-orig",
+  "armB": "arms-local09",
+  "cases": 23,
+  "rows": 23,
+  "clean": 17,
+  "bWin": 1,
+  "bWinRate": 0.058823529411764705,
+  "bySeat": {
+    "D": {
+      "n": 17,
+      "bWin": 1
+    }
+  }
+}

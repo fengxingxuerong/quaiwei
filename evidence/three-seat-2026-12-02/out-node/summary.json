@@ -1,0 +1,22 @@
+{
+  "schema": "quaiwei/ab-pair-judge@1",
+  "models": [
+    {
+      "seat": "C",
+      "model": "DeepSeek-V4.1-Flash"
+    }
+  ],
+  "armA": "arms-orig",
+  "armB": "arms-local09",
+  "cases": 23,
+  "rows": 23,
+  "clean": 23,
+  "bWin": 10,
+  "bWinRate": 0.43478260869565216,
+  "bySeat": {
+    "C": {
+      "n": 23,
+      "bWin": 10
+    }
+  }
+}

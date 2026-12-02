@@ -1,0 +1,125 @@
+{
+  "five": 16,
+  "fiveWin": 12,
+  "four": 22,
+  "fourWin": 16,
+  "three": 23,
+  "threeWin": 19,
+  "rows": [
+    {
+      "id": "C1-work-summary",
+      "n": 5,
+      "w": 5
+    },
+    {
+      "id": "C10-tiny-input",
+      "n": 5,
+      "w": 4
+    },
+    {
+      "id": "C11-admin-notice",
+      "n": 5,
+      "w": 1
+    },
+    {
+      "id": "C12-paper-abstract",
+      "n": 4,
+      "w": 1
+    },
+    {
+      "id": "C13-manual-steps",
+      "n": 5,
+      "w": 5
+    },
+    {
+      "id": "C14-finance-flash",
+      "n": 5,
+      "w": 2
+    },
+    {
+      "id": "C15-policy-qa",
+      "n": 5,
+      "w": 5
+    },
+    {
+      "id": "C16-prospectus-risk",
+      "n": 5,
+      "w": 5
+    },
+    {
+      "id": "C17-verdict-labor",
+      "n": 5,
+      "w": 2
+    },
+    {
+      "id": "C18-tender-spec",
+      "n": 5,
+      "w": 1
+    },
+    {
+      "id": "C19-kids-essay",
+      "n": 5,
+      "w": 3
+    },
+    {
+      "id": "C2-opinion-wechat",
+      "n": 5,
+      "w": 4
+    },
+    {
+      "id": "C20-speech-opening",
+      "n": 5,
+      "w": 5
+    },
+    {
+      "id": "C21-fenced-code-doc",
+      "n": 5,
+      "w": 5
+    },
+    {
+      "id": "C22-markdown-struct",
+      "n": 5,
+      "w": 5
+    },
+    {
+      "id": "C23-frontmatter-indent",
+      "n": 3,
+      "w": 3
+    },
+    {
+      "id": "C3-tech-popular",
+      "n": 5,
+      "w": 4
+    },
+    {
+      "id": "C4-product-copy",
+      "n": 5,
+      "w": 4
+    },
+    {
+      "id": "C5-news-release",
+      "n": 4,
+      "w": 3
+    },
+    {
+      "id": "C6-academic-abstract",
+      "n": 4,
+      "w": 3
+    },
+    {
+      "id": "C7-story-dialogue",
+      "n": 4,
+      "w": 1
+    },
+    {
+      "id": "C8-social-post",
+      "n": 4,
+      "w": 2
+    },
+    {
+      "id": "C9-mixed-links",
+      "n": 4,
+      "w": 2
+    }
+  ]
+}

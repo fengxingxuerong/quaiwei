@@ -1,0 +1,170 @@
+{
+  "all3": 23,
+  "majWin": 14,
+  "unanimousWin": 10,
+  "unanimousLose": 4,
+  "split": 9,
+  "rows": [
+    {
+      "id": "C1-work-summary",
+      "wins": 3,
+      "a": false,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C10-tiny-input",
+      "wins": 2,
+      "a": true,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C11-admin-notice",
+      "wins": 0,
+      "a": true,
+      "b": true,
+      "c": true
+    },
+    {
+      "id": "C12-paper-abstract",
+      "wins": 0,
+      "a": true,
+      "b": true,
+      "c": true
+    },
+    {
+      "id": "C13-manual-steps",
+      "wins": 3,
+      "a": false,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C14-finance-flash",
+      "wins": 0,
+      "a": true,
+      "b": true,
+      "c": true
+    },
+    {
+      "id": "C15-policy-qa",
+      "wins": 3,
+      "a": false,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C16-prospectus-risk",
+      "wins": 3,
+      "a": false,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C17-verdict-labor",
+      "wins": 0,
+      "a": true,
+      "b": true,
+      "c": true
+    },
+    {
+      "id": "C18-tender-spec",
+      "wins": 1,
+      "a": false,
+      "b": true,
+      "c": true
+    },
+    {
+      "id": "C19-kids-essay",
+      "wins": 1,
+      "a": true,
+      "b": false,
+      "c": true
+    },
+    {
+      "id": "C2-opinion-wechat",
+      "wins": 3,
+      "a": false,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C20-speech-opening",
+      "wins": 3,
+      "a": false,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C21-fenced-code-doc",
+      "wins": 3,
+      "a": false,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C22-markdown-struct",
+      "wins": 3,
+      "a": false,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C23-frontmatter-indent",
+      "wins": 3,
+      "a": false,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C3-tech-popular",
+      "wins": 2,
+      "a": false,
+      "b": false,
+      "c": true
+    },
+    {
+      "id": "C4-product-copy",
+      "wins": 3,
+      "a": false,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C5-news-release",
+      "wins": 2,
+      "a": true,
+      "b": false,
+      "c": false
+    },
+    {
+      "id": "C6-academic-abstract",
+      "wins": 2,
+      "a": false,
+      "b": true,
+      "c": false
+    },
+    {
+      "id": "C7-story-dialogue",
+      "wins": 1,
+      "a": true,
+      "b": false,
+      "c": true
+    },
+    {
+      "id": "C8-social-post",
+      "wins": 1,
+      "a": false,
+      "b": true,
+      "c": true
+    },
+    {
+      "id": "C9-mixed-links",
+      "wins": 1,
+      "a": false,
+      "b": true,
+      "c": true
+    }
+  ]
+}
