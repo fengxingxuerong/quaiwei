@@ -1,0 +1,414 @@
+{
+  "corpus": "D:\\projects\\quaiwei\\evidence\\longform-blindtest-2026-11-27\\corpus",
+  "files": 50,
+  "arms": {
+    "arms-strict": {
+      "rows": [
+        {
+          "id": "AI-DR-01",
+          "identical": false,
+          "beforeChars": 1099,
+          "afterChars": 883,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-02",
+          "identical": false,
+          "beforeChars": 1072,
+          "afterChars": 1064,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-03",
+          "identical": false,
+          "beforeChars": 1068,
+          "afterChars": 863,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-04",
+          "identical": false,
+          "beforeChars": 1159,
+          "afterChars": 1020,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-05",
+          "identical": false,
+          "beforeChars": 1064,
+          "afterChars": 908,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-06",
+          "identical": false,
+          "beforeChars": 1023,
+          "afterChars": 665,
+          "findings": [
+            {
+              "kind": "length-review",
+              "detail": "0.650"
+            }
+          ]
+        },
+        {
+          "id": "AI-DR-07",
+          "identical": false,
+          "beforeChars": 1043,
+          "afterChars": 937,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-08",
+          "identical": false,
+          "beforeChars": 1112,
+          "afterChars": 970,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-09",
+          "identical": false,
+          "beforeChars": 1078,
+          "afterChars": 927,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-10",
+          "identical": false,
+          "beforeChars": 1148,
+          "afterChars": 1143,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-11",
+          "identical": false,
+          "beforeChars": 1073,
+          "afterChars": 958,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-12",
+          "identical": false,
+          "beforeChars": 1091,
+          "afterChars": 1087,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-13",
+          "identical": false,
+          "beforeChars": 1096,
+          "afterChars": 973,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-14",
+          "identical": false,
+          "beforeChars": 1085,
+          "afterChars": 919,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-15",
+          "identical": false,
+          "beforeChars": 1053,
+          "afterChars": 1094,
+          "findings": []
+        },
+        {
+          "id": "AI-DR-16",
+          "identical": false,
+          "beforeChars": 1094,
+          "afterChars": 943,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-gov-1200",
+          "identical": false,
+          "beforeChars": 1080,
+          "afterChars": 977,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-gov-2400",
+          "identical": false,
+          "beforeChars": 2182,
+          "afterChars": 2104,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-gov-4800",
+          "identical": false,
+          "beforeChars": 4544,
+          "afterChars": 4549,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-gov-600",
+          "identical": false,
+          "beforeChars": 661,
+          "afterChars": 700,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-mkt-1200",
+          "identical": false,
+          "beforeChars": 1074,
+          "afterChars": 969,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-mkt-2400",
+          "identical": false,
+          "beforeChars": 2070,
+          "afterChars": 1952,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-mkt-4800",
+          "identical": false,
+          "beforeChars": 4285,
+          "afterChars": 4280,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-mkt-600",
+          "identical": false,
+          "beforeChars": 517,
+          "afterChars": 478,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-1200-v2",
+          "identical": false,
+          "beforeChars": 1638,
+          "afterChars": 1431,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-1200-v3",
+          "identical": false,
+          "beforeChars": 1884,
+          "afterChars": 1881,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-1200-v4",
+          "identical": false,
+          "beforeChars": 2088,
+          "afterChars": 2020,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-1200-x4",
+          "identical": false,
+          "beforeChars": 1645,
+          "afterChars": 1580,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-1200",
+          "identical": false,
+          "beforeChars": 1166,
+          "afterChars": 1151,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-2400-v2",
+          "identical": false,
+          "beforeChars": 3099,
+          "afterChars": 2834,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-2400-v3",
+          "identical": false,
+          "beforeChars": 3111,
+          "afterChars": 3200,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-2400-v5",
+          "identical": false,
+          "beforeChars": 2383,
+          "afterChars": 2321,
+          "findings": [
+            {
+              "kind": "ascii-lost",
+              "detail": [
+                "subsystem"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "AI-LONG-wiki-4800-v2",
+          "identical": false,
+          "beforeChars": 4926,
+          "afterChars": 4919,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-4800-v3",
+          "identical": false,
+          "beforeChars": 4220,
+          "afterChars": 4029,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-4800",
+          "identical": false,
+          "beforeChars": 4586,
+          "afterChars": 4635,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-600-v3",
+          "identical": false,
+          "beforeChars": 1002,
+          "afterChars": 916,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-600-v4",
+          "identical": false,
+          "beforeChars": 826,
+          "afterChars": 781,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-600-v5",
+          "identical": false,
+          "beforeChars": 862,
+          "afterChars": 750,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-600-x2",
+          "identical": false,
+          "beforeChars": 740,
+          "afterChars": 763,
+          "findings": []
+        },
+        {
+          "id": "AI-LONG-wiki-600",
+          "identical": false,
+          "beforeChars": 606,
+          "afterChars": 542,
+          "findings": []
+        },
+        {
+          "id": "H-01",
+          "identical": false,
+          "beforeChars": 2349,
+          "afterChars": 2267,
+          "findings": [
+            {
+              "kind": "number-lost",
+              "detail": [
+                "3"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "H-02",
+          "identical": false,
+          "beforeChars": 2500,
+          "afterChars": 2439,
+          "findings": []
+        },
+        {
+          "id": "H-03",
+          "identical": false,
+          "beforeChars": 3679,
+          "afterChars": 3535,
+          "findings": []
+        },
+        {
+          "id": "H-04",
+          "identical": false,
+          "beforeChars": 2421,
+          "afterChars": 2507,
+          "findings": []
+        },
+        {
+          "id": "H-05",
+          "identical": false,
+          "beforeChars": 4147,
+          "afterChars": 4126,
+          "findings": [
+            {
+              "kind": "quote-cn",
+              "detail": "26/25"
+            }
+          ]
+        },
+        {
+          "id": "H-06",
+          "identical": false,
+          "beforeChars": 3293,
+          "afterChars": 3080,
+          "findings": []
+        },
+        {
+          "id": "H-07",
+          "identical": false,
+          "beforeChars": 2031,
+          "afterChars": 2059,
+          "findings": []
+        },
+        {
+          "id": "H-08",
+          "identical": false,
+          "beforeChars": 3896,
+          "afterChars": 3891,
+          "findings": []
+        },
+        {
+          "id": "H-09",
+          "identical": false,
+          "beforeChars": 4453,
+          "afterChars": 4520,
+          "findings": []
+        },
+        {
+          "id": "H-10",
+          "identical": false,
+          "beforeChars": 4898,
+          "afterChars": 4957,
+          "findings": []
+        }
+      ],
+      "missing": 0,
+      "identical": 0,
+      "withHardFinding": 3,
+      "withFinding": 4,
+      "findings": [
+        {
+          "id": "AI-DR-06",
+          "kind": "length-review",
+          "detail": "0.650"
+        },
+        {
+          "id": "AI-LONG-wiki-2400-v5",
+          "kind": "ascii-lost",
+          "detail": [
+            "subsystem"
+          ]
+        },
+        {
+          "id": "H-01",
+          "kind": "number-lost",
+          "detail": [
+            "3"
+          ]
+        },
+        {
+          "id": "H-05",
+          "kind": "quote-cn",
+          "detail": "26/25"
+        }
+      ]
+    }
+  }
+}

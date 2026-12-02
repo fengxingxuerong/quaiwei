@@ -1,0 +1,92 @@
+{
+  "schema": "quaiwei/longform-batches@1",
+  "seed": 20261127,
+  "batchCount": 5,
+  "counts": {
+    "ai-long": 24,
+    "ai-detectrl": 16,
+    "human-control": 10
+  },
+  "batches": [
+    {
+      "id": "batch-01",
+      "count": 11,
+      "ids": [
+        "AI-LONG-wiki-600-v3",
+        "AI-LONG-mkt-1200",
+        "AI-LONG-wiki-600-v4",
+        "AI-LONG-wiki-600-x2",
+        "AI-LONG-wiki-4800",
+        "AI-DR-06",
+        "AI-DR-13",
+        "AI-DR-07",
+        "AI-DR-03",
+        "H-06",
+        "H-04"
+      ]
+    },
+    {
+      "id": "batch-02",
+      "count": 10,
+      "ids": [
+        "AI-LONG-wiki-600-v5",
+        "AI-LONG-wiki-1200",
+        "AI-LONG-mkt-2400",
+        "AI-LONG-gov-600",
+        "AI-LONG-wiki-1200-v2",
+        "AI-DR-05",
+        "AI-DR-14",
+        "AI-DR-02",
+        "H-02",
+        "H-03"
+      ]
+    },
+    {
+      "id": "batch-03",
+      "count": 10,
+      "ids": [
+        "AI-LONG-mkt-600",
+        "AI-LONG-gov-2400",
+        "AI-LONG-wiki-600",
+        "AI-LONG-wiki-4800-v3",
+        "AI-LONG-wiki-2400-v2",
+        "AI-DR-11",
+        "AI-DR-01",
+        "AI-DR-15",
+        "H-10",
+        "H-09"
+      ]
+    },
+    {
+      "id": "batch-04",
+      "count": 10,
+      "ids": [
+        "AI-LONG-wiki-1200-v3",
+        "AI-LONG-wiki-1200-v4",
+        "AI-LONG-wiki-2400-v5",
+        "AI-LONG-mkt-4800",
+        "AI-LONG-wiki-4800-v2",
+        "AI-DR-09",
+        "AI-DR-12",
+        "AI-DR-16",
+        "H-07",
+        "H-01"
+      ]
+    },
+    {
+      "id": "batch-05",
+      "count": 9,
+      "ids": [
+        "AI-LONG-wiki-1200-x4",
+        "AI-LONG-gov-4800",
+        "AI-LONG-wiki-2400-v3",
+        "AI-LONG-gov-1200",
+        "AI-DR-04",
+        "AI-DR-10",
+        "AI-DR-08",
+        "H-08",
+        "H-05"
+      ]
+    }
+  ]
+}

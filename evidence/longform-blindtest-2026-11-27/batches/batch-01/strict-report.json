@@ -1,0 +1,340 @@
+{
+  "ts": "2026-11-27T04:49:34.149Z",
+  "args": {
+    "input": "evidence/longform-blindtest-2026-11-27/batches/batch-01/corpus",
+    "out": "evidence/longform-blindtest-2026-11-27/batches/batch-01/arms-strict",
+    "intensity": 0.7,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "https://discovery-api.intern-ai.org.cn/v1",
+    "model": "deepseek-v4.1-flash-1017",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 1,
+    "maxCalls": 8,
+    "maxWait": 0,
+    "llmTimeout": 300,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": true,
+    "target": 0,
+    "strict": true,
+    "structural": false,
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence/longform-blindtest-2026-11-27/batches/batch-01/strict-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 2,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 11,
+    "ok": 11,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 8,
+    "skippedLowRisk": 0,
+    "structuralApplied": 0,
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 18172,
+    "charsOut": 17089,
+    "msTotal": 411542
+  },
+  "reports": [
+    {
+      "file": "AI-DR-03.txt",
+      "ms": 9556,
+      "charsIn": 1068,
+      "charsOut": 863,
+      "detectBefore": 34,
+      "detectAfter": 26,
+      "registerBefore": {
+        "index": 76,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 42,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-DR-03.humanized.txt"
+    },
+    {
+      "file": "AI-DR-06.txt",
+      "ms": 20429,
+      "charsIn": 1023,
+      "charsOut": 665,
+      "detectBefore": 33,
+      "detectAfter": 32,
+      "registerBefore": {
+        "index": 93,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:得在一个之间做选择：原文为“要么冒险继续飞行，要么在茫茫大西洋上迫降”，改写稿“在一个之间做选择”语义不完整，但未增加原文没有的事实信息，不构成内容性新增。） · 字数压缩 35% （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 72,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-DR-06.humanized.txt"
+    },
+    {
+      "file": "AI-DR-07.txt",
+      "ms": 21737,
+      "charsIn": 1043,
+      "charsOut": 937,
+      "detectBefore": 19,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 86,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:说到底，仁义不在什么大道理里，就在肯不肯为一个陌生人站出来：原文结尾只有“以仁义为本，助人为乐”的泛泛总结，改写稿新增了“为一个陌生人站出来”这一具体化观点/评价，原文没有。） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 82,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-DR-07.humanized.txt"
+    },
+    {
+      "file": "AI-DR-13.txt",
+      "ms": 10326,
+      "charsIn": 1096,
+      "charsOut": 973,
+      "detectBefore": 25,
+      "detectAfter": 24,
+      "registerBefore": {
+        "index": 37,
+        "label": "偏口语"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 43,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-DR-13.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-mkt-1200.txt",
+      "ms": 14439,
+      "charsIn": 1074,
+      "charsOut": 969,
+      "detectBefore": 16,
+      "detectAfter": 14,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-LONG-mkt-1200.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-4800.txt",
+      "ms": 103301,
+      "charsIn": 4586,
+      "charsOut": 4635,
+      "detectBefore": 33,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-specificity:新增时间跨度「近几年」：原文没有这个时间范围；定向修复失败（语义修复后仍有新增：semantic-added:合肥的做法值得单说：原文仅客观陈述合肥案例，改写稿加入“值得单说”的评价性表述，属于原文没有的观点/评价） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（semantic-specificity:新增时间跨度「近几年」：原文没有这个时间范围），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：semantic-specificity:新增时间跨度「近几年」：原文没有这个时间范围；定向修复失败（语义修复后仍有新增：semantic-added:合肥的做法值得单说：原文仅客观陈述合肥案例，改写稿加入“值得单说”的评价性表述，属于原文没有的观点/评价） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 85,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-LONG-wiki-4800.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-600-v3.txt",
+      "ms": 22993,
+      "charsIn": 1002,
+      "charsOut": 916,
+      "detectBefore": 38,
+      "detectAfter": 35,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-specificity:新增时间跨度「这几年」：原文没有这个时间范围）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 35,
+        "label": "偏口语"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-LONG-wiki-600-v3.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-600-v4.txt",
+      "ms": 7315,
+      "charsIn": 826,
+      "charsOut": 781,
+      "detectBefore": 31,
+      "detectAfter": 27,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-LONG-wiki-600-v4.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-600-x2.txt",
+      "ms": 26271,
+      "charsIn": 740,
+      "charsOut": 763,
+      "detectBefore": 35,
+      "detectAfter": 32,
+      "registerBefore": {
+        "index": 96,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:它的历史意义，我倾向于认为就在那个“物化”上：原文为客观陈述“算盘的历史意义在于它将十进制位值原理物化为可操作的机械过程”，改写稿加入第一人称主观判断“我倾向于认为”，属于原文没有的第一人称经验/观点表述。） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 68,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-LONG-wiki-600-x2.humanized.txt"
+    },
+    {
+      "file": "H-04.txt",
+      "ms": 80769,
+      "charsIn": 2421,
+      "charsOut": 2507,
+      "detectBefore": 30,
+      "detectAfter": 25,
+      "registerBefore": {
+        "index": 77,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-added:伊斯坦堡整座城就像个敞开的展馆：原文为“伊斯坦堡是各種伊斯兰书法及的开放展馆”，改写稿将“各种伊斯兰书法”具体化为“整座城就像个敞开的展馆”，增加了原文没有的城市整体比喻性断言；定向修复失败（语义修复后仍有新增：semantic-added:西方书法跟传统东亚书法有个根本区别：原文只说“不同”，改写稿加了“根本”这一强化，改变了程度判断） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（semantic-added:伊斯坦堡整座城就像个敞开的展馆：原文为“伊斯坦堡是各種伊斯兰书法及的开放展馆”，改写稿将“各种伊斯兰书法”具体化为“整座城就像个敞开的展馆”，增加了原文没有的城市整体比喻性断言；semantic-added:土耳其的书法家东西做得最细，花样也最多：原文为“有最精緻及最有創造力的作品”，改写稿将“作品”具体化为“东西做得最细，花样也最多”，增加了原文没有的关于书法家制作过程/技艺的细节；semantic-added:手写在日常沟通里越来越少见：原文为“隨著手寫在溝通行為中越來越少見”，改写稿将“沟通行為”窄化为“日常沟通”，范围有所改变；semantic-added:墙上的铭文都是书法：原文为“在清真寺、喷泉、学校及住宅的铭文都是伊斯兰书法”，改写稿增加“墙上”这一原文没有的位置限定；semantic-added:基本集中在土耳其、埃及、伊拉克三国：原文为“则集中在土耳其、埃及和伊拉克三国”，改写稿加“基本”弱化了原文的绝对表述，属于确定性改变；semantic-added:字可能看得懂，也可能压根不管好不好认：原文为“文字可能易懂，也可能不考慮其易讀性”，改写稿“压根不管好不好认”增加了原文没有的主观态度色彩；semantic-added:这些场合书法还在用：原文为“書法仍常使用在……等”，改写稿将“常使用”弱化为“还在用”，改变了频率/范围表述；semantic-added:也常能见到：原文为“書法也常用在電影及電視的道具或動態圖像……等場合”，改写稿将“常用”改为“常能见到”，改变了使用与存在的语义），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：semantic-added:伊斯坦堡整座城就像个敞开的展馆：原文为“伊斯坦堡是各種伊斯兰书法及的开放展馆”，改写稿将“各种伊斯兰书法”具体化为“整座城就像个敞开的展馆”，增加了原文没有的城市整体比喻性断言；定向修复失败（语义修复后仍有新增：semantic-added:西方书法跟传统东亚书法有个根本区别：原文只说“不同”，改写稿加了“根本”这一强化，改变了程度判断） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 70,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\H-04.humanized.txt"
+    },
+    {
+      "file": "H-06.txt",
+      "ms": 94406,
+      "charsIn": 3293,
+      "charsOut": 3080,
+      "detectBefore": 26,
+      "detectAfter": 23,
+      "registerBefore": {
+        "index": 65,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（4 块） · 保真修复 1 次（semantic-added:一个。标准化、可大规模生产、可靠性高、电路设计能模块化，靠这几条，集成电路把离散晶体管替掉了：原文只说“是一个巨大的进步”，改写稿在“这一步跨得很大”后多出一个孤立的“一个。”，属于原文没有的残句/内容性插入）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 55,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\H-06.humanized.txt"
+    }
+  ]
+}

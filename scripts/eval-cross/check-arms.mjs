@@ -59,14 +59,11 @@ function check(before, after) {
   );
   const added = grab(after, num).filter((x) => !grab(before, num).includes(x));
   if (added.length) findings.push({ kind: "number-added-review", detail: added.slice(0, 8) });
-  for (const [open, close, name] of [
-    ["“", "”", "quote-cn"],
-    ["「", "」", "quote-jp"],
-  ]) {
-    const o = after.split(open).length - 1;
-    const c = after.split(close).length - 1;
-    if (o !== c) findings.push({ kind: name, detail: `${o}/${c}` });
-  }
+  const quotePairs = (s) => s.match(/“[^”]*”|"[^"]*"/g) || [];
+  lost(
+    "quote-lost",
+    quotePairs(before).filter((x) => !quotePairs(after).includes(x)),
+  );
   const ratio = after.length / Math.max(1, before.length);
   if (ratio > 1.3 || ratio < 0.7)
     findings.push({ kind: "length-review", detail: ratio.toFixed(3) });
@@ -80,8 +77,7 @@ const hardKinds = new Set([
   "number-lost",
   "ascii-lost",
   "code-line-lost",
-  "quote-cn",
-  "quote-jp",
+  "quote-lost",
   "empty",
 ]);
 const files = fs

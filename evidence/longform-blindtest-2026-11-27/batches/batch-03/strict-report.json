@@ -1,0 +1,318 @@
+{
+  "ts": "2026-11-27T04:59:53.099Z",
+  "args": {
+    "input": "evidence/longform-blindtest-2026-11-27/batches/batch-03/corpus",
+    "out": "evidence/longform-blindtest-2026-11-27/batches/batch-03/arms-strict",
+    "intensity": 0.7,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "https://discovery-api.intern-ai.org.cn/v1",
+    "model": "deepseek-v4.1-flash-1017",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 1,
+    "maxCalls": 8,
+    "maxWait": 0,
+    "llmTimeout": 300,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": true,
+    "target": 0,
+    "strict": true,
+    "structural": false,
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence/longform-blindtest-2026-11-27/batches/batch-03/strict-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 2,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 10,
+    "ok": 10,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 6,
+    "skippedLowRisk": 0,
+    "structuralApplied": 0,
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 23200,
+    "charsOut": 22399,
+    "msTotal": 791177
+  },
+  "reports": [
+    {
+      "file": "AI-DR-01.txt",
+      "ms": 19677,
+      "charsIn": 1099,
+      "charsOut": 883,
+      "detectBefore": 26,
+      "detectAfter": 23,
+      "registerBefore": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 42,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-DR-01.humanized.txt"
+    },
+    {
+      "file": "AI-DR-11.txt",
+      "ms": 28804,
+      "charsIn": 1073,
+      "charsOut": 958,
+      "detectBefore": 24,
+      "detectAfter": 18,
+      "registerBefore": {
+        "index": 84,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 26,
+        "label": "偏口语"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-DR-11.humanized.txt"
+    },
+    {
+      "file": "AI-DR-15.txt",
+      "ms": 18092,
+      "charsIn": 1053,
+      "charsOut": 1094,
+      "detectBefore": 26,
+      "detectAfter": 17,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 3，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 71,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-DR-15.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-gov-2400.txt",
+      "ms": 49639,
+      "charsIn": 2182,
+      "charsOut": 2104,
+      "detectBefore": 37,
+      "detectAfter": 36,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块） · 保真修复 1 次（semantic-added:防守和协同确实在往上走：原文为“呈现明显提升态势”，改写稿改为“确实在往上走”，将原文的态势描述强化为确定性断言）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 89,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-LONG-gov-2400.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-mkt-600.txt",
+      "ms": 6153,
+      "charsIn": 517,
+      "charsOut": 478,
+      "detectBefore": 17,
+      "detectAfter": 21,
+      "registerBefore": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 80,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-LONG-mkt-600.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-2400-v2.txt",
+      "ms": 132127,
+      "charsIn": 3099,
+      "charsOut": 2834,
+      "detectBefore": 46,
+      "detectAfter": 37,
+      "registerBefore": {
+        "index": 96,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（4 块） · 保真修复 1 次（semantic-added:这话对了一半，方向没问题，难的是落地，近自然途径对选址和管护的要求比直接种树高得多：原文只客观介绍学界观点，改写稿新增了“对了一半”“难的是落地”“要求比直接种树高得多”等原文没有的评价、判断和比较性断言）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 72,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-LONG-wiki-2400-v2.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-4800-v3.txt",
+      "ms": 136272,
+      "charsIn": 4220,
+      "charsOut": 4029,
+      "detectBefore": 35,
+      "detectAfter": 31,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（6 块） · 保真修复 1 次（semantic-added:数字化喊了这么多年：原文只说“数字化浪潮汹涌，无纸化的呼声不绝于耳”，改写稿凭空加入“喊了这么多年”这一时间跨度表述）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 64,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-LONG-wiki-4800-v3.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-600.txt",
+      "ms": 5642,
+      "charsIn": 606,
+      "charsOut": 542,
+      "detectBefore": 37,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 94,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 75,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-LONG-wiki-600.humanized.txt"
+    },
+    {
+      "file": "H-09.txt",
+      "ms": 256424,
+      "charsIn": 4453,
+      "charsOut": 4520,
+      "detectBefore": 20,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 96,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-added:差得不少：原文只给出理论效率与实际效率的数值，未作“差得不少”这类评价性判断；定向修复失败（语义修复后仍有新增：semantic-added:食物网最底层那些细胞生物靠它活着：原文为“食物网基层的一些细胞生物利用感光色素吸收环境光……”，改写稿“靠它活着”将光合作用描述为这些生物的生存依赖，属于原文没有的因果/功能断言） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（semantic-added:差得不少：原文只给出理论效率与实际效率的数值，未作“差得不少”这类评价性判断；semantic-added:多种色素并存有个好处：吸收的光谱范围宽了，光合作用能用的光就多：原文只说“拓寬了光合作用的作用光譜”，改写稿增加了“能用的光就多”这一因果解释；semantic-added:那些辅助色素还兼职挡强光，光太猛的时候帮忙耗掉一部分，算是光保护：原文只说其他色素能吸收过度强光产生光保护作用，改写稿增加了“耗掉一部分”的动作细节；semantic-added:激出去的那个电子留下的空缺，由水光解产生的电子补上：原文说“多餘的電子去補葉綠素a分子上的缺少”，改写稿明确为“水光解产生的电子”，原文未指明来源；semantic-added:卡尔文拿14C标记的CO2喂给植物：原文实验对象是綠球藻（藻类），改写稿改为“植物”，改变了实验对象；semantic-added:植物在干旱环境里更站得住：原文为“有利植物在干旱环境生长”，改写稿改为“更站得住”，属轻度改写，但“更”字强化了比较，原文为“有利”；semantic-added:光合细菌干这活，不走叶绿体那条路，细胞本身直接上：原文为“進行光合作用的細菌不具有葉綠體，而直接由細胞本身進行”，改写稿“不走叶绿体那条路”为口语化同义，不算新增），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：semantic-added:差得不少：原文只给出理论效率与实际效率的数值，未作“差得不少”这类评价性判断；定向修复失败（语义修复后仍有新增：semantic-added:食物网最底层那些细胞生物靠它活着：原文为“食物网基层的一些细胞生物利用感光色素吸收环境光……”，改写稿“靠它活着”将光合作用描述为这些生物的生存依赖，属于原文没有的因果/功能断言） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 95,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\H-09.humanized.txt"
+    },
+    {
+      "file": "H-10.txt",
+      "ms": 138347,
+      "charsIn": 4898,
+      "charsOut": 4957,
+      "detectBefore": 22,
+      "detectAfter": 19,
+      "registerBefore": {
+        "index": 94,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：missing-numbers:6千；定向修复失败（修复稿仍未通过：missing-numbers:6千；added-numbers:10006千；changed-units:6千 → 百） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（missing-numbers:6千；added-numbers:10006千；changed-units:6千 → 百），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：missing-numbers:6千；定向修复失败（修复稿仍未通过：missing-numbers:6千；added-numbers:10006千；changed-units:6千 → 百） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\H-10.humanized.txt"
+    }
+  ]
+}

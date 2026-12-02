@@ -1,0 +1,91 @@
+{
+  "id": "batch-05",
+  "count": 9,
+  "items": [
+    {
+      "id": "AI-LONG-wiki-1200-x4",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-wiki-1200-x4.txt",
+      "license": "项目内生成语料",
+      "chars": 1632,
+      "sha256": "2e93874359bc9dd666fa2b0e5cc4fcb5f333a99405a6fe1849a17c02a94b57df"
+    },
+    {
+      "id": "AI-LONG-gov-4800",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-gov-4800.txt",
+      "license": "项目内生成语料",
+      "chars": 4509,
+      "sha256": "94688c7a6be25c2af82d9104ee9328c83c6dff9f518351e4db80b216acfde9fb"
+    },
+    {
+      "id": "AI-LONG-wiki-2400-v3",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-wiki-2400-v3.txt",
+      "license": "项目内生成语料",
+      "chars": 3096,
+      "sha256": "9cdc46342ddbdd49807714ea0320af3e1864077abbfb62055eda5b2ad03b00e8"
+    },
+    {
+      "id": "AI-LONG-gov-1200",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-gov-1200.txt",
+      "license": "项目内生成语料",
+      "chars": 1065,
+      "sha256": "ca093e81d7d29d45f487d4f235c68c410d303ef6c11040468eff2670400d614a"
+    },
+    {
+      "id": "AI-DR-04",
+      "group": "ai-detectrl",
+      "source": "NLPCC-2025 DetectRL-ZH dev",
+      "sourceFile": "artifacts/open-datasets/detectrl-zh-dev.json#1295",
+      "license": "竞赛公开 dev 集，仅评测",
+      "chars": 1124,
+      "sha256": "acfe2df2e0a40217586faa3469e0c393f7f7bd97c939aa7db5bb76dd88eb6118"
+    },
+    {
+      "id": "AI-DR-10",
+      "group": "ai-detectrl",
+      "source": "NLPCC-2025 DetectRL-ZH dev",
+      "sourceFile": "artifacts/open-datasets/detectrl-zh-dev.json#1503",
+      "license": "竞赛公开 dev 集，仅评测",
+      "chars": 1103,
+      "sha256": "a254da581b3a866063fcadb612c046a7b79b70a3bf067384365bd4ac1f2d6dc0"
+    },
+    {
+      "id": "AI-DR-08",
+      "group": "ai-detectrl",
+      "source": "NLPCC-2025 DetectRL-ZH dev",
+      "sourceFile": "artifacts/open-datasets/detectrl-zh-dev.json#2529",
+      "license": "竞赛公开 dev 集，仅评测",
+      "chars": 1087,
+      "sha256": "4fa830be6aaeb0f04df467b2c2f7ff868ab09dd99d8256af0306e8809c165f0a"
+    },
+    {
+      "id": "H-08",
+      "group": "human-control",
+      "source": "中文维基百科",
+      "sourceFile": "artifacts/human-corpus/科技-通信-5G.txt",
+      "title": "5G",
+      "url": "https://zh.wikipedia.org/wiki/5G",
+      "license": "CC BY-SA 4.0（署名词条标题与 URL）",
+      "chars": 3825,
+      "sha256": "c19ad91304f948f4dfcfe1bf8e53b92b900e4fae97f17e1a0091f50fb4728155"
+    },
+    {
+      "id": "H-05",
+      "group": "human-control",
+      "source": "中文维基百科",
+      "sourceFile": "artifacts/human-corpus/人物-科学家-钱学森.txt",
+      "title": "钱学森",
+      "url": "https://zh.wikipedia.org/wiki/%E9%92%B1%E5%AD%A6%E6%A3%AE",
+      "license": "CC BY-SA 4.0（署名词条标题与 URL）",
+      "chars": 4090,
+      "sha256": "7548919de815936aaa80d5b79e68547d386e41b325a27201a0d26bbed89b5112"
+    }
+  ]
+}

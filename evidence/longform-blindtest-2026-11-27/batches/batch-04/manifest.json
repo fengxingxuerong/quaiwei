@@ -1,0 +1,100 @@
+{
+  "id": "batch-04",
+  "count": 10,
+  "items": [
+    {
+      "id": "AI-LONG-wiki-1200-v3",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-wiki-1200-v3.txt",
+      "license": "项目内生成语料",
+      "chars": 1871,
+      "sha256": "dac64173e2a6ce8c66a57478c6abab4ae37eb245a362903631049079af7d4343"
+    },
+    {
+      "id": "AI-LONG-wiki-1200-v4",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-wiki-1200-v4.txt",
+      "license": "项目内生成语料",
+      "chars": 2077,
+      "sha256": "29e7ae760df4326dda2e2be14645bb4b30881ff9c6a0d59b2c727c1934626d50"
+    },
+    {
+      "id": "AI-LONG-wiki-2400-v5",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-wiki-2400-v5.txt",
+      "license": "项目内生成语料",
+      "chars": 2363,
+      "sha256": "34c727a8cc49b220b11e25818657dd82a0dcd42eef8f810c02b65ecc33ef5b58"
+    },
+    {
+      "id": "AI-LONG-mkt-4800",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-mkt-4800.txt",
+      "license": "项目内生成语料",
+      "chars": 4246,
+      "sha256": "2108d74a42a48990e9030d755ac35f3f1c3e904fb160de19af3165a356142c52"
+    },
+    {
+      "id": "AI-LONG-wiki-4800-v2",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-wiki-4800-v2.txt",
+      "license": "项目内生成语料",
+      "chars": 4899,
+      "sha256": "5e694b1bc5dda8e2a9ba427aaabf25e2aaa7736ed8a3c22009001fc77e728367"
+    },
+    {
+      "id": "AI-DR-09",
+      "group": "ai-detectrl",
+      "source": "NLPCC-2025 DetectRL-ZH dev",
+      "sourceFile": "artifacts/open-datasets/detectrl-zh-dev.json#1741",
+      "license": "竞赛公开 dev 集，仅评测",
+      "chars": 1057,
+      "sha256": "18813def426eb2687fe87b34090199f0caa52bbed177327198dda0c7b3064cf7"
+    },
+    {
+      "id": "AI-DR-12",
+      "group": "ai-detectrl",
+      "source": "NLPCC-2025 DetectRL-ZH dev",
+      "sourceFile": "artifacts/open-datasets/detectrl-zh-dev.json#1423",
+      "license": "竞赛公开 dev 集，仅评测",
+      "chars": 1070,
+      "sha256": "402677a4df2d435e8f918939cadfaad4ae007a1414a4f7a42c8446f700096929"
+    },
+    {
+      "id": "AI-DR-16",
+      "group": "ai-detectrl",
+      "source": "NLPCC-2025 DetectRL-ZH dev",
+      "sourceFile": "artifacts/open-datasets/detectrl-zh-dev.json#2793",
+      "license": "竞赛公开 dev 集，仅评测",
+      "chars": 1075,
+      "sha256": "2bf43a25c089a9ddd3e404aabc83f0b3194f87ebe9194bc78c0a293d03793644"
+    },
+    {
+      "id": "H-07",
+      "group": "human-control",
+      "source": "中文维基百科",
+      "sourceFile": "artifacts/human-corpus/人物-科学家-屠呦呦.txt",
+      "title": "屠呦呦",
+      "url": "https://zh.wikipedia.org/wiki/%E5%B1%A0%E5%91%A6%E5%91%A6",
+      "license": "CC BY-SA 4.0（署名词条标题与 URL）",
+      "chars": 2004,
+      "sha256": "cddba65455375ade205cbfde57e26efff740ceded276f3ef4ddae68a80a4cc20"
+    },
+    {
+      "id": "H-01",
+      "group": "human-control",
+      "source": "中文维基百科",
+      "sourceFile": "artifacts/human-corpus/文学-现当代-骆驼祥子.txt",
+      "title": "骆驼祥子",
+      "url": "https://zh.wikipedia.org/wiki/%E9%AA%86%E9%A9%BC%E7%A5%A5%E5%AD%90",
+      "license": "CC BY-SA 4.0（署名词条标题与 URL）",
+      "chars": 2328,
+      "sha256": "b619866185609264f5d22d0ef081663278d6f4bb493dbca621dc325df41cf0a6"
+    }
+  ]
+}

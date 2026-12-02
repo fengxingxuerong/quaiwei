@@ -1,0 +1,63 @@
+{
+  "schema": "quaiwei/longform-final-summary@2",
+  "date": "2026-11-27",
+  "corpus": {
+    "total": 50,
+    "aiLong": 24,
+    "aiDetectrl": 16,
+    "humanControl": 10
+  },
+  "generation": {
+    "ok": 50,
+    "failed": 0,
+    "engineCounts": {
+      "llm": 33,
+      "local": 17
+    },
+    "rawBatchEngineCounts": {
+      "llm": 34,
+      "local": 16
+    },
+    "provenanceNote": "最终臂包含第二轮修复与本地重跑；33 篇 LLM 不等于 50 篇均由 LLM 直接交付。",
+    "charsIn": 102220,
+    "charsOut": 98339,
+    "msSum": 1555099,
+    "note": "msSum 是最终逐篇产物耗时之和，不含被替换的原始尝试、修复和重跑。"
+  },
+  "timing": {
+    "rawBatchMs": 2465869,
+    "repairMs": 307218,
+    "reprocessMs": 84883,
+    "totalMs": 2857970,
+    "note": "各阶段累计耗时，不是墙钟时间；并发批次的累计值会高于实际等待时间。"
+  },
+  "mechanicalFidelity": {
+    "trueHardFindings": 0,
+    "checkerFlags": 1,
+    "checkerFalsePositive": {
+      "id": "H-01",
+      "kind": "number-lost",
+      "detail": "原文阿拉伯数字 3 被改写为中文数字 三，事实未丢失。"
+    },
+    "reviewFlags": 1,
+    "reviewFlag": {
+      "id": "AI-DR-06",
+      "kind": "length-review",
+      "detail": "压缩到原文 65%，未触发产品 40% 硬线。"
+    }
+  },
+  "semanticReview": {
+    "method": "DeepSeek 单独调用复核 + 确定性时间跨度守卫；与改写同模型，不是异源评审或人工评审。",
+    "firstPass": {
+      "llm": { "total": 33, "withResidual": 6 },
+      "local": { "total": 17, "withResidual": 0 }
+    },
+    "secondPassRepaired": 6,
+    "secondPassRecheckClean": 6,
+    "final": {
+      "total": 50,
+      "withResidual": 0
+    }
+  },
+  "conclusion": "50 篇长文全部有可用产物；首轮 6 篇 LLM 残余告警经第二轮定向修复后复审全部为 0，最终机械真硬伤 0、语义残余告警 0/50。"
+}

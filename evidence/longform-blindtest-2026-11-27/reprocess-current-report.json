@@ -1,0 +1,183 @@
+{
+  "jobs": 18,
+  "records": [
+    {
+      "id": "AI-LONG-wiki-4800",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 96,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "H-04",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 33,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-DR-02",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 18,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-LONG-gov-600",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 17,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-DR-15",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 36,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "H-09",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 65,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "H-10",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 47,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-DR-12",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 35,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-LONG-mkt-4800",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 36,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-LONG-wiki-1200-v3",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 16,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "H-07",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 31,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-DR-10",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 10,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-LONG-gov-4800",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 31,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-LONG-wiki-1200-x4",
+      "oldEngine": "llm",
+      "newEngine": "local",
+      "ms": 20325,
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 2，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-LONG-wiki-2400-v3",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 43,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "H-05",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 59,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "H-08",
+      "oldEngine": "local",
+      "newEngine": "local",
+      "ms": 44,
+      "note": "⚠️ 未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）。",
+      "degrade": [
+        "未启用 API 或无可用 Key，本稿由本地引擎产出（非 LLM）"
+      ]
+    },
+    {
+      "id": "AI-LONG-wiki-2400-v5",
+      "oldEngine": "llm",
+      "newEngine": "llm",
+      "ms": 63941,
+      "note": "长文分块处理（3 块） · 保真修复 1 次（semantic-specificity:新增时间跨度「近几年」：原文没有这个时间范围）",
+      "degrade": []
+    }
+  ]
+}

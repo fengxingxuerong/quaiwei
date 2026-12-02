@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-24T18:21:33.077Z",
+  "generatedAt": "2026-12-02T03:48:58.408Z",
   "matrix": {
     "samples": 121,
     "seeds": [
@@ -177,14 +177,14 @@
       "paper": {
         "runs": 320,
         "avgIn": 32.6,
-        "avgOut": 11.4,
+        "avgOut": 11.3,
         "avgDelta": -21.3,
         "improvedPct": 89.1
       },
       "report": {
         "runs": 320,
         "avgIn": 16.1,
-        "avgOut": 7.4,
+        "avgOut": 7.5,
         "avgDelta": -8.6,
         "improvedPct": 85
       },

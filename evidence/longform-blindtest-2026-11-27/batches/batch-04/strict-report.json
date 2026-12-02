@@ -1,0 +1,320 @@
+{
+  "ts": "2026-11-27T05:04:34.843Z",
+  "args": {
+    "input": "evidence/longform-blindtest-2026-11-27/batches/batch-04/corpus",
+    "out": "evidence/longform-blindtest-2026-11-27/batches/batch-04/arms-strict",
+    "intensity": 0.7,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "https://discovery-api.intern-ai.org.cn/v1",
+    "model": "deepseek-v4.1-flash-1017",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 1,
+    "maxCalls": 8,
+    "maxWait": 0,
+    "llmTimeout": 300,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": true,
+    "target": 0,
+    "strict": true,
+    "structural": false,
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence/longform-blindtest-2026-11-27/batches/batch-04/strict-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 2,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 10,
+    "ok": 10,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 10,
+    "skippedLowRisk": 0,
+    "structuralApplied": 0,
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 23209,
+    "charsOut": 22704,
+    "msTotal": 502089
+  },
+  "reports": [
+    {
+      "file": "AI-DR-09.txt",
+      "ms": 6577,
+      "charsIn": 1078,
+      "charsOut": 927,
+      "detectBefore": 25,
+      "detectAfter": 13,
+      "registerBefore": {
+        "index": 71,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-DR-09.humanized.txt"
+    },
+    {
+      "file": "AI-DR-12.txt",
+      "ms": 15545,
+      "charsIn": 1091,
+      "charsOut": 1087,
+      "detectBefore": 31,
+      "detectAfter": 24,
+      "registerBefore": {
+        "index": 91,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 1，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 84,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-DR-12.humanized.txt"
+    },
+    {
+      "file": "AI-DR-16.txt",
+      "ms": 10494,
+      "charsIn": 1094,
+      "charsOut": 943,
+      "detectBefore": 33,
+      "detectAfter": 31,
+      "registerBefore": {
+        "index": 82,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 43,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-DR-16.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-mkt-4800.txt",
+      "ms": 67845,
+      "charsIn": 4285,
+      "charsOut": 4280,
+      "detectBefore": 20,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 57,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 1，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-LONG-mkt-4800.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-1200-v3.txt",
+      "ms": 61980,
+      "charsIn": 1884,
+      "charsOut": 1881,
+      "detectBefore": 42,
+      "detectAfter": 33,
+      "registerBefore": {
+        "index": 72,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-added:春秋战国那几百年：原文只说“春秋战国时期”，改写稿具体化为“那几百年”，增加了原文没有的时长表述；定向修复失败（语义修复后仍有新增：semantic-added:透空附饰一层套一层，繁复得不像话：原文只说“繁复的透空附饰”，改写稿增加了“一层套一层”的具体结构描述，属于原文没有的细节。） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（semantic-added:春秋战国那几百年：原文只说“春秋战国时期”，改写稿具体化为“那几百年”，增加了原文没有的时长表述；semantic-added:效率一下就上去了：原文只说“大幅提高了生产效率”，改写稿用“一下就上去了”强化为更绝对、更口语化的断言，改变了确定性程度；semantic-added:技术重心在往实用器和商品化生产那边偏：原文为“技术重心逐渐由礼仪重器转向实用器与商品化生产”，改写稿删去“逐渐”并改为“在往……偏”，弱化了渐进性但未增加新事实，此处不报；但“偏”字带有趋势判断色彩，需结合上下文判断——原文已有“逐渐转向”，故不报；semantic-added:透光镜这东西能出来，说明当时对铸造应力和研磨技术已经摸得很透：原文为“体现了对铸造应力与研磨技术的深刻理解”，改写稿“摸得很透”为程度强化，但未增加新事实，不报；semantic-added:不是另起炉灶，是在原有路子上接着往前推：原文只说“继承并发展了范铸传统的组织经验与工艺知识”，改写稿增加“不是另起炉灶”的对比性断言和“接着往前推”的动作描述，属于原文没有的观点/因果解释；semantic-added:社会层面更值得说：原文无此评价性表述，改写稿增加“更值得说”的观点评价；semantic-added:商周礼制靠什么落地？青铜礼器就是它的物质载体：原文为“青铜礼器成为商周礼制的物质载体”，改写稿以设问方式强化，但未增加新事实，不报；semantic-added:青铜铸造在当年是国家垄断的，这跟早期国家的资源控制、经济制度直接挂钩，不是单纯的手工业问题：原文为“青铜铸造的国家垄断也与早期国家的资源控制和经济制度密切相关”，改写稿“直接挂钩”强化为绝对因果，“不是单纯的手工业问题”为原文没有的断言；semantic-added:影响远不止铸出几件器物那么简单：原文无此表述，改写稿增加原文没有的评价性开场；semantic-added:技术这条线先看：原文无此结构提示，属于改写稿新增的组织性表述，不涉及事实，不报；semantic-added:国内多家博物馆和研究机构做过青铜器铸造的模拟实验：原文为“中国多家博物馆与研究机构开展了青铜器铸造的模拟实验”，改写稿“国内”为同义替换，不报；semantic-added:陶范法在具体操作上到底行不行，算是验证过了：原文为“验证了陶范法在具体操作上的可行性”，改写稿以口语化设问加“算是验证过了”表达，未增加新事实，不报；semantic-added:保护传习多少有一些：原文为“得到一定程度的保护与传习”，改写稿“多少有一些”为程度弱化，不报），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：semantic-added:春秋战国那几百年：原文只说“春秋战国时期”，改写稿具体化为“那几百年”，增加了原文没有的时长表述；定向修复失败（语义修复后仍有新增：semantic-added:透空附饰一层套一层，繁复得不像话：原文只说“繁复的透空附饰”，改写稿增加了“一层套一层”的具体结构描述，属于原文没有的细节。） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 61,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-LONG-wiki-1200-v3.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-1200-v4.txt",
+      "ms": 51858,
+      "charsIn": 2088,
+      "charsOut": 2020,
+      "detectBefore": 38,
+      "detectAfter": 29,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块） · 保真修复 1 次（semantic-added:跟无人售票配套，硬币、代币成了主要支付媒介，有些城市还发专用乘车代币，省得找零麻烦：原文为“一些城市发行了专用的乘车代币以避免找零难题”，改写稿将“一些城市”泛化为“有些城市”并加入“省得找零麻烦”的口语化解释，但“避免找零难题”原文已有，属同义改写，不构成新增。）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 81,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-LONG-wiki-1200-v4.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-2400-v5.txt",
+      "ms": 50436,
+      "charsIn": 2383,
+      "charsOut": 2321,
+      "detectBefore": 39,
+      "detectAfter": 34,
+      "registerBefore": {
+        "index": 99,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块） · ⚠️忠实度：英文术语 SUBSYSTEM 在改写中丢失 · 保真修复 1 次（semantic-added:直接决定一个港口乃至一个、一个能不能在全球供应链里站稳：原文为“一个国家”，改写稿出现“一个、一个”的重复/异常表述，疑似新增或改变了主体范围，属于内容性异常。）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 62,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-LONG-wiki-2400-v5.humanized.txt"
+    },
+    {
+      "file": "AI-LONG-wiki-4800-v2.txt",
+      "ms": 111723,
+      "charsIn": 4926,
+      "charsOut": 4919,
+      "detectBefore": 40,
+      "detectAfter": 39,
+      "registerBefore": {
+        "index": 90,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（7 块） · 保真修复 1 次（semantic-added:我觉得就是这一项：原文没有第一人称评价，改写稿加入“我觉得”的主观判断）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 71,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-LONG-wiki-4800-v2.humanized.txt"
+    },
+    {
+      "file": "H-01.txt",
+      "ms": 98212,
+      "charsIn": 2349,
+      "charsOut": 2267,
+      "detectBefore": 31,
+      "detectAfter": 25,
+      "registerBefore": {
+        "index": 68,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块） · ⚠️忠实度：数字 3 出现次数减少（1→0） · 保真修复 1 次（added-numbers:10000千）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 53,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\H-01.humanized.txt"
+    },
+    {
+      "file": "H-07.txt",
+      "ms": 27419,
+      "charsIn": 2031,
+      "charsOut": 2059,
+      "detectBefore": 21,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 65,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 1，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\H-07.humanized.txt"
+    }
+  ]
+}

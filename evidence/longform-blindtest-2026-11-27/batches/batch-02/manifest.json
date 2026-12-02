@@ -1,0 +1,100 @@
+{
+  "id": "batch-02",
+  "count": 10,
+  "items": [
+    {
+      "id": "AI-LONG-wiki-600-v5",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-wiki-600-v5.txt",
+      "license": "项目内生成语料",
+      "chars": 853,
+      "sha256": "6df92f861283ebf1da2b1f944342a136f6254971fb0d16fce65e60c44edfe185"
+    },
+    {
+      "id": "AI-LONG-wiki-1200",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-wiki-1200.txt",
+      "license": "项目内生成语料",
+      "chars": 1157,
+      "sha256": "d2ff756fd8ec6c141385569cbd23105e682a9c5f88c720d931c350c06ebf91ed"
+    },
+    {
+      "id": "AI-LONG-mkt-2400",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-mkt-2400.txt",
+      "license": "项目内生成语料",
+      "chars": 2054,
+      "sha256": "219d182ed376eba3846418edc5ec26c94280963c809cd2b4503bf97502aba62b"
+    },
+    {
+      "id": "AI-LONG-gov-600",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-gov-600.txt",
+      "license": "项目内生成语料",
+      "chars": 652,
+      "sha256": "9ec399d421971d8981e49303303fcf6eba7e54153fce5c77bc2af975c6f04dcd"
+    },
+    {
+      "id": "AI-LONG-wiki-1200-v2",
+      "group": "ai-long",
+      "source": "artifacts/ai-corpus-long",
+      "sourceFile": "AI-LONG-wiki-1200-v2.txt",
+      "license": "项目内生成语料",
+      "chars": 1627,
+      "sha256": "738236387205c45aa6d3135a0246cb8c4a455251847b48ba7079b8d47e42816d"
+    },
+    {
+      "id": "AI-DR-05",
+      "group": "ai-detectrl",
+      "source": "NLPCC-2025 DetectRL-ZH dev",
+      "sourceFile": "artifacts/open-datasets/detectrl-zh-dev.json#1677",
+      "license": "竞赛公开 dev 集，仅评测",
+      "chars": 1045,
+      "sha256": "ccbcc2325f00b19e7aea2d379dfca44535c22e9b9b85edf35b93b62a5696b900"
+    },
+    {
+      "id": "AI-DR-14",
+      "group": "ai-detectrl",
+      "source": "NLPCC-2025 DetectRL-ZH dev",
+      "sourceFile": "artifacts/open-datasets/detectrl-zh-dev.json#1777",
+      "license": "竞赛公开 dev 集，仅评测",
+      "chars": 1050,
+      "sha256": "31f81f711436a8f07c05bd06b936ebed0df9bf95f9aacbe19dc2f281a2bc780c"
+    },
+    {
+      "id": "AI-DR-02",
+      "group": "ai-detectrl",
+      "source": "NLPCC-2025 DetectRL-ZH dev",
+      "sourceFile": "artifacts/open-datasets/detectrl-zh-dev.json#2681",
+      "license": "竞赛公开 dev 集，仅评测",
+      "chars": 1049,
+      "sha256": "1add09747d699f0b7d7ee9600f01558b3d2b0e3158f185fdf06191b13d9bac1a"
+    },
+    {
+      "id": "H-02",
+      "group": "human-control",
+      "source": "中文维基百科",
+      "sourceFile": "artifacts/human-corpus/地理-山川-黄山.txt",
+      "title": "黄山",
+      "url": "https://zh.wikipedia.org/wiki/%E9%BB%84%E5%B1%B1",
+      "license": "CC BY-SA 4.0（署名词条标题与 URL）",
+      "chars": 2460,
+      "sha256": "0756bd4fad1424eb2055a0bc2c4d41e28e4d1958ad52f7ada7310576f929e263"
+    },
+    {
+      "id": "H-03",
+      "group": "human-control",
+      "source": "中文维基百科",
+      "sourceFile": "artifacts/human-corpus/医学-公共卫生-疫苗.txt",
+      "title": "疫苗",
+      "url": "https://zh.wikipedia.org/wiki/%E7%96%AB%E8%8B%97",
+      "license": "CC BY-SA 4.0（署名词条标题与 URL）",
+      "chars": 3531,
+      "sha256": "5061c2353f9d8401529dec318398a5cb83f5a07b96b8c03463f20a43e9d81276"
+    }
+  ]
+}

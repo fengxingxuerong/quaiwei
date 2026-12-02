@@ -1,0 +1,1306 @@
+{
+  "schema": "quaiwei/longform-strict-merged@1",
+  "batches": [
+    "batch-01",
+    "batch-02",
+    "batch-03",
+    "batch-04",
+    "batch-05"
+  ],
+  "totals": {
+    "files": 50,
+    "ok": 50,
+    "copied": 50,
+    "charsIn": 102220,
+    "charsOut": 98497,
+    "msTotal": 2465869,
+    "engineCounts": {
+      "llm": 34,
+      "local": 16
+    }
+  },
+  "reports": [
+    {
+      "file": "AI-DR-03.txt",
+      "ms": 9556,
+      "charsIn": 1068,
+      "charsOut": 863,
+      "detectBefore": 34,
+      "detectAfter": 26,
+      "registerBefore": {
+        "index": 76,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 42,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-DR-03.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "AI-DR-06.txt",
+      "ms": 20429,
+      "charsIn": 1023,
+      "charsOut": 665,
+      "detectBefore": 33,
+      "detectAfter": 32,
+      "registerBefore": {
+        "index": 93,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:得在一个之间做选择：原文为“要么冒险继续飞行，要么在茫茫大西洋上迫降”，改写稿“在一个之间做选择”语义不完整，但未增加原文没有的事实信息，不构成内容性新增。） · 字数压缩 35% （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 72,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-DR-06.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "AI-DR-07.txt",
+      "ms": 21737,
+      "charsIn": 1043,
+      "charsOut": 937,
+      "detectBefore": 19,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 86,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:说到底，仁义不在什么大道理里，就在肯不肯为一个陌生人站出来：原文结尾只有“以仁义为本，助人为乐”的泛泛总结，改写稿新增了“为一个陌生人站出来”这一具体化观点/评价，原文没有。） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 82,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-DR-07.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "AI-DR-13.txt",
+      "ms": 10326,
+      "charsIn": 1096,
+      "charsOut": 973,
+      "detectBefore": 25,
+      "detectAfter": 24,
+      "registerBefore": {
+        "index": 37,
+        "label": "偏口语"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 43,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-DR-13.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "AI-LONG-mkt-1200.txt",
+      "ms": 14439,
+      "charsIn": 1074,
+      "charsOut": 969,
+      "detectBefore": 16,
+      "detectAfter": 14,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-LONG-mkt-1200.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "AI-LONG-wiki-4800.txt",
+      "ms": 103301,
+      "charsIn": 4586,
+      "charsOut": 4635,
+      "detectBefore": 33,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-specificity:新增时间跨度「近几年」：原文没有这个时间范围；定向修复失败（语义修复后仍有新增：semantic-added:合肥的做法值得单说：原文仅客观陈述合肥案例，改写稿加入“值得单说”的评价性表述，属于原文没有的观点/评价） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（semantic-specificity:新增时间跨度「近几年」：原文没有这个时间范围），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：semantic-specificity:新增时间跨度「近几年」：原文没有这个时间范围；定向修复失败（语义修复后仍有新增：semantic-added:合肥的做法值得单说：原文仅客观陈述合肥案例，改写稿加入“值得单说”的评价性表述，属于原文没有的观点/评价） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 85,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-LONG-wiki-4800.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "AI-LONG-wiki-600-v3.txt",
+      "ms": 22993,
+      "charsIn": 1002,
+      "charsOut": 916,
+      "detectBefore": 38,
+      "detectAfter": 35,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-specificity:新增时间跨度「这几年」：原文没有这个时间范围）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 35,
+        "label": "偏口语"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-LONG-wiki-600-v3.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "AI-LONG-wiki-600-v4.txt",
+      "ms": 7315,
+      "charsIn": 826,
+      "charsOut": 781,
+      "detectBefore": 31,
+      "detectAfter": 27,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-LONG-wiki-600-v4.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "AI-LONG-wiki-600-x2.txt",
+      "ms": 26271,
+      "charsIn": 740,
+      "charsOut": 763,
+      "detectBefore": 35,
+      "detectAfter": 32,
+      "registerBefore": {
+        "index": 96,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:它的历史意义，我倾向于认为就在那个“物化”上：原文为客观陈述“算盘的历史意义在于它将十进制位值原理物化为可操作的机械过程”，改写稿加入第一人称主观判断“我倾向于认为”，属于原文没有的第一人称经验/观点表述。） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 68,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\AI-LONG-wiki-600-x2.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "H-04.txt",
+      "ms": 80769,
+      "charsIn": 2421,
+      "charsOut": 2507,
+      "detectBefore": 30,
+      "detectAfter": 25,
+      "registerBefore": {
+        "index": 77,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-added:伊斯坦堡整座城就像个敞开的展馆：原文为“伊斯坦堡是各種伊斯兰书法及的开放展馆”，改写稿将“各种伊斯兰书法”具体化为“整座城就像个敞开的展馆”，增加了原文没有的城市整体比喻性断言；定向修复失败（语义修复后仍有新增：semantic-added:西方书法跟传统东亚书法有个根本区别：原文只说“不同”，改写稿加了“根本”这一强化，改变了程度判断） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（semantic-added:伊斯坦堡整座城就像个敞开的展馆：原文为“伊斯坦堡是各種伊斯兰书法及的开放展馆”，改写稿将“各种伊斯兰书法”具体化为“整座城就像个敞开的展馆”，增加了原文没有的城市整体比喻性断言；semantic-added:土耳其的书法家东西做得最细，花样也最多：原文为“有最精緻及最有創造力的作品”，改写稿将“作品”具体化为“东西做得最细，花样也最多”，增加了原文没有的关于书法家制作过程/技艺的细节；semantic-added:手写在日常沟通里越来越少见：原文为“隨著手寫在溝通行為中越來越少見”，改写稿将“沟通行為”窄化为“日常沟通”，范围有所改变；semantic-added:墙上的铭文都是书法：原文为“在清真寺、喷泉、学校及住宅的铭文都是伊斯兰书法”，改写稿增加“墙上”这一原文没有的位置限定；semantic-added:基本集中在土耳其、埃及、伊拉克三国：原文为“则集中在土耳其、埃及和伊拉克三国”，改写稿加“基本”弱化了原文的绝对表述，属于确定性改变；semantic-added:字可能看得懂，也可能压根不管好不好认：原文为“文字可能易懂，也可能不考慮其易讀性”，改写稿“压根不管好不好认”增加了原文没有的主观态度色彩；semantic-added:这些场合书法还在用：原文为“書法仍常使用在……等”，改写稿将“常使用”弱化为“还在用”，改变了频率/范围表述；semantic-added:也常能见到：原文为“書法也常用在電影及電視的道具或動態圖像……等場合”，改写稿将“常用”改为“常能见到”，改变了使用与存在的语义），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：semantic-added:伊斯坦堡整座城就像个敞开的展馆：原文为“伊斯坦堡是各種伊斯兰书法及的开放展馆”，改写稿将“各种伊斯兰书法”具体化为“整座城就像个敞开的展馆”，增加了原文没有的城市整体比喻性断言；定向修复失败（语义修复后仍有新增：semantic-added:西方书法跟传统东亚书法有个根本区别：原文只说“不同”，改写稿加了“根本”这一强化，改变了程度判断） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 70,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\H-04.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "H-06.txt",
+      "ms": 94406,
+      "charsIn": 3293,
+      "charsOut": 3080,
+      "detectBefore": 26,
+      "detectAfter": 23,
+      "registerBefore": {
+        "index": 65,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（4 块） · 保真修复 1 次（semantic-added:一个。标准化、可大规模生产、可靠性高、电路设计能模块化，靠这几条，集成电路把离散晶体管替掉了：原文只说“是一个巨大的进步”，改写稿在“这一步跨得很大”后多出一个孤立的“一个。”，属于原文没有的残句/内容性插入）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 55,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-01\\arms-strict\\H-06.humanized.txt",
+      "batch": "batch-01"
+    },
+    {
+      "file": "AI-DR-02.txt",
+      "ms": 34480,
+      "charsIn": 1072,
+      "charsOut": 1064,
+      "detectBefore": 21,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 57,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：quote-changed；定向修复失败（修复稿仍未通过：quote-changed） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（quote-changed），严格模式已回退本地引擎稿 （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [
+        "LLM 保真否决：quote-changed；定向修复失败（修复稿仍未通过：quote-changed） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-02\\arms-strict\\AI-DR-02.humanized.txt",
+      "batch": "batch-02"
+    },
+    {
+      "file": "AI-DR-05.txt",
+      "ms": 9026,
+      "charsIn": 1064,
+      "charsOut": 908,
+      "detectBefore": 21,
+      "detectAfter": 18,
+      "registerBefore": {
+        "index": 77,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 66,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-02\\arms-strict\\AI-DR-05.humanized.txt",
+      "batch": "batch-02"
+    },
+    {
+      "file": "AI-DR-14.txt",
+      "ms": 16219,
+      "charsIn": 1085,
+      "charsOut": 919,
+      "detectBefore": 23,
+      "detectAfter": 21,
+      "registerBefore": {
+        "index": 85,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 24,
+        "label": "偏口语"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-02\\arms-strict\\AI-DR-14.humanized.txt",
+      "batch": "batch-02"
+    },
+    {
+      "file": "AI-LONG-gov-600.txt",
+      "ms": 26855,
+      "charsIn": 661,
+      "charsOut": 700,
+      "detectBefore": 39,
+      "detectAfter": 30,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 1，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-02\\arms-strict\\AI-LONG-gov-600.humanized.txt",
+      "batch": "batch-02"
+    },
+    {
+      "file": "AI-LONG-mkt-2400.txt",
+      "ms": 42261,
+      "charsIn": 2070,
+      "charsOut": 1952,
+      "detectBefore": 24,
+      "detectAfter": 23,
+      "registerBefore": {
+        "index": 57,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 46,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-02\\arms-strict\\AI-LONG-mkt-2400.humanized.txt",
+      "batch": "batch-02"
+    },
+    {
+      "file": "AI-LONG-wiki-1200-v2.txt",
+      "ms": 30786,
+      "charsIn": 1638,
+      "charsOut": 1431,
+      "detectBefore": 42,
+      "detectAfter": 35,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（2 块） · 保真修复 1 次（semantic-specificity:新增时间跨度「这几年」：原文没有这个时间范围）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 55,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-02\\arms-strict\\AI-LONG-wiki-1200-v2.humanized.txt",
+      "batch": "batch-02"
+    },
+    {
+      "file": "AI-LONG-wiki-1200.txt",
+      "ms": 28518,
+      "charsIn": 1166,
+      "charsOut": 1151,
+      "detectBefore": 35,
+      "detectAfter": 35,
+      "registerBefore": {
+        "index": 99,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "保真修复 1 次（semantic-added:影响其实不止通信：原文首句为“驿传制度对古代社会影响深远”，改写稿改为“影响其实不止通信”，新增了“不止通信”这一范围判断，暗示原文只谈通信或需强调超出通信，属原文没有的评述性新增。） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 44,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-02\\arms-strict\\AI-LONG-wiki-1200.humanized.txt",
+      "batch": "batch-02"
+    },
+    {
+      "file": "AI-LONG-wiki-600-v5.txt",
+      "ms": 8831,
+      "charsIn": 862,
+      "charsOut": 750,
+      "detectBefore": 35,
+      "detectAfter": 32,
+      "registerBefore": {
+        "index": 82,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 59,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-02\\arms-strict\\AI-LONG-wiki-600-v5.humanized.txt",
+      "batch": "batch-02"
+    },
+    {
+      "file": "H-02.txt",
+      "ms": 32604,
+      "charsIn": 2500,
+      "charsOut": 2439,
+      "detectBefore": 23,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 97,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 97,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-02\\arms-strict\\H-02.humanized.txt",
+      "batch": "batch-02"
+    },
+    {
+      "file": "H-03.txt",
+      "ms": 37491,
+      "charsIn": 3679,
+      "charsOut": 3535,
+      "detectBefore": 23,
+      "detectAfter": 27,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（4 块）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 55,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-02\\arms-strict\\H-03.humanized.txt",
+      "batch": "batch-02"
+    },
+    {
+      "file": "AI-DR-01.txt",
+      "ms": 19677,
+      "charsIn": 1099,
+      "charsOut": 883,
+      "detectBefore": 26,
+      "detectAfter": 23,
+      "registerBefore": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 42,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-DR-01.humanized.txt",
+      "batch": "batch-03"
+    },
+    {
+      "file": "AI-DR-11.txt",
+      "ms": 28804,
+      "charsIn": 1073,
+      "charsOut": 958,
+      "detectBefore": 24,
+      "detectAfter": 18,
+      "registerBefore": {
+        "index": 84,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 26,
+        "label": "偏口语"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-DR-11.humanized.txt",
+      "batch": "batch-03"
+    },
+    {
+      "file": "AI-DR-15.txt",
+      "ms": 18092,
+      "charsIn": 1053,
+      "charsOut": 1094,
+      "detectBefore": 26,
+      "detectAfter": 17,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 3，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 71,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-DR-15.humanized.txt",
+      "batch": "batch-03"
+    },
+    {
+      "file": "AI-LONG-gov-2400.txt",
+      "ms": 49639,
+      "charsIn": 2182,
+      "charsOut": 2104,
+      "detectBefore": 37,
+      "detectAfter": 36,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块） · 保真修复 1 次（semantic-added:防守和协同确实在往上走：原文为“呈现明显提升态势”，改写稿改为“确实在往上走”，将原文的态势描述强化为确定性断言）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 89,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-LONG-gov-2400.humanized.txt",
+      "batch": "batch-03"
+    },
+    {
+      "file": "AI-LONG-mkt-600.txt",
+      "ms": 6153,
+      "charsIn": 517,
+      "charsOut": 478,
+      "detectBefore": 17,
+      "detectAfter": 21,
+      "registerBefore": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 80,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-LONG-mkt-600.humanized.txt",
+      "batch": "batch-03"
+    },
+    {
+      "file": "AI-LONG-wiki-2400-v2.txt",
+      "ms": 132127,
+      "charsIn": 3099,
+      "charsOut": 2834,
+      "detectBefore": 46,
+      "detectAfter": 37,
+      "registerBefore": {
+        "index": 96,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（4 块） · 保真修复 1 次（semantic-added:这话对了一半，方向没问题，难的是落地，近自然途径对选址和管护的要求比直接种树高得多：原文只客观介绍学界观点，改写稿新增了“对了一半”“难的是落地”“要求比直接种树高得多”等原文没有的评价、判断和比较性断言）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 72,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-LONG-wiki-2400-v2.humanized.txt",
+      "batch": "batch-03"
+    },
+    {
+      "file": "AI-LONG-wiki-4800-v3.txt",
+      "ms": 136272,
+      "charsIn": 4220,
+      "charsOut": 4029,
+      "detectBefore": 35,
+      "detectAfter": 31,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（6 块） · 保真修复 1 次（semantic-added:数字化喊了这么多年：原文只说“数字化浪潮汹涌，无纸化的呼声不绝于耳”，改写稿凭空加入“喊了这么多年”这一时间跨度表述）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 64,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-LONG-wiki-4800-v3.humanized.txt",
+      "batch": "batch-03"
+    },
+    {
+      "file": "AI-LONG-wiki-600.txt",
+      "ms": 5642,
+      "charsIn": 606,
+      "charsOut": 542,
+      "detectBefore": 37,
+      "detectAfter": 28,
+      "registerBefore": {
+        "index": 94,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 75,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\AI-LONG-wiki-600.humanized.txt",
+      "batch": "batch-03"
+    },
+    {
+      "file": "H-09.txt",
+      "ms": 256424,
+      "charsIn": 4453,
+      "charsOut": 4520,
+      "detectBefore": 20,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 96,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-added:差得不少：原文只给出理论效率与实际效率的数值，未作“差得不少”这类评价性判断；定向修复失败（语义修复后仍有新增：semantic-added:食物网最底层那些细胞生物靠它活着：原文为“食物网基层的一些细胞生物利用感光色素吸收环境光……”，改写稿“靠它活着”将光合作用描述为这些生物的生存依赖，属于原文没有的因果/功能断言） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（semantic-added:差得不少：原文只给出理论效率与实际效率的数值，未作“差得不少”这类评价性判断；semantic-added:多种色素并存有个好处：吸收的光谱范围宽了，光合作用能用的光就多：原文只说“拓寬了光合作用的作用光譜”，改写稿增加了“能用的光就多”这一因果解释；semantic-added:那些辅助色素还兼职挡强光，光太猛的时候帮忙耗掉一部分，算是光保护：原文只说其他色素能吸收过度强光产生光保护作用，改写稿增加了“耗掉一部分”的动作细节；semantic-added:激出去的那个电子留下的空缺，由水光解产生的电子补上：原文说“多餘的電子去補葉綠素a分子上的缺少”，改写稿明确为“水光解产生的电子”，原文未指明来源；semantic-added:卡尔文拿14C标记的CO2喂给植物：原文实验对象是綠球藻（藻类），改写稿改为“植物”，改变了实验对象；semantic-added:植物在干旱环境里更站得住：原文为“有利植物在干旱环境生长”，改写稿改为“更站得住”，属轻度改写，但“更”字强化了比较，原文为“有利”；semantic-added:光合细菌干这活，不走叶绿体那条路，细胞本身直接上：原文为“進行光合作用的細菌不具有葉綠體，而直接由細胞本身進行”，改写稿“不走叶绿体那条路”为口语化同义，不算新增），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：semantic-added:差得不少：原文只给出理论效率与实际效率的数值，未作“差得不少”这类评价性判断；定向修复失败（语义修复后仍有新增：semantic-added:食物网最底层那些细胞生物靠它活着：原文为“食物网基层的一些细胞生物利用感光色素吸收环境光……”，改写稿“靠它活着”将光合作用描述为这些生物的生存依赖，属于原文没有的因果/功能断言） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 95,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\H-09.humanized.txt",
+      "batch": "batch-03"
+    },
+    {
+      "file": "H-10.txt",
+      "ms": 138347,
+      "charsIn": 4898,
+      "charsOut": 4957,
+      "detectBefore": 22,
+      "detectAfter": 19,
+      "registerBefore": {
+        "index": 94,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：missing-numbers:6千；定向修复失败（修复稿仍未通过：missing-numbers:6千；added-numbers:10006千；changed-units:6千 → 百） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（missing-numbers:6千；added-numbers:10006千；changed-units:6千 → 百），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：missing-numbers:6千；定向修复失败（修复稿仍未通过：missing-numbers:6千；added-numbers:10006千；changed-units:6千 → 百） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-03\\arms-strict\\H-10.humanized.txt",
+      "batch": "batch-03"
+    },
+    {
+      "file": "AI-DR-09.txt",
+      "ms": 6577,
+      "charsIn": 1078,
+      "charsOut": 927,
+      "detectBefore": 25,
+      "detectAfter": 13,
+      "registerBefore": {
+        "index": 71,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-DR-09.humanized.txt",
+      "batch": "batch-04"
+    },
+    {
+      "file": "AI-DR-12.txt",
+      "ms": 15545,
+      "charsIn": 1091,
+      "charsOut": 1087,
+      "detectBefore": 31,
+      "detectAfter": 24,
+      "registerBefore": {
+        "index": 91,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 1，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 84,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-DR-12.humanized.txt",
+      "batch": "batch-04"
+    },
+    {
+      "file": "AI-DR-16.txt",
+      "ms": 10494,
+      "charsIn": 1094,
+      "charsOut": 943,
+      "detectBefore": 33,
+      "detectAfter": 31,
+      "registerBefore": {
+        "index": 82,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 43,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-DR-16.humanized.txt",
+      "batch": "batch-04"
+    },
+    {
+      "file": "AI-LONG-mkt-4800.txt",
+      "ms": 67845,
+      "charsIn": 4285,
+      "charsOut": 4280,
+      "detectBefore": 20,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 57,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 1，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-LONG-mkt-4800.humanized.txt",
+      "batch": "batch-04"
+    },
+    {
+      "file": "AI-LONG-wiki-1200-v3.txt",
+      "ms": 61980,
+      "charsIn": 1884,
+      "charsOut": 1881,
+      "detectBefore": 42,
+      "detectAfter": 33,
+      "registerBefore": {
+        "index": 72,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-added:春秋战国那几百年：原文只说“春秋战国时期”，改写稿具体化为“那几百年”，增加了原文没有的时长表述；定向修复失败（语义修复后仍有新增：semantic-added:透空附饰一层套一层，繁复得不像话：原文只说“繁复的透空附饰”，改写稿增加了“一层套一层”的具体结构描述，属于原文没有的细节。） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（semantic-added:春秋战国那几百年：原文只说“春秋战国时期”，改写稿具体化为“那几百年”，增加了原文没有的时长表述；semantic-added:效率一下就上去了：原文只说“大幅提高了生产效率”，改写稿用“一下就上去了”强化为更绝对、更口语化的断言，改变了确定性程度；semantic-added:技术重心在往实用器和商品化生产那边偏：原文为“技术重心逐渐由礼仪重器转向实用器与商品化生产”，改写稿删去“逐渐”并改为“在往……偏”，弱化了渐进性但未增加新事实，此处不报；但“偏”字带有趋势判断色彩，需结合上下文判断——原文已有“逐渐转向”，故不报；semantic-added:透光镜这东西能出来，说明当时对铸造应力和研磨技术已经摸得很透：原文为“体现了对铸造应力与研磨技术的深刻理解”，改写稿“摸得很透”为程度强化，但未增加新事实，不报；semantic-added:不是另起炉灶，是在原有路子上接着往前推：原文只说“继承并发展了范铸传统的组织经验与工艺知识”，改写稿增加“不是另起炉灶”的对比性断言和“接着往前推”的动作描述，属于原文没有的观点/因果解释；semantic-added:社会层面更值得说：原文无此评价性表述，改写稿增加“更值得说”的观点评价；semantic-added:商周礼制靠什么落地？青铜礼器就是它的物质载体：原文为“青铜礼器成为商周礼制的物质载体”，改写稿以设问方式强化，但未增加新事实，不报；semantic-added:青铜铸造在当年是国家垄断的，这跟早期国家的资源控制、经济制度直接挂钩，不是单纯的手工业问题：原文为“青铜铸造的国家垄断也与早期国家的资源控制和经济制度密切相关”，改写稿“直接挂钩”强化为绝对因果，“不是单纯的手工业问题”为原文没有的断言；semantic-added:影响远不止铸出几件器物那么简单：原文无此表述，改写稿增加原文没有的评价性开场；semantic-added:技术这条线先看：原文无此结构提示，属于改写稿新增的组织性表述，不涉及事实，不报；semantic-added:国内多家博物馆和研究机构做过青铜器铸造的模拟实验：原文为“中国多家博物馆与研究机构开展了青铜器铸造的模拟实验”，改写稿“国内”为同义替换，不报；semantic-added:陶范法在具体操作上到底行不行，算是验证过了：原文为“验证了陶范法在具体操作上的可行性”，改写稿以口语化设问加“算是验证过了”表达，未增加新事实，不报；semantic-added:保护传习多少有一些：原文为“得到一定程度的保护与传习”，改写稿“多少有一些”为程度弱化，不报），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：semantic-added:春秋战国那几百年：原文只说“春秋战国时期”，改写稿具体化为“那几百年”，增加了原文没有的时长表述；定向修复失败（语义修复后仍有新增：semantic-added:透空附饰一层套一层，繁复得不像话：原文只说“繁复的透空附饰”，改写稿增加了“一层套一层”的具体结构描述，属于原文没有的细节。） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 61,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-LONG-wiki-1200-v3.humanized.txt",
+      "batch": "batch-04"
+    },
+    {
+      "file": "AI-LONG-wiki-1200-v4.txt",
+      "ms": 51858,
+      "charsIn": 2088,
+      "charsOut": 2020,
+      "detectBefore": 38,
+      "detectAfter": 29,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块） · 保真修复 1 次（semantic-added:跟无人售票配套，硬币、代币成了主要支付媒介，有些城市还发专用乘车代币，省得找零麻烦：原文为“一些城市发行了专用的乘车代币以避免找零难题”，改写稿将“一些城市”泛化为“有些城市”并加入“省得找零麻烦”的口语化解释，但“避免找零难题”原文已有，属同义改写，不构成新增。）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 81,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-LONG-wiki-1200-v4.humanized.txt",
+      "batch": "batch-04"
+    },
+    {
+      "file": "AI-LONG-wiki-2400-v5.txt",
+      "ms": 50436,
+      "charsIn": 2383,
+      "charsOut": 2321,
+      "detectBefore": 39,
+      "detectAfter": 34,
+      "registerBefore": {
+        "index": 99,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块） · ⚠️忠实度：英文术语 SUBSYSTEM 在改写中丢失 · 保真修复 1 次（semantic-added:直接决定一个港口乃至一个、一个能不能在全球供应链里站稳：原文为“一个国家”，改写稿出现“一个、一个”的重复/异常表述，疑似新增或改变了主体范围，属于内容性异常。）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 62,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-LONG-wiki-2400-v5.humanized.txt",
+      "batch": "batch-04"
+    },
+    {
+      "file": "AI-LONG-wiki-4800-v2.txt",
+      "ms": 111723,
+      "charsIn": 4926,
+      "charsOut": 4919,
+      "detectBefore": 40,
+      "detectAfter": 39,
+      "registerBefore": {
+        "index": 90,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（7 块） · 保真修复 1 次（semantic-added:我觉得就是这一项：原文没有第一人称评价，改写稿加入“我觉得”的主观判断）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 71,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\AI-LONG-wiki-4800-v2.humanized.txt",
+      "batch": "batch-04"
+    },
+    {
+      "file": "H-01.txt",
+      "ms": 98212,
+      "charsIn": 2349,
+      "charsOut": 2267,
+      "detectBefore": 31,
+      "detectAfter": 25,
+      "registerBefore": {
+        "index": 68,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（3 块） · ⚠️忠实度：数字 3 出现次数减少（1→0） · 保真修复 1 次（added-numbers:10000千）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 53,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\H-01.humanized.txt",
+      "batch": "batch-04"
+    },
+    {
+      "file": "H-07.txt",
+      "ms": 27419,
+      "charsIn": 2031,
+      "charsOut": 2059,
+      "detectBefore": 21,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 65,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 1，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-04\\arms-strict\\H-07.humanized.txt",
+      "batch": "batch-04"
+    },
+    {
+      "file": "AI-DR-04.txt",
+      "ms": 36633,
+      "charsIn": 1159,
+      "charsOut": 1020,
+      "detectBefore": 24,
+      "detectAfter": 20,
+      "registerBefore": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 28,
+        "label": "偏口语"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-05\\arms-strict\\AI-DR-04.humanized.txt",
+      "batch": "batch-05"
+    },
+    {
+      "file": "AI-DR-08.txt",
+      "ms": 26084,
+      "charsIn": 1112,
+      "charsOut": 970,
+      "detectBefore": 21,
+      "detectAfter": 19,
+      "registerBefore": {
+        "index": 70,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-05\\arms-strict\\AI-DR-08.humanized.txt",
+      "batch": "batch-05"
+    },
+    {
+      "file": "AI-DR-10.txt",
+      "ms": 17709,
+      "charsIn": 1148,
+      "charsOut": 1143,
+      "detectBefore": 21,
+      "detectAfter": 16,
+      "registerBefore": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 2，重复 0",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 63,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-05\\arms-strict\\AI-DR-10.humanized.txt",
+      "batch": "batch-05"
+    },
+    {
+      "file": "AI-LONG-gov-1200.txt",
+      "ms": 9895,
+      "charsIn": 1080,
+      "charsOut": 977,
+      "detectBefore": 43,
+      "detectAfter": 40,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "",
+      "degrade": [],
+      "registerAfter": {
+        "index": 93,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-05\\arms-strict\\AI-LONG-gov-1200.humanized.txt",
+      "batch": "batch-05"
+    },
+    {
+      "file": "AI-LONG-gov-4800.txt",
+      "ms": 147981,
+      "charsIn": 4544,
+      "charsOut": 4549,
+      "detectBefore": 38,
+      "detectAfter": 36,
+      "registerBefore": {
+        "index": 91,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：missing-numbers:1公里；定向修复失败（修复稿仍未通过：missing-numbers:1公里） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（missing-numbers:1公里），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：missing-numbers:1公里；定向修复失败（修复稿仍未通过：missing-numbers:1公里） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 87,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-05\\arms-strict\\AI-LONG-gov-4800.humanized.txt",
+      "batch": "batch-05"
+    },
+    {
+      "file": "AI-LONG-wiki-1200-x4.txt",
+      "ms": 26020,
+      "charsIn": 1645,
+      "charsOut": 1580,
+      "detectBefore": 37,
+      "detectAfter": 32,
+      "registerBefore": {
+        "index": 91,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "长文分块处理（2 块）",
+      "degrade": [],
+      "registerAfter": {
+        "index": 59,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-05\\arms-strict\\AI-LONG-wiki-1200-x4.humanized.txt",
+      "batch": "batch-05"
+    },
+    {
+      "file": "AI-LONG-wiki-2400-v3.txt",
+      "ms": 124312,
+      "charsIn": 3111,
+      "charsOut": 3200,
+      "detectBefore": 42,
+      "detectAfter": 35,
+      "registerBefore": {
+        "index": 72,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：semantic-added:宋代黄河泥沙问题最突出：原文只说“宋代黄河泥沙问题突出”，改写稿加了“最”字，变成最高级断言；定向修复失败（语义修复后仍有新增：semantic-added:古代的政治制度、经济格局、文化观念也给带偏了方向：原文说“深刻影响了”，改写稿用“带偏了方向”，把中性/正面影响改成负面评价，属于原文没有的观点） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（semantic-added:宋代黄河泥沙问题最突出：原文只说“宋代黄河泥沙问题突出”，改写稿加了“最”字，变成最高级断言；semantic-added:算是从原理层面去解释：原文只说沈括论述了水流侵蚀与泥沙淤积的地质作用，改写稿新增“从原理层面去解释”这一评价性解释；semantic-added:整体系统观是最明显的一条：原文只说“其一是整体系统观”，改写稿加了“最明显”这一最高级强化；semantic-added:这跟现代生态水利理念是能对上的：原文说“遥相呼应”，改写稿改为“能对上”，确定性有所强化（轻度，可斟酌）；semantic-added:这一点学界已基本有共识：原文说“已成为学界共识”，改写稿加“基本”弱化，属范围变化（轻度）；semantic-added:影响得分开看：原文无此过渡性判断，改写稿新增对影响需分类看待的表述（轻度，可斟酌）），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：semantic-added:宋代黄河泥沙问题最突出：原文只说“宋代黄河泥沙问题突出”，改写稿加了“最”字，变成最高级断言；定向修复失败（语义修复后仍有新增：semantic-added:古代的政治制度、经济格局、文化观念也给带偏了方向：原文说“深刻影响了”，改写稿用“带偏了方向”，把中性/正面影响改成负面评价，属于原文没有的观点） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 69,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-05\\arms-strict\\AI-LONG-wiki-2400-v3.humanized.txt",
+      "batch": "batch-05"
+    },
+    {
+      "file": "H-05.txt",
+      "ms": 24726,
+      "charsIn": 4147,
+      "charsOut": 4126,
+      "detectBefore": 18,
+      "detectAfter": 15,
+      "registerBefore": {
+        "index": 69,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：模型返回空内容（网关失败：Unexpected token 'd', \"data: {\"er\"... is not valid JSON；也可能是思考型模型 token 预算耗尽，可重试或换非思考型模型）",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "registerAfter": {
+        "index": 67,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-05\\arms-strict\\H-05.humanized.txt",
+      "batch": "batch-05"
+    },
+    {
+      "file": "H-08.txt",
+      "ms": 80630,
+      "charsIn": 3896,
+      "charsOut": 3891,
+      "detectBefore": 20,
+      "detectAfter": 17,
+      "registerBefore": {
+        "index": 70,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "⚠️ LLM 保真否决：missing-numbers:26；定向修复失败（修复稿仍未通过：quote-changed） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（missing-numbers:26；quote-changed），严格模式已回退本地引擎稿",
+      "degrade": [
+        "LLM 保真否决：missing-numbers:26；定向修复失败（修复稿仍未通过：quote-changed） —— 整稿改由本地引擎产出"
+      ],
+      "registerAfter": {
+        "index": 57,
+        "label": "中性"
+      },
+      "outPath": "evidence\\longform-blindtest-2026-11-27\\batches\\batch-05\\arms-strict\\H-08.humanized.txt",
+      "batch": "batch-05"
+    }
+  ]
+}
