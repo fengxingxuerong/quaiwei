@@ -1669,10 +1669,16 @@ async function main() {
 
   console.log("─".repeat(64));
   const skippedLow = reps.filter((r) => r.skippedLowRisk).length;
-  console.log(
-    `完成：${ok} 成功 / ${fail} 失败 → ${args.out}` +
-      (skippedLow ? `（其中 ${skippedLow} 篇低收益风险原样出稿、未改写）` : ""),
-  );
+  // 把「LLM 试过但最终没交付」单独计数。此前这类篇目只体现在每篇的 stderr 明细里，
+  // 批量跑完人只看到「N 成功」，容易以为 LLM 生效了。2026-12-03 实测里 7 项只有 1 次真产出，
+  // 全被这层汇总盖掉了。
+  const fellBack = cfg
+    ? reps.filter((r) => r.ok && r.engine !== "llm" && r.engine !== "mixed").length
+    : 0;
+  const extras: string[] = [];
+  if (fellBack) extras.push(`${fellBack} 篇 LLM 未通过/失败已回退本地`);
+  if (skippedLow) extras.push(`${skippedLow} 篇低收益风险原样出稿、未改写`);
+  console.log(`完成：${ok} 成功 / ${fail} 失败 → ${args.out}${extras.length ? ` ｜ ${extras.join(" · ")}` : ""}`);
   // v0.9.32：收尾汇总。detect 是**本地代理分**（与引擎同源词表），只作趋势参考——
   // SKILL.md 里"同源指标非外部真值"的边界同样适用于这行。
   const done = reps.filter((r) => r.ok);
