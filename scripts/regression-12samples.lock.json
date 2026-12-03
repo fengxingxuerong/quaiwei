@@ -45,11 +45,11 @@
   },
   "e2e": {
     "N1": {
-      "score": 4.8,
+      "score": 6,
       "note": "seed=20260826, intensity=0.6, enhancement=false, genre=叙事文"
     },
     "N2": {
-      "score": 4.4,
+      "score": 4.8,
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=叙事文"
     },
     "D1": {
@@ -73,7 +73,7 @@
       "note": "seed=20260826, intensity=0.7, enhancement=false, genre=论说文"
     },
     "O3": {
-      "score": 4,
+      "score": 3.9,
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=论说文"
     }
   },
@@ -159,6 +159,15 @@
       "changes": [
         "E/O2:7.6→5",
         "E/O3:6.5→4"
+      ]
+    },
+    {
+      "at": "2026-12-03",
+      "reason": "【接受恶化 N1/N2】v0.9.94 残句守卫：副词+情态助动词开头的后半句不再切出（真人+AI 语料 10022 句 fragModal 8→0），代价是每篇少 1 句、avgLen 上升，N1 4.8→6.0 / N2 4.4→4.8。aiScore 奖励短句，属已知结构性矛盾；同改动 README 样例 detectAI 43→38（变好）。接受该恶化。",
+      "changes": [
+        "E/N1:4.8→6",
+        "E/N2:4.4→4.8",
+        "E/O3:4→3.9"
       ]
     }
   ]

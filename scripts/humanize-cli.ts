@@ -336,6 +336,7 @@ const USAGE =
   "\n  --apply-only <编号>：只改痕迹地图上点名的句子（1 起，支持 1,3,5 与 2-4），其余句子、" +
   "换行、缩进逐字不动。先 --detect-only 看地图拿编号，再回来执行。纯本地、不走 --api、不消耗额度；" +
   "与 --pin 同用时以本参数为准（逐句改写不经过钉住层）。--report 记 appliedSentences / skippedSentences。" +
+  "编号全部越界时不落盘、退出码 1（部分越界只警告，其余照常改写）。" +
   "\n  --help / -h 打印本用法（退出码 0）。" +
   "\n  --version / -v 打印版本号（退出码 0）。" +
   "\n  --voice-sample <文件>：本人写作样本（2~3 段，≥100 可见字符），只作用 --api 通道。" +
@@ -1532,6 +1533,15 @@ async function main() {
               ? ` · 编号越界 ${ar.outOfRange.join(",")}（共 ${ar.totalSentences} 句）`
               : ""),
         );
+        // v0.9.94：编号**全部**越界时不再静默成功。
+        // 实测（2026-12-03）：`--apply-only 99` 在 7 句的稿子上「改动 0 句」照常 ✅、退出码 0，
+        // 批处理脚本只能靠人眼读日志发现问题。此时产出与输入逐字相同，落盘只会造一个
+        // 看起来像"已处理"的同内容文件，所以直接按失败处理（catch 里计 fail → 退出码 1）。
+        if (ar.outOfRange.length && !ar.applied.length && !ar.skipped.length) {
+          throw new Error(
+            `--apply-only 编号全部越界（${ar.outOfRange.join(",")}），本文共 ${ar.totalSentences} 句；未改动、未落盘`,
+          );
+        }
       } else if (cfg) {
         const r = await runHumanize(
           rewriteInput,
