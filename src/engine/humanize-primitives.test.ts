@@ -270,6 +270,15 @@ describe("emitStage —— trace 发射器的零开销守卫", () => {
     expect(got).toHaveLength(1);
     expect(got[0].charsAfter).toBe(4);
     expect(got[0].snippet).toBe("abcd");
+    expect(got[0].sentenceDelta).toBeUndefined();
     expect(typeof got[0].ms).toBe("number");
+  });
+
+  it("提供 beforeText 时记录真实的前后句数与净变化", () => {
+    const got: StageTrace[] = [];
+    emitStage((s) => got.push(s), base, 0, "第一句。第二句。", "只有一句，没有句号");
+    expect(got[0].sentencesBefore).toBe(1);
+    expect(got[0].sentencesAfter).toBe(2);
+    expect(got[0].sentenceDelta).toBe(1);
   });
 });

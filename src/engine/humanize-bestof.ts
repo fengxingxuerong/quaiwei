@@ -20,6 +20,7 @@ import {
   type FingerprintReport,
 } from "./humanize";
 import type { HumanizeOptions } from "./humanize-primitives";
+import { createBoundaryLedger, type BoundaryLedger } from "./sentence-boundary";
 
 export interface BestOfOptions extends HumanizeOptions {
   /** 候选稿数量（不传则按文本长度自动定 4~10） */
@@ -58,10 +59,12 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
   let best: Cand | null = null;
   let rejected = 0;
 
+  let selectedLedger: BoundaryLedger | undefined;
   for (let i = 0; i < n; i++) {
     // 质数步长，保证各候选的种子在 mulberry32 空间里足够分散
     const seed = (base + i * 7919) & 0xffffffff;
-    const out = humanize(text, { ...opts, seed });
+    const candidateLedger = opts.boundaryLedger ? createBoundaryLedger() : undefined;
+    const out = humanize(text, { ...opts, seed, boundaryLedger: candidateLedger });
     if (!out.trim()) continue;
 
     const fid = checkFidelityLocal(text, out);
@@ -78,7 +81,10 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
     const after = aiScore(out);
     // 排序：高危指纹优先（把柄比分数更要命），其次本地分
     const rank = warns * 1000 + after.score;
-    if (!best || rank < best.rank) best = { text: out, after, seed, fp, rank };
+    if (!best || rank < best.rank) {
+      best = { text: out, after, seed, fp, rank };
+      selectedLedger = candidateLedger;
+    }
   }
 
   if (!best) {
@@ -96,6 +102,9 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
       seed: base,
       fingerprint: fingerprintCheck(out),
     };
+  }
+  if (opts.boundaryLedger && selectedLedger) {
+    opts.boundaryLedger.cuts.push(...selectedLedger.cuts);
   }
   return {
     text: best.text,

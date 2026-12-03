@@ -112,6 +112,14 @@ export function PipelineTracePanel({
                   <span className={deltaClass(s.deltaFromPrev)}>
                     {fmtDelta(s.deltaFromPrev)} 字
                   </span>
+                  {s.sentenceDelta !== undefined && (
+                    <span
+                      className={deltaClass(s.sentenceDelta)}
+                      title="按 splitSentences 口径统计的句数净变化，包含切句、并句、删除与标点清理"
+                    >
+                      {s.sentencesBefore}→{s.sentencesAfter} 句（{fmtDelta(s.sentenceDelta)}）
+                    </span>
+                  )}
                   {s.runs > 1 && <span>×{s.runs} 段</span>}
                 </span>
               </button>

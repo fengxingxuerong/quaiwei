@@ -14,6 +14,7 @@ import { keepOnlyIfDetectDrops } from "../detector.ts";
 import { classifyExpositionScore } from "./fingerprint.ts";
 import { isSpecTableParagraph } from "../anti-fingerprint.ts";
 import { isProtectedBlock, splitParasOutsideFences } from "../text-shield.ts";
+import { cutSentenceAt, type BoundaryLedger } from "../sentence-boundary.ts";
 
 /** 承接词黑名单：以这些词开头的句子「必须」等在前句之后，不能参与重排（否则出病句） */
 const SEQUENCE_HEAD_RE =
@@ -818,7 +819,12 @@ export function replaceGuardedFormulaicDerivs(text: string): string {
 /* P5-A：avgLen（纯句长，去标点）> 25 → 反复切最长句的中央逗号，直到 avgLen ≤ 25 或切无可切。
    注意：切段仅在「，/；/、/：」存在时做，避免斩断语义重的完整分句；最多 maxCuts 次防止过切。
    此函数不关心 burstiness，只为了清掉 aiScore 第三分量 clamp((avgLen-25)/40, 0, 1)*20 的 1 分惩罚（O2=1.33, O3=0.6 → 清为 0）。*/
-export function clampAvgSentenceLenUnder25(text: string, targetAvg = 25, maxCuts = 6): string {
+export function clampAvgSentenceLenUnder25(
+  text: string,
+  targetAvg = 25,
+  maxCuts = 6,
+  ledger?: BoundaryLedger,
+): string {
   // P7-F 段落感知：splitSentences 的 trim 会剥掉句尾 \n\n，
   // 全文级 splitSentences→join 会悄悄合并段落（与 boostBurstiness 相同的分段模式）
   //
@@ -829,11 +835,16 @@ export function clampAvgSentenceLenUnder25(text: string, targetAvg = 25, maxCuts
   //   现在统一走「围栏感知切段 + 保护段跳过」：单段输入时 splitParas 返回 [text]，
   //   join("\n\n") 仍是原文，与非围栏单段输入逐字等价。
   return splitParasOutsideFences(text)
-    .map((p) => (isProtectedBlock(p) ? p : clampAvgSentencesInBlock(p, targetAvg, maxCuts)))
+    .map((p) => (isProtectedBlock(p) ? p : clampAvgSentencesInBlock(p, targetAvg, maxCuts, ledger)))
     .join("\n\n");
 }
 
-function clampAvgSentencesInBlock(text: string, targetAvg: number, maxCuts: number): string {
+function clampAvgSentencesInBlock(
+  text: string,
+  targetAvg: number,
+  maxCuts: number,
+  ledger?: BoundaryLedger,
+): string {
   if (maxCuts <= 0) return text;
   let working = text;
   for (let c = 0; c < maxCuts; c++) {
@@ -880,10 +891,14 @@ function clampAvgSentencesInBlock(text: string, targetAvg: number, maxCuts: numb
       }
     }
     if (!t || cutIdx < 0) break;
-    const front = t.s.slice(0, cutIdx); // 例如"根据报告显示，今年增长明显"
-    const rest = t.s.slice(cutIdx + 1); // "今年增长明显。"
-    // 把逗号换成句号；后半首字母大写对中文无所谓
-    const newSents = [front + "。", rest];
+    // 旧实现这里不 trim；保持逐字兼容，不要改用 cutSentenceAt 的默认裁剪。
+    const [front, rest] = cutSentenceAt(t.s, cutIdx, {
+      reason: "avg-length",
+      ledger,
+      sentenceIndex: t.i,
+      trim: false,
+    });
+    const newSents = [front, rest];
     // 回写：sents 数组位置 t.i 替换为 2 条
     sents.splice(t.i, 1, ...newSents);
     working = sents.join("");

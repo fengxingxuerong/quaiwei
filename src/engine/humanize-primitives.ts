@@ -4,6 +4,7 @@
  */
 import { fragmentCanStand } from "./humanize-vocab";
 import { splitSentences } from "./humanize-text";
+import type { BoundaryLedger } from "./sentence-boundary";
 
 /* ----------------------------- 共享引擎原语 ----------------------------- */
 // 由 humanize.ts（核心替换）、humanize-metrics.ts（评分/指纹）、humanize-shuffle.ts（机械扰动）
@@ -74,6 +75,11 @@ export interface HumanizeOptions {
    * humanize 的返回值逐字相同，见 pipeline-trace.test.ts）。
    */
   onStage?: (stage: StageTrace) => void;
+  /**
+   * 内部诊断：句子切点账本。只记录已提交的切点，不参与决策；
+   * 未传时零额外分配。暂不对外暴露 CLI/MCP 开关。
+   */
+  boundaryLedger?: BoundaryLedger;
   /** 段落序号：humanize() 逐段调用 humanizeSingle 时注入，供 trace 标注来源段 */
   para?: number;
   /**
@@ -130,6 +136,12 @@ export interface StageTrace {
   charsAfter: number;
   /** 该步输出的前 N 字快照 */
   snippet: string;
+  /** 进入该步时的句数；只有调用方提供 beforeText 时才记录。 */
+  sentencesBefore?: number;
+  /** 离开该步时的句数；与 sentencesBefore 成对出现。 */
+  sentencesAfter?: number;
+  /** 本阶段净增加的句数（After − Before）；负数表示并句。 */
+  sentenceDelta?: number;
   /** 可观测补充量，如「替换 6 处」「句数 12→14」；算不准时为 undefined */
   metric?: string;
   /** 来源段落序号（段落级步骤才有） */
@@ -605,18 +617,35 @@ export const nowMs = (): number =>
 /** 快照截断长度：够看清这一步动了哪里，又不至于把整篇原文塞进 trace */
 const TRACE_SNIPPET_LEN = 120;
 
-/** 发射一条阶段记录（onStage 未传时整体跳过，零开销） */
+/**
+ * 发射一条阶段记录（onStage 未传时整体跳过，零开销）。
+ * beforeText 可选：只有确实拿得到阶段入口文本时才传，避免用原文长度或
+ * 上一阶段猜测值计算出错误的句数变化。
+ */
 export function emitStage(
   on: ((s: StageTrace) => void) | undefined,
-  st: Omit<StageTrace, "ms" | "charsAfter" | "snippet">,
+  st: Omit<
+    StageTrace,
+    "ms" | "charsAfter" | "snippet" | "sentencesBefore" | "sentencesAfter" | "sentenceDelta"
+  >,
   t0: number,
   after: string,
+  beforeText?: string,
 ): void {
   if (!on) return;
+  const sentencesBefore = beforeText === undefined ? undefined : splitSentences(beforeText).length;
+  const sentencesAfter = beforeText === undefined ? undefined : splitSentences(after).length;
   on({
     ...st,
     ms: Math.round((nowMs() - t0) * 1000) / 1000,
     charsAfter: after.length,
     snippet: after.slice(0, TRACE_SNIPPET_LEN),
+    ...(sentencesBefore === undefined || sentencesAfter === undefined
+      ? {}
+      : {
+          sentencesBefore,
+          sentencesAfter,
+          sentenceDelta: sentencesAfter - sentencesBefore,
+        }),
   });
 }

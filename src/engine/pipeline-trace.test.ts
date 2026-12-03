@@ -96,6 +96,16 @@ describe("pipeline-trace · 阶段记录是真实执行产物", () => {
     }
   });
 
+  it("真实引擎为主要切句阶段提供句数净变化", () => {
+    const { trace } = runTracedHumanize(MULTI, { intensity: 0.9, seed: 20261015 });
+    for (const id of ["splitconn", "sentence", "rhythm", "clamp", "burst"]) {
+      const stage = trace.stages.find((s) => s.id === id)!;
+      expect(stage.sentenceSamples, `${id} 应有完整句数样本`).toBe(stage.runs);
+      expect(stage.sentencesAfter! - stage.sentencesBefore!).toBe(stage.sentenceDelta);
+      expect(trace.sentenceByStage[id]).toBe(stage.sentenceDelta);
+    }
+  });
+
   it("快照是这一步结束时的真实文本（取的是输出，不是输入）", () => {
     const { trace } = runTracedHumanize(MULTI, { intensity: 0.9, seed: 1 });
     const final = trace.stages.find((s) => s.id === "final")!;
@@ -176,6 +186,31 @@ describe("aggregateStages · 归并口径", () => {
     const t = aggregateStages(events, 1, 1);
     expect(t.stages[0].snippets).toHaveLength(4);
     expect(t.stages[0].snippets.map((s) => s.text)).toEqual(["s0", "s1", "s2", "s3"]);
+  });
+
+  it("句数变化按事件累加；缺入口文本的阶段不伪造为 0", () => {
+    const complete = aggregateStages(
+      [
+        mk({ id: "a", sentencesBefore: 4, sentencesAfter: 6, sentenceDelta: 2 }),
+        mk({ id: "a", sentencesBefore: 3, sentencesAfter: 4, sentenceDelta: 1 }),
+      ],
+      100,
+      100,
+    );
+    expect(complete.stages[0].sentencesBefore).toBe(7);
+    expect(complete.stages[0].sentencesAfter).toBe(10);
+    expect(complete.stages[0].sentenceDelta).toBe(3);
+    expect(complete.stages[0].sentenceSamples).toBe(2);
+    expect(complete.sentenceByStage).toEqual({ a: 3 });
+
+    const partial = aggregateStages(
+      [mk({ id: "a", sentencesBefore: 4, sentencesAfter: 6, sentenceDelta: 2 }), mk({ id: "a" })],
+      100,
+      100,
+    );
+    expect(partial.stages[0].sentenceDelta).toBeUndefined();
+    expect(partial.stages[0].sentenceSamples).toBe(1);
+    expect(partial.sentenceByStage).toEqual({});
   });
 
   it("重复的 metric 只留一条（多段跑出来的 metric 往往一模一样）", () => {

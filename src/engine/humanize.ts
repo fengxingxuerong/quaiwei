@@ -375,6 +375,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       },
       tGenre,
       text,
+      text,
     );
   }
   const knobs = getGenreKnobs(effectiveGenre);
@@ -499,12 +500,14 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       },
       tPara,
       result,
+      text,
     );
 
   // 表达增强模式（全文本级）——P7-D humanHand 强制关闭；P7-E 对话体场景块跳过自问自答
   // v0.9.1：narrative/humanHand 跳过自问自答+碎片注入（"例子呢？"不属于叙事/人写原稿）
   // v0.9.4 P2：垫词饱和守卫——输入已被垫词塞满（多轮处理/高度口语）时不再注入
   const tZq = nowMs();
+  const beforeEnhancement = result;
   let zqRan = false;
   if (enhancementOn && intensity >= 0.35 && countPadHeads(text) < PAD_INJECT_CAP) {
     // v0.9.8 P0 收敛（七）：兜底风格 casual → plain（与 DEFAULT_API.style 对齐）。
@@ -537,6 +540,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       },
       tZq,
       result,
+      beforeEnhancement,
     );
   }
 
@@ -558,6 +562,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   //   实测叙事全档位 aiScore 已是 0~17（低于判定线 29），去掉后不产生新缺口。
   const structuralAllowedGenre = effectiveGenre !== "narrative" && effectiveGenre !== "humanHand";
   const tStruct = nowMs();
+  const beforeStructure = result;
   if (intensity >= 0.55 && structuralAllowedGenre) {
     const structRng = makeRng(opts.seed, 5555);
     // P7-B：论说文 + 强度≥0.75 → 强制开启 P3 结构增强（覆盖 expoScore 略低于 0.55 的边缘论说文）
@@ -648,10 +653,12 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       },
       tStruct,
       result,
+      beforeStructure,
     );
 
   // 全文级垫词去重
   const tDedupe = nowMs();
+  const beforeDedupe = result;
   result = dedupePadWords(result);
   if (onStage)
     emitStage(
@@ -664,6 +671,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       },
       tDedupe,
       result,
+      beforeDedupe,
     );
 
   // v0.9.51：参数表段落不参与节奏兜底切句。C18 招标参数表实测：条目句的参数
@@ -672,11 +680,19 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 逗号处劈开，规格表述碎成散文——单点跑测（seed 20261015）与 12 seed 复扫
   // 均稳定复现。逐段判定（判据是段级形态：条目头 + 参数谓词），
   // 详见 anti-fingerprint.ts 的 isSpecTableParagraph 注释。
-  const burstCut = (p: string, target: number, cuts: number): string =>
-    isSpecTableParagraph(p) ? p : boostBurstinessByCutting(p, target, cuts);
+  const burstCut = (
+    p: string,
+    target: number,
+    cuts: number,
+    reason: "global-rhythm" | "final-cv" = "global-rhythm",
+  ): string =>
+    isSpecTableParagraph(p)
+      ? p
+      : boostBurstinessByCutting(p, target, cuts, opts.boundaryLedger, reason);
 
   // 全文级句长节奏兜底
   const tRhythm = nowMs();
+  const beforeRhythm = result;
   if (intensity > 0.4) {
     // v0.9.8 P0 修复：废除 boostBurstiness 的「短碎片句」注入（boostBurstinessFragments）。
     //
@@ -725,11 +741,13 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       },
       tRhythm,
       result,
+      beforeRhythm,
     );
 
   // v3 P4+P5 最终清尾（必须放在所有结构/自问自答生成之后）——
   // P4-C：VOCAB GUARD 保护的"针对→性/系统→性/有效→性"等合法套话衍生，保语义整体替换为口语
   const tDerivs = nowMs();
+  const beforeDerivs = result;
   result = replaceGuardedFormulaicDerivs(result);
   if (onStage)
     emitStage(
@@ -742,8 +760,11 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       },
       tDerivs,
       result,
+      beforeDerivs,
     );
   // v0.9 反「新指纹」层：引擎注入特征不得变成新指纹
+  const tAntiFp = nowMs();
+  const beforeAntiFp = result;
   //  A) 长模板跨段复读封顶（自问自答/插话模板全文每种限 1 次，仅在注入强度 ≥0.65 时启用）
   if (intensity >= 0.65) {
     result = capLongTemplateRepetition(result);
@@ -756,19 +777,6 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   //      顺序颠倒会让这里的搭配判定失去对象。
   result = fixBrokenCollocations(result);
   result = collapseDoubleConnectives(result);
-  if (onStage)
-    emitStage(
-      onStage,
-      {
-        id: "antifp",
-        name: "反「新指纹」层",
-        why: "引擎自己注入的特征不能变成新指纹。这一层做四件事：长模板跨段复读封顶、正式语体还原过度口语的替换、修复坏搭配（「借在…上」）、折叠叠放的连接词与语气词。",
-        charsBefore: text.length,
-        metric: `语体门控 ${formalRegister ? "开（正式语体，还原口语替身）" : "关（非书面体裁）"} · 模板封顶 ${intensity >= 0.65 ? "启用" : `未启用（强度 ${intensity.toFixed(2)} < 0.65）`}`,
-      },
-      tDerivs,
-      result,
-    );
   //  C) v0.9.5 P4 双语气词折叠：多个注入 pass 叠加时句尾出现"呀呀""嘛嗯""呢呵"
   //  式堆叠（Phase1 迭代实测），真人不会连发两个语气词。相邻重复折叠为一个，
   //  相邻异形双语气词保留第一个；"好吧/行吧/哦对"等合法组合不受影响
@@ -780,6 +788,20 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   if (intensity >= 0.55) {
     result = fixOrphanConnectiveLeads(result);
   }
+  if (onStage)
+    emitStage(
+      onStage,
+      {
+        id: "antifp",
+        name: "反「新指纹」层",
+        why: "引擎自己注入的特征不能变成新指纹。这一层做四件事：长模板跨段复读封顶、正式语体还原过度口语的替换、修复坏搭配（「借在…上」）、折叠叠放的连接词与语气词。",
+        charsBefore: beforeAntiFp.length,
+        metric: `语体门控 ${formalRegister ? "开（正式语体，还原口语替身）" : "关（非书面体裁）"} · 模板封顶 ${intensity >= 0.65 ? "启用" : `未启用（强度 ${intensity.toFixed(2)} < 0.65）`}`,
+      },
+      tAntiFp,
+      result,
+      beforeAntiFp,
+    );
   // P7-C + P5-A：按体裁压 avgLen（论说23 / 叙事28 / 对话32 / 人写36 不触发硬切）
   // v0.9 专家修复 P2 连带：切点守卫收紧后长句切分机会变少，maxCuts 5→8 补偿——
   // 只放宽「尝试次数」，每刀仍逐点过守卫，不会切出残句
@@ -790,8 +812,9 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 整篇级判定（不逐段）——宁可整体跳过钳制，不可把参数表段落和普通段落
   // 混在同一决策里（混合稿件极少，保守方向是少切）。
   const tClamp0 = nowMs();
+  const beforeClamp = result;
   if (!isSpecTableParagraph(result)) {
-    result = clampAvgSentenceLenUnder25(result, knobs.avgLenTarget, 8);
+    result = clampAvgSentenceLenUnder25(result, knobs.avgLenTarget, 8, opts.boundaryLedger);
   }
   // P7-C + P4-B（P5 增强版）：按体裁拉 burstiness CV（论说0.63 / 叙事0.59 / 对话0.57 / 人写0.50）
   //       （原全局固定 0.61 → 现按体裁分档，论说最严、人写最松，避免负斜率体裁被过度注入锚点）
@@ -811,6 +834,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       },
       tClamp0,
       result,
+      beforeClamp,
     );
   // v0.8.8：独立极短语气句密度收口（每段 ≤1）——v0.9 专家修复 P3：门槛 0.75→0.5。
   // 实测 0.5/0.6 档输出同样出现段尾「嗯。啧。」成串（多注入器叠加不分档位），
@@ -820,6 +844,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   }
   // v0.9-CV：capParticle 丢弃超额极短语气句会拉低 CV（对话 0.9 实测指纹"句长节奏过平"），
   // boost 兜底必须放最后，删完极短句后再按体裁目标拉 CV
+  const beforeBurst = result;
   if (intensity >= 0.4) {
     // v0.9.8 P0 修复：废除 boostBurstinessIfLow 的「极短语气锚」机制。
     //
@@ -847,9 +872,9 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
           // ⚠️ 变异检验实测：**单独**拆掉这一处的保护，本文件全部用例仍绿
           // （rhythm 与 boost2 两处的保护先一步生效，代码段 CV 已被拉高 ⇒ 这里直接 break）。
           // 保留作纵深防御——三处切句兜底走的是不同阈值与触发条件，不该只赌其中两处。
-          .map((p) => (isProtectedBlock(p) ? p : burstCut(p, knobs.burstTarget, 8)))
+          .map((p) => (isProtectedBlock(p) ? p : burstCut(p, knobs.burstTarget, 8, "final-cv")))
           .join("\n\n")
-      : burstCut(result, knobs.burstTarget, 8);
+      : burstCut(result, knobs.burstTarget, 8, "final-cv");
   }
   // v0.9 专家修复 P3（补刀）：capParticle 必须在最终 boost 之后再次收口——
   // boost 的 P5-B 尾挂会回填新的极短语气句，先 cap 后 boost 会漏掉这批。
@@ -871,9 +896,9 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       result = result.includes("\n\n")
         ? splitParasOutsideFences(result)
             // v0.9.54：同上（CV 红线触发的最后一刀切句兜底），同属纵深防御
-            .map((p) => (isProtectedBlock(p) ? p : burstCut(p, 0.55, 8)))
+            .map((p) => (isProtectedBlock(p) ? p : burstCut(p, 0.55, 8, "final-cv")))
             .join("\n\n")
-        : burstCut(result, 0.55, 8);
+        : burstCut(result, 0.55, 8, "final-cv");
     }
   }
   if (onStage)
@@ -888,9 +913,11 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       },
       tClamp0,
       result,
+      beforeBurst,
     );
   // 行首残留标点清理（结构重排/模板删除可留下「，一句话概括」式残逗号）
   const tFinal = nowMs();
+  const beforeFinal = result;
   // v0.9.62：代码区间先挖走再清——清尾这几条是按行首/标点位置生效的，
   // 落到代码块里就是把代码改坏（同 capLongTemplateRepetition 那个吞 `??` 的缺陷一族）。
   const finalMask = maskCodeSpans(result);
@@ -940,6 +967,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       },
       tFinal,
       result,
+      beforeFinal,
     );
 
   return result;

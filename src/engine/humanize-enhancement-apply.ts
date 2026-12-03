@@ -84,6 +84,7 @@ import {
 import { isSceneMetaSentence, isSpecTableParagraph } from "./anti-fingerprint.ts";
 import { suppressSelfQA } from "./classify-genre.ts";
 import { keepOnlyIfDetectDrops } from "./detector.ts";
+import { cutSentenceAt } from "./sentence-boundary.ts";
 
 /* ---------------- v0.9.8 强度斜坡（RAMP）---------------- */
 /**
@@ -305,7 +306,8 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   // fn 刻意做成**无参**thunk：调用处直接读外层 working，
   // 这样每一步的赋值都是"下一步真会读"的活值（而不是被 eslint 判成死存储的中间量）。
   const step = (id: string, name: string, why: string, fn: () => string): string => {
-    const b = prev;
+    const beforeText = prev;
+    const b = beforeText;
     const t0 = on ? nowMs() : 0;
     const after = fn();
     prev = after;
@@ -321,6 +323,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       },
       t0,
       after,
+      beforeText,
     );
     return after;
   };
@@ -412,6 +415,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
         },
         t0,
         working,
+        b,
       );
     }
   }
@@ -447,7 +451,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     "splitconn",
     "连接词处切句",
     "长句里的连接词处按概率断开成两句，制造长短交错——这是句长方差的主要来源之一。",
-    () => splitOnConnectors(working, rng, 0.3 * intensity),
+    () => splitOnConnectors(working, rng, 0.3 * intensity, opts.boundaryLedger),
   );
 
   // 2) 切句，逐句处理
@@ -552,8 +556,12 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
         const tail = s.slice(mid + 1).trim();
         // v0.8.5：劈出的后半句必须能独立成句（使役"让/使/帮/叫"承接前句宾语时不能切）
         if (fragmentCanStand(tail)) {
-          out.push(s.slice(0, mid).trim() + "。");
-          out.push(tail);
+          const [front, back] = cutSentenceAt(s, mid, {
+            reason: "long-sentence",
+            ledger: opts.boundaryLedger,
+          });
+          out.push(front);
+          out.push(back);
           continue;
         }
       }
@@ -712,6 +720,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       },
       tSent,
       out.join(""),
+      working,
     );
 
   // 3) 重新拼接 + 清理
@@ -739,6 +748,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       },
       tJoin,
       result,
+      out.join(""),
     );
     prev = result;
   }
@@ -760,6 +770,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       },
       tCliche,
       result,
+      prev,
     );
     prev = result;
   }
@@ -780,7 +791,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   // 劈开，规格表述碎成散文。参数表的节奏就是枚举节奏，不需要句长方差。
   if (intensity > 0.4 && !specTablePara) {
     const rng2 = makeRng(opts.seed, 3333);
-    result = boostBurstinessSingle(result, rng2, 0.5 * intensity);
+    result = boostBurstinessSingle(result, rng2, 0.5 * intensity, opts.boundaryLedger);
   }
   if (on) {
     emitStage(
@@ -799,6 +810,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       },
       tBurst,
       result,
+      prev,
     );
     prev = result;
   }

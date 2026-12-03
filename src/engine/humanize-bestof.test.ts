@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { humanizeBestOf } from "./humanize-bestof";
+import { createBoundaryLedger } from "./sentence-boundary";
 
 /** 带 AI 特征的样本（套话 + 骨架 + 中英空格） */
 const AI_TEXT = `随着信息技术的不断发展，数字化转型成为了热议的话题。值得注意的是，数字化办公不仅极大地提升了工作效率，而且有效地降低了运营成本。然而，技术的变革也带来了一系列值得关注的挑战。与此同时，如何平衡创新与风险，成为至关重要的课题。综上所述，建立完善的监管体系，推动可持续发展，具有十分重要的意义。因此，我们需要在实践中逐步优化相关流程，进而实现更高质量的发展。`;
@@ -31,6 +32,19 @@ describe("humanizeBestOf（多候选择优）", () => {
     const ratio = r.text.replace(/\s/g, "").length / srcLen;
     expect(ratio).toBeGreaterThanOrEqual(0.6);
     expect(ratio).toBeLessThanOrEqual(1.4);
+  });
+
+  it("boundaryLedger 只收最终中选候选的切点，不累加所有候选", () => {
+    const ledger = createBoundaryLedger();
+    const selected = humanizeBestOf(AI_TEXT, { seed: 42, candidates: 3, boundaryLedger: ledger });
+    const winnerLedger = createBoundaryLedger();
+    humanizeBestOf(AI_TEXT, {
+      seed: selected.seed,
+      candidates: 1,
+      boundaryLedger: winnerLedger,
+    });
+    expect(ledger.cuts).toHaveLength(winnerLedger.cuts.length);
+    expect(ledger.cuts).toEqual(winnerLedger.cuts);
   });
 
   it("enhancementMode/style 选项透传给引擎", () => {

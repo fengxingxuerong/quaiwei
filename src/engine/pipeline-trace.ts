@@ -37,6 +37,14 @@ export interface PipelineStage {
   charsAfter: number;
   /** 各段字符变化累加（正=变长，负=变短） */
   delta: number;
+  /** 各次事件进入时句数之和；任一事件缺少入口文本时为 undefined。 */
+  sentencesBefore?: number;
+  /** 各次事件离开时句数之和；任一事件缺少入口文本时为 undefined。 */
+  sentencesAfter?: number;
+  /** 各次事件的句数净变化之和；任一段缺少入口文本时为 undefined，不把缺失当 0。 */
+  sentenceDelta?: number;
+  /** 有完整前后句数的事件数；用于判断 sentenceDelta 覆盖了多少段。 */
+  sentenceSamples: number;
   /**
    * 相对**上一阶段结束**的字符变化。
    *
@@ -64,6 +72,8 @@ export interface PipelineTrace {
   outputChars: number;
   /** 归并前的原始事件条数（= 段落数 × 段落级步骤数 + 全文级步骤数） */
   eventCount: number;
+  /** 各阶段句数净变化汇总；只包含有完整入口/出口句数的阶段。 */
+  sentenceByStage: Record<string, number>;
 }
 
 const round3 = (n: number): number => Math.round(n * 1000) / 1000;
@@ -91,6 +101,8 @@ export function aggregateStages(
         charsBefore: e.charsBefore,
         charsAfter: e.charsAfter,
         delta: 0,
+        sentenceDelta: 0,
+        sentenceSamples: 0,
         deltaFromPrev: 0,
         runs: 0,
         skipped: true,
@@ -104,6 +116,16 @@ export function aggregateStages(
     st.charsAfter = e.charsAfter;
     st.delta += e.charsAfter - e.charsBefore;
     st.runs += 1;
+    if (
+      e.sentencesBefore !== undefined &&
+      e.sentencesAfter !== undefined &&
+      e.sentenceDelta !== undefined
+    ) {
+      st.sentencesBefore = (st.sentencesBefore ?? 0) + e.sentencesBefore;
+      st.sentencesAfter = (st.sentencesAfter ?? 0) + e.sentencesAfter;
+      st.sentenceDelta = (st.sentenceDelta ?? 0) + e.sentenceDelta;
+      st.sentenceSamples += 1;
+    }
     // 只要有一段真跑了，整条阶段就不算跳过
     st.skipped = st.skipped && e.skipped === true;
     if (e.metric !== undefined && !st.metrics.includes(e.metric)) st.metrics.push(e.metric);
@@ -115,10 +137,21 @@ export function aggregateStages(
   }
 
   const stages = order.map((id) => byId.get(id)!);
+  for (const st of stages) {
+    if (st.sentenceSamples !== st.runs) {
+      st.sentencesBefore = undefined;
+      st.sentencesAfter = undefined;
+      st.sentenceDelta = undefined;
+    }
+  }
   let prevChars = inputChars;
   for (const s of stages) {
     s.deltaFromPrev = s.charsAfter - prevChars;
     prevChars = s.charsAfter;
+  }
+  const sentenceByStage: Record<string, number> = {};
+  for (const st of stages) {
+    if (st.sentenceDelta !== undefined) sentenceByStage[st.id] = st.sentenceDelta;
   }
   return {
     stages,
@@ -126,6 +159,7 @@ export function aggregateStages(
     inputChars,
     outputChars,
     eventCount: events.length,
+    sentenceByStage,
   };
 }
 

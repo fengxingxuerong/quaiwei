@@ -99,6 +99,7 @@ function fakeTrace(): PipelineTrace {
         charsBefore: 10,
         charsAfter: 12,
         delta: 2,
+        sentenceSamples: 0,
         deltaFromPrev: 2,
         runs: 1,
         skipped: false,
@@ -113,6 +114,7 @@ function fakeTrace(): PipelineTrace {
         charsBefore: 12,
         charsAfter: 9,
         delta: -3,
+        sentenceSamples: 0,
         deltaFromPrev: -3,
         runs: 1,
         skipped: false,
@@ -124,6 +126,7 @@ function fakeTrace(): PipelineTrace {
     inputChars: 10,
     outputChars: 9,
     eventCount: 2,
+    sentenceByStage: {},
   };
 }
 

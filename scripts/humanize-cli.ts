@@ -78,6 +78,12 @@ import {
 import { academicAudit, formatAcademicReport } from "../src/engine/academic-check";
 import { auditStructure, formatStructureReport } from "../src/engine/structure-audit";
 import { autoStructurePins, parsePinFile, preparePins, restorePinsWithRetry } from "./pin-guard";
+import {
+  createBoundaryLedger,
+  summarizeBoundaryCuts,
+  type BoundaryLedger,
+  type BoundarySummary,
+} from "../src/engine/sentence-boundary.ts";
 import { rewriteDocxInplace } from "../src/docx-inplace";
 import {
   structureMetrics,
@@ -901,6 +907,8 @@ interface FileReport {
   };
   /** v0.9.90：pin 失败后是否做过低强度保真重试 */
   pinRetried?: boolean;
+  /** 本地主引擎实际提交的切句点（按原因汇总；不含 LLM / apply-only）。 */
+  boundaryCuts?: BoundarySummary;
 }
 
 /** 一档检测器的读数：失败时分数为 null、error 记原因 */
@@ -1509,6 +1517,7 @@ async function main() {
         ? preparePins(raw, effectivePins, !!cfg)
         : { text: raw, pins: [] as string[], unmatched: [] as string[] };
       const rewriteInput = prep.text;
+      const boundaryLedger: BoundaryLedger | undefined = cfg ? undefined : createBoundaryLedger();
       let out: string;
       if (didSkip) {
         out = raw;
@@ -1568,12 +1577,16 @@ async function main() {
           enhancementMode: args.enhancement,
           style: args.style,
           structural: args.structural,
+          boundaryLedger,
           onStructuralApplied: (applied) => {
             rep.structuralApplied = applied;
           },
         });
       }
       rep.ms = Date.now() - t0;
+      if (boundaryLedger && !didSkip && !args.applyOnly?.length) {
+        rep.boundaryCuts = summarizeBoundaryCuts(boundaryLedger);
+      }
       // v0.9.81：地区校正（--variant）。默认 none，不跑、不记账，产出与之前逐字相同
       // 注意：pin 占位符是私用区字符，地区词表/标点表都不碰它，所以先校正再还原，
       // 钉住的原文片段不会被 zh-TW 换词。
@@ -1781,6 +1794,17 @@ async function main() {
             lowYieldRisk: reps.filter((r) => r.lowYieldRisk).length,
             skippedLowRisk: reps.filter((r) => r.skippedLowRisk).length,
             structuralApplied: reps.filter((r) => r.structuralApplied).length,
+            boundaryCuts: reps.reduce(
+              (acc, r) => {
+                if (!r.boundaryCuts) return acc;
+                acc.totalCuts += r.boundaryCuts.totalCuts;
+                for (const [reason, count] of Object.entries(r.boundaryCuts.byReason)) {
+                  acc.byReason[reason] = (acc.byReason[reason] ?? 0) + (count ?? 0);
+                }
+                return acc;
+              },
+              { totalCuts: 0, byReason: {} as Record<string, number> },
+            ),
             pinApplied: reps.filter((r) => r.pins && !r.pins.fallbackToOriginal).length,
             pinFallback: reps.filter((r) => r.pins?.fallbackToOriginal).length,
             pinRetried: reps.filter((r) => r.pinRetried).length,

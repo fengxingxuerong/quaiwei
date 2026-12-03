@@ -14,6 +14,7 @@ import {
   RewriteStyle,
   isSceneBlockLine,
 } from "../humanize-data.ts";
+import { cutSentenceAt, type BoundaryLedger } from "../sentence-boundary.ts";
 
 /**
  * v0.8.9 P0 逻辑锚点签名：句首为序号/因果/承接标记的句子，其前后不插入口语碎片，
@@ -109,7 +110,12 @@ function boostBurstinessFragments(
   return sentences.join("");
 }
 
-export function boostBurstinessSingle(text: string, _rng: () => number, _p: number): string {
+export function boostBurstinessSingle(
+  text: string,
+  _rng: () => number,
+  _p: number,
+  ledger?: BoundaryLedger,
+): string {
   const sentences = splitSentences(text);
   const lens = sentences.map((s) => s.replace(/[。！？!?；;\n]/g, "").length);
   if (lens.length < 3) return text;
@@ -122,8 +128,13 @@ export function boostBurstinessSingle(text: string, _rng: () => number, _p: numb
     const s = sentences[maxI];
     const mid = findSplitPoint(s, 25);
     if (mid === -1) break;
-    sentences[maxI] = s.slice(0, mid).trim() + "。";
-    sentences.splice(maxI + 1, 0, s.slice(mid + 1).trim());
+    const [front, back] = cutSentenceAt(s, mid, {
+      reason: "segment-rhythm",
+      ledger,
+      sentenceIndex: maxI,
+    });
+    sentences[maxI] = front;
+    sentences.splice(maxI + 1, 0, back);
   }
   return sentences.join("");
 }
@@ -331,7 +342,13 @@ function boostBurstinessInBlock(
  * 式新指纹。切点判定复用 findSplitPoint（含括号/状语/光杆谓词全套守卫）。
  * v0.9.2 导出：主流程 cap2 收口后用它兜底（锚灌注与删锚拉锯的死结解法）。
  */
-export function boostBurstinessByCutting(text: string, targetCv: number, maxCuts: number): string {
+export function boostBurstinessByCutting(
+  text: string,
+  targetCv: number,
+  maxCuts: number,
+  ledger?: BoundaryLedger,
+  reason: "global-rhythm" | "final-cv" = "global-rhythm",
+): string {
   if (maxCuts <= 0) return text;
   let working = text;
   for (let c = 0; c < maxCuts; c++) {
@@ -387,11 +404,21 @@ export function boostBurstinessByCutting(text: string, targetCv: number, maxCuts
       }
       if (pickIdx === -1) break;
       const tk = ranked[pickIdx];
-      sents[tk.i] = tk.s.slice(0, cut).trim() + "。";
-      sents.splice(tk.i + 1, 0, tk.s.slice(cut + 1).trim());
+      const [front, back] = cutSentenceAt(tk.s, cut, {
+        reason,
+        ledger,
+        sentenceIndex: tk.i,
+      });
+      sents[tk.i] = front;
+      sents.splice(tk.i + 1, 0, back);
     } else {
-      sents[t.i] = t.s.slice(0, mid).trim() + "。";
-      sents.splice(t.i + 1, 0, t.s.slice(mid + 1).trim());
+      const [front, back] = cutSentenceAt(t.s, mid, {
+        reason,
+        ledger,
+        sentenceIndex: t.i,
+      });
+      sents[t.i] = front;
+      sents.splice(t.i + 1, 0, back);
     }
     working = sents.join("");
   }
