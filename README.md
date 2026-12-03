@@ -323,6 +323,7 @@ QUAIWEI_API_KEY=sk-xxx npx tsx scripts/humanize-cli.ts ./in --api \
 --no-deep            # 单轮改写，不开深度闭环
 --max-calls 20       # 整篇调用预算（0=不限）
 --report out.json    # 每篇的耗时/字数/引擎/轮次分/降级原因落 JSON
+--apply-only 2,5     # 只改痕迹地图上第 2、5 句（先 --detect-only 拿编号），其余句子逐字不动
 ```
 
 ### 接自己的外部检测器（v0.9.66，不绑定任何厂商）

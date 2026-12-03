@@ -63,6 +63,7 @@ import { aiScore } from "../src/engine/humanize-metrics.ts";
 import { registerIndex, type RegisterReport } from "../src/engine/register-metrics.ts";
 import { isLowYieldRisk, LOW_YIELD_FORMAL_PER_1K } from "../src/engine/low-yield.ts";
 import { detectAI } from "../src/engine/detector";
+import { applySelectedSentences, parseIndexList } from "../src/engine/apply-selected";
 import { explainChanges, formatExplain, type ExplainItem } from "../src/engine/explain";
 import { formatReview, reviewText, type ReviewReport } from "../src/engine/review";
 import { runHumanize } from "../src/api/llm";
@@ -241,6 +242,8 @@ interface Args {
    * 这里列的是本文的问题清单。
    */
   detectOnly: boolean;
+  /** 只改痕迹地图上指定编号的句子（1 起），其余逐字不动 */
+  applyOnly?: number[];
   /**
    * v0.9.81：地区用词校正。`none` = 不动（默认，行为与之前逐字相同）；
    * `zh-TW` = 台湾用词 + 半角标点转全角。**不做简繁转换**——字形是 OpenCC 的活，
@@ -298,7 +301,7 @@ const USAGE =
   " [--reasoning-format nested|top-level] [--no-think]" +
   " [--voice-sample <本人写作样本.txt>] [--pin <逐字保留清单.txt>] [--docx-inplace]" +
   " [--target <1-100>] [--strict] [--persona default|netgen|classic] [--report <file.json>]" +
-  " [--out-format follow|txt|docx] [--explain] [--detect-only] [--variant none|zh-TW]" +
+  " [--out-format follow|txt|docx] [--explain] [--detect-only] [--apply-only 1,3,5] [--variant none|zh-TW]" +
   " [--academic-check [--against <改后稿>]]" +
   " [--audit-structure [--against <改后稿>]]" +
   " [--metrics [--against <对比稿>]]" +
@@ -330,6 +333,9 @@ const USAGE =
   "  --dry-run 只列出将处理的文件不落盘。目录批量默认跳过已带输出后缀的产物（重跑幂等）。" +
   "\n  --detect-only 审题模式：只给「AI 味痕迹地图」（哪句、为什么命中、怎么改），" +
   "一个字都不改也不落盘，无需 API Key。与 --dry-run（列待处理文件清单）不是一回事。" +
+  "\n  --apply-only <编号>：只改痕迹地图上点名的句子（1 起，支持 1,3,5 与 2-4），其余句子、" +
+  "换行、缩进逐字不动。先 --detect-only 看地图拿编号，再回来执行。纯本地、不走 --api、不消耗额度；" +
+  "与 --pin 同用时以本参数为准（逐句改写不经过钉住层）。--report 记 appliedSentences / skippedSentences。" +
   "\n  --help / -h 打印本用法（退出码 0）。" +
   "\n  --version / -v 打印版本号（退出码 0）。" +
   "\n  --voice-sample <文件>：本人写作样本（2~3 段，≥100 可见字符），只作用 --api 通道。" +
@@ -652,6 +658,21 @@ function parseArgs(argv: string[]): Args {
       case "--detect-only":
         args.detectOnly = true;
         break;
+      case "--apply-only": {
+        const spec = a[++i] ?? "";
+        const parsed = parseIndexList(spec);
+        if (!parsed.indexes.length) {
+          console.error(
+            `✗ --apply-only 需要句子编号，例如 --apply-only 1,3,5 或 2-4；收到「${spec}」`,
+          );
+          process.exit(1);
+        }
+        if (parsed.invalid.length) {
+          console.error(`   ⚠ 忽略无法解析的片段：${parsed.invalid.join("、")}`);
+        }
+        args.applyOnly = parsed.indexes;
+        break;
+      }
       /* ---- v0.9.66 外部检测器（v0.9.71：--detector-url 可重复，多档横向对比） ---- */
       case "--detector-url": {
         const url = a[++i] ?? "";
@@ -843,6 +864,10 @@ interface FileReport {
   /** v0.9.85：仅 --structural 时有意义——本轮是否真的发生了相邻句交换。
    *  守卫全过才为 true；没有可换对、或走 --api 深度模式（不接结构层）时为 false。 */
   structuralApplied?: boolean;
+  /** 仅 --apply-only：实际改动了的句号（与痕迹地图同口径，1 起） */
+  appliedSentences?: number[];
+  /** 仅 --apply-only：选中但改写后与原句相同的句号 */
+  skippedSentences?: number[];
   /* 以下仅 --api 模式有 */
   engine?: string;
   usedApi?: boolean;
@@ -1487,6 +1512,26 @@ async function main() {
       if (didSkip) {
         out = raw;
         rep.skippedLowRisk = true;
+      } else if (args.applyOnly?.length) {
+        // 逐句应用（--apply-only）：只动点名的句子，其余逐字不动。
+        // 不走整篇 humanize —— 整篇会重排/切句，那就不是"只改这几句"了。
+        if (cfg) console.log(`   ⓘ --apply-only 为纯本地逐句改写，已忽略 --api`);
+        const ar = applySelectedSentences(raw, args.applyOnly, {
+          intensity: args.intensity,
+          seed: args.seed,
+          style: args.style,
+          enhancementMode: args.enhancement,
+        });
+        out = ar.text;
+        rep.appliedSentences = ar.applied;
+        rep.skippedSentences = ar.skipped;
+        console.log(
+          `   ${step}${name} 按编号改写：改动 ${ar.applied.length} 句` +
+            (ar.skipped.length ? ` · 无变化 ${ar.skipped.length} 句` : "") +
+            (ar.outOfRange.length
+              ? ` · 编号越界 ${ar.outOfRange.join(",")}（共 ${ar.totalSentences} 句）`
+              : ""),
+        );
       } else if (cfg) {
         const r = await runHumanize(
           rewriteInput,
@@ -1678,7 +1723,9 @@ async function main() {
   const extras: string[] = [];
   if (fellBack) extras.push(`${fellBack} 篇 LLM 未通过/失败已回退本地`);
   if (skippedLow) extras.push(`${skippedLow} 篇低收益风险原样出稿、未改写`);
-  console.log(`完成：${ok} 成功 / ${fail} 失败 → ${args.out}${extras.length ? ` ｜ ${extras.join(" · ")}` : ""}`);
+  console.log(
+    `完成：${ok} 成功 / ${fail} 失败 → ${args.out}${extras.length ? ` ｜ ${extras.join(" · ")}` : ""}`,
+  );
   // v0.9.32：收尾汇总。detect 是**本地代理分**（与引擎同源词表），只作趋势参考——
   // SKILL.md 里"同源指标非外部真值"的边界同样适用于这行。
   const done = reps.filter((r) => r.ok);
