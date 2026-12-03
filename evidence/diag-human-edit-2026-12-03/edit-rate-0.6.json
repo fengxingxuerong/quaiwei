@@ -1,0 +1,219 @@
+{
+  "intensity": 0.6,
+  "seed": 20260905,
+  "totalSents": 4075,
+  "survived": 1792,
+  "skippedFiles": 15,
+  "rows": [
+    {
+      "file": "人物-历史-诸葛亮.txt",
+      "chars": 14279,
+      "sentencesBefore": 409,
+      "sentencesAfter": 629,
+      "keptSentences": 219,
+      "keptPct": 0.535,
+      "charsAfter": 14282,
+      "lowYield": true
+    },
+    {
+      "file": "人物-现代作家-老舍.txt",
+      "chars": 2178,
+      "sentencesBefore": 49,
+      "sentencesAfter": 83,
+      "keptSentences": 22,
+      "keptPct": 0.449,
+      "charsAfter": 2178,
+      "lowYield": true
+    },
+    {
+      "file": "人物-现代作家-鲁迅.txt",
+      "chars": 12930,
+      "sentencesBefore": 305,
+      "sentencesAfter": 442,
+      "keptSentences": 189,
+      "keptPct": 0.62,
+      "charsAfter": 12916,
+      "lowYield": true
+    },
+    {
+      "file": "人物-科学家-屠呦呦.txt",
+      "chars": 2160,
+      "sentencesBefore": 40,
+      "sentencesAfter": 79,
+      "keptSentences": 16,
+      "keptPct": 0.4,
+      "charsAfter": 2158,
+      "lowYield": true
+    },
+    {
+      "file": "人物-科学家-钱学森.txt",
+      "chars": 4276,
+      "sentencesBefore": 85,
+      "sentencesAfter": 136,
+      "keptSentences": 40,
+      "keptPct": 0.471,
+      "charsAfter": 4265,
+      "lowYield": true
+    },
+    {
+      "file": "医学-公共卫生-疫苗.txt",
+      "chars": 3798,
+      "sentencesBefore": 71,
+      "sentencesAfter": 130,
+      "keptSentences": 34,
+      "keptPct": 0.479,
+      "charsAfter": 3795,
+      "lowYield": false
+    },
+    {
+      "file": "历史-文字-甲骨文.txt",
+      "chars": 5027,
+      "sentencesBefore": 103,
+      "sentencesAfter": 181,
+      "keptSentences": 42,
+      "keptPct": 0.408,
+      "charsAfter": 5024,
+      "lowYield": true
+    },
+    {
+      "file": "历史-朝代-明朝.txt",
+      "chars": 27267,
+      "sentencesBefore": 706,
+      "sentencesAfter": 1287,
+      "keptSentences": 278,
+      "keptPct": 0.394,
+      "charsAfter": 27280,
+      "lowYield": true
+    },
+    {
+      "file": "历史-贸易-丝绸之路.txt",
+      "chars": 9529,
+      "sentencesBefore": 182,
+      "sentencesAfter": 318,
+      "keptSentences": 65,
+      "keptPct": 0.357,
+      "charsAfter": 9504,
+      "lowYield": true
+    },
+    {
+      "file": "地理-城市-北京市.txt",
+      "chars": 22364,
+      "sentencesBefore": 508,
+      "sentencesAfter": 892,
+      "keptSentences": 213,
+      "keptPct": 0.419,
+      "charsAfter": 22339,
+      "lowYield": false
+    },
+    {
+      "file": "地理-山川-黄山.txt",
+      "chars": 2619,
+      "sentencesBefore": 83,
+      "sentencesAfter": 106,
+      "keptSentences": 46,
+      "keptPct": 0.554,
+      "charsAfter": 2614,
+      "lowYield": false
+    },
+    {
+      "file": "地理-水体-长江.txt",
+      "chars": 9867,
+      "sentencesBefore": 192,
+      "sentencesAfter": 379,
+      "keptSentences": 55,
+      "keptPct": 0.286,
+      "charsAfter": 9855,
+      "lowYield": true
+    },
+    {
+      "file": "文学-古典-红楼梦.txt",
+      "chars": 18829,
+      "sentencesBefore": 533,
+      "sentencesAfter": 789,
+      "keptSentences": 273,
+      "keptPct": 0.512,
+      "charsAfter": 18754,
+      "lowYield": false
+    },
+    {
+      "file": "文学-现当代-骆驼祥子.txt",
+      "chars": 2488,
+      "sentencesBefore": 59,
+      "sentencesAfter": 104,
+      "keptSentences": 21,
+      "keptPct": 0.356,
+      "charsAfter": 2489,
+      "lowYield": true
+    },
+    {
+      "file": "法律-中华人民共和国民法典.txt",
+      "chars": 4198,
+      "sentencesBefore": 67,
+      "sentencesAfter": 120,
+      "keptSentences": 23,
+      "keptPct": 0.343,
+      "charsAfter": 4165,
+      "lowYield": false
+    },
+    {
+      "file": "生物-生命科学-光合作用.txt",
+      "chars": 4592,
+      "sentencesBefore": 90,
+      "sentencesAfter": 158,
+      "keptSentences": 36,
+      "keptPct": 0.4,
+      "charsAfter": 4585,
+      "lowYield": false
+    },
+    {
+      "file": "生物-细胞-细胞.txt",
+      "chars": 6954,
+      "sentencesBefore": 142,
+      "sentencesAfter": 291,
+      "keptSentences": 51,
+      "keptPct": 0.359,
+      "charsAfter": 6926,
+      "lowYield": true
+    },
+    {
+      "file": "科技-工程-集成电路.txt",
+      "chars": 3432,
+      "sentencesBefore": 75,
+      "sentencesAfter": 136,
+      "keptSentences": 25,
+      "keptPct": 0.333,
+      "charsAfter": 3443,
+      "lowYield": true
+    },
+    {
+      "file": "科技-物理-量子力学.txt",
+      "chars": 11913,
+      "sentencesBefore": 247,
+      "sentencesAfter": 481,
+      "keptSentences": 91,
+      "keptPct": 0.368,
+      "charsAfter": 11915,
+      "lowYield": true
+    },
+    {
+      "file": "科技-通信-5G.txt",
+      "chars": 3999,
+      "sentencesBefore": 67,
+      "sentencesAfter": 127,
+      "keptSentences": 21,
+      "keptPct": 0.313,
+      "charsAfter": 3975,
+      "lowYield": true
+    },
+    {
+      "file": "艺术-书法-书法.txt",
+      "chars": 2540,
+      "sentencesBefore": 62,
+      "sentencesAfter": 106,
+      "keptSentences": 32,
+      "keptPct": 0.516,
+      "charsAfter": 2548,
+      "lowYield": true
+    }
+  ]
+}
