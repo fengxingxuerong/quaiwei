@@ -10,6 +10,8 @@
  * 它们的搜索区间、候选顺序和守卫仍由各调用方负责，避免第一步就改变行为。
  */
 
+import { splitSentenceSpans } from "./sentence-spans";
+
 export type BoundaryCutReason =
   "connector" | "long-sentence" | "segment-rhythm" | "global-rhythm" | "avg-length" | "final-cv";
 
@@ -24,6 +26,8 @@ export interface BoundaryCutRecord {
 export interface BoundaryLedger {
   /** 已实际提交的切句记录，只含位置与原因，不保存原文。 */
   cuts: BoundaryCutRecord[];
+  /** preserve 下因增删句界而被事务性回滚的阶段，供诊断。 */
+  rejectedStages?: string[];
 }
 
 export interface SentenceCutOptions {
@@ -68,9 +72,39 @@ export function cutSentenceAt(
   return [(shouldTrim ? front.trim() : front) + "。", shouldTrim ? back.trim() : back];
 }
 
+export interface SentenceBoundarySignature {
+  /** 有效句末分隔符总数（含分号；与 --apply-only 的句子编号同口径）。 */
+  terminators: number;
+  /** 最后一个有效句段是否没有句末标点（原文末尾可能本来就没句号）。 */
+  trailingUnterminated: boolean;
+}
+
+/**
+ * 有效句界签名。不记录具体是「。」还是「？」——语气软化等原有行为允许
+ * 替换句末标点字形，preserve 只承诺不新增/删除句界。
+ *
+ * 目前通过终止符数量与末尾状态判断；调用方在每个阶段前后比较，
+ * 因此「本阶段并一句又拆一句、总数恰好不变」也会因文本事务被识别。
+ */
+export function sentenceBoundarySignature(text: string): SentenceBoundarySignature {
+  const spans = splitSentenceSpans(text);
+  return {
+    terminators: spans.filter((s) => s.terminator).length,
+    trailingUnterminated: spans.length > 0 && !spans[spans.length - 1].terminator,
+  };
+}
+
+export function sameSentenceBoundaries(before: string, after: string): boolean {
+  const a = sentenceBoundarySignature(before);
+  const b = sentenceBoundarySignature(after);
+  return a.terminators === b.terminators && a.trailingUnterminated === b.trailingUnterminated;
+}
+
 export interface BoundarySummary {
   totalCuts: number;
   byReason: Partial<Record<BoundaryCutReason, number>>;
+  /** preserve 下被回滚的阶段；只在有记录时出现。 */
+  rejectedStages?: string[];
 }
 
 export function summarizeBoundaryCuts(ledger: BoundaryLedger): BoundarySummary {
@@ -78,5 +112,11 @@ export function summarizeBoundaryCuts(ledger: BoundaryLedger): BoundarySummary {
   for (const cut of ledger.cuts) {
     byReason[cut.reason] = (byReason[cut.reason] ?? 0) + 1;
   }
-  return { totalCuts: ledger.cuts.length, byReason };
+  return {
+    totalCuts: ledger.cuts.length,
+    byReason,
+    ...(ledger.rejectedStages?.length
+      ? { rejectedStages: [...new Set(ledger.rejectedStages)] }
+      : {}),
+  };
 }

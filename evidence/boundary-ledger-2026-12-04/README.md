@@ -69,3 +69,19 @@ npx tsx scripts/diag-sentence-boundary-cuts.ts
 - 减少句号或降低 `aiScore` 不等于质量提升。
 - 不建议仅凭这份聚合直接修改默认阈值。历史上的收敛/预算实验已有相反的人评结果。
 - 本报告支持的工程决策是：提供明确的 `preserve` 语义，让用户选择“不改变句界”，并为后续 A/B 人评准备可复现开关。
+
+## 后续实现：`preserve`（同日）
+
+已实现 `sentenceBoundary: "preserve"` 与 CLI `--preserve-sentences` /
+`--sentence-boundary preserve`。最终实现不是在全局管线末尾数句号，而是
+`src/engine/humanize-preserve.ts` 的**原文句子区间事务**：
+
+1. 用 `splitSentenceSpans` 逐句取原文区间，句间空白和未纳入句子的切片原样拼回；
+2. 每句独立调用 `humanizeSingle`，若该句增删有效句界则回退这一句；
+3. 跳过表达增强、结构重排、全局 rhythm/clamp/burst、并句和语气整句删除；
+4. 围栏代码、frontmatter、裸代码、缩进块、表格与 setext 下划线不送改写；
+5. 恢复引语与数字分隔符后，再做整篇句界兜底校验。
+
+验证：21 篇 × 3 档全部保持句界；`0.6` 档 21/21 篇有实际修改，0 句因句界不合格回退。
+该模式仍可能替换句末标点字形（如 `！`/`？`），但不新增或删除有效句界；
+它不保证语义自然，也不等于“只改几个词”，正式稿仍需人工复核。

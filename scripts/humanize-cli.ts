@@ -201,6 +201,8 @@ interface Args {
   strict: boolean;
   /** v0.9.82：受限句序重排（默认关）。产出是原句排列，"不新增事实"构造上成立 */
   structural: boolean;
+  /** 句子边界策略；preserve 只作用于本地整篇改写。 */
+  sentenceBoundary: "legacy" | "preserve";
   /**
    * v0.9.90：低收益风险稿是否原样出稿。**默认 true**（反转旧默认）——实测本地 GLM 臂
    * C8（3→13）/C17（28→33）在原文已落人写带时改写反而更像 AI，默认跳过可止住反噬。
@@ -354,6 +356,10 @@ const USAGE =
   "\n  --docx-inplace：docx 富文本原地编辑（只吃 .docx）。只改 word/document.xml 的 <w:t>，" +
   "样式/批注/修订/公式/文本框/图片逐字节保留；改写单位是段落、不跨段。保格式但去味强度受限。" +
   "\n  --variant zh-TW：台湾用词 + 半角标点转全角（默认 none 不动）。" +
+  "\n  --preserve-sentences（等价 --sentence-boundary preserve）：只做不改变句末边界的润色，" +
+  "不新增/删除句子，跳过切句、并句、结构重排、表达增强、语气整句删除和省略号转句号。" +
+  "适合真人原稿、公文和学术稿；与 --structural / --enhancement 同用时这两项不生效。" +
+  "--api 深度模式和 --apply-only 不消费此选项；默认 legacy（原行为）。" +
   "\n  --structural 受限句序重排（默认关）：强度 ≥0.55 且论说/公文/学术体裁时，" +
   "对守卫全过的相邻句做至多一次交换——产出是原句排列，句多重集逐字不变，" +
   '"不新增事实"构造上成立；叙事/人写体裁不受影响（保留作者结构）。' +
@@ -419,6 +425,7 @@ function parseArgs(argv: string[]): Args {
     target: 0,
     strict: false,
     structural: false,
+    sentenceBoundary: "legacy",
     skipLowRisk: true,
     persona: "default",
     report: "",
@@ -612,6 +619,18 @@ function parseArgs(argv: string[]): Args {
       case "--structural":
         args.structural = true;
         break;
+      case "--preserve-sentences":
+        args.sentenceBoundary = "preserve";
+        break;
+      case "--sentence-boundary": {
+        const value = a[++i] ?? "";
+        if (value !== "legacy" && value !== "preserve") {
+          console.error(`--sentence-boundary 只接受 legacy | preserve，收到 "${value}"\n${USAGE}`);
+          process.exit(1);
+        }
+        args.sentenceBoundary = value;
+        break;
+      }
       case "--skip-low-risk":
         args.skipLowRisk = true;
         break;
@@ -989,6 +1008,7 @@ async function runStdinMode(args: Args): Promise<void> {
         enhancementMode: args.enhancement,
         style: args.style,
         structural: args.structural,
+        sentenceBoundary: args.sentenceBoundary,
       });
   // v0.9.81：地区校正只在这条分支显式给了 --variant 才跑，默认路径逐字不变
   // v0.9.84：跳过改写时连地区校正也不跑，保证 stdout 与输入逐字一致
@@ -1240,6 +1260,20 @@ async function main() {
   if (args.version) {
     process.stdout.write(`${readPackageVersion()}\n`);
     return;
+  }
+  if (args.sentenceBoundary === "preserve") {
+    if (args.api) {
+      console.error("ⓘ --preserve-sentences 只约束本地引擎；--api 深度模式不保证句界不变。");
+    }
+    if (args.applyOnly?.length) {
+      console.error("ⓘ --apply-only 本身逐句保留未选中的原文，--preserve-sentences 不额外生效。");
+    }
+    if (args.structural) {
+      console.error("ⓘ --preserve-sentences 下 --structural 不执行。");
+    }
+    if (args.enhancement) {
+      console.error("ⓘ --preserve-sentences 下 --enhancement 不执行。");
+    }
   }
 
   /**
@@ -1577,6 +1611,7 @@ async function main() {
           enhancementMode: args.enhancement,
           style: args.style,
           structural: args.structural,
+          sentenceBoundary: args.sentenceBoundary,
           boundaryLedger,
           onStructuralApplied: (applied) => {
             rep.structuralApplied = applied;

@@ -22,6 +22,8 @@ export interface SentenceSpan {
   end: number;
   /** 原文切片（保留内部换行/缩进，不含首尾空白） */
   text: string;
+  /** 该句实际命中的句末分隔符；末尾无标点时为 undefined。 */
+  terminator?: "。" | "！" | "？" | "!" | "?" | "；" | ";";
 }
 
 /** 与 detector 相同的切点字符集 */
@@ -59,7 +61,7 @@ export function splitSentenceSpans(raw: string): SentenceSpan[] {
   const guard = guardFor(flat);
   const out: SentenceSpan[] = [];
 
-  const push = (from: number, to: number): void => {
+  const push = (from: number, to: number, terminator?: SentenceSpan["terminator"]): void => {
     // 首尾空白归区间外，保证「没选中的句子」在拼接时逐字不变
     let a = from;
     let b = to;
@@ -70,13 +72,13 @@ export function splitSentenceSpans(raw: string): SentenceSpan[] {
     if (isEmptyish(seg)) return;
     const start = map[a];
     const end = map[b - 1] + 1;
-    out.push({ index: out.length + 1, start, end, text: raw.slice(start, end) });
+    out.push({ index: out.length + 1, start, end, text: raw.slice(start, end), terminator });
   };
 
   let start = 0;
   for (let i = 0; i < flat.length; i++) {
     if (!guard(i) && CUTS.includes(flat[i])) {
-      push(start, i + 1);
+      push(start, i + 1, flat[i] as SentenceSpan["terminator"]);
       start = i + 1;
     }
   }

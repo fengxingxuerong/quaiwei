@@ -3,6 +3,8 @@ import {
   createBoundaryLedger,
   cutSentenceAt,
   recordBoundaryCut,
+  sameSentenceBoundaries,
+  sentenceBoundarySignature,
   summarizeBoundaryCuts,
 } from "./sentence-boundary";
 
@@ -37,6 +39,22 @@ describe("sentence-boundary · 切点提交", () => {
   });
 });
 
+describe("sentence-boundary · 句界签名", () => {
+  it("换词与句末标点字形替换不算增删句界", () => {
+    expect(sameSentenceBoundaries("原文第一句。第二句！", "改词后的第一句。第二句？")).toBe(true);
+    expect(sentenceBoundarySignature("一句；两句。末句")).toEqual({
+      terminators: 2,
+      trailingUnterminated: true,
+    });
+  });
+
+  it("识别新增、删除句界和末尾无标点状态", () => {
+    expect(sameSentenceBoundaries("一句，后句。", "一句。后句。")).toBe(false);
+    expect(sameSentenceBoundaries("一句。两句。", "一句，两句。")).toBe(false);
+    expect(sameSentenceBoundaries("一句。", "一句")).toBe(false);
+  });
+});
+
 describe("sentence-boundary · 原因汇总", () => {
   it("按原因计数并保留总切点数", () => {
     const ledger = createBoundaryLedger();
@@ -44,6 +62,7 @@ describe("sentence-boundary · 原因汇总", () => {
     recordBoundaryCut(ledger, { reason: "global-rhythm", cutIndex: 1, sentenceIndex: 0 });
     recordBoundaryCut(ledger, { reason: "global-rhythm", cutIndex: 2, sentenceIndex: 1 });
     recordBoundaryCut(ledger, { reason: "avg-length", cutIndex: 3, sentenceIndex: 2 });
+    ledger.rejectedStages = ["vocab", "vocab"];
     expect(summarizeBoundaryCuts(ledger)).toEqual({
       totalCuts: 4,
       byReason: {
@@ -51,6 +70,7 @@ describe("sentence-boundary · 原因汇总", () => {
         "global-rhythm": 2,
         "avg-length": 1,
       },
+      rejectedStages: ["vocab"],
     });
   });
 });

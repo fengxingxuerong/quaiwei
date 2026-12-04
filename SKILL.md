@@ -78,6 +78,7 @@ QUAIWEI_API_KEY=sk-xxx npx tsx scripts/humanize-cli.ts ./in --out ./out --api \
 | `--pin <文件>` | 事实钉住 | 每行一段原文片段（数字、引文、承诺、专名），这些片段改写前后逐字不变（私有占位符在 CLI 层做，引擎看不见）。任一段没保住就**整篇回退原文**。空行与 `#` 注释忽略，单段 ≥4 可见字符，单篇 ≤64 段。`--report` 记 `pins` 段与 `totals.pinApplied`/`pinFallback` |
 | `--target <1~100>` | 默认 10 | 深度模式达标线：LLM 评判 ≤ 此分即收手。调低=多压几轮更彻底也更慢，调高=更快收手；不给则沿用默认 |
 | `--strict` | 开关 | 严格保真：除数字/格式外，单轮与分块 LLM 稿还对照原文复核观点、建议、使用体验、趋势/最高级等语义新增，并用确定性守卫抓新增时间跨度；能修复则交付修复稿，修不掉或复核失败则保留原文。默认关，额外增加调用 |
+| `--sentence-boundary <legacy\|preserve>` / `--preserve-sentences` | 默认 `legacy` | `preserve` 按原文句子区间逐句润色，不增删句界、保留句间空白；跳过结构重排、表达增强、切句/并句和语气整句删除，适合真人原稿、公文与学术稿。`--structural` / `--enhancement` 此时不执行；`--api` 不保证句界，`--apply-only` 本身已有逐句保护；未知值报错 |
 | `--structural` | 开关 | 受限句序重排（默认关）：强度 ≥0.55 且论说/公文/学术体裁时，对守卫全过的相邻句做**至多一次交换**——产出是原句排列，不新增任何内容；叙事/人写体裁不受影响。v0.9.85 起开启即尝试（不再随机跳过），`--report` 记 `structuralApplied`；23 篇真实语料实测仅 2 篇真换成功，其余被守卫否决，别为提高生效率放宽守卫 |
 | `--persona` | `default` \| `netgen` \| `classic` | 人味人格分档 |
 | `--detector-url <url>` | 任意 HTTP 接口，**可重复** | 接**外部检测器**（不绑定厂商）：把 `{text}` POST 过去，按 `--detector-path` 取分；原文与产出各送一次，前后分写进 `--report` 的 `detectorBefore` / `detectorAfter`（多档时另有 `detectorScores` 数组）。给多个 URL 就逐档送检、横向对比 |
@@ -98,6 +99,7 @@ QUAIWEI_API_KEY=sk-xxx npx tsx scripts/humanize-cli.ts ./in --out ./out --api \
 不必自己按规则复述一遍。
 
 MCP 字段：`intensity` / `style` / `seed` / `enhancement` / `variant`（zh-TW） / `structural` /
+`sentenceBoundary`（`legacy` 默认 / `preserve` 不增删句界） /
 `protect`（自定义保护术语，字符串数组——论文题目、人名、产品名传进来，引擎一字不动）；
 `detect_ai` 另可选 `detectorUrl`（外部检测器送检，拿真实刻度的分；不传就完全离线）。
 仍不支持的：`--api`（LLM 深度模式）、批量目录，走 CLI。装法与边界见 `docs/mcp-server.md`。

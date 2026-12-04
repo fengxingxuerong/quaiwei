@@ -123,7 +123,13 @@ const OPTION_PROPS = {
   structural: {
     type: "boolean",
     description:
-      "受限句序重排，默认 false。开启后（强度 ≥0.55 且论说/公文/学术体裁）对守卫全过的相邻句做至多一次交换：产出是原句排列，不新增任何内容；叙事/人写体裁不受影响",
+      "受限句序重排，默认 false。开启后（强度 ≥0.55 且论说/公文/学术体裁）对守卫全过的相邻句做至多一次交换：产出是原句排列，不新增任何内容；叙事/人写体裁不受影响。sentenceBoundary=preserve 时不生效",
+  },
+  sentenceBoundary: {
+    type: "string",
+    enum: ["legacy", "preserve"],
+    description:
+      "句子边界策略，默认 legacy。preserve = 不新增或删除句末边界，跳过切句、并句、结构重排、表达增强、语气整句删除和省略号转句号；适合真人原稿、公文与学术稿。地区 variant 是独立后处理，可能另行调整标点",
   },
   protect: {
     type: "array",
@@ -245,6 +251,13 @@ function asOptions(args: Record<string, unknown>): HumanizeOptions {
   o.seed = typeof seed === "number" && Number.isFinite(seed) ? Math.trunc(seed) : DEFAULT_SEED;
   if (args.enhancement === true) o.enhancementMode = true;
   if (args.structural === true) o.structural = true;
+  const boundary = args.sentenceBoundary;
+  if (boundary !== undefined) {
+    if (boundary !== "legacy" && boundary !== "preserve") {
+      throw new ToolError(`sentenceBoundary 只认 "legacy" | "preserve"，收到：${String(boundary)}`);
+    }
+    o.sentenceBoundary = boundary;
+  }
   return o;
 }
 

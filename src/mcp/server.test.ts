@@ -98,6 +98,29 @@ describe("humanize_text", () => {
     expect(typeof r.structuredContent!.scoreAfter).toBe("number");
   });
 
+  it("sentenceBoundary=preserve 保留句界；非法值返回明确参数错误", async () => {
+    const preserved = (
+      await call(1, "humanize_text", {
+        text: AI_ISH,
+        seed: 20260905,
+        intensity: 0.9,
+        sentenceBoundary: "preserve",
+      })
+    ).result!;
+    const out = preserved.content[0].text;
+    expect((out.match(/[。！？!?；;]/g) ?? []).length).toBe(
+      (AI_ISH.match(/[。！？!?；;]/g) ?? []).length,
+    );
+    expect(out).not.toBe(AI_ISH);
+
+    const bad = await call(2, "humanize_text", {
+      text: AI_ISH,
+      sentenceBoundary: "compact",
+    });
+    expect(bad.result?.isError).toBe(true);
+    expect(bad.result?.content[0].text).toContain('sentenceBoundary 只认 "legacy" | "preserve"');
+  });
+
   it("固定 seed 时两次产出完全一致（可复现是这个工具的卖点）", async () => {
     const a = (await call(1, "humanize_text", { text: AI_ISH, seed: 20260905 })).result!.content[0]
       .text;

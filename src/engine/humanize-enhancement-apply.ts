@@ -84,7 +84,7 @@ import {
 import { isSceneMetaSentence, isSpecTableParagraph } from "./anti-fingerprint.ts";
 import { suppressSelfQA } from "./classify-genre.ts";
 import { keepOnlyIfDetectDrops } from "./detector.ts";
-import { cutSentenceAt } from "./sentence-boundary.ts";
+import { cutSentenceAt, sameSentenceBoundaries } from "./sentence-boundary.ts";
 
 /* ---------------- v0.9.8 强度斜坡（RAMP）---------------- */
 /**
@@ -302,6 +302,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   // ⚠️ 未传 onStage 时 `t0` 连算都不算（三元短路），只多一层函数调用，输出逐字不变。
   const on = opts.onStage;
   const para = opts.para;
+  const preserveBoundaries = opts.sentenceBoundary === "preserve";
   let prev = text;
   // fn 刻意做成**无参**thunk：调用处直接读外层 working，
   // 这样每一步的赋值都是"下一步真会读"的活值（而不是被 eslint 判成死存储的中间量）。
@@ -309,7 +310,13 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     const beforeText = prev;
     const b = beforeText;
     const t0 = on ? nowMs() : 0;
-    const after = fn();
+    let after = fn();
+    if (preserveBoundaries && !sameSentenceBoundaries(beforeText, after)) {
+      after = beforeText;
+      if (opts.boundaryLedger) {
+        (opts.boundaryLedger.rejectedStages ??= []).push(id);
+      }
+    }
     prev = after;
     if (!on) return after;
     emitStage(
@@ -400,6 +407,10 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     const t0 = on ? nowMs() : 0;
     const before = on ? countVocabTokens(b) : 0;
     working = replaceVocab(b, rng, intensity, style, formalRegister);
+    if (preserveBoundaries && !sameSentenceBoundaries(b, working)) {
+      working = b;
+      if (opts.boundaryLedger) (opts.boundaryLedger.rejectedStages ??= []).push("vocab");
+    }
     prev = working;
     if (on) {
       const hits = Math.max(0, before - countVocabTokens(working));
@@ -429,7 +440,8 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     "concessive",
     "让步结构重构",
     "「虽然…但是」的让步结构换写法，避免通篇一种句式。",
-    () => reframeConcessives(working, rng, Math.min(1, 0.5 + 0.5 * intensity)),
+    () =>
+      reframeConcessives(working, rng, preserveBoundaries ? 0 : Math.min(1, 0.5 + 0.5 * intensity)),
   );
   working = step(
     "punct",
@@ -451,7 +463,13 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     "splitconn",
     "连接词处切句",
     "长句里的连接词处按概率断开成两句，制造长短交错——这是句长方差的主要来源之一。",
-    () => splitOnConnectors(working, rng, 0.3 * intensity, opts.boundaryLedger),
+    () =>
+      splitOnConnectors(
+        working,
+        rng,
+        preserveBoundaries ? 0 : 0.3 * intensity,
+        opts.boundaryLedger,
+      ),
   );
 
   // 2) 切句，逐句处理
@@ -551,18 +569,21 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       s.length > SPLIT_SENTENCE_THRESHOLD &&
       rng() < SPLIT_SENTENCE_RATE * intensity
     ) {
-      const mid = findSplitPoint(s, SPLIT_SENTENCE_THRESHOLD + 1);
-      if (mid !== -1) {
-        const tail = s.slice(mid + 1).trim();
-        // v0.8.5：劈出的后半句必须能独立成句（使役"让/使/帮/叫"承接前句宾语时不能切）
-        if (fragmentCanStand(tail)) {
-          const [front, back] = cutSentenceAt(s, mid, {
-            reason: "long-sentence",
-            ledger: opts.boundaryLedger,
-          });
-          out.push(front);
-          out.push(back);
-          continue;
+      // preserve 仍消耗上面的随机数，避免影响后续换词/语气词的随机序列。
+      if (!preserveBoundaries) {
+        const mid = findSplitPoint(s, SPLIT_SENTENCE_THRESHOLD + 1);
+        if (mid !== -1) {
+          const tail = s.slice(mid + 1).trim();
+          // v0.8.5：劈出的后半句必须能独立成句（使役"让/使/帮/叫"承接前句宾语时不能切）
+          if (fragmentCanStand(tail)) {
+            const [front, back] = cutSentenceAt(s, mid, {
+              reason: "long-sentence",
+              ledger: opts.boundaryLedger,
+            });
+            out.push(front);
+            out.push(back);
+            continue;
+          }
         }
       }
     }
@@ -607,9 +628,11 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       out[out.length - 1].length < MERGE_SENTENCE_PREV_MAX &&
       rng() < MERGE_SENTENCE_RATE * eff
     ) {
-      const prev = out.pop()!;
-      out.push(prev.replace(/[。！？!?]+$/, "") + "，" + s);
-      continue;
+      if (!preserveBoundaries) {
+        const prev = out.pop()!;
+        out.push(prev.replace(/[。！？!?]+$/, "") + "，" + s);
+        continue;
+      }
     }
 
     // 句尾偶尔软化
@@ -789,7 +812,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   // （「配置不少于 2 颗 32 核处理器，内存容量不低于 512GB，硬盘容量不低于
   //   4TB NVMe SSD，支持 RAID 0/1/5/6」）被 findGuardedCutNear 在每个逗号处
   // 劈开，规格表述碎成散文。参数表的节奏就是枚举节奏，不需要句长方差。
-  if (intensity > 0.4 && !specTablePara) {
+  if (intensity > 0.4 && !specTablePara && !preserveBoundaries) {
     const rng2 = makeRng(opts.seed, 3333);
     result = boostBurstinessSingle(result, rng2, 0.5 * intensity, opts.boundaryLedger);
   }
@@ -821,11 +844,9 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   //    接上原句的「。」就是「，。」——示例文本实测 80 次里 40 次命中，
   //    而 aiScore 对这种标点残缺给中位 6 分（它只看词与结构，看不见坏标点）。
   //    injectHalfWidth 掺的是半角「,」，这里只收全角相撞形态，不会互相抵消。
-  result = result
-    .replace(/([，、])\1+/g, "$1")
-    .replace(/，。|。，/g, "。")
-    .replace(/。{2,}/g, "。")
-    .replace(/(^|\n)[，、。；：]+/g, "$1");
+  result = result.replace(/([，、])\1+/g, "$1").replace(/，。|。，/g, "。");
+  if (!preserveBoundaries) result = result.replace(/。{2,}/g, "。");
+  result = result.replace(preserveBoundaries ? /(^|\n)[，、：]+/g : /(^|\n)[，、。；：]+/g, "$1");
 
   return result;
 }
