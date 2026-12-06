@@ -19,6 +19,9 @@ electron-dist/
 *.tsbuildinfo
 electron-app/assets/
 electron-app/index.html
+# Electron 免安装包组装目录（2026-12-07）：electron-builder 的 shell 解包现场，
+# 名字带随机后缀（quaiwei-shell-XXXXXX/），内含 QuAiWei.exe 与 resources，属可重建产物。
+quaiwei-shell-*/
 
 # 编辑器 / 系统文件
 .vscode/
