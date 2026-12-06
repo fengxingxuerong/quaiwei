@@ -41,7 +41,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  fs.rmSync(tmpRoot, { recursive: true, force: true });
+  fs.rmSync(tmpRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 /** 二进制在场的假形态：>1MB 的占位文件 + 可注入的假执行器 */
@@ -131,7 +131,7 @@ describe("check-env：环境预检", () => {
   });
 
   it("tsx/vitest 缺失：必须红并指向 npm ci", () => {
-    fs.rmSync(path.join(tmpRoot, "node_modules", "tsx"), { recursive: true, force: true });
+    fs.rmSync(path.join(tmpRoot, "node_modules", "tsx"), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     const rows = checkEnv(tmpRoot, { nodeVersion: "24.22.1", runBinary: okRunner });
     const tsxRow = rows.find((r) => r.loc.includes("tsx"));
     expect(tsxRow?.ok).toBe(false);

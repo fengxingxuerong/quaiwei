@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   vi.restoreAllMocks(); // 用例中途失败也不把 console/process.exit/fs 的桩泄漏给下一条
 });
 

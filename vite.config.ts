@@ -55,6 +55,11 @@ export default defineConfig({
     // 放宽的是**等待时间**，判据一条没动：该为空的仍必须为空、退出码仍必须是 0。
     // 代价：真死循环要多等 25 秒才暴露 —— 可接受，且 coverage-gate 的杀进程树兜底仍在。
     testTimeout: 30_000,
+    // 2026-12-05：beforeEach/afterEach 仍是默认 10s（testTimeout 管不到 hook），
+    // 本机全量跑时 hooks 在 scripts-logic / regression-12samples 两处 10s 超时，
+    // 而失败点是「备好夹具/清理临时目录」而非断言。hook 也是等待，按同一口径放宽，
+    // 判据一条未动（cleanup 失败仍会抛）。
+    hookTimeout: 60_000,
     // v0.9.82：限制并发 worker 数（默认 = CPU 逻辑核数-1，本机 12 线程 ⇒ 11 个）。
     //
     // 症状：全量跑时「哪条红是随机的」，且红的一定是 **spawn 子进程**的用例 ——

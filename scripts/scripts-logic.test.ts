@@ -477,7 +477,7 @@ describe("humanize-cli collectInputFiles", () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "quaiwei-cli-test-"));
   });
   afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   it("单文件输入直接返回该文件", () => {
@@ -617,7 +617,7 @@ describe("构建产物脏检查（sync-dist.mjs 的 dirty 硬失败）", () => {
     repo = await makeGitRepo();
   });
   afterEach(() => {
-    fs.rmSync(repo, { recursive: true, force: true });
+    fs.rmSync(repo, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   it("干净工作区 → dirty=false，且 head 是短 sha", async () => {
@@ -661,7 +661,7 @@ describe("构建产物脏检查（sync-dist.mjs 的 dirty 硬失败）", () => {
       expect(s.dirty).toBeNull();
       expect(s.head).toContain("非 git 检出");
     } finally {
-      fs.rmSync(plain, { recursive: true, force: true });
+      fs.rmSync(plain, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
