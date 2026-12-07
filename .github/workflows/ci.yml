@@ -90,6 +90,12 @@ jobs:
         # 门禁才有牙齿；低于它即红，只许变好。改阈值请先写清为什么不是回退。
         run: npx vitest run --coverage
 
+      # Production build 必须在回归/基准步骤之前：那些步骤会重写 evidence/ 下
+      # 已入库的证据文件，工作区变脏后 build 的指纹门禁（脏产物硬失败）会误报。
+      # 挪到这里时工作区仍与提交一致，指纹可复现。
+      - name: Production build
+        run: npm run build
+
       - name: Engine regression (scan-bugs, fast)
         run: npx tsx scripts/scan-bugs.ts
         env:
@@ -116,9 +122,6 @@ jobs:
         run: npm run test:open-source
 
       # v0.9.83：Calibration sanity / Evidence audit / Ledger append-only 三步已删除。
-
-      - name: Production build
-        run: npm run build
 
       # 失败时保留现场：CI 一红，coverage/ 报告随 runner 一起蒸发，只剩日志可倒推。
       # 覆盖率为负增量时（覆盖率门禁红）详情全在 HTML 报告里，这一步专为那种失败留证据。
