@@ -14,9 +14,9 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           # 与 ci.yml 对齐（vitest 5 要求 node ^22.12；本作业虽不跑测试，统一版本免意外）
           node-version: 22
