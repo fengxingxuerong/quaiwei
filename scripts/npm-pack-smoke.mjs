@@ -18,14 +18,16 @@
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const KEEP = process.argv.includes("--keep");
-const tmpRoot = "D:/projects/_quaiwei-tmp";
-const work = path.join(tmpRoot, `pack-smoke-${Date.now()}`);
+// 跨平台临时目录：原写死 D:/projects/_quaiwei-tmp，在 Linux/macOS 上必红
+// （会相对 cwd 建出字面 "D:" 目录）。mkdtemp 同时保证并发跑不撞名。
+const tmpRoot = os.tmpdir();
 const isWin = process.platform === "win32";
 
 const results = [];
@@ -66,7 +68,7 @@ for (const f of ["humanize-cli.mjs", "quaiwei-mcp.mjs"]) {
   }
 }
 
-fs.mkdirSync(work, { recursive: true });
+const work = fs.mkdtempSync(path.join(tmpRoot, "quaiwei-pack-smoke-"));
 console.log(`npm pack 冒烟 · v${pkg.version} · ${work}\n`);
 
 // ---- 1) pack ----
@@ -191,6 +193,6 @@ console.log(
   `\n${failed.length ? "❌" : "✅"} ${results.length - failed.length}/${results.length} 通过`,
 );
 if (KEEP) console.log(`（--keep）目录保留：${work}`);
-else if (work.startsWith(path.join(tmpRoot, "pack-smoke-")))
+else if (work.startsWith(path.join(tmpRoot, "quaiwei-pack-smoke-")))
   fs.rmSync(work, { recursive: true, force: true });
 process.exit(failed.length ? 1 : 0);
