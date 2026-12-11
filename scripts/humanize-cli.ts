@@ -1859,7 +1859,15 @@ async function main() {
   if (fail > 0) process.exit(1);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+// 成功路径也必须显式退出，不能等事件循环自然排空：代理环境（http_proxy 等）下
+// 检测器/LLM 的 fetch 被 AbortSignal.timeout 中止后，undici 残留的代理连接会
+// 一直挂住事件循环——CLI 已打印「完成」却永不退出（2026-12-12 审计实测：
+// fetch 30s 中止后进程 100s 仍存活；无代理时同请求 214ms 失败并正常退出）。
+// 各模式靠 process.exitCode 表达结果，这里原样带出。
+main().then(
+  () => process.exit(process.exitCode ?? 0),
+  (e) => {
+    console.error(e);
+    process.exit(1);
+  },
+);
