@@ -1,0 +1,23 @@
+name: apply-patch-temp-20261211
+on:
+  push:
+    branches: [fix/pack-smoke-tmpdir-20261211]
+    paths: [.github/workflows/apply-patch-temp-20261211.yml]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/pack-smoke-tmpdir-20261211
+          fetch-depth: 0
+      - name: Apply patch and remove temporary files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git am quaiwei.patch
+          git rm -q quaiwei.patch .github/workflows/apply-patch-temp-20261211.yml
+          git commit --amend --no-edit
+          git push origin HEAD:fix/pack-smoke-tmpdir-20261211
