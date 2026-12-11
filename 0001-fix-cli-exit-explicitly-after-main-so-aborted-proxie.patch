@@ -1,0 +1,44 @@
+From 08d26420afc948e5ae3a74d5f60362c4aedf5aef Mon Sep 17 00:00:00 2001
+From: fengxingxuerong <2387803440@qq.com>
+Date: Fri, 11 Dec 2026 17:41:54 +0000
+Subject: [PATCH] fix(cli): exit explicitly after main() so aborted proxied
+ fetch cannot hang the process
+
+Behind an http_proxy, a detector/LLM fetch aborted by AbortSignal.timeout
+leaves an undici proxy connection holding the event loop: the CLI prints
+its completion summary and then never exits (audit 2026-12-12: process
+still alive 100s after the 30s abort; without proxy env the same request
+fails in 214ms and exits normally). This also made
+humanize-cli-report-redaction.test.ts time out (exit 143) in proxied
+environments. Preserve each mode's process.exitCode on the way out.
+---
+ scripts/humanize-cli.ts | 16 ++++++++++++----
+ 1 file changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/scripts/humanize-cli.ts b/scripts/humanize-cli.ts
+index b1cb401..7e5195e 100644
+--- a/scripts/humanize-cli.ts
++++ b/scripts/humanize-cli.ts
+@@ -1859,7 +1859,15 @@ async function main() {
+   if (fail > 0) process.exit(1);
+ }
+ 
+-main().catch((e) => {
+-  console.error(e);
+-  process.exit(1);
+-});
++// 成功路径也必须显式退出，不能等事件循环自然排空：代理环境（http_proxy 等）下
++// 检测器/LLM 的 fetch 被 AbortSignal.timeout 中止后，undici 残留的代理连接会
++// 一直挂住事件循环——CLI 已打印「完成」却永不退出（2026-12-12 审计实测：
++// fetch 30s 中止后进程 100s 仍存活；无代理时同请求 214ms 失败并正常退出）。
++// 各模式靠 process.exitCode 表达结果，这里原样带出。
++main().then(
++  () => process.exit(process.exitCode ?? 0),
++  (e) => {
++    console.error(e);
++    process.exit(1);
++  },
++);
+-- 
+2.43.0
+
