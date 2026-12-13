@@ -742,3 +742,19 @@ describe("围栏块内空行：整块逐字保留（v0.9.62）", () => {
     });
   }
 });
+
+describe("模板副词叠用守卫（2026-12-13 真实能力实测）", () => {
+  it("不仅…而且还/也… 不得产出「，还还」/「，也也」（200 seed 全扫）", () => {
+    const samples = [
+      "人工智能不仅能够显著提高工作效率，而且还能够为企业创造巨大的商业价值。",
+      "他不仅聪明，而且也很努力。",
+      "这款产品不但价格便宜，而且还很耐用。",
+    ];
+    for (const src of samples) {
+      for (let seed = 1; seed <= 200; seed++) {
+        const out = humanize(src, { intensity: 0.8, seed });
+        expect(out).not.toMatch(/，(还|也)\1/);
+      }
+    }
+  });
+});
