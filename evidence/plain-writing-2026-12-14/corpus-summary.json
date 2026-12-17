@@ -1,0 +1,56 @@
+{
+  "runs": 306,
+  "previous": {
+    "changed": 300,
+    "fidelityIssues": 0,
+    "signals": {
+      "time": {
+        "runs": 12,
+        "drafts": 4
+      },
+      "register": {
+        "runs": 13,
+        "drafts": 6
+      },
+      "particles": {
+        "runs": 9,
+        "drafts": 8
+      },
+      "modal": {
+        "runs": 34,
+        "drafts": 12
+      },
+      "lostNumber": {
+        "runs": 3,
+        "drafts": 1
+      }
+    }
+  },
+  "current": {
+    "changed": 303,
+    "fidelityIssues": 0,
+    "signals": {
+      "time": {
+        "runs": 0,
+        "drafts": 0
+      },
+      "register": {
+        "runs": 0,
+        "drafts": 0
+      },
+      "particles": {
+        "runs": 0,
+        "drafts": 0
+      },
+      "modal": {
+        "runs": 6,
+        "drafts": 3
+      },
+      "lostNumber": {
+        "runs": 0,
+        "drafts": 0
+      }
+    }
+  },
+  "changedBetweenBuilds": 214
+}

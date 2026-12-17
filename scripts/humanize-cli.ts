@@ -63,6 +63,8 @@ import { aiScore } from "../src/engine/humanize-metrics.ts";
 import { registerIndex, type RegisterReport } from "../src/engine/register-metrics.ts";
 import { isLowYieldRisk, LOW_YIELD_FORMAL_PER_1K } from "../src/engine/low-yield.ts";
 import { detectAI } from "../src/engine/detector";
+import { templateMarkerStats } from "../src/engine/long-metrics.ts";
+import { shouldRewritePolicyTerms } from "../src/engine/long-targets.ts";
 import { applySelectedSentences, parseIndexList } from "../src/engine/apply-selected";
 import { explainChanges, formatExplain, type ExplainItem } from "../src/engine/explain";
 import { formatReview, reviewText, type ReviewReport } from "../src/engine/review";
@@ -201,6 +203,8 @@ interface Args {
   strict: boolean;
   /** v0.9.82：受限句序重排（默认关）。产出是原句排列，"不新增事实"构造上成立 */
   structural: boolean;
+  /** 实验开关（默认关）：长文高强度档追加更积极的句式重组规则 */
+  longAggressive: boolean;
   /** 句子边界策略；preserve 只作用于本地整篇改写。 */
   sentenceBoundary: "legacy" | "preserve";
   /**
@@ -308,7 +312,7 @@ const USAGE =
   " [--llm-timeout <sec>] [--reasoning-effort low|medium|high|max|x-high]" +
   " [--reasoning-format nested|top-level] [--no-think]" +
   " [--voice-sample <本人写作样本.txt>] [--pin <逐字保留清单.txt>] [--docx-inplace]" +
-  " [--target <1-100>] [--strict] [--persona default|netgen|classic] [--report <file.json>]" +
+  " [--target <1-100>] [--strict] [--long-aggressive] [--persona default|netgen|classic] [--report <file.json>]" +
   " [--out-format follow|txt|docx] [--explain] [--detect-only] [--apply-only 1,3,5] [--variant none|zh-TW]" +
   " [--academic-check [--against <改后稿>]]" +
   " [--audit-structure [--against <改后稿>]]" +
@@ -364,6 +368,8 @@ const USAGE =
   "对守卫全过的相邻句做至多一次交换——产出是原句排列，句多重集逐字不变，" +
   '"不新增事实"构造上成立；叙事/人写体裁不受影响（保留作者结构）。' +
   "开启即尝试（不再随机跳过），守卫全过才换；--report 的 structuralApplied 可查本轮是否真的换了。" +
+  "\n  --long-aggressive：长文高强度实验开关（配合 --api、强度≥0.75）：在去模板基础上" +
+  "要求更积极的句内句式重组（拆分合并长句、调整分句顺序与主语），仍以事实/数字/标题保真为前提；默认关。" +
   "**不做简繁转换**——字形请自己过 OpenCC，这里只换词与标点，输入简体、输出简体。" +
   "词表只收无歧义的词（`程序`/`质量`/`文件` 这类一词两义的不换）。" +
   "\n  --academic-check：学术自检。**不落盘**，只打一份带判定的报告（数字/单位、引用键、" +
@@ -425,6 +431,7 @@ function parseArgs(argv: string[]): Args {
     target: 0,
     strict: false,
     structural: false,
+    longAggressive: false,
     sentenceBoundary: "legacy",
     skipLowRisk: true,
     persona: "default",
@@ -619,6 +626,9 @@ function parseArgs(argv: string[]): Args {
       case "--structural":
         args.structural = true;
         break;
+      case "--long-aggressive":
+        args.longAggressive = true;
+        break;
       case "--preserve-sentences":
         args.sentenceBoundary = "preserve";
         break;
@@ -773,6 +783,7 @@ function buildApiConfig(args: Args): ApiConfig {
     cfg.reasoningEffortFormat = args.reasoningEffortFormat;
   }
   if (args.disableThinking) cfg.disableThinking = true;
+  if (args.longAggressive) cfg.aggressiveLongRewrite = true;
   if (args.model) cfg.model = args.model;
   if (args.judgeModel) cfg.judgeModel = args.judgeModel;
   if (args.altModel) cfg.altModel = args.altModel;
@@ -879,6 +890,20 @@ interface FileReport {
   charsOut: number;
   detectBefore: number;
   detectAfter: number;
+  /** v0.9.94 长文去模板验收指标：模板标记总数（报告前后对照，不替代本地代理分） */
+  templateMarkersBefore?: number;
+  templateMarkersAfter?: number;
+  /** v0.9.94 长文段落级定向去模板：命中/改写段数 */
+  longSelective?: {
+    totalCandidates: number;
+    hits: number;
+    changed: number;
+    skipped: string[];
+    retried?: number;
+    secondWaveHits?: number;
+    secondWaveChanged?: number;
+    aggressiveApplied?: boolean;
+  };
   ok: boolean;
   error?: string;
   /** v0.9.32：产物落盘路径（并发/嵌套目录场景里 basename 不足以定位） */
@@ -1514,6 +1539,7 @@ async function main() {
         return;
       }
       const t0 = Date.now();
+      const rewritePolicyTerms = shouldRewritePolicyTerms(args.style, raw);
       const rep: FileReport = {
         file: name,
         ms: 0,
@@ -1521,6 +1547,7 @@ async function main() {
         charsOut: 0,
         detectBefore: detectAI(raw).probability,
         detectAfter: 0,
+        templateMarkersBefore: templateMarkerStats(raw, { rewritePolicyTerms }).total,
         registerBefore: briefRegister(registerIndex(raw)),
         ok: true,
       };
@@ -1604,6 +1631,7 @@ async function main() {
         rep.roundScores = r.roundScores;
         rep.note = r.note;
         rep.degrade = r.degrade;
+        if (r.longSelective) rep.longSelective = r.longSelective;
       } else {
         out = humanize(rewriteInput, {
           intensity: args.intensity,
@@ -1682,6 +1710,7 @@ async function main() {
       }
       rep.charsOut = out.length;
       rep.detectAfter = detectAI(out).probability;
+      rep.templateMarkersAfter = templateMarkerStats(out, { rewritePolicyTerms }).total;
       rep.registerAfter = briefRegister(registerIndex(out));
       const ext = outExtOf(f, args.outFormat);
       const dest = path.join(args.out, name.replace(/\.(txt|md|docx)$/i, "") + args.suffix + ext);

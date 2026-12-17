@@ -26,13 +26,18 @@ echo.
 echo   [1] 商汤 SenseNova   国内直连快（默认模型 deepseek-v4-flash）
 echo   [2] OpenAI 官方      （默认模型 gpt-4o-mini）
 echo   [3] OpenRouter       一个 Key 调用多家模型
-echo   [4] 其它 OpenAI 兼容网关（自己填地址和模型名）
+echo   [4] 白鹿 BAILU       预置 bailu-2.7-free 单轮
+echo   [5] 其它 OpenAI 兼容网关（自己填地址和模型名）
 echo.
-choice /c 1234 /n /m "请按 1 / 2 / 3 / 4 选择："
-if errorlevel 4 (
+choice /c 12345 /n /m "请按 1 / 2 / 3 / 4 / 5 选择："
+if errorlevel 5 (
     set "PROVIDER=自定义网关"
     set "DEFBASE="
     set "DEFMODEL="
+) else if errorlevel 4 (
+    set "PROVIDER=白鹿 BAILU"
+    set "DEFBASE=https://bailucode.com/openapi/v1"
+    set "DEFMODEL=bailu-2.7-free"
 ) else if errorlevel 3 (
     set "PROVIDER=OpenRouter"
     set "DEFBASE=https://openrouter.ai/api/v1"

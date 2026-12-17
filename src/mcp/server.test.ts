@@ -206,7 +206,8 @@ describe("protect 自定义保护术语（v0.9.84）", () => {
 
   it("quality_report 同样吃 protect", async () => {
     const r = (await call(1, "quality_report", { text: AI_ISH, protect: ["赋能"] })).result!;
-    expect(r.content[0].text).toContain("赋能");
+    expect(r.content[0].text).toContain("保护词「赋能」出现次数 1 → 1");
+    expect(r.structuredContent?.text).toContain("赋能");
   });
 
   it("protect 类型不对 → isError，而不是当没给", async () => {

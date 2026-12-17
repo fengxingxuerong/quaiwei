@@ -1,10 +1,10 @@
 /**
  * humanizeBestOf 边界行为锁（v0.9.16 长尾清扫）：
- *  - 空候选跳过（不占 tried 名额）
- *  - 三重门槛（保真/长度比/塌陷）淘汰候选
- *  - 全部被淘汰时回退单次生成（硬承诺：绝不静默返回空）
+ *  - 空候选计入 tried，跳过择优
+ *  - 保真、长度和病句检查淘汰候选
+ *  - 全部不合格时保留原文
  *
- * humanize 整体 mock（返回序列可控），三重门槛检查走真实实现。
+ * humanize 整体 mock（返回序列可控），候选质量检查走真实实现。
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { humanizeBestOf } from "./humanize-bestof";
@@ -48,12 +48,56 @@ describe("humanizeBestOf（多候选择优）", () => {
     expect(r.rejected).toBe(0); // 空候选走 continue，不算淘汰
   });
 
-  it("全部候选被淘汰：回退单次生成，保证一定有输出", () => {
-    // 两次都返回无关稿 → 全部 rejected → 回退路径再调一次 humanize
+  it("全部候选被淘汰：保留原文，不能重新放行首稿", () => {
+    // 两次都返回无关稿，任何一稿都不能交付。
     humanizeMock.mockImplementation(() => "无关稿内容，必然被保真检查淘汰。");
     const r = humanizeBestOf(TEXT, { candidates: 2, seed: 42 });
-    expect(r.text.length).toBeGreaterThan(0);
-    expect(humanizeMock).toHaveBeenCalledTimes(3); // 2 候选 + 1 回退
+    expect(r.text).toBe(TEXT);
+    expect(r.keptOriginal).toBe(true);
+    expect(r.rejected).toBe(2);
+    expect(r.after).toEqual(r.before);
+    expect(humanizeMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["只有复核通过，才能退款。", "复核通过，才能退款。"],
+    ["只有全部复核通过，客户才能收到退款。", "只有通过全部复核。客户才能收到退款。"],
+    ["目前的环境不会导致这一变化。", "目前的环境会导致这一变化。"],
+    ["研究不可能证明这一观点。", "研究可能证明这一观点。"],
+    ["此次故障并非由操作失误引起。", "此次故障是由操作失误引起。"],
+    ["实验温度稳定在 -12 ℃。", "实验温度稳定在 12 ℃。"],
+    ["我们走了 3 步。", "我们走了 3 步 3 步。"],
+    ["研究尚不足以证明措施有效。", "研究已经足以证明措施有效。"],
+    ["没有证据表明改动导致复测失败。", "没有证据表明改动。复测导致失败。"],
+    ["各区预算为 12 万元，去年也是 12 万元。", "各区预算为 12 亿元，去年也是 12 万元。"],
+    ["本周通过率从 50% 升至 75%。", "本周通过率从 50 升至 75%。"],
+    ["成本降低约 5%，需复核。", "成本降低约 5%，需复核 5%。"],
+    ["甲乙双方实现互利共赢。", "甲乙双方实现互利互利。"],
+    ["没有证据表明促销导致了亏损。", "没有证据表明促销。结果了亏损。"],
+  ])("不选数字、逻辑或搭配受损的候选：%s", (src, bad) => {
+    humanizeMock.mockReturnValueOnce(bad).mockReturnValueOnce(src);
+    const r = humanizeBestOf(src, { seed: 42, candidates: 2 });
+    expect(r.rejected).toBe(1);
+    expect(r.text).toBe(src);
+    expect(r.seed).toBe(42 + 7919);
+  });
+
+  it("原文的并列项不应断成两句，即使断句稿的套话分更低", () => {
+    const src = "值得注意的是，平台提供多语言、多地区服务。";
+    const broken = "平台提供多语言。多地区服务。";
+    expect(aiScore(broken).score).toBeLessThan(aiScore(src).score);
+    humanizeMock.mockReturnValueOnce(broken).mockReturnValueOnce(src);
+    const r = humanizeBestOf(src, { seed: 7, candidates: 2 });
+    expect(r.text).toBe(src);
+  });
+
+  it("全为空稿时原文空格和换行保持不变，不再生成未审稿", () => {
+    humanizeMock.mockReturnValue(" ");
+    const src = "  甲方\n乙方  ";
+    const r = humanizeBestOf(src, { candidates: 2, seed: 70 });
+    expect(r.text).toBe(src);
+    expect(r.keptOriginal).toBe(true);
+    expect(humanizeMock).toHaveBeenCalledTimes(2);
   });
 
   it("确定性：同 seed 同输入，中选稿一致", () => {
@@ -64,6 +108,3 @@ describe("humanizeBestOf（多候选择优）", () => {
     expect(a.seed).toBe(b.seed);
   });
 });
-
-// 让 aiScore import 不被 tree-shake 报 unused（before 字段类型引用）
-void aiScore;

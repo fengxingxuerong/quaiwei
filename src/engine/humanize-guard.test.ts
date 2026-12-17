@@ -59,16 +59,23 @@ describe("混排守卫：命中词紧邻 ASCII 就跳过（行 187-188）", () =
  */
 describe("「通过」动词短语紧邻守卫（行 245）", () => {
   it("命中：from=通过 且后接词紧邻名词化动词", () => {
-    // 探针实测真值：这五个 ctx 全部 guard=true
-    for (const ctx of ["引入新技术", "采用新方案", "实现自动化", "推动落地", "加强管理"]) {
+    for (const ctx of [
+      "引入新技术",
+      "采用新方案",
+      "实现自动化",
+      "推动落地",
+      "加强管理",
+      "持续优化",
+      "整合资源",
+    ]) {
       expect(VERB_PHRASE_AFTER.test(ctx), `正则侧 ${ctx}`).toBe(true);
       expect(guardBlocks("通过", ctx, ""), `守卫侧 ${ctx}`).toBe(true);
     }
   });
 
   it("不命中：动词短语不紧邻时放行（这是紧邻判据的意义）", () => {
-    // 探针实测 false false——「持续优化」「部门协作」都不在 VERB_PHRASE_AFTER 词表里
-    for (const ctx of ["持续优化", "部门协作"]) {
+    // 只有紧邻动词的持续、连续等才随动词一起保护。
+    for (const ctx of ["持续投入的资金", "部门协作", "各部门协作，提升效率"]) {
       expect(VERB_PHRASE_AFTER.test(ctx), ctx).toBe(false);
       expect(guardBlocks("通过", ctx, ""), ctx).toBe(false);
     }

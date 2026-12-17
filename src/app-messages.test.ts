@@ -5,7 +5,7 @@
  * 四种 engine 分支 + 拼接规则 + 检测器追加段。
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { buildHumanizeNote, formatRestoredNote } from "./app-messages";
+import { buildHumanizeNote, describeEdit, formatRestoredNote } from "./app-messages";
 
 const DIN = { levelText: "疑似AI", probability: 82 };
 const DOUT = { levelText: "人类偏", probability: 35 };
@@ -36,6 +36,14 @@ describe("buildHumanizeNote：引擎产出如实标注", () => {
     expect(msg).toContain("已本地补位");
   });
 
+  it("区分模型否决与短稿透传", () => {
+    expect(base({ r: { engine: "passthrough", usedApi: true } })).toContain("模型稿未通过检查");
+  });
+  it("按实际输出区分正文改写和标点变化", () => {
+    expect(describeEdit("稿件", "稿件")).toBe("与原文逐字相同");
+    expect(describeEdit("你好！", "你 好。")).toBe("仅标点或空白变化");
+    expect(describeEdit("你好", "您好")).toBe("正文有改动");
+  });
   it("engine=passthrough → 文本过短未处理", () => {
     const msg = base({ r: { engine: "passthrough" } });
     expect(msg).toContain("文本过短，未做去味处理");
@@ -65,9 +73,24 @@ describe("buildHumanizeNote：拼接规则", () => {
     expect(msg).toContain("多候选择优：3 稿中挑最优（淘汰 2 稿，中选种子 1）");
   });
 
+  it("没有合格候选时不展示中选种子，保留调用失败的提示", () => {
+    const msg = base({
+      r: {
+        engine: "local",
+        usedApi: true,
+        note: "模型失败",
+        bestOf: { tried: 2, rejected: 2, seed: 42, keptOriginal: true },
+      },
+    });
+    expect(msg).toContain("2 份候选均未通过检查，已保留原文");
+    expect(msg).toContain("模型失败");
+    expect(msg).not.toContain("中选种子");
+  });
+
   it("本地检测对照按固定格式拼接", () => {
     const msg = base({});
-    expect(msg).toContain("本地检测：疑似AI(82%) → 人类偏(35%)");
+    expect(msg).toContain("本地特征分 82 → 35（不代表外部检测结果）");
+    expect(msg).not.toContain("人类偏");
   });
 
   it("detectorNote 追加在末尾（检测器自动送检成功/失败共用）", () => {

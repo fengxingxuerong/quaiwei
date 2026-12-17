@@ -1,0 +1,9424 @@
+{
+  "sourceHash": "716393b915f0a19d6d3a60dc35dfd5684642de95ff467a1893d1e9c089b25c7c",
+  "labeled": [
+    {
+      "id": "dev-2732",
+      "band": 200,
+      "label": 0,
+      "len": 343,
+      "hash": [
+        "dc77349d72696e7abda51845215b3486df8b3cfc76b9386af6ce92973e76b849",
+        "a8d28ed8de52be95b570d267b79c8ac683386bb1d2f1d7cce3a32aa572244e97",
+        "a8d28ed8de52be95b570d267b79c8ac683386bb1d2f1d7cce3a32aa572244e97"
+      ],
+      "internal": [
+        11,
+        0,
+        0
+      ],
+      "xy": [
+        0.066855,
+        0.084775,
+        0.084775
+      ],
+      "yb": [
+        0.65492,
+        0.55381,
+        0.55381
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-900",
+      "band": 200,
+      "label": 0,
+      "len": 288,
+      "hash": [
+        "07a5c9f3d9a0b1ef853205b7555f2db843c5540acf3e90da5aa91a1db2c5890b",
+        "a01886c453fdbd29c630fc166a4344dd96b73d3324bc8f4fb51b32f70bcc4a4c",
+        "a01886c453fdbd29c630fc166a4344dd96b73d3324bc8f4fb51b32f70bcc4a4c"
+      ],
+      "internal": [
+        37,
+        20,
+        20
+      ],
+      "xy": [
+        0.020554,
+        0.024544,
+        0.024544
+      ],
+      "yb": [
+        1.272142,
+        0.741795,
+        0.741795
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1742",
+      "band": 200,
+      "label": 0,
+      "len": 384,
+      "hash": [
+        "9c5a70b6d5e47396339169028446c5256eb123af13fbca43983d4c599bed6f66",
+        "0ec8592f83ae05ec009c327f1f69f5ad150732f7b4cb42f1f82169884b0a8561",
+        "0ec8592f83ae05ec009c327f1f69f5ad150732f7b4cb42f1f82169884b0a8561"
+      ],
+      "internal": [
+        4,
+        1,
+        1
+      ],
+      "xy": [
+        1.381657,
+        1.475903,
+        1.475903
+      ],
+      "yb": [
+        0.025683,
+        0.025506,
+        0.025506
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2520",
+      "band": 200,
+      "label": 0,
+      "len": 310,
+      "hash": [
+        "0344445b165a56b43945268f0caa628db32029ff079d260ba9b8e38629408bf9",
+        "37789611608354abd38e8b99f83b2c7e623c550e9e61fcffdd1c2afef850aa06",
+        "37789611608354abd38e8b99f83b2c7e623c550e9e61fcffdd1c2afef850aa06"
+      ],
+      "internal": [
+        8,
+        0,
+        0
+      ],
+      "xy": [
+        0.590429,
+        1.502935,
+        1.502935
+      ],
+      "yb": [
+        0.389995,
+        0.392353,
+        0.392353
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-6",
+      "band": 200,
+      "label": 0,
+      "len": 346,
+      "hash": [
+        "4184c9fc036d3ed3f4d4d6430ef83c706dc969f1f79fe036ee6f1ff540635a75",
+        "f9b589b0d375437bc79a5f73e8e6903bd771fbbabd8f5748a9ec2f80aea85278",
+        "f9b589b0d375437bc79a5f73e8e6903bd771fbbabd8f5748a9ec2f80aea85278"
+      ],
+      "internal": [
+        17,
+        0,
+        0
+      ],
+      "xy": [
+        95.608515,
+        69.665527,
+        69.665527
+      ],
+      "yb": [
+        0.034943,
+        0.025055,
+        0.025055
+      ],
+      "edits": [
+        3.859,
+        3.859
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2032",
+      "band": 200,
+      "label": 0,
+      "len": 398,
+      "hash": [
+        "b23bad315740730c51209b27c54017a69e8afedcf31b183293c960ea3170fcff",
+        "9ee140fd5e2063014e257e227ec68788f58ff5e416d949db80eb6e98675a36f7",
+        "9ee140fd5e2063014e257e227ec68788f58ff5e416d949db80eb6e98675a36f7"
+      ],
+      "internal": [
+        12,
+        20,
+        20
+      ],
+      "xy": [
+        96.914601,
+        60.937047,
+        60.937047
+      ],
+      "yb": [
+        0.535054,
+        0.386653,
+        0.386653
+      ],
+      "edits": [
+        0.292,
+        0.292
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-554",
+      "band": 200,
+      "label": 0,
+      "len": 283,
+      "hash": [
+        "2cd4ab0af56a105b9e4f3b733d7c9abc976aa536b9d5dca94224164f99ee29b2",
+        "7456b39a93982c74adf539df625c04bfb342501864fd7febc065ad997bf63cb6",
+        "7456b39a93982c74adf539df625c04bfb342501864fd7febc065ad997bf63cb6"
+      ],
+      "internal": [
+        25,
+        19,
+        19
+      ],
+      "xy": [
+        0.04149,
+        0.032821,
+        0.032821
+      ],
+      "yb": [
+        0.631071,
+        0.965291,
+        0.965291
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-126",
+      "band": 200,
+      "label": 0,
+      "len": 247,
+      "hash": [
+        "4ba71e41a99d3c452075a5dc073e2368adbeeb7ce36330759b1357a3a1741149",
+        "bb7152de845efca6ce880335c0f30bae819cfae06ab68c413d8db2dc2710d01f",
+        "bb7152de845efca6ce880335c0f30bae819cfae06ab68c413d8db2dc2710d01f"
+      ],
+      "internal": [
+        15,
+        20,
+        20
+      ],
+      "xy": [
+        0.027259,
+        0.034341,
+        0.034341
+      ],
+      "yb": [
+        0.400827,
+        0.602851,
+        0.602851
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2220",
+      "band": 200,
+      "label": 0,
+      "len": 316,
+      "hash": [
+        "6b047743570bcfa4dc20f967eebecbc959447ec2b73dab4640952102ae273c3a",
+        "fe74dcbbca4058cdb0fd0805bfbc0486b349b783c3f239dda97f1991142bbbf2",
+        "fe74dcbbca4058cdb0fd0805bfbc0486b349b783c3f239dda97f1991142bbbf2"
+      ],
+      "internal": [
+        18,
+        0,
+        0
+      ],
+      "xy": [
+        0.062545,
+        0.211238,
+        0.211238
+      ],
+      "yb": [
+        0.206871,
+        0.203073,
+        0.203073
+      ],
+      "edits": [
+        0.725,
+        0.725
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2134",
+      "band": 200,
+      "label": 0,
+      "len": 230,
+      "hash": [
+        "bafda06e887b814ebf4717cc984c3ed97e59b57ad27d9e76519f2d9d4a0ff744",
+        "bafda06e887b814ebf4717cc984c3ed97e59b57ad27d9e76519f2d9d4a0ff744",
+        "bafda06e887b814ebf4717cc984c3ed97e59b57ad27d9e76519f2d9d4a0ff744"
+      ],
+      "internal": [
+        0,
+        0,
+        0
+      ],
+      "xy": [
+        59.731823,
+        59.731823,
+        59.731823
+      ],
+      "yb": [
+        0.610582,
+        0.610582,
+        0.610582
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2092",
+      "band": 200,
+      "label": 0,
+      "len": 309,
+      "hash": [
+        "44d157bc3775b8c72a82380fdcf5a1b653a80012a29ee28892cd5939cb283ec5",
+        "8b588fccc7c7fbc17aa6102f644dc011a0afb6e5f2d68b88d48c658bb825e80f",
+        "8b588fccc7c7fbc17aa6102f644dc011a0afb6e5f2d68b88d48c658bb825e80f"
+      ],
+      "internal": [
+        8,
+        0,
+        0
+      ],
+      "xy": [
+        90.433824,
+        89.133126,
+        89.133126
+      ],
+      "yb": [
+        0.440721,
+        0.344031,
+        0.344031
+      ],
+      "edits": [
+        0.355,
+        0.355
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2090",
+      "band": 200,
+      "label": 0,
+      "len": 299,
+      "hash": [
+        "08907650dfe75800c9926c4eef98c851701b8d8bf3fee5a7bd8fa019aa97bd57",
+        "1717fabb36197eea6e909b73b0586f5454bf245dec7dad2c9ce2c27211c7c7c1",
+        "1717fabb36197eea6e909b73b0586f5454bf245dec7dad2c9ce2c27211c7c7c1"
+      ],
+      "internal": [
+        7,
+        0,
+        0
+      ],
+      "xy": [
+        2.012352,
+        0.82989,
+        0.82989
+      ],
+      "yb": [
+        0.016715,
+        0.016665,
+        0.016665
+      ],
+      "edits": [
+        1.115,
+        1.115
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2446",
+      "band": 200,
+      "label": 0,
+      "len": 391,
+      "hash": [
+        "7c0981ea3c32c58651e4a9d0e39d473d8d608797b8503770f6a5cd6f53feecd0",
+        "bd0f4b005632554c28a6ad70cbefe0df93d6fb6e16e192c3535a076f575d9abd",
+        "bd0f4b005632554c28a6ad70cbefe0df93d6fb6e16e192c3535a076f575d9abd"
+      ],
+      "internal": [
+        14,
+        0,
+        0
+      ],
+      "xy": [
+        71.031785,
+        14.432089,
+        14.432089
+      ],
+      "yb": [
+        0.342096,
+        0.173357,
+        0.173357
+      ],
+      "edits": [
+        1.972,
+        1.972
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-162",
+      "band": 200,
+      "label": 0,
+      "len": 312,
+      "hash": [
+        "0d2d7566beb0560aec4ef7ec1dca2302404a6b6d282f4f443c52927a35d5b1c1",
+        "c3873f0c44953bc114d2b177caadfb782c768925509622f403db90de06c268d1",
+        "c3873f0c44953bc114d2b177caadfb782c768925509622f403db90de06c268d1"
+      ],
+      "internal": [
+        42,
+        12,
+        12
+      ],
+      "xy": [
+        0.021398,
+        0.017751,
+        0.017751
+      ],
+      "yb": [
+        0.571977,
+        0.476329,
+        0.476329
+      ],
+      "edits": [
+        1.128,
+        1.128
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-68",
+      "band": 200,
+      "label": 0,
+      "len": 342,
+      "hash": [
+        "6a482ef9fee18b37b4290cad02e036fdff5929586d7bda0a92e62883f35549fa",
+        "6a8df03c33dfb8aad49bfcda913c7e230b2a63846c019aae09f0230358495d63",
+        "6a8df03c33dfb8aad49bfcda913c7e230b2a63846c019aae09f0230358495d63"
+      ],
+      "internal": [
+        10,
+        8,
+        8
+      ],
+      "xy": [
+        14.850955,
+        3.518905,
+        3.518905
+      ],
+      "yb": [
+        0.131682,
+        0.089183,
+        0.089183
+      ],
+      "edits": [
+        1.954,
+        1.954
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-874",
+      "band": 200,
+      "label": 0,
+      "len": 294,
+      "hash": [
+        "063ce267fc53870ebdc93265f05ff92df0a6029dbe4b228f5e72fb697362e12e",
+        "65b600e0177be4f459178b05050988a319589ecc4ecc4f569904f15e84f9afaa",
+        "65b600e0177be4f459178b05050988a319589ecc4ecc4f569904f15e84f9afaa"
+      ],
+      "internal": [
+        25,
+        6,
+        6
+      ],
+      "xy": [
+        3.384303,
+        0.262937,
+        0.262937
+      ],
+      "yb": [
+        24.601685,
+        0.604732,
+        0.604732
+      ],
+      "edits": [
+        4.727,
+        4.727
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1228",
+      "band": 200,
+      "label": 0,
+      "len": 349,
+      "hash": [
+        "154552af31c9e648b03ac7584d30d232f5beb70ff43d53d58098e8a2b859971e",
+        "91cd98117a2b0c3c2a48b6499f5d2686e5e065146eb7703b4b411035e47b7a67",
+        "91cd98117a2b0c3c2a48b6499f5d2686e5e065146eb7703b4b411035e47b7a67"
+      ],
+      "internal": [
+        11,
+        2,
+        2
+      ],
+      "xy": [
+        0.121336,
+        0.094371,
+        0.094371
+      ],
+      "yb": [
+        0.113937,
+        0.111446,
+        0.111446
+      ],
+      "edits": [
+        0.315,
+        0.315
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-908",
+      "band": 200,
+      "label": 0,
+      "len": 311,
+      "hash": [
+        "18b373d4af4a242ca3b301c8bfac90f232219e6cbdcd5b19a74cfe47a58fff48",
+        "e4e7d30a2badfcede09461521c04dcb20740d9c0360a468dee442fec09ac3f8b",
+        "e4e7d30a2badfcede09461521c04dcb20740d9c0360a468dee442fec09ac3f8b"
+      ],
+      "internal": [
+        31,
+        3,
+        3
+      ],
+      "xy": [
+        1.33718,
+        0.787408,
+        0.787408
+      ],
+      "yb": [
+        98.641545,
+        98.287255,
+        98.287255
+      ],
+      "edits": [
+        3.082,
+        3.082
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2794",
+      "band": 200,
+      "label": 0,
+      "len": 238,
+      "hash": [
+        "61b2fb811d90944c804b819256cf04d824e7a9cdfb48d31af28658085708b013",
+        "61b2fb811d90944c804b819256cf04d824e7a9cdfb48d31af28658085708b013",
+        "61b2fb811d90944c804b819256cf04d824e7a9cdfb48d31af28658085708b013"
+      ],
+      "internal": [
+        8,
+        8,
+        8
+      ],
+      "xy": [
+        0.024775,
+        0.024775,
+        0.024775
+      ],
+      "yb": [
+        0.037287,
+        0.037287,
+        0.037287
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-418",
+      "band": 200,
+      "label": 0,
+      "len": 381,
+      "hash": [
+        "2ced45ed35ed49ba99dedf9450169edd06053b1d80232fd8e8af25c7f08aa852",
+        "838160516ba7c2d363f88bc81b2fa2bcaec3f9dfae89405029b32bc9002a9e7c",
+        "838160516ba7c2d363f88bc81b2fa2bcaec3f9dfae89405029b32bc9002a9e7c"
+      ],
+      "internal": [
+        10,
+        10,
+        10
+      ],
+      "xy": [
+        0.197548,
+        0.135237,
+        0.135237
+      ],
+      "yb": [
+        0.391612,
+        0.251544,
+        0.251544
+      ],
+      "edits": [
+        2.326,
+        2.326
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-956",
+      "band": 200,
+      "label": 0,
+      "len": 299,
+      "hash": [
+        "2d1bbe95f4bc36c484ed3e48a4134870e4443f3ae20e9da60f1bda5bf314ecec",
+        "7caaf27b3fd12880901c00631813d17930b38226d6800b644b52e47562c87daa",
+        "7caaf27b3fd12880901c00631813d17930b38226d6800b644b52e47562c87daa"
+      ],
+      "internal": [
+        31,
+        1,
+        1
+      ],
+      "xy": [
+        4.358941,
+        0.352876,
+        0.352876
+      ],
+      "yb": [
+        97.139311,
+        0.068051,
+        0.068051
+      ],
+      "edits": [
+        3.226,
+        3.226
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-852",
+      "band": 200,
+      "label": 0,
+      "len": 285,
+      "hash": [
+        "43a7bb8885068f2b2b45eb9231d34a0fcc03e40d64d1bcabdb2cde1a2cc73f26",
+        "203410e090ae91986703e72b5106c3f0b762cd6e1d23cd662ad257c9dcba317d",
+        "a9f430e0a79c6616de458752ca67fb71e61c1fbc61edc54dbec4f70e03d8ff24"
+      ],
+      "internal": [
+        43,
+        0,
+        0
+      ],
+      "xy": [
+        0.358276,
+        0.022926,
+        0.023883
+      ],
+      "yb": [
+        12.038133,
+        1.18193,
+        1.345616
+      ],
+      "edits": [
+        4.167,
+        4.167
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-578",
+      "band": 200,
+      "label": 0,
+      "len": 319,
+      "hash": [
+        "7060f2402b1e715cec06740a255a776e98ca869e08de8331f2f8e78c411fb47c",
+        "66f2a7a73bc4197a23fdd33281319c306931f72312284d7dc7b633f5dd29ead6",
+        "66f2a7a73bc4197a23fdd33281319c306931f72312284d7dc7b633f5dd29ead6"
+      ],
+      "internal": [
+        25,
+        25,
+        25
+      ],
+      "xy": [
+        0.035424,
+        0.033709,
+        0.033709
+      ],
+      "yb": [
+        0.071142,
+        0.061735,
+        0.061735
+      ],
+      "edits": [
+        0.69,
+        0.69
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-538",
+      "band": 200,
+      "label": 0,
+      "len": 311,
+      "hash": [
+        "5ec4a715e7ff0c75245efbf1f5c03ab184262f78cf9fedf25438f46632583857",
+        "a592ab488bab0891cd8ea6d2aa5f68e2a1e90fa1662b4346ce1e5a1e35239918",
+        "a592ab488bab0891cd8ea6d2aa5f68e2a1e90fa1662b4346ce1e5a1e35239918"
+      ],
+      "internal": [
+        25,
+        25,
+        25
+      ],
+      "xy": [
+        0.015687,
+        0.015193,
+        0.015193
+      ],
+      "yb": [
+        0.554883,
+        0.484315,
+        0.484315
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-112",
+      "band": 200,
+      "label": 0,
+      "len": 267,
+      "hash": [
+        "f07db32643b766d7a9ad6b97cebd9441f1d5bd5805c66feab7ed3bfc84dd4686",
+        "f38a195c95fbcca4f7574a1cb3c0ad4e43a2ff0706aabd30dad10500a7c857bd",
+        "f38a195c95fbcca4f7574a1cb3c0ad4e43a2ff0706aabd30dad10500a7c857bd"
+      ],
+      "internal": [
+        8,
+        0,
+        0
+      ],
+      "xy": [
+        0.026912,
+        0.038809,
+        0.038809
+      ],
+      "yb": [
+        0.23642,
+        0.18833,
+        0.18833
+      ],
+      "edits": [
+        0.403,
+        0.403
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-803",
+      "band": 200,
+      "label": 1,
+      "len": 312,
+      "hash": [
+        "92174c9c5ba8ee7cc21a5edec2f084480eb7351841fb87f356d876b0f45de84f",
+        "072188362af1ca8ae6caf02d0dfa1da75f39b5bfbca47721db7b2de2a78e0134",
+        "072188362af1ca8ae6caf02d0dfa1da75f39b5bfbca47721db7b2de2a78e0134"
+      ],
+      "internal": [
+        46,
+        20,
+        20
+      ],
+      "xy": [
+        99.993944,
+        99.978608,
+        99.978608
+      ],
+      "yb": [
+        99.81516,
+        94.896388,
+        94.896388
+      ],
+      "edits": [
+        7.143,
+        7.143
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-927",
+      "band": 200,
+      "label": 1,
+      "len": 293,
+      "hash": [
+        "900d986b62c5f3347047eb188a510872ae43c8bfeaecfaf360094c6b2686ec46",
+        "0117f8542692db659fa1487f34012ff03bdcef109d4813e0761a89f3dda1582e",
+        "0117f8542692db659fa1487f34012ff03bdcef109d4813e0761a89f3dda1582e"
+      ],
+      "internal": [
+        32,
+        0,
+        0
+      ],
+      "xy": [
+        99.993789,
+        99.98908,
+        99.98908
+      ],
+      "yb": [
+        99.712521,
+        98.8204,
+        98.8204
+      ],
+      "edits": [
+        2.909,
+        2.909
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-905",
+      "band": 200,
+      "label": 1,
+      "len": 283,
+      "hash": [
+        "15dbbaf9d36d3a3a04a9ab15429e67534019e3130a0d4816d5375cd08a8fa7fd",
+        "6924ed1fa672a24446ce8d6de8a9111185b0ccf0fbf8edf02f104725fe2921a4",
+        "6924ed1fa672a24446ce8d6de8a9111185b0ccf0fbf8edf02f104725fe2921a4"
+      ],
+      "internal": [
+        44,
+        10,
+        10
+      ],
+      "xy": [
+        99.993825,
+        99.987888,
+        99.987888
+      ],
+      "yb": [
+        99.918038,
+        99.709189,
+        99.709189
+      ],
+      "edits": [
+        5.303,
+        5.303
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-7",
+      "band": 200,
+      "label": 1,
+      "len": 339,
+      "hash": [
+        "b07627b537199a7c4682fce2ce3363d3ecc5222db0f139bf8f4c23aa62ff09d1",
+        "ea253a53b5f315b0e1bd3e87c1ee524d3af9ec42baf54ba54ecfdbfa154f6826",
+        "ea253a53b5f315b0e1bd3e87c1ee524d3af9ec42baf54ba54ecfdbfa154f6826"
+      ],
+      "internal": [
+        21,
+        0,
+        0
+      ],
+      "xy": [
+        99.992537,
+        99.992192,
+        99.992192
+      ],
+      "yb": [
+        2.353619,
+        1.454765,
+        1.454765
+      ],
+      "edits": [
+        4.502,
+        4.502
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-183",
+      "band": 200,
+      "label": 1,
+      "len": 367,
+      "hash": [
+        "35859f046e7519fb69edd2490b13486d18af49a49bc21ad7c1cfc326c751d635",
+        "8c23df290c11fd7986f3e76251e447b8523ca62a3ef210a733b0eda4a2709e84",
+        "8c23df290c11fd7986f3e76251e447b8523ca62a3ef210a733b0eda4a2709e84"
+      ],
+      "internal": [
+        19,
+        0,
+        0
+      ],
+      "xy": [
+        99.993527,
+        99.993515,
+        99.993515
+      ],
+      "yb": [
+        96.991974,
+        96.164608,
+        96.164608
+      ],
+      "edits": [
+        2.671,
+        2.671
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-909",
+      "band": 200,
+      "label": 1,
+      "len": 298,
+      "hash": [
+        "50652c8cdf9e28ff2af8f7994c3c555c8c3f6f980cb8af2cd7cc6682021700de",
+        "ff6a7b8ed92fcf8a3107a6c10adbddc54ab9f30ef4845fb3ec452450c1c60055",
+        "ff6a7b8ed92fcf8a3107a6c10adbddc54ab9f30ef4845fb3ec452450c1c60055"
+      ],
+      "internal": [
+        34,
+        10,
+        10
+      ],
+      "xy": [
+        99.994051,
+        99.99305,
+        99.99305
+      ],
+      "yb": [
+        99.58331,
+        99.202615,
+        99.202615
+      ],
+      "edits": [
+        5.376,
+        5.376
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-951",
+      "band": 200,
+      "label": 1,
+      "len": 321,
+      "hash": [
+        "931c7b4366e874d3fecf38f257a36e326f43a40c2b11dfaaa19ba7f1c2d8e2ea",
+        "bb11e3446955c60266c3b58aff1bab87ecb70f0836e3f3392ab94f27baa9e899",
+        "bb11e3446955c60266c3b58aff1bab87ecb70f0836e3f3392ab94f27baa9e899"
+      ],
+      "internal": [
+        37,
+        12,
+        12
+      ],
+      "xy": [
+        99.99373,
+        99.993539,
+        99.993539
+      ],
+      "yb": [
+        99.927455,
+        99.911183,
+        99.911183
+      ],
+      "edits": [
+        4.305,
+        4.305
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-376",
+      "band": 200,
+      "label": 1,
+      "len": 265,
+      "hash": [
+        "378aa9f794aea3d85bd9ef405197e35b4dc8a58c96cb974488d9755485bff95e",
+        "1b271202031611e528259e1e9da6400c2a4273e92912a6ab803edd3f344a5c03",
+        "1b271202031611e528259e1e9da6400c2a4273e92912a6ab803edd3f344a5c03"
+      ],
+      "internal": [
+        18,
+        0,
+        0
+      ],
+      "xy": [
+        99.993455,
+        99.993443,
+        99.993443
+      ],
+      "yb": [
+        97.483575,
+        98.022562,
+        98.022562
+      ],
+      "edits": [
+        4.132,
+        4.132
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-69",
+      "band": 200,
+      "label": 1,
+      "len": 273,
+      "hash": [
+        "897bc6ad766e04e965bddb647b875c6ca32da798234d82dad7641a399986a4b2",
+        "3e2d630557c1d70c9ebc7323de5dc9581a30730bc352eec88e94e035297e48f3",
+        "3e2d630557c1d70c9ebc7323de5dc9581a30730bc352eec88e94e035297e48f3"
+      ],
+      "internal": [
+        5,
+        8,
+        8
+      ],
+      "xy": [
+        99.993467,
+        99.993396,
+        99.993396
+      ],
+      "yb": [
+        97.181624,
+        1.340591,
+        1.340591
+      ],
+      "edits": [
+        2.429,
+        2.429
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-358",
+      "band": 200,
+      "label": 1,
+      "len": 297,
+      "hash": [
+        "9b59ccd1d4f110ede87a9f231f9165741ec85be22938de70a4d501b0c4c34387",
+        "0f2c6710cc64b176911d6ca19cae204189732de1054ce531a1bdd860e18cdec8",
+        "0f2c6710cc64b176911d6ca19cae204189732de1054ce531a1bdd860e18cdec8"
+      ],
+      "internal": [
+        7,
+        0,
+        0
+      ],
+      "xy": [
+        99.993455,
+        99.993467,
+        99.993467
+      ],
+      "yb": [
+        97.444665,
+        98.533046,
+        98.533046
+      ],
+      "edits": [
+        0.735,
+        0.735
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1285",
+      "band": 200,
+      "label": 1,
+      "len": 378,
+      "hash": [
+        "79fa9230f00c51159234575f1e128a0a4557f23b76e88f9a1cc3af467df8d0ab",
+        "b3623e9ec05fe585be7cf78cb421233e1d3aeddf26a776148a97264a157abb21",
+        "b3623e9ec05fe585be7cf78cb421233e1d3aeddf26a776148a97264a157abb21"
+      ],
+      "internal": [
+        8,
+        0,
+        0
+      ],
+      "xy": [
+        99.986517,
+        99.965823,
+        99.965823
+      ],
+      "yb": [
+        0.125729,
+        0.096388,
+        0.096388
+      ],
+      "edits": [
+        0.901,
+        0.901
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-853",
+      "band": 200,
+      "label": 1,
+      "len": 296,
+      "hash": [
+        "b2e73c833254a5ebd8744f69ebe0f5dd39d0836ea1d70627a951375fab5d0fbd",
+        "6129ec3981178b1ccfb80b43c294d6a563d03f77a5ae4b1aaa78e863bd9fe4a4",
+        "6129ec3981178b1ccfb80b43c294d6a563d03f77a5ae4b1aaa78e863bd9fe4a4"
+      ],
+      "internal": [
+        27,
+        0,
+        0
+      ],
+      "xy": [
+        99.993801,
+        99.993777,
+        99.993777
+      ],
+      "yb": [
+        99.925345,
+        99.916244,
+        99.916244
+      ],
+      "edits": [
+        3.249,
+        3.249
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-989",
+      "band": 200,
+      "label": 1,
+      "len": 306,
+      "hash": [
+        "699fd9a32e2677a98c5aba391c183c064a3d72fef9c755336735b1b28377ace2",
+        "c97ef836e6bc93a53574e56925b3194b787441e366f46159cb45e18b2eb35d4f",
+        "c97ef836e6bc93a53574e56925b3194b787441e366f46159cb45e18b2eb35d4f"
+      ],
+      "internal": [
+        28,
+        16,
+        16
+      ],
+      "xy": [
+        99.993777,
+        80.297971,
+        80.297971
+      ],
+      "yb": [
+        59.56856,
+        0.033082,
+        0.033082
+      ],
+      "edits": [
+        4.196,
+        4.196
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-244",
+      "band": 200,
+      "label": 1,
+      "len": 379,
+      "hash": [
+        "7edc50be438558924e8e2ac53b7275005f898247ffeb736071bd9d5342863951",
+        "650fe6561f19e6cc029ceb3dd3a4e2d023e7f53dc1d84f76be153541962d9a32",
+        "650fe6561f19e6cc029ceb3dd3a4e2d023e7f53dc1d84f76be153541962d9a32"
+      ],
+      "internal": [
+        19,
+        0,
+        0
+      ],
+      "xy": [
+        99.993181,
+        99.990869,
+        99.990869
+      ],
+      "yb": [
+        97.409749,
+        6.663375,
+        6.663375
+      ],
+      "edits": [
+        0.87,
+        0.87
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-855",
+      "band": 200,
+      "label": 1,
+      "len": 324,
+      "hash": [
+        "394cb03a851afe30914d412f95d64bd949e02b9b5324c73a8e4bbaca76159835",
+        "29995c6e3e2091a7f72d0d974682794942a53fc60bc6c626e3db623546099a1d",
+        "29995c6e3e2091a7f72d0d974682794942a53fc60bc6c626e3db623546099a1d"
+      ],
+      "internal": [
+        9,
+        10,
+        10
+      ],
+      "xy": [
+        99.99392,
+        99.992764,
+        99.992764
+      ],
+      "yb": [
+        99.927086,
+        99.916101,
+        99.916101
+      ],
+      "edits": [
+        6.623,
+        6.623
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-273",
+      "band": 200,
+      "label": 1,
+      "len": 388,
+      "hash": [
+        "27121ed775c547c63f0bd79d9df2e43f715621d9034f9b1f37d0b81792476135",
+        "ac726f1836340dfa835676d93e48ccfced2c59f08c11485456580131c43b4aff",
+        "ac726f1836340dfa835676d93e48ccfced2c59f08c11485456580131c43b4aff"
+      ],
+      "internal": [
+        13,
+        0,
+        0
+      ],
+      "xy": [
+        99.993217,
+        99.992955,
+        99.992955
+      ],
+      "yb": [
+        96.877688,
+        97.333074,
+        97.333074
+      ],
+      "edits": [
+        3.714,
+        3.714
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-59",
+      "band": 200,
+      "label": 1,
+      "len": 357,
+      "hash": [
+        "e43ae44632611ccd302fa0cf12ad1d2c889914a8f43e5458247315fbba0b30ce",
+        "52c0b0214d1e5335250a9e7aa0d751c5344bb8965f74eea7524d9f71ec6a2a4a",
+        "52c0b0214d1e5335250a9e7aa0d751c5344bb8965f74eea7524d9f71ec6a2a4a"
+      ],
+      "internal": [
+        12,
+        0,
+        0
+      ],
+      "xy": [
+        99.993455,
+        99.993289,
+        99.993289
+      ],
+      "yb": [
+        98.447126,
+        99.636817,
+        99.636817
+      ],
+      "edits": [
+        5.389,
+        5.389
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-279",
+      "band": 200,
+      "label": 1,
+      "len": 330,
+      "hash": [
+        "a299ba5485b38436d2eb2d372c9b1dffc2b85d1c4389dd5832d8e1f1244d9a4d",
+        "18f0eef22d46525f6d841c8b71d636eac742d60f4a5efd3929eb77d969f8eab1",
+        "18f0eef22d46525f6d841c8b71d636eac742d60f4a5efd3929eb77d969f8eab1"
+      ],
+      "internal": [
+        9,
+        0,
+        0
+      ],
+      "xy": [
+        99.99311,
+        99.992645,
+        99.992645
+      ],
+      "yb": [
+        96.681088,
+        5.93949,
+        5.93949
+      ],
+      "edits": [
+        3.78,
+        3.78
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-231",
+      "band": 200,
+      "label": 1,
+      "len": 348,
+      "hash": [
+        "565fdb0c886645747fb317553a05726bbab626def1712d5bf1e3789fd5a9ab2c",
+        "9e29f30592658452e94e1bc8f1b0e8f6c75873ec137ada5b5518000be0b0325b",
+        "9e29f30592658452e94e1bc8f1b0e8f6c75873ec137ada5b5518000be0b0325b"
+      ],
+      "internal": [
+        11,
+        8,
+        8
+      ],
+      "xy": [
+        99.993241,
+        99.99305,
+        99.99305
+      ],
+      "yb": [
+        96.914822,
+        96.128064,
+        96.128064
+      ],
+      "edits": [
+        1.911,
+        1.911
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1149",
+      "band": 200,
+      "label": 1,
+      "len": 394,
+      "hash": [
+        "eae7788fb02cd7f7030c3ec34dea159e78dd3a22dad81f94c24bf5fbf2dcee18",
+        "59e41109287c6b5dceb6aa5cbae16c8d0966e6559e220d5a0103826833b44637",
+        "59e41109287c6b5dceb6aa5cbae16c8d0966e6559e220d5a0103826833b44637"
+      ],
+      "internal": [
+        37,
+        6,
+        6
+      ],
+      "xy": [
+        99.993777,
+        99.989092,
+        99.989092
+      ],
+      "yb": [
+        99.927396,
+        99.907279,
+        99.907279
+      ],
+      "edits": [
+        2.156,
+        2.156
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-957",
+      "band": 200,
+      "label": 1,
+      "len": 328,
+      "hash": [
+        "662485f70dbaa13dc78f7acf7c3dfafe6d985d761096c1f4d2a74efc4a3afc97",
+        "ddf5ef5d259688f34d8a0d0c99f1bef7516f35e02b56c7e9725de150161137c4",
+        "ddf5ef5d259688f34d8a0d0c99f1bef7516f35e02b56c7e9725de150161137c4"
+      ],
+      "internal": [
+        36,
+        4,
+        4
+      ],
+      "xy": [
+        99.993885,
+        99.992287,
+        99.992287
+      ],
+      "yb": [
+        99.901426,
+        98.453909,
+        98.453909
+      ],
+      "edits": [
+        3.583,
+        3.583
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-329",
+      "band": 200,
+      "label": 1,
+      "len": 357,
+      "hash": [
+        "1ee8af10f60e20086936e9972eeaa1b199703b642d313362de69ae96fc6fd72e",
+        "28fa48128c812b842bd4ec86c1bf5ff065b0005678369a8dcffe481165942e57",
+        "28fa48128c812b842bd4ec86c1bf5ff065b0005678369a8dcffe481165942e57"
+      ],
+      "internal": [
+        15,
+        8,
+        8
+      ],
+      "xy": [
+        99.99305,
+        99.993134,
+        99.993134
+      ],
+      "yb": [
+        98.993611,
+        82.384884,
+        82.384884
+      ],
+      "edits": [
+        1.863,
+        1.863
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-963",
+      "band": 200,
+      "label": 1,
+      "len": 371,
+      "hash": [
+        "7ad365ef544d3c074b5ffaac40eb3cd2264c4b9f1e85b1cb323c62229c5e90ff",
+        "0788c337ff3f3f91929088e320f9d83e8fa33ab9236c4039379cdcf9265871bf",
+        "0788c337ff3f3f91929088e320f9d83e8fa33ab9236c4039379cdcf9265871bf"
+      ],
+      "internal": [
+        25,
+        1,
+        1
+      ],
+      "xy": [
+        99.993932,
+        99.993742,
+        99.993742
+      ],
+      "yb": [
+        99.917251,
+        99.599349,
+        99.599349
+      ],
+      "edits": [
+        5.46,
+        5.46
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-935",
+      "band": 200,
+      "label": 1,
+      "len": 308,
+      "hash": [
+        "25c6c55b31c2308fd09cad1ba2275e73c41bbe0744b3ecdf777506ef39f8b251",
+        "ff6e2f1d8f01915c578da50c06d15e89415eb1079639bbba42492ec1c57fa163",
+        "ff6e2f1d8f01915c578da50c06d15e89415eb1079639bbba42492ec1c57fa163"
+      ],
+      "internal": [
+        42,
+        8,
+        8
+      ],
+      "xy": [
+        99.993348,
+        99.992812,
+        99.992812
+      ],
+      "yb": [
+        99.922013,
+        99.683678,
+        99.683678
+      ],
+      "edits": [
+        5.3,
+        5.3
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-819",
+      "band": 200,
+      "label": 1,
+      "len": 296,
+      "hash": [
+        "af02d54ded5401e01f05cb5715f4b27de1b7f7e730ca778ace067702ca2ebcaa",
+        "56364dcdf3a3adb61d6638208684c9953b86f3f19df736237a07b07d96e66942",
+        "56364dcdf3a3adb61d6638208684c9953b86f3f19df736237a07b07d96e66942"
+      ],
+      "internal": [
+        36,
+        4,
+        4
+      ],
+      "xy": [
+        99.993682,
+        98.839629,
+        98.839629
+      ],
+      "yb": [
+        99.914145,
+        98.280382,
+        98.280382
+      ],
+      "edits": [
+        4.428,
+        4.428
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-24",
+      "band": 400,
+      "label": 0,
+      "len": 415,
+      "hash": [
+        "9229c6d2a7b3816ceece009d59205a97e91eabe0cf0e35b2dbe1bae17ec9d253",
+        "bfb78e3c9aea4a5f6520868e757d6ba3c9dbe227e0ea5b1ec183f427f7eba416",
+        "bfb78e3c9aea4a5f6520868e757d6ba3c9dbe227e0ea5b1ec183f427f7eba416"
+      ],
+      "internal": [
+        5,
+        8,
+        8
+      ],
+      "xy": [
+        0.423815,
+        0.508503,
+        0.508503
+      ],
+      "yb": [
+        1.253376,
+        1.374339,
+        1.374339
+      ],
+      "edits": [
+        0.267,
+        0.267
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1548",
+      "band": 400,
+      "label": 0,
+      "len": 580,
+      "hash": [
+        "5739136fcdfa738a47ca9458b9db878b66d06caeb8c52a0bdd021dc5a2c94e7d",
+        "ac96fafd8edb1f37b2caa143adc37b000f97c81ad2087aa0cb5dc1d741c904d6",
+        "ac96fafd8edb1f37b2caa143adc37b000f97c81ad2087aa0cb5dc1d741c904d6"
+      ],
+      "internal": [
+        22,
+        0,
+        0
+      ],
+      "xy": [
+        55.091462,
+        23.225038,
+        23.225038
+      ],
+      "yb": [
+        0.10608,
+        0.061478,
+        0.061478
+      ],
+      "edits": [
+        2.5,
+        2.5
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2700",
+      "band": 400,
+      "label": 0,
+      "len": 426,
+      "hash": [
+        "bf67a8d60fb4064df2f2c64d4f9a5a6e2a12e0754cc3fac4a36d9489ebdae735",
+        "0130438abff3ea5b51aea468b52d5ce9305d3278bdcb527e9bbee1b337c462d4",
+        "0130438abff3ea5b51aea468b52d5ce9305d3278bdcb527e9bbee1b337c462d4"
+      ],
+      "internal": [
+        8,
+        0,
+        0
+      ],
+      "xy": [
+        10.477511,
+        12.323763,
+        12.323763
+      ],
+      "yb": [
+        0.120685,
+        0.121997,
+        0.121997
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-44",
+      "band": 400,
+      "label": 0,
+      "len": 440,
+      "hash": [
+        "d88a75247107ddf8cd902f4bcc9d09fdaa0c2d44b315f81d51e237ac0c75f6c1",
+        "8406d02bb59397bf3597288fb8daab701e9d6571aa1211bb8fe40f36bdf2986a",
+        "8406d02bb59397bf3597288fb8daab701e9d6571aa1211bb8fe40f36bdf2986a"
+      ],
+      "internal": [
+        19,
+        1,
+        1
+      ],
+      "xy": [
+        0.232611,
+        0.144983,
+        0.144983
+      ],
+      "yb": [
+        0.111821,
+        0.096702,
+        0.096702
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2176",
+      "band": 400,
+      "label": 0,
+      "len": 454,
+      "hash": [
+        "858dec3c7e27515d3fd49f632f3df1046b4b4083322f1d56cd6290b158af1e60",
+        "b20dee0c72b7e84b158073051e85b0ea425b2c3139b3497103fdbfe2fc4721f9",
+        "b20dee0c72b7e84b158073051e85b0ea425b2c3139b3497103fdbfe2fc4721f9"
+      ],
+      "internal": [
+        25,
+        0,
+        0
+      ],
+      "xy": [
+        0.037486,
+        0.029403,
+        0.029403
+      ],
+      "yb": [
+        0.083396,
+        0.063182,
+        0.063182
+      ],
+      "edits": [
+        1.229,
+        1.229
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2678",
+      "band": 400,
+      "label": 0,
+      "len": 514,
+      "hash": [
+        "e7fa4a914c72a48510bc2fd68bee668aa23dd7a2c0bf9aeba62ad393d80fae63",
+        "11ed6b3a60d6fc2901a15f213a52a1a24b3eccbd4548d62a30a04ff44c5e66bc",
+        "11ed6b3a60d6fc2901a15f213a52a1a24b3eccbd4548d62a30a04ff44c5e66bc"
+      ],
+      "internal": [
+        0,
+        0,
+        0
+      ],
+      "xy": [
+        0.494537,
+        0.228115,
+        0.228115
+      ],
+      "yb": [
+        0.237027,
+        0.236543,
+        0.236543
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2594",
+      "band": 400,
+      "label": 0,
+      "len": 406,
+      "hash": [
+        "d41ec5307e45580cee8b9ff3ab671447013fe7cf5ca696d9138c416148f961a6",
+        "a615c8402284b69996776ea267b9de0266f5d29c692dc4cf3d703dc2273e1e7e",
+        "a615c8402284b69996776ea267b9de0266f5d29c692dc4cf3d703dc2273e1e7e"
+      ],
+      "internal": [
+        11,
+        9,
+        9
+      ],
+      "xy": [
+        69.969332,
+        26.839563,
+        26.839563
+      ],
+      "yb": [
+        0.084919,
+        0.077513,
+        0.077513
+      ],
+      "edits": [
+        0.567,
+        0.567
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2746",
+      "band": 400,
+      "label": 0,
+      "len": 497,
+      "hash": [
+        "fae00e4e665ba4d26276bfdf941b599f75430466466b3c2d0e0a84593187c924",
+        "5a96b518f7d8735d48e7929f7079a73eab58fcf00bbb64962db0117d207932a6",
+        "5a96b518f7d8735d48e7929f7079a73eab58fcf00bbb64962db0117d207932a6"
+      ],
+      "internal": [
+        8,
+        0,
+        0
+      ],
+      "xy": [
+        82.784402,
+        82.42622,
+        82.42622
+      ],
+      "yb": [
+        0.202261,
+        0.184778,
+        0.184778
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2156",
+      "band": 400,
+      "label": 0,
+      "len": 527,
+      "hash": [
+        "d1b01bc959b151807b0c2d2efe48d1660b233d46128344d688b279c1f74587b2",
+        "b428fe0275e3e679949c30975cda67d4215df2aca7ab88e3ee6c95a8535691e0",
+        "b428fe0275e3e679949c30975cda67d4215df2aca7ab88e3ee6c95a8535691e0"
+      ],
+      "internal": [
+        17,
+        6,
+        6
+      ],
+      "xy": [
+        1.535573,
+        4.276334,
+        4.276334
+      ],
+      "yb": [
+        0.694639,
+        0.81335,
+        0.81335
+      ],
+      "edits": [
+        1.082,
+        1.082
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1992",
+      "band": 400,
+      "label": 0,
+      "len": 520,
+      "hash": [
+        "148a67eeb0543449f9dcdb2ca803780e011ec99db588a3cb168843eb34360d5f",
+        "6227414be83a5b2143c58038e0a40d02cd4962e69fd81314a5afc7040a86c7da",
+        "6227414be83a5b2143c58038e0a40d02cd4962e69fd81314a5afc7040a86c7da"
+      ],
+      "internal": [
+        23,
+        20,
+        20
+      ],
+      "xy": [
+        56.38793,
+        58.772863,
+        58.772863
+      ],
+      "yb": [
+        0.783121,
+        0.666662,
+        0.666662
+      ],
+      "edits": [
+        0.864,
+        0.864
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1292",
+      "band": 400,
+      "label": 0,
+      "len": 476,
+      "hash": [
+        "1aef646355c64755ef14fc6eaaa44a43674b818d944d4eb3b5e98e0c8e31bdd9",
+        "749980e86c083aa3d820ccde4680479a353351f781cbfde3251133ff58b6850d",
+        "749980e86c083aa3d820ccde4680479a353351f781cbfde3251133ff58b6850d"
+      ],
+      "internal": [
+        2,
+        0,
+        0
+      ],
+      "xy": [
+        0.063685,
+        0.054588,
+        0.054588
+      ],
+      "yb": [
+        0.027954,
+        0.025359,
+        0.025359
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2750",
+      "band": 400,
+      "label": 0,
+      "len": 573,
+      "hash": [
+        "af336c39de34274437f64233b19794034808dfddddd4ec406baa09f2a37071ef",
+        "3b10661fca5dbabeb89152ebab5e62256574ce280eda568daab5b39e026d741b",
+        "3b10661fca5dbabeb89152ebab5e62256574ce280eda568daab5b39e026d741b"
+      ],
+      "internal": [
+        4,
+        0,
+        0
+      ],
+      "xy": [
+        7.54015,
+        8.026491,
+        8.026491
+      ],
+      "yb": [
+        0.599763,
+        0.541463,
+        0.541463
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2512",
+      "band": 400,
+      "label": 0,
+      "len": 438,
+      "hash": [
+        "430021b2059922334e533559d49e6f9d003712c87061b42e634b474881d257e0",
+        "6d1d5aac6b7051d6b5e044753f18f6368404ae9bee0e619eccb46112f747cb14",
+        "6d1d5aac6b7051d6b5e044753f18f6368404ae9bee0e619eccb46112f747cb14"
+      ],
+      "internal": [
+        7,
+        0,
+        0
+      ],
+      "xy": [
+        99.971682,
+        99.882704,
+        99.882704
+      ],
+      "yb": [
+        0.323094,
+        0.213058,
+        0.213058
+      ],
+      "edits": [
+        0.501,
+        0.501
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1458",
+      "band": 400,
+      "label": 0,
+      "len": 544,
+      "hash": [
+        "f46cc3a26683229ebfd4866f11f13568ddf3c8d5bace9e95bf6fd9f02291c241",
+        "21706131fdcde7a64a3791881967004bacd4364214947ceb03089461098d4100",
+        "21706131fdcde7a64a3791881967004bacd4364214947ceb03089461098d4100"
+      ],
+      "internal": [
+        5,
+        8,
+        8
+      ],
+      "xy": [
+        1.815476,
+        1.365979,
+        1.365979
+      ],
+      "yb": [
+        0.975388,
+        1.168108,
+        1.168108
+      ],
+      "edits": [
+        0.206,
+        0.206
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2790",
+      "band": 400,
+      "label": 0,
+      "len": 558,
+      "hash": [
+        "292fd93afbb8843f5d00eb92e2489434b1386dd3b600be4a7d070a4bcee1d4b6",
+        "d389b300767e9d59614039890e18fc30e650548b8014169c5aef8116875f97af",
+        "d389b300767e9d59614039890e18fc30e650548b8014169c5aef8116875f97af"
+      ],
+      "internal": [
+        24,
+        12,
+        12
+      ],
+      "xy": [
+        0.548498,
+        0.488965,
+        0.488965
+      ],
+      "yb": [
+        0.650061,
+        0.656921,
+        0.656921
+      ],
+      "edits": [
+        0.421,
+        0.421
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1682",
+      "band": 400,
+      "label": 0,
+      "len": 445,
+      "hash": [
+        "ac3f17e927d9dd5fe39c3b9de6d319fd2f4d5a562f2b520f73a8196d89b1cff4",
+        "a25f97696b195fc3b5e4a2d464ee0e039b2007e5703a17a5786029850a3ee261",
+        "a25f97696b195fc3b5e4a2d464ee0e039b2007e5703a17a5786029850a3ee261"
+      ],
+      "internal": [
+        13,
+        0,
+        0
+      ],
+      "xy": [
+        0.170264,
+        0.078814,
+        0.078814
+      ],
+      "yb": [
+        0.582534,
+        0.325013,
+        0.325013
+      ],
+      "edits": [
+        0.506,
+        0.506
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1532",
+      "band": 400,
+      "label": 0,
+      "len": 483,
+      "hash": [
+        "03368c7cc6efdde9e27cf8aa21972a7911b02b8799f810983a1cd863b884b990",
+        "c8ef9f62e29203926e3acc174fade42164fa9457f63f6770a660679f3a19372f",
+        "c8ef9f62e29203926e3acc174fade42164fa9457f63f6770a660679f3a19372f"
+      ],
+      "internal": [
+        17,
+        8,
+        8
+      ],
+      "xy": [
+        12.916896,
+        2.243252,
+        2.243252
+      ],
+      "yb": [
+        0.061151,
+        0.059058,
+        0.059058
+      ],
+      "edits": [
+        1.382,
+        1.382
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1712",
+      "band": 400,
+      "label": 0,
+      "len": 523,
+      "hash": [
+        "23e19656d94cd22182bc8332a4e14fc931ee2095c3fdc28e20be13298cb64750",
+        "dcb1581347f888579b38baee23b872a741e3dc5279b8b32725cbbc8e09b8016f",
+        "dcb1581347f888579b38baee23b872a741e3dc5279b8b32725cbbc8e09b8016f"
+      ],
+      "internal": [
+        37,
+        0,
+        0
+      ],
+      "xy": [
+        0.392091,
+        0.210372,
+        0.210372
+      ],
+      "yb": [
+        0.289595,
+        0.133577,
+        0.133577
+      ],
+      "edits": [
+        1.709,
+        1.709
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-942",
+      "band": 400,
+      "label": 0,
+      "len": 429,
+      "hash": [
+        "3c242742e026442e2f737f8fd7779d1fe80c9e9bbc0bc3d0bc4dbd59220d279a",
+        "6627306ab958da61581e5841426a7da2e52947d94e596f0ae26ba5fbb68cf693",
+        "6627306ab958da61581e5841426a7da2e52947d94e596f0ae26ba5fbb68cf693"
+      ],
+      "internal": [
+        25,
+        9,
+        9
+      ],
+      "xy": [
+        1.417285,
+        2.02491,
+        2.02491
+      ],
+      "yb": [
+        0.236364,
+        0.204972,
+        0.204972
+      ],
+      "edits": [
+        0.488,
+        0.488
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1958",
+      "band": 400,
+      "label": 0,
+      "len": 433,
+      "hash": [
+        "c80e057c36076edb9a01a1c04ad575ada892ec2db334b4ee6d3c885498d64bbe",
+        "735888c6d45f00f9a8df72c9aae98f06c8d2ca32d1fb400968170c3be2961b29",
+        "735888c6d45f00f9a8df72c9aae98f06c8d2ca32d1fb400968170c3be2961b29"
+      ],
+      "internal": [
+        6,
+        0,
+        0
+      ],
+      "xy": [
+        0.486823,
+        0.184254,
+        0.184254
+      ],
+      "yb": [
+        0.088853,
+        0.076571,
+        0.076571
+      ],
+      "edits": [
+        3.252,
+        3.252
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-510",
+      "band": 400,
+      "label": 0,
+      "len": 452,
+      "hash": [
+        "499e1afcf5fafe716db12b56ac5875875c02da37c3cf462c737ff6a97b27fd0b",
+        "413b83344edaefcdf321c1a06bca54b36d3b1a17557afda59ae141cd6db1ca34",
+        "413b83344edaefcdf321c1a06bca54b36d3b1a17557afda59ae141cd6db1ca34"
+      ],
+      "internal": [
+        12,
+        12,
+        12
+      ],
+      "xy": [
+        0.043208,
+        0.042295,
+        0.042295
+      ],
+      "yb": [
+        0.030702,
+        0.031257,
+        0.031257
+      ],
+      "edits": [
+        0.245,
+        0.245
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2560",
+      "band": 400,
+      "label": 0,
+      "len": 487,
+      "hash": [
+        "45cc680bea52f723bc7f5f5f27a32f7f30ac95e972e9b304f99d7206591a38b3",
+        "f760f38d692365b7e5d78277aac2a1824179aa7b7168b28a511dada1af394567",
+        "f760f38d692365b7e5d78277aac2a1824179aa7b7168b28a511dada1af394567"
+      ],
+      "internal": [
+        0,
+        0,
+        0
+      ],
+      "xy": [
+        3.599845,
+        1.840185,
+        1.840185
+      ],
+      "yb": [
+        0.687416,
+        0.62752,
+        0.62752
+      ],
+      "edits": [
+        0.943,
+        0.943
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-176",
+      "band": 400,
+      "label": 0,
+      "len": 532,
+      "hash": [
+        "4e1ee2634e90e3e0ae0431f54d8e2a5d6f12eed7af71085afb9b8df4da65173f",
+        "4152d12481b003b145ff21aaaaea2c517967907128e1e1ba1fe6a381e5cf4e98",
+        "4152d12481b003b145ff21aaaaea2c517967907128e1e1ba1fe6a381e5cf4e98"
+      ],
+      "internal": [
+        11,
+        7,
+        7
+      ],
+      "xy": [
+        0.074923,
+        0.112101,
+        0.112101
+      ],
+      "yb": [
+        0.063935,
+        0.053734,
+        0.053734
+      ],
+      "edits": [
+        0.612,
+        0.612
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1258",
+      "band": 400,
+      "label": 0,
+      "len": 537,
+      "hash": [
+        "b8f0d415b87faddce6596ec31d87bbbc408b8cbca5dfe65e7ebcbdbd87b30e49",
+        "b8f0d415b87faddce6596ec31d87bbbc408b8cbca5dfe65e7ebcbdbd87b30e49",
+        "b8f0d415b87faddce6596ec31d87bbbc408b8cbca5dfe65e7ebcbdbd87b30e49"
+      ],
+      "internal": [
+        5,
+        5,
+        5
+      ],
+      "xy": [
+        0.039356,
+        0.039356,
+        0.039356
+      ],
+      "yb": [
+        0.023557,
+        0.023557,
+        0.023557
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1588",
+      "band": 400,
+      "label": 0,
+      "len": 493,
+      "hash": [
+        "a5018904620d5c1c439d920e5c9f7a4b93e92e7ef5d74a5a0043aaccf34ac258",
+        "bc1ae8969711cc72b3a331e02b0ae91048c9a4f62edd754b4cc11a9c11e81907",
+        "bc1ae8969711cc72b3a331e02b0ae91048c9a4f62edd754b4cc11a9c11e81907"
+      ],
+      "internal": [
+        3,
+        0,
+        0
+      ],
+      "xy": [
+        94.320852,
+        43.908444,
+        43.908444
+      ],
+      "yb": [
+        0.234875,
+        0.085051,
+        0.085051
+      ],
+      "edits": [
+        0.926,
+        0.926
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-5",
+      "band": 400,
+      "label": 1,
+      "len": 554,
+      "hash": [
+        "b2312a76b232a39d2f3b9db766ce6f0b44d8bd241f166d1d512706daa0a94579",
+        "40132293b5901d318c542d906071877a04d067744ae4eb48973d67db681b5efc",
+        "40132293b5901d318c542d906071877a04d067744ae4eb48973d67db681b5efc"
+      ],
+      "internal": [
+        8,
+        1,
+        1
+      ],
+      "xy": [
+        99.983034,
+        99.973336,
+        99.973336
+      ],
+      "yb": [
+        49.881301,
+        51.218468,
+        51.218468
+      ],
+      "edits": [
+        0.601,
+        0.601
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-642",
+      "band": 400,
+      "label": 1,
+      "len": 533,
+      "hash": [
+        "a1fe5fa5a7a2e9b948bb13d71b02cdf55d6ad409bd10126202ce5a347bb2bf54",
+        "37d210c8c478eaace0c09db5440060e8009645447b534ab3121aa4fab334f3c0",
+        "e95d3d2cb2bac093063d95bef79e57c54c79d0442e54daa90465f6bc0ed6f5bb"
+      ],
+      "internal": [
+        18,
+        8,
+        8
+      ],
+      "xy": [
+        99.988955,
+        99.97533,
+        99.9856
+      ],
+      "yb": [
+        94.828913,
+        98.448989,
+        98.640364
+      ],
+      "edits": [
+        2.697,
+        1.875
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-123",
+      "band": 400,
+      "label": 1,
+      "len": 482,
+      "hash": [
+        "f305058690e74fd5b86ff2f39347d3542c4c2e6954c464676ddec94f515a7a28",
+        "29ba1951c43558b56db3223bc99ff2441a333c7ef53540c1817da0ed02574adf",
+        "29ba1951c43558b56db3223bc99ff2441a333c7ef53540c1817da0ed02574adf"
+      ],
+      "internal": [
+        19,
+        0,
+        0
+      ],
+      "xy": [
+        99.993455,
+        99.993515,
+        99.993515
+      ],
+      "yb": [
+        11.120064,
+        2.476116,
+        2.476116
+      ],
+      "edits": [
+        0.911,
+        0.911
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1117",
+      "band": 400,
+      "label": 1,
+      "len": 530,
+      "hash": [
+        "926e3933a058f248f6ae58e5c8dbf44f18d554955d1a1f4e9e2d76050af570b7",
+        "d2342b8a24d4e03a78c62c702fb8e2af11ec81b1bfcc4de9e44408bff31213f9",
+        "d2342b8a24d4e03a78c62c702fb8e2af11ec81b1bfcc4de9e44408bff31213f9"
+      ],
+      "internal": [
+        59,
+        21,
+        21
+      ],
+      "xy": [
+        99.993169,
+        99.793738,
+        99.793738
+      ],
+      "yb": [
+        99.322557,
+        59.081052,
+        59.081052
+      ],
+      "edits": [
+        3.206,
+        3.206
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1050",
+      "band": 400,
+      "label": 1,
+      "len": 509,
+      "hash": [
+        "b3d5290914396f053118cd82e6438a981341e30a27aac43e5c0577f36b61d54c",
+        "22246a9d31da53854291d34cb97efbc4eeca3fac6da5ffecbd967b3b71870288",
+        "22246a9d31da53854291d34cb97efbc4eeca3fac6da5ffecbd967b3b71870288"
+      ],
+      "internal": [
+        46,
+        22,
+        22
+      ],
+      "xy": [
+        99.978334,
+        77.681646,
+        77.681646
+      ],
+      "yb": [
+        99.741018,
+        49.599205,
+        49.599205
+      ],
+      "edits": [
+        4.583,
+        4.583
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-319",
+      "band": 400,
+      "label": 1,
+      "len": 496,
+      "hash": [
+        "729f52df09ffa05bd702a98dc01d82e4261efc5119bee1ae56338e11a02624c5",
+        "f6867224618e382c169cc9d63828f7388bf683001bcd2bde06724ceb839c3c9e",
+        "f6867224618e382c169cc9d63828f7388bf683001bcd2bde06724ceb839c3c9e"
+      ],
+      "internal": [
+        12,
+        0,
+        0
+      ],
+      "xy": [
+        99.992883,
+        99.992859,
+        99.992859
+      ],
+      "yb": [
+        95.134798,
+        17.323935,
+        17.323935
+      ],
+      "edits": [
+        2.908,
+        2.908
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1007",
+      "band": 400,
+      "label": 1,
+      "len": 445,
+      "hash": [
+        "49a7109e572155eb598c53942f9952c1bcae6d07872b91446432fa48ef0f698f",
+        "55f498faabceb93649ecce2e65b15271773773f46cecfb2e3f2547a530bb9446",
+        "55f498faabceb93649ecce2e65b15271773773f46cecfb2e3f2547a530bb9446"
+      ],
+      "internal": [
+        27,
+        5,
+        5
+      ],
+      "xy": [
+        99.993849,
+        99.993825,
+        99.993825
+      ],
+      "yb": [
+        99.919385,
+        99.91284,
+        99.91284
+      ],
+      "edits": [
+        2.148,
+        2.148
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-495",
+      "band": 400,
+      "label": 1,
+      "len": 407,
+      "hash": [
+        "a4b93bbdb27c16a7b14a5b496559ec731c398e99dd820b492cab0902653b9011",
+        "0b6937bd2be820945a692d67408797bd05a43db2d09e8d3301dfc3376cd2ea37",
+        "0b6937bd2be820945a692d67408797bd05a43db2d09e8d3301dfc3376cd2ea37"
+      ],
+      "internal": [
+        9,
+        8,
+        8
+      ],
+      "xy": [
+        99.993765,
+        99.993396,
+        99.993396
+      ],
+      "yb": [
+        99.482769,
+        98.521394,
+        98.521394
+      ],
+      "edits": [
+        4.021,
+        4.021
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2111",
+      "band": 400,
+      "label": 1,
+      "len": 582,
+      "hash": [
+        "2b73d5773c11df013e2ee2b387de97a43d8c7f66eaf455f667030cf92a9789be",
+        "94089ed3d91a41ef7c7311494d2d5a4f776b78e105dfc0643668f0078d34c00e",
+        "94089ed3d91a41ef7c7311494d2d5a4f776b78e105dfc0643668f0078d34c00e"
+      ],
+      "internal": [
+        6,
+        0,
+        0
+      ],
+      "xy": [
+        99.993455,
+        99.992442,
+        99.992442
+      ],
+      "yb": [
+        26.692575,
+        1.171012,
+        1.171012
+      ],
+      "edits": [
+        3.03,
+        3.03
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1649",
+      "band": 400,
+      "label": 1,
+      "len": 493,
+      "hash": [
+        "a694063e9ccd56330d0679782da0b9c7b198660ce4e99ed3c0fb696d5ec29d2c",
+        "cf588d8badd8026d6b1c6b32aed0b27b6f000feed5a9d8b68e4a9a566a74a060",
+        "cf588d8badd8026d6b1c6b32aed0b27b6f000feed5a9d8b68e4a9a566a74a060"
+      ],
+      "internal": [
+        9,
+        0,
+        0
+      ],
+      "xy": [
+        99.993008,
+        99.993491,
+        99.993491
+      ],
+      "yb": [
+        0.658614,
+        0.513666,
+        0.513666
+      ],
+      "edits": [
+        1.806,
+        1.806
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1160",
+      "band": 400,
+      "label": 1,
+      "len": 463,
+      "hash": [
+        "191b6f3ef6c65f4e4170fa81ee8e4c02101887692e86c6dfd18dfbf78412e119",
+        "45dcafb81e8b2d8e929e1260d99c4d3121b81b28405043c25e0fb9e174410c4d",
+        "45dcafb81e8b2d8e929e1260d99c4d3121b81b28405043c25e0fb9e174410c4d"
+      ],
+      "internal": [
+        49,
+        20,
+        20
+      ],
+      "xy": [
+        99.99392,
+        99.981076,
+        99.981076
+      ],
+      "yb": [
+        99.875796,
+        82.912678,
+        82.912678
+      ],
+      "edits": [
+        6.961,
+        6.961
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1019",
+      "band": 400,
+      "label": 1,
+      "len": 446,
+      "hash": [
+        "9a5f6cbe4e42ada3a4059cc62935010e6c65aea75727498c8dad1a14d8670f4c",
+        "41692c1af3547da80d56fa9e233a4e043a3caab8466eb7579c0d557a43cd6323",
+        "41692c1af3547da80d56fa9e233a4e043a3caab8466eb7579c0d557a43cd6323"
+      ],
+      "internal": [
+        53,
+        17,
+        17
+      ],
+      "xy": [
+        99.99373,
+        99.993694,
+        99.993694
+      ],
+      "yb": [
+        99.898845,
+        99.090123,
+        99.090123
+      ],
+      "edits": [
+        3.563,
+        3.563
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1075",
+      "band": 400,
+      "label": 1,
+      "len": 471,
+      "hash": [
+        "2cb67962e007376332b6c965605f20a03506b9591f4bef871123785c2c8c4bf6",
+        "94186c094d8a048a5a83b696bf056bbf58e10993e5adb070e68df74b8ead300f",
+        "94186c094d8a048a5a83b696bf056bbf58e10993e5adb070e68df74b8ead300f"
+      ],
+      "internal": [
+        25,
+        17,
+        17
+      ],
+      "xy": [
+        99.993873,
+        99.98005,
+        99.98005
+      ],
+      "yb": [
+        98.501855,
+        1.908443,
+        1.908443
+      ],
+      "edits": [
+        2.733,
+        2.733
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1139",
+      "band": 400,
+      "label": 1,
+      "len": 478,
+      "hash": [
+        "0094920c130ebde5fc278eebb2bffab630432c3977e5c6623260fc67607b62bf",
+        "e22c0c5ca517f563c923247e06b3bf72e5d69c2972e1e58f8b1eb58f5e32aa66",
+        "e22c0c5ca517f563c923247e06b3bf72e5d69c2972e1e58f8b1eb58f5e32aa66"
+      ],
+      "internal": [
+        44,
+        5,
+        5
+      ],
+      "xy": [
+        99.993646,
+        99.993706,
+        99.993706
+      ],
+      "yb": [
+        99.914932,
+        99.633646,
+        99.633646
+      ],
+      "edits": [
+        4.222,
+        4.222
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1178",
+      "band": 400,
+      "label": 1,
+      "len": 475,
+      "hash": [
+        "6908185884a26ce9b9e3e0415249f3141af2749f61fc580835f1c00b928794b7",
+        "2955dbd9697a6263fe3f239f6074c0581d1b0c64442ff01cda19759cd84a43e5",
+        "0ec8bf89cda2f9a9aa0020da8d6b35cde57d1fa5f2a58b651793572ea394d1e9"
+      ],
+      "internal": [
+        50,
+        8,
+        9
+      ],
+      "xy": [
+        99.99367,
+        99.993873,
+        99.993861
+      ],
+      "yb": [
+        99.918216,
+        98.740596,
+        98.768103
+      ],
+      "edits": [
+        5.134,
+        4.911
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1069",
+      "band": 400,
+      "label": 1,
+      "len": 516,
+      "hash": [
+        "a3896fd366af884c18527026619c2713bb6160665890bc1325bfc3ccf7e5c172",
+        "41e8d6709c2ba4d3f292d7da7d24de26b9868d7508fdc940d789ef0c17b13bc6",
+        "41e8d6709c2ba4d3f292d7da7d24de26b9868d7508fdc940d789ef0c17b13bc6"
+      ],
+      "internal": [
+        48,
+        38,
+        38
+      ],
+      "xy": [
+        99.9897,
+        99.986032,
+        99.986032
+      ],
+      "yb": [
+        98.823985,
+        51.231544,
+        51.231544
+      ],
+      "edits": [
+        1.656,
+        1.656
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-547",
+      "band": 400,
+      "label": 1,
+      "len": 498,
+      "hash": [
+        "7fa4e9af7cd8c4d3bc9b74d42ff855e34094f4152a606a106048e3c932dfdf72",
+        "370aad11f199a3bc7198cb222945263815e9654130f4073553072ec7162595e9",
+        "370aad11f199a3bc7198cb222945263815e9654130f4073553072ec7162595e9"
+      ],
+      "internal": [
+        28,
+        0,
+        0
+      ],
+      "xy": [
+        99.993277,
+        99.993622,
+        99.993622
+      ],
+      "yb": [
+        97.626001,
+        97.184408,
+        97.184408
+      ],
+      "edits": [
+        4.857,
+        4.857
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1105",
+      "band": 400,
+      "label": 1,
+      "len": 597,
+      "hash": [
+        "0f71d7cf6b62b1c75ef098e2f1984a8fb91521d83522e09ada8b686a3454b91b",
+        "a4ca2ff91d19bc6fae85047c8f4da8c39e552351fb0049a968b0a63263d3d86c",
+        "a4ca2ff91d19bc6fae85047c8f4da8c39e552351fb0049a968b0a63263d3d86c"
+      ],
+      "internal": [
+        63,
+        16,
+        16
+      ],
+      "xy": [
+        99.993795,
+        99.993795,
+        99.993795
+      ],
+      "yb": [
+        99.881399,
+        98.201007,
+        98.201007
+      ],
+      "edits": [
+        3.02,
+        3.02
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-616",
+      "band": 400,
+      "label": 1,
+      "len": 570,
+      "hash": [
+        "86e7fa3052ce38841f4a64525f5030d645061cd27ff84fed06dafdc4aa32d302",
+        "0468a58a5ad6b2f3d384aaa457261eedcd9e55bc914175dd7851f591a17ffb28",
+        "0468a58a5ad6b2f3d384aaa457261eedcd9e55bc914175dd7851f591a17ffb28"
+      ],
+      "internal": [
+        8,
+        8,
+        8
+      ],
+      "xy": [
+        99.991339,
+        87.608933,
+        87.608933
+      ],
+      "yb": [
+        0.135342,
+        0.039403,
+        0.039403
+      ],
+      "edits": [
+        2.358,
+        2.358
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1755",
+      "band": 400,
+      "label": 1,
+      "len": 585,
+      "hash": [
+        "f0b7edcff2c7e5b68ce0a3d9b83687e2a58c79971672ea7674a919c020cb58ff",
+        "f9d704e66fed58b565631710af943577a97d14458decec9647e668cfbd6c29bc",
+        "f9d704e66fed58b565631710af943577a97d14458decec9647e668cfbd6c29bc"
+      ],
+      "internal": [
+        3,
+        0,
+        0
+      ],
+      "xy": [
+        99.993169,
+        99.990404,
+        99.990404
+      ],
+      "yb": [
+        98.299515,
+        3.688479,
+        3.688479
+      ],
+      "edits": [
+        1.689,
+        1.689
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-501",
+      "band": 400,
+      "label": 1,
+      "len": 498,
+      "hash": [
+        "f81bb59b97d14115a2deb664f2b85542eb2cb7effa88105d6ba88f6ba73f5a12",
+        "8a065e273f51167c02dbd678e61defea0a9947c137988cb07c7e54e2cff4196b",
+        "8a065e273f51167c02dbd678e61defea0a9947c137988cb07c7e54e2cff4196b"
+      ],
+      "internal": [
+        24,
+        6,
+        6
+      ],
+      "xy": [
+        99.988216,
+        99.008051,
+        99.008051
+      ],
+      "yb": [
+        98.729527,
+        0.569885,
+        0.569885
+      ],
+      "edits": [
+        2.581,
+        2.581
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2619",
+      "band": 400,
+      "label": 1,
+      "len": 591,
+      "hash": [
+        "3e2255a227a19d7e6f9c3aef709afbb59614d77f47fe04954a065337b88f5f9f",
+        "571099eff0a8b068aa118fb13a47eaea2f72450773507de815863bab4eb8be00",
+        "571099eff0a8b068aa118fb13a47eaea2f72450773507de815863bab4eb8be00"
+      ],
+      "internal": [
+        0,
+        0,
+        0
+      ],
+      "xy": [
+        99.992949,
+        99.992764,
+        99.992764
+      ],
+      "yb": [
+        46.454306,
+        46.844506,
+        46.844506
+      ],
+      "edits": [
+        0.777,
+        0.777
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-633",
+      "band": 400,
+      "label": 1,
+      "len": 576,
+      "hash": [
+        "55acdddb4f90f33ba3cae1515bcc2093c3dc79d750cc87e4823c8cf8014739db",
+        "f62d732358a6dcecaae99ecfff163150f40227c41d16ff943ca8b41afdeec860",
+        "f62d732358a6dcecaae99ecfff163150f40227c41d16ff943ca8b41afdeec860"
+      ],
+      "internal": [
+        36,
+        12,
+        12
+      ],
+      "xy": [
+        99.992889,
+        91.741753,
+        91.741753
+      ],
+      "yb": [
+        49.577312,
+        2.930024,
+        2.930024
+      ],
+      "edits": [
+        4.255,
+        4.255
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2193",
+      "band": 400,
+      "label": 1,
+      "len": 551,
+      "hash": [
+        "7989d9394a8a85965425c1607a9cd937d244a1dc4b5f80d56b3d2202f6a8a3b0",
+        "1e773d3931961b82c2a8dc6bc408292009881ca71940305815ab238a346722e0",
+        "1e773d3931961b82c2a8dc6bc408292009881ca71940305815ab238a346722e0"
+      ],
+      "internal": [
+        14,
+        20,
+        20
+      ],
+      "xy": [
+        99.99305,
+        99.992687,
+        99.992687
+      ],
+      "yb": [
+        7.203449,
+        54.089795,
+        54.089795
+      ],
+      "edits": [
+        3.245,
+        3.245
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-728",
+      "band": 400,
+      "label": 1,
+      "len": 430,
+      "hash": [
+        "39f492ed989b6ec32dc0ae83ff4353b3e080a82d53cf6e7b7d8c04f421b30f08",
+        "f63020a1fb04b28d3108c0b5da9aee86bcf58fc457d7b365f5e5c0434f1ba292",
+        "f63020a1fb04b28d3108c0b5da9aee86bcf58fc457d7b365f5e5c0434f1ba292"
+      ],
+      "internal": [
+        40,
+        20,
+        20
+      ],
+      "xy": [
+        99.99367,
+        99.971062,
+        99.971062
+      ],
+      "yb": [
+        99.902749,
+        99.781042,
+        99.781042
+      ],
+      "edits": [
+        4.798,
+        4.798
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1394",
+      "band": 600,
+      "label": 0,
+      "len": 779,
+      "hash": [
+        "a90f8b7205076411e22b8e79640cba62bb58302289d49abea1d9c5f38037d39a",
+        "1cc1d91f486f6bd0fbd792c06dfe58a672f4132c2c9b3236bc7604833a3a6510",
+        "1cc1d91f486f6bd0fbd792c06dfe58a672f4132c2c9b3236bc7604833a3a6510"
+      ],
+      "internal": [
+        2,
+        0,
+        0
+      ],
+      "xy": [
+        1.19075,
+        2.036689,
+        2.036689
+      ],
+      "yb": [
+        0.038143,
+        0.040273,
+        0.040273
+      ],
+      "edits": [
+        0.29,
+        0.29
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2422",
+      "band": 600,
+      "label": 0,
+      "len": 604,
+      "hash": [
+        "859fafae40856ee2c804300754f04e362c43fe904a2564df9b471ed308dbec75",
+        "ff7a8b3832e075f9279629b83394eb68c8e4177536ed2aac1a3ab45beefba38b",
+        "ff7a8b3832e075f9279629b83394eb68c8e4177536ed2aac1a3ab45beefba38b"
+      ],
+      "internal": [
+        6,
+        0,
+        0
+      ],
+      "xy": [
+        0.102675,
+        0.082823,
+        0.082823
+      ],
+      "yb": [
+        0.745666,
+        0.852618,
+        0.852618
+      ],
+      "edits": [
+        1.296,
+        1.296
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2168",
+      "band": 600,
+      "label": 0,
+      "len": 617,
+      "hash": [
+        "822e1ec2c41e59215722030156617de251aacdcd1b9b103da4ff82169fb3c82a",
+        "39570046980e3202bf30e2bbbf43787d4101bb02e38ebd9c09135624a8efbc46",
+        "39570046980e3202bf30e2bbbf43787d4101bb02e38ebd9c09135624a8efbc46"
+      ],
+      "internal": [
+        9,
+        8,
+        8
+      ],
+      "xy": [
+        0.202974,
+        0.201576,
+        0.201576
+      ],
+      "yb": [
+        0.042067,
+        0.038236,
+        0.038236
+      ],
+      "edits": [
+        0.713,
+        0.713
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1828",
+      "band": 600,
+      "label": 0,
+      "len": 665,
+      "hash": [
+        "6bcef6ba495e146dd226d17b9e228d1a5a860246c3229fc4210cf3a0b31fe955",
+        "d7ad45b8dc7a999ef6c89d1764a1acca1029b015618d855d56722da696b5f822",
+        "d7ad45b8dc7a999ef6c89d1764a1acca1029b015618d855d56722da696b5f822"
+      ],
+      "internal": [
+        1,
+        0,
+        0
+      ],
+      "xy": [
+        0.657845,
+        0.656067,
+        0.656067
+      ],
+      "yb": [
+        0.040284,
+        0.039139,
+        0.039139
+      ],
+      "edits": [
+        0.172,
+        0.172
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2556",
+      "band": 600,
+      "label": 0,
+      "len": 736,
+      "hash": [
+        "e1e5c43bc428268bb7007598bcaefb67c1757976f8108446a0ab58e058d4f81f",
+        "39689b9324478bb2e88f528e61e07994b3d74f029f543aef8fc50d5ab44acfe9",
+        "39689b9324478bb2e88f528e61e07994b3d74f029f543aef8fc50d5ab44acfe9"
+      ],
+      "internal": [
+        15,
+        0,
+        0
+      ],
+      "xy": [
+        34.285584,
+        8.449956,
+        8.449956
+      ],
+      "yb": [
+        0.579605,
+        0.429851,
+        0.429851
+      ],
+      "edits": [
+        0.471,
+        0.471
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2278",
+      "band": 600,
+      "label": 0,
+      "len": 604,
+      "hash": [
+        "ae31d055ff10c550fe34b1f8653c42d440686461b65494f9e37a1486490728cf",
+        "fa8deb5c10d3a2918c9babf6206c9e0aed02c58897fe8a2766dd240a8d19362b",
+        "fa8deb5c10d3a2918c9babf6206c9e0aed02c58897fe8a2766dd240a8d19362b"
+      ],
+      "internal": [
+        7,
+        8,
+        8
+      ],
+      "xy": [
+        0.741188,
+        0.347656,
+        0.347656
+      ],
+      "yb": [
+        0.340596,
+        0.172984,
+        0.172984
+      ],
+      "edits": [
+        1.28,
+        1.28
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2628",
+      "band": 600,
+      "label": 0,
+      "len": 716,
+      "hash": [
+        "1a97b8bbd9ce489eb720b93b4455adc9d12c39ce961c4023c6ece8ce6bf2fba3",
+        "deb632f99db75e904e881bfb621c9750af4cdd30c71eec800d00dc17ba9f2c48",
+        "deb632f99db75e904e881bfb621c9750af4cdd30c71eec800d00dc17ba9f2c48"
+      ],
+      "internal": [
+        6,
+        8,
+        8
+      ],
+      "xy": [
+        44.430935,
+        35.013455,
+        35.013455
+      ],
+      "yb": [
+        1.827449,
+        2.447463,
+        2.447463
+      ],
+      "edits": [
+        0.782,
+        0.782
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2314",
+      "band": 600,
+      "label": 0,
+      "len": 781,
+      "hash": [
+        "dd1d3f9ffad1c7cefe466b89ce90fd2239ce2be0567e29a774c415f0acff0ad4",
+        "53e09e84a04f38f68e042596edd90613ae66829f6b6dd9125005103223c674f0",
+        "53e09e84a04f38f68e042596edd90613ae66829f6b6dd9125005103223c674f0"
+      ],
+      "internal": [
+        14,
+        1,
+        1
+      ],
+      "xy": [
+        61.046392,
+        62.226434,
+        62.226434
+      ],
+      "yb": [
+        0.315462,
+        0.253299,
+        0.253299
+      ],
+      "edits": [
+        0.423,
+        0.423
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1366",
+      "band": 600,
+      "label": 0,
+      "len": 739,
+      "hash": [
+        "75996e05338767cea182e36962198cdb9de8452a9bc282ed17adbf938801c4c6",
+        "1b5b4350f47d494c31b24c3d81fc1970d9b4e2c10e60a6ca4c0d93586b1caa02",
+        "1b5b4350f47d494c31b24c3d81fc1970d9b4e2c10e60a6ca4c0d93586b1caa02"
+      ],
+      "internal": [
+        2,
+        0,
+        0
+      ],
+      "xy": [
+        25.877749,
+        14.169193,
+        14.169193
+      ],
+      "yb": [
+        0.769583,
+        0.415822,
+        0.415822
+      ],
+      "edits": [
+        0.316,
+        0.316
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1342",
+      "band": 600,
+      "label": 0,
+      "len": 634,
+      "hash": [
+        "1e16abbefde1acc8c5bfcb33a957568a26d9f72695dcf6f008ccb1d1abe3b3b3",
+        "5bcb0cda99cca53e1c686cbbb93259853440f9cdb0e8d6e6ce1d50a2aa27cd45",
+        "5bcb0cda99cca53e1c686cbbb93259853440f9cdb0e8d6e6ce1d50a2aa27cd45"
+      ],
+      "internal": [
+        23,
+        16,
+        16
+      ],
+      "xy": [
+        0.276385,
+        0.381427,
+        0.381427
+      ],
+      "yb": [
+        0.974309,
+        0.925281,
+        0.925281
+      ],
+      "edits": [
+        1.576,
+        1.576
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2554",
+      "band": 600,
+      "label": 0,
+      "len": 689,
+      "hash": [
+        "51032959357dd2608c60b43122a3cf8680c31a10ef4bd9ace38b0457f65eb1b9",
+        "51032959357dd2608c60b43122a3cf8680c31a10ef4bd9ace38b0457f65eb1b9",
+        "51032959357dd2608c60b43122a3cf8680c31a10ef4bd9ace38b0457f65eb1b9"
+      ],
+      "internal": [
+        8,
+        8,
+        8
+      ],
+      "xy": [
+        52.139287,
+        52.139287,
+        52.139287
+      ],
+      "yb": [
+        0.96388,
+        0.96388,
+        0.96388
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2312",
+      "band": 600,
+      "label": 0,
+      "len": 711,
+      "hash": [
+        "6d437d6eb5a710659b34095a80fdaeb4efe0845ee07b3d8f93850b62afbc0fa0",
+        "6d437d6eb5a710659b34095a80fdaeb4efe0845ee07b3d8f93850b62afbc0fa0",
+        "6d437d6eb5a710659b34095a80fdaeb4efe0845ee07b3d8f93850b62afbc0fa0"
+      ],
+      "internal": [
+        6,
+        6,
+        6
+      ],
+      "xy": [
+        0.479362,
+        0.479362,
+        0.479362
+      ],
+      "yb": [
+        0.09774,
+        0.09774,
+        0.09774
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1658",
+      "band": 600,
+      "label": 0,
+      "len": 786,
+      "hash": [
+        "10f2711a6791147829e492b3e02a05bbd8c3b817d6b8bd63c9faa9da115fc7c1",
+        "92e661e4483798fdbe76b2a5ac19deded2febcaca84a363f5a8f1c91230bafbe",
+        "92e661e4483798fdbe76b2a5ac19deded2febcaca84a363f5a8f1c91230bafbe"
+      ],
+      "internal": [
+        8,
+        0,
+        0
+      ],
+      "xy": [
+        42.843879,
+        4.034477,
+        4.034477
+      ],
+      "yb": [
+        0.169821,
+        0.753725,
+        0.753725
+      ],
+      "edits": [
+        0.428,
+        0.428
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1574",
+      "band": 600,
+      "label": 0,
+      "len": 618,
+      "hash": [
+        "bb972ee9e82343f8d2e788bd87785b6ab8e695404808a5ff06318aa0a23aab73",
+        "8f95d30f8ad588a7b1e6c036c39185d9711d1e06e8e0f9eb8f061d80ae22a071",
+        "8f95d30f8ad588a7b1e6c036c39185d9711d1e06e8e0f9eb8f061d80ae22a071"
+      ],
+      "internal": [
+        0,
+        0,
+        0
+      ],
+      "xy": [
+        33.306087,
+        25.571676,
+        25.571676
+      ],
+      "yb": [
+        0.071111,
+        0.055956,
+        0.055956
+      ],
+      "edits": [
+        0.575,
+        0.575
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1436",
+      "band": 600,
+      "label": 0,
+      "len": 617,
+      "hash": [
+        "59537f45a3611c5900a397a184308587457d73196c023f6a9ba280bc5a0cd71c",
+        "433bd006ecd833d5ee725452ae15bf3b68a28d64844953163554b94ca2a787e9",
+        "433bd006ecd833d5ee725452ae15bf3b68a28d64844953163554b94ca2a787e9"
+      ],
+      "internal": [
+        22,
+        8,
+        8
+      ],
+      "xy": [
+        0.464644,
+        7.471987,
+        7.471987
+      ],
+      "yb": [
+        0.403078,
+        0.811196,
+        0.811196
+      ],
+      "edits": [
+        1.465,
+        1.465
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2458",
+      "band": 600,
+      "label": 0,
+      "len": 687,
+      "hash": [
+        "461051512746ab19277c13afb4fc9980362f647a7639339a14f0b2ae119bec38",
+        "1e5a36fb5ac18fc4c1e633a928b22175a1cda35774b3ad7b0b0fecae4ccd6f2d",
+        "1e5a36fb5ac18fc4c1e633a928b22175a1cda35774b3ad7b0b0fecae4ccd6f2d"
+      ],
+      "internal": [
+        14,
+        10,
+        10
+      ],
+      "xy": [
+        0.088856,
+        0.047535,
+        0.047535
+      ],
+      "yb": [
+        0.024401,
+        0.021463,
+        0.021463
+      ],
+      "edits": [
+        0.489,
+        0.489
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2070",
+      "band": 600,
+      "label": 0,
+      "len": 730,
+      "hash": [
+        "59bfe7f13d6bcbe28100bd812420f909f8fa6094eee34af104ae0c33893335a3",
+        "315d4af07bce0eb5614890356bc7e914fe8a0f01bd40b6c227d8134aeb3d9e6a",
+        "315d4af07bce0eb5614890356bc7e914fe8a0f01bd40b6c227d8134aeb3d9e6a"
+      ],
+      "internal": [
+        7,
+        0,
+        0
+      ],
+      "xy": [
+        46.504207,
+        14.752476,
+        14.752476
+      ],
+      "yb": [
+        1.123848,
+        1.412063,
+        1.412063
+      ],
+      "edits": [
+        0.775,
+        0.775
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2738",
+      "band": 600,
+      "label": 0,
+      "len": 748,
+      "hash": [
+        "ef65e6d92619612e67172ee794c8a0b2cfd6b8e9d3ccced411a403c53db766ef",
+        "ef65e6d92619612e67172ee794c8a0b2cfd6b8e9d3ccced411a403c53db766ef",
+        "ef65e6d92619612e67172ee794c8a0b2cfd6b8e9d3ccced411a403c53db766ef"
+      ],
+      "internal": [
+        3,
+        3,
+        3
+      ],
+      "xy": [
+        0.349544,
+        0.349544,
+        0.349544
+      ],
+      "yb": [
+        0.042834,
+        0.042834,
+        0.042834
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2290",
+      "band": 600,
+      "label": 0,
+      "len": 722,
+      "hash": [
+        "00fece6b934f9a8d76114d5a9deaa631a71966a4e9e53880843c868f7060c060",
+        "b8acac96ddd24e6d90f20dd87b62c7c402617a8c5eedd051a7287d1c19b634b5",
+        "b8acac96ddd24e6d90f20dd87b62c7c402617a8c5eedd051a7287d1c19b634b5"
+      ],
+      "internal": [
+        0,
+        8,
+        8
+      ],
+      "xy": [
+        15.436913,
+        10.468689,
+        10.468689
+      ],
+      "yb": [
+        1.152865,
+        1.295246,
+        1.295246
+      ],
+      "edits": [
+        0.628,
+        0.628
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2602",
+      "band": 600,
+      "label": 0,
+      "len": 739,
+      "hash": [
+        "79cfac3519907c197fc24af65ca84738914c2a03a051608b53250a178a7fff59",
+        "e13be4890fdbc21bb155f3733cc2b3bafcbf98d3965f3b56d00dd726cc8800a3",
+        "e13be4890fdbc21bb155f3733cc2b3bafcbf98d3965f3b56d00dd726cc8800a3"
+      ],
+      "internal": [
+        20,
+        0,
+        0
+      ],
+      "xy": [
+        5.31239,
+        1.139759,
+        1.139759
+      ],
+      "yb": [
+        0.061791,
+        0.057936,
+        0.057936
+      ],
+      "edits": [
+        1.092,
+        1.092
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-574",
+      "band": 600,
+      "label": 0,
+      "len": 744,
+      "hash": [
+        "14fc9b02ba2cc978979b37fc30be38643de2192e25bb26bbae55b83fc6239734",
+        "2cba2add21f0f4aa0f4df4d439a2b51c39ab0d14b566f32842184c33c32c1a61",
+        "2cba2add21f0f4aa0f4df4d439a2b51c39ab0d14b566f32842184c33c32c1a61"
+      ],
+      "internal": [
+        31,
+        25,
+        25
+      ],
+      "xy": [
+        0.651138,
+        0.530187,
+        0.530187
+      ],
+      "yb": [
+        0.702256,
+        0.768849,
+        0.768849
+      ],
+      "edits": [
+        0.315,
+        0.315
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2486",
+      "band": 600,
+      "label": 0,
+      "len": 710,
+      "hash": [
+        "3fc422316348f5ce5307f944fbcdfed9de5fbec6cffbf5cf8487c2212cde46d8",
+        "28bbb14e0f745538d9455ea9901be1f6b90cff3e22854b9bba6e8be3db706050",
+        "28bbb14e0f745538d9455ea9901be1f6b90cff3e22854b9bba6e8be3db706050"
+      ],
+      "internal": [
+        8,
+        8,
+        8
+      ],
+      "xy": [
+        0.395522,
+        0.172077,
+        0.172077
+      ],
+      "yb": [
+        0.189836,
+        0.604722,
+        0.604722
+      ],
+      "edits": [
+        0.957,
+        0.957
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2694",
+      "band": 600,
+      "label": 0,
+      "len": 607,
+      "hash": [
+        "14806a29777fff3049fdb38fa65c58c34188652d1c2892794295597e55c0e7a9",
+        "14806a29777fff3049fdb38fa65c58c34188652d1c2892794295597e55c0e7a9",
+        "14806a29777fff3049fdb38fa65c58c34188652d1c2892794295597e55c0e7a9"
+      ],
+      "internal": [
+        20,
+        20,
+        20
+      ],
+      "xy": [
+        2.70464,
+        2.70464,
+        2.70464
+      ],
+      "yb": [
+        0.033052,
+        0.033052,
+        0.033052
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1602",
+      "band": 600,
+      "label": 0,
+      "len": 617,
+      "hash": [
+        "1a3fcd6dd28e1307ce4f8ae444d39b59250998595b1438295c4f8a04c235c0ac",
+        "2abc96b4ffe0c4b84bb1b173c18aab846bcd9af856107fc65ec1c66e65c43f6a",
+        "2abc96b4ffe0c4b84bb1b173c18aab846bcd9af856107fc65ec1c66e65c43f6a"
+      ],
+      "internal": [
+        0,
+        0,
+        0
+      ],
+      "xy": [
+        44.53079,
+        18.556257,
+        18.556257
+      ],
+      "yb": [
+        0.056814,
+        0.044494,
+        0.044494
+      ],
+      "edits": [
+        0.746,
+        0.746
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1460",
+      "band": 600,
+      "label": 0,
+      "len": 726,
+      "hash": [
+        "2033fc136c62d6f1ffd123c79dff2d0172339cfba028629927f73bafcb6d38cf",
+        "92bbebb87bb144774d26ae4fa41f36c046c12badc3fe7191733f9a054203ce7e",
+        "92bbebb87bb144774d26ae4fa41f36c046c12badc3fe7191733f9a054203ce7e"
+      ],
+      "internal": [
+        6,
+        2,
+        2
+      ],
+      "xy": [
+        5.993259,
+        2.499666,
+        2.499666
+      ],
+      "yb": [
+        1.259573,
+        1.232191,
+        1.232191
+      ],
+      "edits": [
+        1.349,
+        1.349
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-789",
+      "band": 600,
+      "label": 1,
+      "len": 631,
+      "hash": [
+        "baf813613f3eb3645c162706101178ac4e5181055ec81aeba09bb5a082eca5d7",
+        "c04ceaae4295fe34776e574930081a07a55b673ee50782ea57e8c866fef1e122",
+        "c04ceaae4295fe34776e574930081a07a55b673ee50782ea57e8c866fef1e122"
+      ],
+      "internal": [
+        49,
+        6,
+        6
+      ],
+      "xy": [
+        99.993604,
+        99.992698,
+        99.992698
+      ],
+      "yb": [
+        98.615119,
+        77.0749,
+        77.0749
+      ],
+      "edits": [
+        6.563,
+        6.563
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-768",
+      "band": 600,
+      "label": 1,
+      "len": 642,
+      "hash": [
+        "354548e8d229c5529b1f7315ab54685a465a54c1cf7c3cc331471e4168859d43",
+        "8dfada07e9ab292d40ad3884dfa1475d7d78b03c4903228960a4796c2493a8ed",
+        "8dfada07e9ab292d40ad3884dfa1475d7d78b03c4903228960a4796c2493a8ed"
+      ],
+      "internal": [
+        23,
+        20,
+        20
+      ],
+      "xy": [
+        99.993426,
+        99.99193,
+        99.99193
+      ],
+      "yb": [
+        73.494178,
+        0.057978,
+        0.057978
+      ],
+      "edits": [
+        1.868,
+        1.868
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-265",
+      "band": 600,
+      "label": 1,
+      "len": 733,
+      "hash": [
+        "c837e8a19531f3c97e77d08477f7a920b7f7cfb588294e670ae1db5d1fff9b03",
+        "ba77ba1b28e99148476182c1704a960dce4ea5131c9e98da6a7d5020158254f9",
+        "ba77ba1b28e99148476182c1704a960dce4ea5131c9e98da6a7d5020158254f9"
+      ],
+      "internal": [
+        20,
+        8,
+        8
+      ],
+      "xy": [
+        99.993265,
+        99.993175,
+        99.993175
+      ],
+      "yb": [
+        52.750537,
+        17.955728,
+        17.955728
+      ],
+      "edits": [
+        3.303,
+        3.303
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-266",
+      "band": 600,
+      "label": 1,
+      "len": 607,
+      "hash": [
+        "825afaf3c6601cc57123b5a3da51193082d2859a069a518ab134160748703901",
+        "d454aad169137d4e2d4c7a6544693ff52765f61930719ca5f81e128b264a65e0",
+        "d454aad169137d4e2d4c7a6544693ff52765f61930719ca5f81e128b264a65e0"
+      ],
+      "internal": [
+        39,
+        12,
+        12
+      ],
+      "xy": [
+        99.992889,
+        99.990785,
+        99.990785
+      ],
+      "yb": [
+        95.977157,
+        49.263685,
+        49.263685
+      ],
+      "edits": [
+        3.108,
+        3.108
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1753",
+      "band": 600,
+      "label": 1,
+      "len": 616,
+      "hash": [
+        "8149c70fec9979ee74f25c42ee6ba694806ac74e7f8914cddf18182fdb6f4536",
+        "efc655a5ba684c59caac2f8850f2381c09c4429cabe0d381f391e15d16112a00",
+        "efc655a5ba684c59caac2f8850f2381c09c4429cabe0d381f391e15d16112a00"
+      ],
+      "internal": [
+        6,
+        0,
+        0
+      ],
+      "xy": [
+        99.991339,
+        99.990344,
+        99.990344
+      ],
+      "yb": [
+        0.984921,
+        0.57571,
+        0.57571
+      ],
+      "edits": [
+        0.911,
+        0.911
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2183",
+      "band": 600,
+      "label": 1,
+      "len": 763,
+      "hash": [
+        "d0ba892e8f6a2867708c5cbbe6e1a2d21ae49b367f238624bd01940300c052dc",
+        "657edf830925574a76c2a0085a02e8e17469a753892b212290ab77049da9259d",
+        "657edf830925574a76c2a0085a02e8e17469a753892b212290ab77049da9259d"
+      ],
+      "internal": [
+        0,
+        8,
+        8
+      ],
+      "xy": [
+        99.993491,
+        99.993503,
+        99.993503
+      ],
+      "yb": [
+        1.602928,
+        1.240127,
+        1.240127
+      ],
+      "edits": [
+        1.502,
+        1.502
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2419",
+      "band": 600,
+      "label": 1,
+      "len": 703,
+      "hash": [
+        "c37c1aebc1f67cdfc383d66efa24628241eb778c06e64094b541cee1750e3803",
+        "d169ddd1d0b57aba46667a9e85470376f6ddf82927be1ce2e11e074dab3e9761",
+        "d169ddd1d0b57aba46667a9e85470376f6ddf82927be1ce2e11e074dab3e9761"
+      ],
+      "internal": [
+        18,
+        0,
+        0
+      ],
+      "xy": [
+        99.993217,
+        99.993056,
+        99.993056
+      ],
+      "yb": [
+        7.020885,
+        5.600769,
+        5.600769
+      ],
+      "edits": [
+        2.258,
+        2.258
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-89",
+      "band": 600,
+      "label": 1,
+      "len": 668,
+      "hash": [
+        "237230af6f83c6b6d0fe2e6665a8a783b606ebafa25771553adc8a8feaa0e100",
+        "b1856457aec4fea611e47beade52be42ee3af082dbb177ae8b801436f8c9fb01",
+        "b1856457aec4fea611e47beade52be42ee3af082dbb177ae8b801436f8c9fb01"
+      ],
+      "internal": [
+        17,
+        0,
+        0
+      ],
+      "xy": [
+        99.993032,
+        99.992216,
+        99.992216
+      ],
+      "yb": [
+        54.692709,
+        48.95639,
+        48.95639
+      ],
+      "edits": [
+        2.326,
+        2.326
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-217",
+      "band": 600,
+      "label": 1,
+      "len": 683,
+      "hash": [
+        "ff1d0141bd13446f4ec2845b686c2d0e318371643d06500b931604499752bdb9",
+        "65c91fb2eef641c2f340687e400fd4c8fdeb7ea28d9c42f94e3008d30d689fe9",
+        "65c91fb2eef641c2f340687e400fd4c8fdeb7ea28d9c42f94e3008d30d689fe9"
+      ],
+      "internal": [
+        17,
+        0,
+        0
+      ],
+      "xy": [
+        99.993181,
+        99.992782,
+        99.992782
+      ],
+      "yb": [
+        95.992815,
+        97.508493,
+        97.508493
+      ],
+      "edits": [
+        2.922,
+        2.922
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-925",
+      "band": 600,
+      "label": 1,
+      "len": 605,
+      "hash": [
+        "b734b361ba0a357132b0aaa728eea377a9ca365af76aa19a56c61c273def55ac",
+        "2dc063924a2b3ab54cadf768f859e90fc73c42d3c1c7ca7d6effd60b6546730f",
+        "2dc063924a2b3ab54cadf768f859e90fc73c42d3c1c7ca7d6effd60b6546730f"
+      ],
+      "internal": [
+        33,
+        11,
+        11
+      ],
+      "xy": [
+        99.993742,
+        99.993348,
+        99.993348
+      ],
+      "yb": [
+        99.675372,
+        99.279094,
+        99.279094
+      ],
+      "edits": [
+        2.443,
+        2.443
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2441",
+      "band": 600,
+      "label": 1,
+      "len": 656,
+      "hash": [
+        "9ebbdd26d757a90273813bd1a6fdc32c6c0b0e2da84f1ce0bd7d0a90390e9dc4",
+        "9fd52a162d5eb2592a5b86dee88458fc0b81eaee2d14a2a64abe43c6d8262d87",
+        "9fd52a162d5eb2592a5b86dee88458fc0b81eaee2d14a2a64abe43c6d8262d87"
+      ],
+      "internal": [
+        15,
+        12,
+        12
+      ],
+      "xy": [
+        99.99184,
+        99.990427,
+        99.990427
+      ],
+      "yb": [
+        98.187256,
+        97.723758,
+        97.723758
+      ],
+      "edits": [
+        2.353,
+        2.353
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1555",
+      "band": 600,
+      "label": 1,
+      "len": 656,
+      "hash": [
+        "45210c0a812efe45aa039f71becc5f6ba1169df4ba4156dc94a741c8990f9f27",
+        "822e1236caf0c9ae9295b671db60e5746f93b1dd6aff8831606e970134f0bfb2",
+        "822e1236caf0c9ae9295b671db60e5746f93b1dd6aff8831606e970134f0bfb2"
+      ],
+      "internal": [
+        17,
+        0,
+        0
+      ],
+      "xy": [
+        99.99333,
+        99.992979,
+        99.992979
+      ],
+      "yb": [
+        33.910465,
+        6.005695,
+        6.005695
+      ],
+      "edits": [
+        1.675,
+        1.675
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2125",
+      "band": 600,
+      "label": 1,
+      "len": 732,
+      "hash": [
+        "2a4c15f43bfa60ff7fac3d0247171c083b03a95f8a939058f044890d1c539915",
+        "e83f5d36fc0da289058d46035cd61811970f4e699f6b15ff0c877659bff79cb6",
+        "e83f5d36fc0da289058d46035cd61811970f4e699f6b15ff0c877659bff79cb6"
+      ],
+      "internal": [
+        24,
+        24,
+        24
+      ],
+      "xy": [
+        99.935344,
+        99.165457,
+        99.165457
+      ],
+      "yb": [
+        0.938877,
+        0.951738,
+        0.951738
+      ],
+      "edits": [
+        0.473,
+        0.473
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1269",
+      "band": 600,
+      "label": 1,
+      "len": 636,
+      "hash": [
+        "7d437aa82c206f41b3834a377c69477b323d88207000907ffdf9b9a8e9cae539",
+        "af1aafe91bdd1c1787dddc79fa716d63976647b50cc6fecb830b7c08391792ee",
+        "af1aafe91bdd1c1787dddc79fa716d63976647b50cc6fecb830b7c08391792ee"
+      ],
+      "internal": [
+        14,
+        0,
+        0
+      ],
+      "xy": [
+        99.993432,
+        99.992907,
+        99.992907
+      ],
+      "yb": [
+        0.993089,
+        6.819926,
+        6.819926
+      ],
+      "edits": [
+        0.876,
+        0.876
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1789",
+      "band": 600,
+      "label": 1,
+      "len": 684,
+      "hash": [
+        "18d29fdd47075a19a5c653eef46eb802c71def96d758fd802720c8223dbddf1d",
+        "e842aca87d6411859e8407281cecd694ee04253c23ff37ddc434a78022280888",
+        "e842aca87d6411859e8407281cecd694ee04253c23ff37ddc434a78022280888"
+      ],
+      "internal": [
+        34,
+        18,
+        18
+      ],
+      "xy": [
+        99.993342,
+        99.993342,
+        99.993342
+      ],
+      "yb": [
+        50.023034,
+        7.407754,
+        7.407754
+      ],
+      "edits": [
+        1.794,
+        1.794
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2435",
+      "band": 600,
+      "label": 1,
+      "len": 730,
+      "hash": [
+        "2d8c7242777ad8321aa1e6e2880e3b2f61d5ad19c36f1cd0ae1751c76ac15a70",
+        "0bb3407bbaf9cfcceee27f80479bf96071b4c5615b27759a1fcae0b88433a09a",
+        "0bb3407bbaf9cfcceee27f80479bf96071b4c5615b27759a1fcae0b88433a09a"
+      ],
+      "internal": [
+        6,
+        0,
+        0
+      ],
+      "xy": [
+        99.952242,
+        96.956149,
+        96.956149
+      ],
+      "yb": [
+        5.972947,
+        0.153896,
+        0.153896
+      ],
+      "edits": [
+        0.472,
+        0.472
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2463",
+      "band": 600,
+      "label": 1,
+      "len": 735,
+      "hash": [
+        "23356e4e91a78838a76d80bb414b228a4e323d7dd618fadf6c0a1dbf5a6e888e",
+        "23356e4e91a78838a76d80bb414b228a4e323d7dd618fadf6c0a1dbf5a6e888e",
+        "23356e4e91a78838a76d80bb414b228a4e323d7dd618fadf6c0a1dbf5a6e888e"
+      ],
+      "internal": [
+        26,
+        26,
+        26
+      ],
+      "xy": [
+        99.99299,
+        99.99299,
+        99.99299
+      ],
+      "yb": [
+        5.456401,
+        5.456401,
+        5.456401
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1233",
+      "band": 600,
+      "label": 1,
+      "len": 672,
+      "hash": [
+        "382360abad1efc3beb95dd88958fb140bd92cadb3f678bd86f3e41d3e13fc3c5",
+        "10c969365ff2401f802ac4167188b4eb23c14f6c25e33717f7ec871617a47472",
+        "10c969365ff2401f802ac4167188b4eb23c14f6c25e33717f7ec871617a47472"
+      ],
+      "internal": [
+        20,
+        18,
+        18
+      ],
+      "xy": [
+        99.993384,
+        99.993193,
+        99.993193
+      ],
+      "yb": [
+        12.340834,
+        53.682413,
+        53.682413
+      ],
+      "edits": [
+        1.803,
+        1.803
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-465",
+      "band": 600,
+      "label": 1,
+      "len": 605,
+      "hash": [
+        "f976d0c11491ee17ba16fa054db5c2071236a9e34b47d726d9d850eeb7533b89",
+        "da06d958434c15bc88b521f0bdd8aef02ed809695e580fd8e89dfa2ed48cc8a4",
+        "da06d958434c15bc88b521f0bdd8aef02ed809695e580fd8e89dfa2ed48cc8a4"
+      ],
+      "internal": [
+        27,
+        8,
+        8
+      ],
+      "xy": [
+        99.993706,
+        99.993449,
+        99.993449
+      ],
+      "yb": [
+        96.977267,
+        97.17705,
+        97.17705
+      ],
+      "edits": [
+        1.943,
+        1.943
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1207",
+      "band": 600,
+      "label": 1,
+      "len": 759,
+      "hash": [
+        "924764a9569bc3780da59bbd19a605496af1206e46a16ca210d38401a2ed10f7",
+        "84db55b4514afd6dce27b87cdc46e7473d063cd9daca6edddd5b8e084cce12cf",
+        "84db55b4514afd6dce27b87cdc46e7473d063cd9daca6edddd5b8e084cce12cf"
+      ],
+      "internal": [
+        21,
+        12,
+        12
+      ],
+      "xy": [
+        99.993497,
+        99.993324,
+        99.993324
+      ],
+      "yb": [
+        10.121298,
+        5.261855,
+        5.261855
+      ],
+      "edits": [
+        2.541,
+        2.541
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2667",
+      "band": 600,
+      "label": 1,
+      "len": 663,
+      "hash": [
+        "6cb419c901099f6e10352d7e33ccc878b5aa18ad716eb1e223d973187a3ed585",
+        "57db6209ecd2acf4e9ff7bdff45c43f4036e2667d981a565aaab39eed1405558",
+        "57db6209ecd2acf4e9ff7bdff45c43f4036e2667d981a565aaab39eed1405558"
+      ],
+      "internal": [
+        12,
+        6,
+        6
+      ],
+      "xy": [
+        99.993384,
+        99.993068,
+        99.993068
+      ],
+      "yb": [
+        54.694703,
+        4.730857,
+        4.730857
+      ],
+      "edits": [
+        2.862,
+        2.862
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1739",
+      "band": 600,
+      "label": 1,
+      "len": 649,
+      "hash": [
+        "132a14bb64f7afb28222e255a4833dcc3b5b1d54dcf6a4e9dbc8e7b2188216ac",
+        "49055fd2affb3138721602fbd7c7df1c8d32aa5d2baca4f5a891bec4d3af9da8",
+        "49055fd2affb3138721602fbd7c7df1c8d32aa5d2baca4f5a891bec4d3af9da8"
+      ],
+      "internal": [
+        16,
+        8,
+        8
+      ],
+      "xy": [
+        99.993312,
+        99.993235,
+        99.993235
+      ],
+      "yb": [
+        2.349234,
+        3.349397,
+        3.349397
+      ],
+      "edits": [
+        1.887,
+        1.887
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2481",
+      "band": 600,
+      "label": 1,
+      "len": 651,
+      "hash": [
+        "5d41f22c59aa1528ade03e2ad28ec91f6b4a8b2ce11694b7d0223e434cd1d384",
+        "5da8f3bd812e475faad2819f00b74358e2b6b68faa4ecbcc4adf8c9e33e29c9e",
+        "5da8f3bd812e475faad2819f00b74358e2b6b68faa4ecbcc4adf8c9e33e29c9e"
+      ],
+      "internal": [
+        14,
+        6,
+        6
+      ],
+      "xy": [
+        99.99342,
+        99.993169,
+        99.993169
+      ],
+      "yb": [
+        98.176953,
+        98.291457,
+        98.291457
+      ],
+      "edits": [
+        2.906,
+        2.906
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-821",
+      "band": 600,
+      "label": 1,
+      "len": 709,
+      "hash": [
+        "80456c3dea54622660281f15a0d442714d4665b09a016aa478b89edf16c5f867",
+        "4085465bd444c489f375d1d85a22a773bda94fc629a766e17d37076d302ee5cf",
+        "4085465bd444c489f375d1d85a22a773bda94fc629a766e17d37076d302ee5cf"
+      ],
+      "internal": [
+        43,
+        19,
+        19
+      ],
+      "xy": [
+        99.993634,
+        99.993718,
+        99.993718
+      ],
+      "yb": [
+        99.919325,
+        99.733618,
+        99.733618
+      ],
+      "edits": [
+        5.564,
+        5.564
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2181",
+      "band": 600,
+      "label": 1,
+      "len": 707,
+      "hash": [
+        "b4b17f8dc0c9beabaaaf7f5a97dadf16665f7039b63e1aa3657b86c941297adc",
+        "77ba6e175669734d15d778d59fa4a62917187dd1a905071c49553543f7d72f9e",
+        "77ba6e175669734d15d778d59fa4a62917187dd1a905071c49553543f7d72f9e"
+      ],
+      "internal": [
+        0,
+        8,
+        8
+      ],
+      "xy": [
+        99.991953,
+        99.98908,
+        99.98908
+      ],
+      "yb": [
+        0.155532,
+        0.115659,
+        0.115659
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2494",
+      "band": 800,
+      "label": 0,
+      "len": 1077,
+      "hash": [
+        "3b6a319cca925fd224ea89e1c14c50c837c7ef671de6d010601477bcc0f3003a",
+        "5836fa5a993403d3ce9f1858497141fde2258644d54cbaf09a77a76f69d48f9c",
+        "5836fa5a993403d3ce9f1858497141fde2258644d54cbaf09a77a76f69d48f9c"
+      ],
+      "internal": [
+        1,
+        0,
+        0
+      ],
+      "xy": [
+        1.207982,
+        1.409295,
+        1.409295
+      ],
+      "yb": [
+        1.766817,
+        1.559276,
+        1.559276
+      ],
+      "edits": [
+        0.205,
+        0.205
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1760",
+      "band": 800,
+      "label": 0,
+      "len": 1081,
+      "hash": [
+        "424be77d05ed2fd042b7a3b6e72f44c0ff498bf888a604446234e99f425f4cd6",
+        "3e35c87795722e287fce27978298f3df1cc2e023afaf454187dba63a09692639",
+        "3e35c87795722e287fce27978298f3df1cc2e023afaf454187dba63a09692639"
+      ],
+      "internal": [
+        20,
+        21,
+        21
+      ],
+      "xy": [
+        46.923125,
+        37.18332,
+        37.18332
+      ],
+      "yb": [
+        0.256062,
+        0.379777,
+        0.379777
+      ],
+      "edits": [
+        0.631,
+        0.631
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1448",
+      "band": 800,
+      "label": 0,
+      "len": 890,
+      "hash": [
+        "132f84e6857642fd88e93ef4191a1754cb91f45df7de02287306e79cf41c8b3f",
+        "1439d79452815756b6d92c8704711512f8b9d37a73a4fbb0af1f4ec6ae6ef576",
+        "1439d79452815756b6d92c8704711512f8b9d37a73a4fbb0af1f4ec6ae6ef576"
+      ],
+      "internal": [
+        25,
+        2,
+        2
+      ],
+      "xy": [
+        19.363353,
+        43.505862,
+        43.505862
+      ],
+      "yb": [
+        0.060467,
+        0.058153,
+        0.058153
+      ],
+      "edits": [
+        1.252,
+        1.252
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2590",
+      "band": 800,
+      "label": 0,
+      "len": 845,
+      "hash": [
+        "32a5907cd9bb15b9c6228c094417684ff342f2388fe2ecb70f9e2a4a6a43dcb9",
+        "32a5907cd9bb15b9c6228c094417684ff342f2388fe2ecb70f9e2a4a6a43dcb9",
+        "32a5907cd9bb15b9c6228c094417684ff342f2388fe2ecb70f9e2a4a6a43dcb9"
+      ],
+      "internal": [
+        12,
+        12,
+        12
+      ],
+      "xy": [
+        9.037784,
+        9.037784,
+        9.037784
+      ],
+      "yb": [
+        0.123277,
+        0.123277,
+        0.123277
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1912",
+      "band": 800,
+      "label": 0,
+      "len": 912,
+      "hash": [
+        "035c53a70e0c6568f6e2f1bcac7543c4bbabe2dc5126b1385502f34b28e565c1",
+        "d6d5455d78451eb8f08abe44b936baa25b5503f5a1239409f0cff99f405ab528",
+        "d6d5455d78451eb8f08abe44b936baa25b5503f5a1239409f0cff99f405ab528"
+      ],
+      "internal": [
+        18,
+        11,
+        11
+      ],
+      "xy": [
+        38.946952,
+        30.966142,
+        30.966142
+      ],
+      "yb": [
+        0.581927,
+        0.580444,
+        0.580444
+      ],
+      "edits": [
+        0.251,
+        0.251
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2274",
+      "band": 800,
+      "label": 0,
+      "len": 828,
+      "hash": [
+        "1f5b192c4d361f05cd222441ff0eb0fc8f070b3afe0ae141bc4613231ba4c10b",
+        "960375d77f919df79e4ea454fe5b4a94b08e6cebf980dae0bd89ea19194978ab",
+        "960375d77f919df79e4ea454fe5b4a94b08e6cebf980dae0bd89ea19194978ab"
+      ],
+      "internal": [
+        0,
+        8,
+        8
+      ],
+      "xy": [
+        2.526699,
+        1.107508,
+        1.107508
+      ],
+      "yb": [
+        0.123924,
+        0.128328,
+        0.128328
+      ],
+      "edits": [
+        0.413,
+        0.413
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2600",
+      "band": 800,
+      "label": 0,
+      "len": 1012,
+      "hash": [
+        "dee0ecdb87d708fdb3f05dd227b070c05a5c96b5c92a97ee6f87c1a67db31a34",
+        "6470655b877a05fdb4537e915ee4ab55645d469258ba757851bafcb1e5293605",
+        "6470655b877a05fdb4537e915ee4ab55645d469258ba757851bafcb1e5293605"
+      ],
+      "internal": [
+        24,
+        20,
+        20
+      ],
+      "xy": [
+        7.185374,
+        18.836592,
+        18.836592
+      ],
+      "yb": [
+        5.905411,
+        6.013749,
+        6.013749
+      ],
+      "edits": [
+        0.441,
+        0.441
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1204",
+      "band": 800,
+      "label": 0,
+      "len": 926,
+      "hash": [
+        "ba5128f4a40b1493c2bf5c67b09cb453e957b7494252d0c1e6d2da3104519e3b",
+        "bf4428ff11b03b760218575ea40eb49e08af327bb6dc877bf1bd7bbce67c87e0",
+        "bf4428ff11b03b760218575ea40eb49e08af327bb6dc877bf1bd7bbce67c87e0"
+      ],
+      "internal": [
+        12,
+        12,
+        12
+      ],
+      "xy": [
+        14.010092,
+        9.108663,
+        9.108663
+      ],
+      "yb": [
+        0.478765,
+        0.254192,
+        0.254192
+      ],
+      "edits": [
+        0.606,
+        0.606
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1416",
+      "band": 800,
+      "label": 0,
+      "len": 869,
+      "hash": [
+        "0ac88c473e495c177b29f86d0c9f0a610ffc73c8f019e847c5cacabb2ace032f",
+        "0ac88c473e495c177b29f86d0c9f0a610ffc73c8f019e847c5cacabb2ace032f",
+        "0ac88c473e495c177b29f86d0c9f0a610ffc73c8f019e847c5cacabb2ace032f"
+      ],
+      "internal": [
+        14,
+        14,
+        14
+      ],
+      "xy": [
+        11.053991,
+        11.053991,
+        11.053991
+      ],
+      "yb": [
+        0.982171,
+        0.982171,
+        0.982171
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1978",
+      "band": 800,
+      "label": 0,
+      "len": 1039,
+      "hash": [
+        "bbd969611db8e06a894d9847e302cc9bbc2cf1d8011d8f586502311977eb71f1",
+        "687db6737a36c46f3c00d655163dcbc5e0d674cf1b70074694b44fb9e8677d9e",
+        "687db6737a36c46f3c00d655163dcbc5e0d674cf1b70074694b44fb9e8677d9e"
+      ],
+      "internal": [
+        34,
+        8,
+        8
+      ],
+      "xy": [
+        33.865596,
+        35.609024,
+        35.609024
+      ],
+      "yb": [
+        0.251471,
+        0.338519,
+        0.338519
+      ],
+      "edits": [
+        1.376,
+        1.376
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2792",
+      "band": 800,
+      "label": 0,
+      "len": 946,
+      "hash": [
+        "a08b44275e65ffabaee8feefccb35067640618ee74cef22dae5cd28bbef4ef10",
+        "65a50b8c17304a65c1722093b9fdfccc3e96106d20406fc22f50b3be92c1cd8f",
+        "65a50b8c17304a65c1722093b9fdfccc3e96106d20406fc22f50b3be92c1cd8f"
+      ],
+      "internal": [
+        0,
+        0,
+        0
+      ],
+      "xy": [
+        0.634831,
+        0.370886,
+        0.370886
+      ],
+      "yb": [
+        0.02814,
+        0.02786,
+        0.02786
+      ],
+      "edits": [
+        0.129,
+        0.129
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-448",
+      "band": 800,
+      "label": 0,
+      "len": 974,
+      "hash": [
+        "bfafda08a695eeb5f41802a534fde04b89cb5c4800b44ebc0efb79322025fb43",
+        "7510cfd41ca23dc2328ef88458d99c36e326fd3db90bec6311b1d095d91bb44f",
+        "7510cfd41ca23dc2328ef88458d99c36e326fd3db90bec6311b1d095d91bb44f"
+      ],
+      "internal": [
+        11,
+        5,
+        5
+      ],
+      "xy": [
+        4.837302,
+        5.416865,
+        5.416865
+      ],
+      "yb": [
+        66.106652,
+        62.401731,
+        62.401731
+      ],
+      "edits": [
+        0.476,
+        0.476
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2108",
+      "band": 800,
+      "label": 0,
+      "len": 1011,
+      "hash": [
+        "bf4a96d7126bb1749427ffb3446eb824d11ee93ff751f8e3beaa12628d32f2fa",
+        "ab16040c97595411699dbf884ef52cac0e0e6279030c26b72bf6e8131fce7ae9",
+        "ab16040c97595411699dbf884ef52cac0e0e6279030c26b72bf6e8131fce7ae9"
+      ],
+      "internal": [
+        24,
+        32,
+        32
+      ],
+      "xy": [
+        9.287297,
+        5.837212,
+        5.837212
+      ],
+      "yb": [
+        0.403256,
+        1.265927,
+        1.265927
+      ],
+      "edits": [
+        0.341,
+        0.341
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2672",
+      "band": 800,
+      "label": 0,
+      "len": 944,
+      "hash": [
+        "c01be0656cbeb2c5f2208d12968c7068db7162f7ba0755dfa22177f904f3d84d",
+        "c6934842ef90f5b5eea9da23ff5543e8ea9055099e9be906e5e78b5f882ac6c5",
+        "c6934842ef90f5b5eea9da23ff5543e8ea9055099e9be906e5e78b5f882ac6c5"
+      ],
+      "internal": [
+        1,
+        8,
+        8
+      ],
+      "xy": [
+        1.596275,
+        0.476499,
+        0.476499
+      ],
+      "yb": [
+        0.604023,
+        0.28075,
+        0.28075
+      ],
+      "edits": [
+        0.243,
+        0.243
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2384",
+      "band": 800,
+      "label": 0,
+      "len": 883,
+      "hash": [
+        "4280065556355453a3d893701f25dc9da7cd25c24223469beb948f0ebe8031fd",
+        "f0897759c0ea1836ce8f3e0d58e8cccec166912a1bfc8985e6115667b1207e67",
+        "f0897759c0ea1836ce8f3e0d58e8cccec166912a1bfc8985e6115667b1207e67"
+      ],
+      "internal": [
+        41,
+        10,
+        10
+      ],
+      "xy": [
+        0.151756,
+        0.098487,
+        0.098487
+      ],
+      "yb": [
+        0.275976,
+        0.187524,
+        0.187524
+      ],
+      "edits": [
+        1.513,
+        1.513
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1380",
+      "band": 800,
+      "label": 0,
+      "len": 823,
+      "hash": [
+        "1cae418460c5afb8ff4f26ed175e681bc75e53003271f583c041f5c21a60c75f",
+        "7ebbcb0fc9a59516d4f7ddf2c71b91630c02ca2f15cc5b4c7b19d0c08b4c24c1",
+        "7ebbcb0fc9a59516d4f7ddf2c71b91630c02ca2f15cc5b4c7b19d0c08b4c24c1"
+      ],
+      "internal": [
+        12,
+        8,
+        8
+      ],
+      "xy": [
+        0.526701,
+        0.49914,
+        0.49914
+      ],
+      "yb": [
+        0.418688,
+        0.335277,
+        0.335277
+      ],
+      "edits": [
+        0.266,
+        0.266
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1704",
+      "band": 800,
+      "label": 0,
+      "len": 827,
+      "hash": [
+        "de9eaa9851957e0133cff31e1fd77bfdba6ec87cb82d736aeda81572f576537a",
+        "beda35add7d8868769cfc7ab7fed92213a5a02a4d1b91e0d752208d3be531b0d",
+        "beda35add7d8868769cfc7ab7fed92213a5a02a4d1b91e0d752208d3be531b0d"
+      ],
+      "internal": [
+        11,
+        6,
+        6
+      ],
+      "xy": [
+        0.393708,
+        0.414951,
+        0.414951
+      ],
+      "yb": [
+        0.041104,
+        0.050366,
+        0.050366
+      ],
+      "edits": [
+        0.137,
+        0.137
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2268",
+      "band": 800,
+      "label": 0,
+      "len": 958,
+      "hash": [
+        "d42d819b930cec05a82a443c5e36e4071ebf7d70b5e673337b754e39e0faaf13",
+        "a3f664c8cc9ef3e653859b2f2a3886857f54fdff78a93379881b93c42ba8c432",
+        "a3f664c8cc9ef3e653859b2f2a3886857f54fdff78a93379881b93c42ba8c432"
+      ],
+      "internal": [
+        21,
+        20,
+        20
+      ],
+      "xy": [
+        0.513537,
+        0.384182,
+        0.384182
+      ],
+      "yb": [
+        0.098988,
+        0.09477,
+        0.09477
+      ],
+      "edits": [
+        0.579,
+        0.579
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1314",
+      "band": 800,
+      "label": 0,
+      "len": 1051,
+      "hash": [
+        "ba54d4282486a62b933e5bf7cc59d11ef66c9ce271b1929d6911dae23979865b",
+        "0459dfbb9b46b3b4ec86507cfb85e94e07f957c3afcd8a552ccf9d9e8399e6d1",
+        "0459dfbb9b46b3b4ec86507cfb85e94e07f957c3afcd8a552ccf9d9e8399e6d1"
+      ],
+      "internal": [
+        11,
+        8,
+        8
+      ],
+      "xy": [
+        67.991968,
+        60.82241,
+        60.82241
+      ],
+      "yb": [
+        1.415388,
+        9.411845,
+        9.411845
+      ],
+      "edits": [
+        0.532,
+        0.532
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2606",
+      "band": 800,
+      "label": 0,
+      "len": 950,
+      "hash": [
+        "81ca0e46efe9918d085d580f9b3517168cbdacf3e4bb32f08055104ec1b9c575",
+        "81ca0e46efe9918d085d580f9b3517168cbdacf3e4bb32f08055104ec1b9c575",
+        "81ca0e46efe9918d085d580f9b3517168cbdacf3e4bb32f08055104ec1b9c575"
+      ],
+      "internal": [
+        11,
+        11,
+        11
+      ],
+      "xy": [
+        6.023247,
+        6.023247,
+        6.023247
+      ],
+      "yb": [
+        0.416332,
+        0.416332,
+        0.416332
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2420",
+      "band": 800,
+      "label": 0,
+      "len": 954,
+      "hash": [
+        "c57ee889947b71876cb4cc922ce716a9c3a2a7a8249480107a20619cc2fb58b9",
+        "e71bbba2c171c7a3d4ac533581e3563ce9d20ed7a191cb793f0dd317e1aef02d",
+        "e71bbba2c171c7a3d4ac533581e3563ce9d20ed7a191cb793f0dd317e1aef02d"
+      ],
+      "internal": [
+        15,
+        1,
+        1
+      ],
+      "xy": [
+        2.762985,
+        1.593717,
+        1.593717
+      ],
+      "yb": [
+        0.351373,
+        0.204841,
+        0.204841
+      ],
+      "edits": [
+        0.838,
+        0.838
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2026",
+      "band": 800,
+      "label": 0,
+      "len": 909,
+      "hash": [
+        "0b9eb3695f09acd3cda556ecb8206fd41485fec7d40383a3cef557499d828cd2",
+        "344c20c69cc0368855c57cb940e8fb889922f0b38178a04501330866eb25cdbd",
+        "344c20c69cc0368855c57cb940e8fb889922f0b38178a04501330866eb25cdbd"
+      ],
+      "internal": [
+        7,
+        0,
+        0
+      ],
+      "xy": [
+        7.407195,
+        5.909054,
+        5.909054
+      ],
+      "yb": [
+        0.05874,
+        0.038803,
+        0.038803
+      ],
+      "edits": [
+        0.122,
+        0.122
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2398",
+      "band": 800,
+      "label": 0,
+      "len": 970,
+      "hash": [
+        "efcd0dd58e9a7102d038bb7775e672a4dfc4bf03b23f2285b0eea5c0afd902aa",
+        "efcd0dd58e9a7102d038bb7775e672a4dfc4bf03b23f2285b0eea5c0afd902aa",
+        "efcd0dd58e9a7102d038bb7775e672a4dfc4bf03b23f2285b0eea5c0afd902aa"
+      ],
+      "internal": [
+        22,
+        22,
+        22
+      ],
+      "xy": [
+        0.976983,
+        0.976983,
+        0.976983
+      ],
+      "yb": [
+        0.797764,
+        0.797764,
+        0.797764
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1214",
+      "band": 800,
+      "label": 0,
+      "len": 965,
+      "hash": [
+        "840fa5e06e111e50d00b3a58990dce6861149294687590dee68b35d2b1034803",
+        "f5089e9e5d02940a5d323d8a9219c1958b34456451c35b2a11c2da73d756e86a",
+        "f5089e9e5d02940a5d323d8a9219c1958b34456451c35b2a11c2da73d756e86a"
+      ],
+      "internal": [
+        27,
+        1,
+        1
+      ],
+      "xy": [
+        0.030051,
+        0.018256,
+        0.018256
+      ],
+      "yb": [
+        0.067927,
+        0.061451,
+        0.061451
+      ],
+      "edits": [
+        1.865,
+        1.865
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1374",
+      "band": 800,
+      "label": 0,
+      "len": 900,
+      "hash": [
+        "609f1505d3c1592eff580910072f0d8d604c72da91e8f40d54bf3d48e6b704f5",
+        "89725fa1255ae4bff268b96b8bd67bf3d2f7d3b6cf4a9bad0876b858123ebd35",
+        "89725fa1255ae4bff268b96b8bd67bf3d2f7d3b6cf4a9bad0876b858123ebd35"
+      ],
+      "internal": [
+        1,
+        0,
+        0
+      ],
+      "xy": [
+        0.234516,
+        0.12863,
+        0.12863
+      ],
+      "yb": [
+        0.55845,
+        0.41032,
+        0.41032
+      ],
+      "edits": [
+        0.639,
+        0.639
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1265",
+      "band": 800,
+      "label": 1,
+      "len": 868,
+      "hash": [
+        "3d1a8a92cf393ef6c81a0011e9041cb92c8f0c26f73703674c589147538672d5",
+        "8a6663a985463f73a31d49f8d5f1b48c987e0efcca2dd126f0dce65cac5c2eda",
+        "8a6663a985463f73a31d49f8d5f1b48c987e0efcca2dd126f0dce65cac5c2eda"
+      ],
+      "internal": [
+        6,
+        6,
+        6
+      ],
+      "xy": [
+        99.992609,
+        99.991387,
+        99.991387
+      ],
+      "yb": [
+        0.581893,
+        0.618561,
+        0.618561
+      ],
+      "edits": [
+        0.927,
+        0.927
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1453",
+      "band": 800,
+      "label": 1,
+      "len": 959,
+      "hash": [
+        "9a6a2b4ac8457f0c39ba471c3a384fb73fe671f9109e97cfb468802ae0e8a014",
+        "7042301c6fbfd06f15986ef6d0f0f8032ce13bb46d5f76528a60343a132999d2",
+        "7042301c6fbfd06f15986ef6d0f0f8032ce13bb46d5f76528a60343a132999d2"
+      ],
+      "internal": [
+        7,
+        6,
+        6
+      ],
+      "xy": [
+        99.993352,
+        99.993074,
+        99.993074
+      ],
+      "yb": [
+        39.907932,
+        39.260332,
+        39.260332
+      ],
+      "edits": [
+        1.261,
+        1.261
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1633",
+      "band": 800,
+      "label": 1,
+      "len": 1050,
+      "hash": [
+        "c8c7dfe8105a2bd6f1e8e38224e92fc56e6246bfe74e9203b6646e8d78a2065e",
+        "eda3355baf89ce1ced173e5d40ca286f3f3f3b6a70314de6b37983a299eb5361",
+        "eda3355baf89ce1ced173e5d40ca286f3f3f3b6a70314de6b37983a299eb5361"
+      ],
+      "internal": [
+        6,
+        8,
+        8
+      ],
+      "xy": [
+        99.990372,
+        99.986043,
+        99.986043
+      ],
+      "yb": [
+        1.642296,
+        1.816369,
+        1.816369
+      ],
+      "edits": [
+        1.32,
+        1.32
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1225",
+      "band": 800,
+      "label": 1,
+      "len": 909,
+      "hash": [
+        "78f5d21959614af146d96e789298a832edb1abf65cfe8c6cc9c16087926ea095",
+        "54e58ec8fa2f2e9e97f3bf468ccdfd971edb3b6a352e6b56c04c9a5cb61eb93a",
+        "54e58ec8fa2f2e9e97f3bf468ccdfd971edb3b6a352e6b56c04c9a5cb61eb93a"
+      ],
+      "internal": [
+        14,
+        14,
+        14
+      ],
+      "xy": [
+        99.992879,
+        99.991786,
+        99.991786
+      ],
+      "yb": [
+        1.87815,
+        1.758086,
+        1.758086
+      ],
+      "edits": [
+        0.382,
+        0.382
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2233",
+      "band": 800,
+      "label": 1,
+      "len": 1098,
+      "hash": [
+        "8232a54aba178a0e164534e4b836b3b89966484d6c57f315596eeac0bf10fc0a",
+        "96b15686c5ddc2aad281b9526c8bb72f4e1605f51f44243e788a04923287f708",
+        "96b15686c5ddc2aad281b9526c8bb72f4e1605f51f44243e788a04923287f708"
+      ],
+      "internal": [
+        0,
+        8,
+        8
+      ],
+      "xy": [
+        99.982091,
+        99.95475,
+        99.95475
+      ],
+      "yb": [
+        35.102503,
+        66.599086,
+        66.599086
+      ],
+      "edits": [
+        0.632,
+        0.632
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2561",
+      "band": 800,
+      "label": 1,
+      "len": 956,
+      "hash": [
+        "aca838ee91156ff61a1e7c7627e1f56a433cfb2b22a046e8906465d67634151f",
+        "d0350febc4fc41ec9bee9ddc05694d7a21618a02d5cfb69242c7016368ba74e8",
+        "d0350febc4fc41ec9bee9ddc05694d7a21618a02d5cfb69242c7016368ba74e8"
+      ],
+      "internal": [
+        8,
+        14,
+        14
+      ],
+      "xy": [
+        99.980064,
+        99.943423,
+        99.943423
+      ],
+      "yb": [
+        0.627931,
+        0.346974,
+        0.346974
+      ],
+      "edits": [
+        0.364,
+        0.364
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1231",
+      "band": 800,
+      "label": 1,
+      "len": 873,
+      "hash": [
+        "97057ca925a025be139c20166e7db3e54f73d43ce5f4b51717db3d83545b54c8",
+        "98b3cb5872a0aa67fba52e54d45741627b08c13bc76f1962939a2c83d637607f",
+        "98b3cb5872a0aa67fba52e54d45741627b08c13bc76f1962939a2c83d637607f"
+      ],
+      "internal": [
+        35,
+        24,
+        24
+      ],
+      "xy": [
+        99.993408,
+        99.993134,
+        99.993134
+      ],
+      "yb": [
+        97.418761,
+        5.480634,
+        5.480634
+      ],
+      "edits": [
+        2.138,
+        2.138
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2735",
+      "band": 800,
+      "label": 1,
+      "len": 813,
+      "hash": [
+        "e66491f6094f7fd21cbe5117b48f0699793451a21400e7e1f470d34b54adf314",
+        "8df5eec02b5c2df987d148c93789323bc45fe5a295b366bc96e42d7767709adb",
+        "8df5eec02b5c2df987d148c93789323bc45fe5a295b366bc96e42d7767709adb"
+      ],
+      "internal": [
+        8,
+        8,
+        8
+      ],
+      "xy": [
+        99.989349,
+        99.974087,
+        99.974087
+      ],
+      "yb": [
+        1.464615,
+        1.194092,
+        1.194092
+      ],
+      "edits": [
+        0.282,
+        0.282
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1553",
+      "band": 800,
+      "label": 1,
+      "len": 827,
+      "hash": [
+        "e567f7a21fd7fe0e0dd167b5958cfa6bd62424a97292b582cf89610ae0f3a934",
+        "b7ffd6b81f6f5826179442619d4f9d16da56d97d59d2e484400aa44ac7a39b79",
+        "b7ffd6b81f6f5826179442619d4f9d16da56d97d59d2e484400aa44ac7a39b79"
+      ],
+      "internal": [
+        0,
+        8,
+        8
+      ],
+      "xy": [
+        99.99299,
+        99.99221,
+        99.99221
+      ],
+      "yb": [
+        2.984579,
+        6.239242,
+        6.239242
+      ],
+      "edits": [
+        0.964,
+        0.964
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2529",
+      "band": 800,
+      "label": 1,
+      "len": 1087,
+      "hash": [
+        "4fa830be6aaeb0f04df467b2c2f7ff868ab09dd99d8256af0306e8809c165f0a",
+        "a356c3e7a702386f549d98be94a415dc2d266bda5a37ddbda041bbff35433a7f",
+        "a356c3e7a702386f549d98be94a415dc2d266bda5a37ddbda041bbff35433a7f"
+      ],
+      "internal": [
+        0,
+        8,
+        8
+      ],
+      "xy": [
+        99.990185,
+        99.98275,
+        99.98275
+      ],
+      "yb": [
+        6.3195,
+        0.883864,
+        0.883864
+      ],
+      "edits": [
+        0.738,
+        0.738
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2245",
+      "band": 800,
+      "label": 1,
+      "len": 879,
+      "hash": [
+        "19ff2a188c7e8f453bebec0871d200742c49bca3c07982c6e4eb6959ab909eec",
+        "62d7887ccda4e629e20682cbed3e386d05266fcde031ef56875e531e6b6197fe",
+        "62d7887ccda4e629e20682cbed3e386d05266fcde031ef56875e531e6b6197fe"
+      ],
+      "internal": [
+        0,
+        0,
+        0
+      ],
+      "xy": [
+        99.993342,
+        99.99308,
+        99.99308
+      ],
+      "yb": [
+        49.575999,
+        49.536239,
+        49.536239
+      ],
+      "edits": [
+        1.292,
+        1.292
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1201",
+      "band": 800,
+      "label": 1,
+      "len": 998,
+      "hash": [
+        "fa512e538e10b87124432dd9b1c8ce774fcc3f95d8b5dfd7adfc625752364208",
+        "67dc7f389cd814b9346ba4635472bcd5cd879eb00a8ca5ef0c7353c37f737d58",
+        "67dc7f389cd814b9346ba4635472bcd5cd879eb00a8ca5ef0c7353c37f737d58"
+      ],
+      "internal": [
+        8,
+        0,
+        0
+      ],
+      "xy": [
+        99.97943,
+        99.480285,
+        99.480285
+      ],
+      "yb": [
+        1.236171,
+        0.723853,
+        0.723853
+      ],
+      "edits": [
+        0.452,
+        0.452
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1673",
+      "band": 800,
+      "label": 1,
+      "len": 853,
+      "hash": [
+        "6539eebbe574bd22e8ee30ea3e8c1c68d3deaa38d9c9755f1e89f19525e21874",
+        "66f2ef9c2162db6bce1348a40c919e483aeedc1186181c43861f2284d79d968b",
+        "66f2ef9c2162db6bce1348a40c919e483aeedc1186181c43861f2284d79d968b"
+      ],
+      "internal": [
+        6,
+        6,
+        6
+      ],
+      "xy": [
+        99.992561,
+        99.992287,
+        99.992287
+      ],
+      "yb": [
+        1.466159,
+        1.362527,
+        1.362527
+      ],
+      "edits": [
+        0.274,
+        0.274
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1889",
+      "band": 800,
+      "label": 1,
+      "len": 906,
+      "hash": [
+        "8a1142fcc932eb721692d040d62b2b3ff25fae82aada4a544dca367e1ce01a3b",
+        "c51d1b4b4baacb4e16a71d7c8b7f8c685ce2f8939e2c3b594dd5efe7a9dd1923",
+        "c51d1b4b4baacb4e16a71d7c8b7f8c685ce2f8939e2c3b594dd5efe7a9dd1923"
+      ],
+      "internal": [
+        0,
+        0,
+        0
+      ],
+      "xy": [
+        99.993193,
+        99.993213,
+        99.993213
+      ],
+      "yb": [
+        32.841506,
+        5.956497,
+        5.956497
+      ],
+      "edits": [
+        2.096,
+        2.096
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2031",
+      "band": 800,
+      "label": 1,
+      "len": 909,
+      "hash": [
+        "6089ab847f0df040e30135702f72b5f3ddeb87ac10679a8269ac6b85cd548673",
+        "899daac942a65d14036630ac3c74534ea6b47f934c94d8fd224f07b0c8b422fa",
+        "899daac942a65d14036630ac3c74534ea6b47f934c94d8fd224f07b0c8b422fa"
+      ],
+      "internal": [
+        18,
+        18,
+        18
+      ],
+      "xy": [
+        99.991024,
+        99.979728,
+        99.979728
+      ],
+      "yb": [
+        1.238133,
+        0.801303,
+        0.801303
+      ],
+      "edits": [
+        1.115,
+        1.115
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2399",
+      "band": 800,
+      "label": 1,
+      "len": 839,
+      "hash": [
+        "c133f8e44e12f756c3c996e9fc3b73c1fb61c18a7142c1277ee22874afb29e9c",
+        "cff2f28257ba227bbab06d580f8a7f7e6660175a5864bbb43129691b11e621df",
+        "cff2f28257ba227bbab06d580f8a7f7e6660175a5864bbb43129691b11e621df"
+      ],
+      "internal": [
+        1,
+        8,
+        8
+      ],
+      "xy": [
+        99.992865,
+        99.97856,
+        99.97856
+      ],
+      "yb": [
+        96.747097,
+        9.521141,
+        9.521141
+      ],
+      "edits": [
+        1.21,
+        1.21
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2337",
+      "band": 800,
+      "label": 1,
+      "len": 874,
+      "hash": [
+        "30d694b7ad62f5ddc844179efb3c3290ec15ab182524bca972f9b58d09387039",
+        "9d1a57e96c5108330eabd477cf5ce7807268ca293aacff4b3f9a5192c05c573e",
+        "9d1a57e96c5108330eabd477cf5ce7807268ca293aacff4b3f9a5192c05c573e"
+      ],
+      "internal": [
+        6,
+        0,
+        0
+      ],
+      "xy": [
+        99.987914,
+        99.987425,
+        99.987425
+      ],
+      "yb": [
+        1.659231,
+        1.252898,
+        1.252898
+      ],
+      "edits": [
+        0.535,
+        0.535
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2605",
+      "band": 800,
+      "label": 1,
+      "len": 945,
+      "hash": [
+        "33f50937c9fcd7bf6900070faeb85b8712b23aa8c14417e379cb9e4fe5250103",
+        "419bd813be173d3f2cc7846d597033da989f97167e44b7cee5a3ac854dadce3b",
+        "419bd813be173d3f2cc7846d597033da989f97167e44b7cee5a3ac854dadce3b"
+      ],
+      "internal": [
+        0,
+        0,
+        0
+      ],
+      "xy": [
+        99.912661,
+        99.762968,
+        99.762968
+      ],
+      "yb": [
+        16.124333,
+        2.836642,
+        2.836642
+      ],
+      "edits": [
+        0.603,
+        0.603
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1311",
+      "band": 800,
+      "label": 1,
+      "len": 881,
+      "hash": [
+        "9d41f23db7661aacaa073aea499aa0b2e1873a86942e5feaecde0486a408341c",
+        "c98020ad1b54ea68076f96abdb2acfd3229e241ee6ceb0e7f91ebce2b1e7820a",
+        "c98020ad1b54ea68076f96abdb2acfd3229e241ee6ceb0e7f91ebce2b1e7820a"
+      ],
+      "internal": [
+        11,
+        8,
+        8
+      ],
+      "xy": [
+        99.993414,
+        99.992973,
+        99.992973
+      ],
+      "yb": [
+        6.287035,
+        5.700233,
+        5.700233
+      ],
+      "edits": [
+        0.865,
+        0.865
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2649",
+      "band": 800,
+      "label": 1,
+      "len": 959,
+      "hash": [
+        "e7edf08f205fc0fed62e216d153507cde6e651ebeddb919e498f21d8e6335c08",
+        "66f4725a675acdd0d1f3f089ac54e007527c2ed45f8ecef227283aaaf82e3927",
+        "66f4725a675acdd0d1f3f089ac54e007527c2ed45f8ecef227283aaaf82e3927"
+      ],
+      "internal": [
+        19,
+        6,
+        6
+      ],
+      "xy": [
+        99.993372,
+        99.992128,
+        99.992128
+      ],
+      "yb": [
+        97.375242,
+        94.996458,
+        94.996458
+      ],
+      "edits": [
+        3.03,
+        3.03
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1469",
+      "band": 800,
+      "label": 1,
+      "len": 964,
+      "hash": [
+        "166a78b33185196fd54008df5959040491b8b6c3465d57cc25ce65bc733f2a13",
+        "dc24235bfc89ee57540468f3bf866b7ba9f8ef00cecd65e3a56408b227e500e1",
+        "dc24235bfc89ee57540468f3bf866b7ba9f8ef00cecd65e3a56408b227e500e1"
+      ],
+      "internal": [
+        14,
+        14,
+        14
+      ],
+      "xy": [
+        99.993455,
+        99.993078,
+        99.993078
+      ],
+      "yb": [
+        3.730991,
+        1.507582,
+        1.507582
+      ],
+      "edits": [
+        0.817,
+        0.817
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2019",
+      "band": 800,
+      "label": 1,
+      "len": 1025,
+      "hash": [
+        "28b077863fa86128752ef89dc905a0ef57c67c872a14fdbe1ff64cb703cfb514",
+        "890a7a968cf225b99dffe8479c01eaa13370b6ceedc06628a2ac548cef7f92a9",
+        "890a7a968cf225b99dffe8479c01eaa13370b6ceedc06628a2ac548cef7f92a9"
+      ],
+      "internal": [
+        30,
+        20,
+        20
+      ],
+      "xy": [
+        99.9934,
+        99.993062,
+        99.993062
+      ],
+      "yb": [
+        43.70113,
+        67.765465,
+        67.765465
+      ],
+      "edits": [
+        2.026,
+        2.026
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1761",
+      "band": 800,
+      "label": 1,
+      "len": 925,
+      "hash": [
+        "2e9e2792d199cebc26833fefe1618df33bafe8655c58251ad46c744d80aaf8f5",
+        "d2ff7c7c7fd3562ac5d0ddeecc46f06efd356095d72519c274b35b42c40be360",
+        "d2ff7c7c7fd3562ac5d0ddeecc46f06efd356095d72519c274b35b42c40be360"
+      ],
+      "internal": [
+        6,
+        0,
+        0
+      ],
+      "xy": [
+        99.992899,
+        99.987698,
+        99.987698
+      ],
+      "yb": [
+        5.704311,
+        1.147004,
+        1.147004
+      ],
+      "edits": [
+        0.99,
+        0.99
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-2061",
+      "band": 800,
+      "label": 1,
+      "len": 1005,
+      "hash": [
+        "12dd731173dc5100b12a1718955db2ee38bae5ed835eb3c262d54b4018881a63",
+        "12dd731173dc5100b12a1718955db2ee38bae5ed835eb3c262d54b4018881a63",
+        "12dd731173dc5100b12a1718955db2ee38bae5ed835eb3c262d54b4018881a63"
+      ],
+      "internal": [
+        13,
+        13,
+        13
+      ],
+      "xy": [
+        99.836548,
+        99.836548,
+        99.836548
+      ],
+      "yb": [
+        3.860544,
+        3.860544,
+        3.860544
+      ],
+      "edits": [
+        0,
+        0
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "dev-1641",
+      "band": 800,
+      "label": 1,
+      "len": 829,
+      "hash": [
+        "e4b659fcaeb3403a212b9b042f0f283572574956c6fa69a3521b2a223edde422",
+        "49371f5dac8e2eee94ecce873893051b8343c524f407e97acb55044885ad5fc5",
+        "49371f5dac8e2eee94ecce873893051b8343c524f407e97acb55044885ad5fc5"
+      ],
+      "internal": [
+        10,
+        0,
+        0
+      ],
+      "xy": [
+        99.993104,
+        99.992663,
+        99.992663
+      ],
+      "yb": [
+        50.121804,
+        50.739526,
+        50.739526
+      ],
+      "edits": [
+        1.21,
+        1.21
+      ],
+      "flags": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    }
+  ],
+  "stress": [
+    {
+      "before": {
+        "id": "plan",
+        "file": "ai-corpus-long/AI-LONG-gov-4800.txt",
+        "inputHash": "94688c7a6be25c2af82d9104ee9328c83c6dff9f518351e4db80b216acfde9fb",
+        "outputHash": "94688c7a6be25c2af82d9104ee9328c83c6dff9f518351e4db80b216acfde9fb",
+        "chars": 4509,
+        "afterChars": 4509,
+        "elapsed": 140,
+        "before": 80,
+        "after": 80,
+        "unchanged": true,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "after": {
+        "id": "plan",
+        "file": "ai-corpus-long/AI-LONG-gov-4800.txt",
+        "inputHash": "94688c7a6be25c2af82d9104ee9328c83c6dff9f518351e4db80b216acfde9fb",
+        "outputHash": "94688c7a6be25c2af82d9104ee9328c83c6dff9f518351e4db80b216acfde9fb",
+        "chars": 4509,
+        "afterChars": 4509,
+        "elapsed": 300,
+        "before": 80,
+        "after": 80,
+        "unchanged": true,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "xy": [
+        83.96384,
+        83.96384,
+        83.96384
+      ]
+    },
+    {
+      "before": {
+        "id": "projector",
+        "file": "ai-corpus-long/AI-LONG-mkt-4800.txt",
+        "inputHash": "2108d74a42a48990e9030d755ac35f3f1c3e904fb160de19af3165a356142c52",
+        "outputHash": "124818ec1577bef44c03e8de9619a40caf062b92847bf11e8385dc78581c1409",
+        "chars": 4246,
+        "afterChars": 4244,
+        "elapsed": 94,
+        "before": 20,
+        "after": 0,
+        "unchanged": false,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "after": {
+        "id": "projector",
+        "file": "ai-corpus-long/AI-LONG-mkt-4800.txt",
+        "inputHash": "2108d74a42a48990e9030d755ac35f3f1c3e904fb160de19af3165a356142c52",
+        "outputHash": "124818ec1577bef44c03e8de9619a40caf062b92847bf11e8385dc78581c1409",
+        "chars": 4246,
+        "afterChars": 4244,
+        "elapsed": 208,
+        "before": 20,
+        "after": 0,
+        "unchanged": false,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "xy": [
+        99.993386,
+        99.992241,
+        99.992241
+      ]
+    },
+    {
+      "before": {
+        "id": "city",
+        "file": "ai-corpus-long/AI-LONG-wiki-4800.txt",
+        "inputHash": "2a70beaefccc908df454cc793fb404438804712b31958546732e412392a1dccf",
+        "outputHash": "2e70a34436ea94d4c3169f34a2dfdc32270dbdcc868ee94abb5e2dc112086ec4",
+        "chars": 4557,
+        "afterChars": 4548,
+        "elapsed": 108,
+        "before": 55,
+        "after": 12,
+        "unchanged": false,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "after": {
+        "id": "city",
+        "file": "ai-corpus-long/AI-LONG-wiki-4800.txt",
+        "inputHash": "2a70beaefccc908df454cc793fb404438804712b31958546732e412392a1dccf",
+        "outputHash": "2e70a34436ea94d4c3169f34a2dfdc32270dbdcc868ee94abb5e2dc112086ec4",
+        "chars": 4557,
+        "afterChars": 4548,
+        "elapsed": 221,
+        "before": 55,
+        "after": 12,
+        "unchanged": false,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "xy": [
+        99.210087,
+        71.990443,
+        71.990443
+      ]
+    },
+    {
+      "before": {
+        "id": "ocean",
+        "file": "ai-corpus-long/AI-LONG-wiki-4800-v2.txt",
+        "inputHash": "5e694b1bc5dda8e2a9ba427aaabf25e2aaa7736ed8a3c22009001fc77e728367",
+        "outputHash": "1d9ecced6269d79cf45b3c1509e66bf03d694a7464719b13bf57ed629edf3ac6",
+        "chars": 4899,
+        "afterChars": 4884,
+        "elapsed": 96,
+        "before": 83,
+        "after": 32,
+        "unchanged": false,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "after": {
+        "id": "ocean",
+        "file": "ai-corpus-long/AI-LONG-wiki-4800-v2.txt",
+        "inputHash": "5e694b1bc5dda8e2a9ba427aaabf25e2aaa7736ed8a3c22009001fc77e728367",
+        "outputHash": "efc107e3ccb4a9ce11c4f6d972202057d47d8400f5d8f742ff9179dcfa8e560a",
+        "chars": 4899,
+        "afterChars": 4885,
+        "elapsed": 210,
+        "before": 83,
+        "after": 32,
+        "unchanged": false,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "xy": [
+        99.586523,
+        87.681555,
+        87.39066
+      ]
+    },
+    {
+      "before": {
+        "id": "physics",
+        "file": "human-corpus/科技-物理-量子力学.txt",
+        "inputHash": "dc7998219d8ecd1cda27c88908a70faafbfc63035449f08540e03d4f8bdee874",
+        "outputHash": "dc7998219d8ecd1cda27c88908a70faafbfc63035449f08540e03d4f8bdee874",
+        "chars": 11565,
+        "afterChars": 11565,
+        "elapsed": 197,
+        "before": 54,
+        "after": 54,
+        "unchanged": true,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "after": {
+        "id": "physics",
+        "file": "human-corpus/科技-物理-量子力学.txt",
+        "inputHash": "dc7998219d8ecd1cda27c88908a70faafbfc63035449f08540e03d4f8bdee874",
+        "outputHash": "dc7998219d8ecd1cda27c88908a70faafbfc63035449f08540e03d4f8bdee874",
+        "chars": 11565,
+        "afterChars": 11565,
+        "elapsed": 434,
+        "before": 54,
+        "after": 54,
+        "unchanged": true,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "xy": [
+        43.561887,
+        43.561887,
+        43.561887
+      ]
+    },
+    {
+      "before": {
+        "id": "writer",
+        "file": "human-corpus/人物-现代作家-鲁迅.txt",
+        "inputHash": "52011b60b6d91a7f46b97addd68196887de2a5c347416a211528a8ba2989755f",
+        "outputHash": "52011b60b6d91a7f46b97addd68196887de2a5c347416a211528a8ba2989755f",
+        "chars": 12682,
+        "afterChars": 12682,
+        "elapsed": 233,
+        "before": 39,
+        "after": 39,
+        "unchanged": true,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "after": {
+        "id": "writer",
+        "file": "human-corpus/人物-现代作家-鲁迅.txt",
+        "inputHash": "52011b60b6d91a7f46b97addd68196887de2a5c347416a211528a8ba2989755f",
+        "outputHash": "52011b60b6d91a7f46b97addd68196887de2a5c347416a211528a8ba2989755f",
+        "chars": 12682,
+        "afterChars": 12682,
+        "elapsed": 571,
+        "before": 39,
+        "after": 39,
+        "unchanged": true,
+        "hard": 0,
+        "relations": [],
+        "numbers": false,
+        "structure": []
+      },
+      "xy": [
+        0.392292,
+        0.392292,
+        0.392292
+      ]
+    }
+  ],
+  "projector": {
+    "runs": [
+      {
+        "id": "projector",
+        "engine": "passthrough",
+        "usedApi": true,
+        "model": "DeepSeek-V4.1-Flash",
+        "chunks": 5,
+        "elapsedMs": 219699,
+        "changed": false,
+        "note": "⚠️ LLM 保真否决：missing-numbers:1秒；定向修复失败（修复稿仍未通过：missing-numbers:1秒；changed-units:1秒 → 百） —— 已保留原文。LLM 稿未通过保真门禁（missing-numbers:1秒；changed-units:1秒 → 百）；定向修复失败（修复稿仍未通过：missing-numbers:1秒；changed-units:1秒 → 百），已保留原文",
+        "hard": [],
+        "numbers": null,
+        "relations": [],
+        "before": 20,
+        "after": 20,
+        "attempts": [
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 23,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 926,
+            "prompt_tokens": 1418,
+            "completion_tokens": 637,
+            "total_tokens": 2055,
+            "ms": 22640
+          },
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 22664,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 891,
+            "prompt_tokens": 1333,
+            "completion_tokens": 602,
+            "total_tokens": 1935,
+            "ms": 18237
+          },
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 40902,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 995,
+            "prompt_tokens": 1408,
+            "completion_tokens": 664,
+            "total_tokens": 2072,
+            "ms": 27234
+          },
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 68137,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 900,
+            "prompt_tokens": 1373,
+            "completion_tokens": 636,
+            "total_tokens": 2009,
+            "ms": 29437
+          },
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 97575,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 775,
+            "prompt_tokens": 1331,
+            "completion_tokens": 546,
+            "total_tokens": 1877,
+            "ms": 22722
+          },
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 120305,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 4203,
+            "prompt_tokens": 6059,
+            "completion_tokens": 2683,
+            "total_tokens": 8742,
+            "ms": 99373
+          }
+        ],
+        "outputHash": "2108d74a42a48990e9030d755ac35f3f1c3e904fb160de19af3165a356142c52"
+      },
+      {
+        "id": "projector",
+        "engine": "llm",
+        "usedApi": true,
+        "model": "DeepSeek-V4.1-Flash",
+        "chunks": 5,
+        "elapsedMs": 219057,
+        "changed": true,
+        "note": "长文分块处理（5 块）",
+        "hard": [],
+        "numbers": null,
+        "relations": [],
+        "before": 20,
+        "after": 19,
+        "attempts": [
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 23,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 926,
+            "prompt_tokens": 1418,
+            "completion_tokens": 637,
+            "total_tokens": 2055,
+            "ms": 31598
+          },
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 31625,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 913,
+            "prompt_tokens": 1340,
+            "completion_tokens": 618,
+            "total_tokens": 1958,
+            "ms": 29168
+          },
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 60794,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 1009,
+            "prompt_tokens": 1415,
+            "completion_tokens": 679,
+            "total_tokens": 2094,
+            "ms": 47186
+          },
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 107980,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 923,
+            "prompt_tokens": 1389,
+            "completion_tokens": 659,
+            "total_tokens": 2048,
+            "ms": 79306
+          },
+          {
+            "stage": "rewrite",
+            "limit": 16000,
+            "offset": 187293,
+            "status": 200,
+            "reason": "content",
+            "stop": "stop",
+            "chars": 777,
+            "prompt_tokens": 1331,
+            "completion_tokens": 549,
+            "total_tokens": 1880,
+            "ms": 31570
+          }
+        ],
+        "outputHash": "4bf2cdda1a0f8c8e67e8e9239a223003f1d7de92110a405a3db99efa8bae2f49"
+      }
+    ],
+    "xy": [
+      99.993386,
+      99.993456
+    ],
+    "yb": [
+      0.245671,
+      0.148305
+    ]
+  },
+  "fresh": [
+    {
+      "id": "parcel",
+      "xy": [
+        99.99299,
+        99.987948,
+        99.991691,
+        99.991107
+      ],
+      "yb": [
+        97.990388,
+        12.252637,
+        14.548652,
+        97.469735
+      ],
+      "reviews": [
+        {
+          "id": "parcel",
+          "model": "Qwen3.8-27B",
+          "reversed": false,
+          "order": [
+            [
+              "local"
+            ],
+            [
+              "original"
+            ],
+            [
+              "amd"
+            ]
+          ],
+          "choice": "C",
+          "status": 200,
+          "tokens": 1691,
+          "stop": "stop",
+          "reason": "C更简洁正式，数据句用分号衔接，月报语体更自然。",
+          "ms": 59549,
+          "winner": [
+            "amd"
+          ]
+        },
+        {
+          "id": "parcel",
+          "model": "Qwen3.8-27B",
+          "reversed": true,
+          "order": [
+            [
+              "amd"
+            ],
+            [
+              "original"
+            ],
+            [
+              "local"
+            ]
+          ],
+          "choice": null,
+          "error": "TimeoutError",
+          "ms": 105014,
+          "winner": []
+        }
+      ],
+      "matched": false
+    },
+    {
+      "id": "learning",
+      "xy": [
+        79.456776,
+        12.879461,
+        73.912203,
+        79.456776
+      ],
+      "yb": [
+        0.479823,
+        0.463562,
+        0.787621,
+        0.479823
+      ],
+      "reviews": [
+        {
+          "id": "learning",
+          "model": "Qwen3.8-27B",
+          "reversed": false,
+          "order": [
+            [
+              "original",
+              "amd"
+            ],
+            [
+              "local"
+            ]
+          ],
+          "choice": "A",
+          "status": 200,
+          "tokens": 895,
+          "stop": "stop",
+          "reason": "A句间衔接更连贯，学术措辞更自然，B多处断句生硬。",
+          "ms": 16904,
+          "winner": [
+            "original",
+            "amd"
+          ]
+        },
+        {
+          "id": "learning",
+          "model": "Qwen3.8-27B",
+          "reversed": true,
+          "order": [
+            [
+              "local"
+            ],
+            [
+              "original",
+              "amd"
+            ]
+          ],
+          "choice": "B",
+          "status": 200,
+          "tokens": 1374,
+          "stop": "stop",
+          "reason": "B合并短句，衔接更紧，术语更合论文摘要。",
+          "ms": 99919,
+          "winner": [
+            "original",
+            "amd"
+          ]
+        }
+      ],
+      "matched": true
+    },
+    {
+      "id": "water",
+      "xy": [
+        89.857745,
+        85.090691,
+        88.314861,
+        89.857745
+      ],
+      "yb": [
+        98.974437,
+        98.935246,
+        99.442887,
+        98.974437
+      ],
+      "reviews": [
+        {
+          "id": "water",
+          "model": "Qwen3.8-27B",
+          "reversed": false,
+          "order": [
+            [
+              "local"
+            ],
+            [
+              "original",
+              "amd"
+            ]
+          ],
+          "choice": "B",
+          "status": 200,
+          "tokens": 1013,
+          "stop": "stop",
+          "reason": "B 用逗号衔接更连贯，第三条标点更自然。",
+          "ms": 18608,
+          "winner": [
+            "original",
+            "amd"
+          ]
+        },
+        {
+          "id": "water",
+          "model": "Qwen3.8-27B",
+          "reversed": true,
+          "order": [
+            [
+              "original",
+              "amd"
+            ],
+            [
+              "local"
+            ]
+          ],
+          "choice": "A",
+          "status": 200,
+          "tokens": 928,
+          "stop": "stop",
+          "reason": "B第三句误用句号断开条件句，A更连贯。",
+          "ms": 18515,
+          "winner": [
+            "original",
+            "amd"
+          ]
+        }
+      ],
+      "matched": true
+    },
+    {
+      "id": "support",
+      "xy": [
+        98.239756,
+        78.620988,
+        96.231252,
+        98.239756
+      ],
+      "yb": [
+        1.529245,
+        1.385566,
+        1.524724,
+        1.529245
+      ],
+      "reviews": [
+        {
+          "id": "support",
+          "model": "Qwen3.8-27B",
+          "reversed": false,
+          "order": [
+            [
+              "original",
+              "amd"
+            ],
+            [
+              "local"
+            ]
+          ],
+          "choice": "A",
+          "status": 200,
+          "tokens": 1137,
+          "stop": "stop",
+          "reason": "A首句逗号衔接更自然，B“提到。”断句生硬，整体更顺。",
+          "ms": 33129,
+          "winner": [
+            "original",
+            "amd"
+          ]
+        },
+        {
+          "id": "support",
+          "model": "Qwen3.8-27B",
+          "reversed": true,
+          "order": [
+            [
+              "local"
+            ],
+            [
+              "original",
+              "amd"
+            ]
+          ],
+          "choice": "B",
+          "status": 200,
+          "tokens": 1064,
+          "stop": "stop",
+          "reason": "A首句误用句号，B衔接更自然。",
+          "ms": 37224,
+          "winner": [
+            "original",
+            "amd"
+          ]
+        }
+      ],
+      "matched": true
+    },
+    {
+      "id": "museum",
+      "xy": [
+        99.515015,
+        56.068301,
+        97.396958,
+        99.515015
+      ],
+      "yb": [
+        0.022483,
+        0.020911,
+        0.020988,
+        0.022483
+      ],
+      "reviews": [
+        {
+          "id": "museum",
+          "model": "Qwen3.8-27B",
+          "reversed": false,
+          "order": [
+            [
+              "local"
+            ],
+            [
+              "original",
+              "amd"
+            ]
+          ],
+          "choice": "B",
+          "status": 200,
+          "tokens": 1073,
+          "stop": "stop",
+          "reason": "B修正了“增加了”语病，“增强”更自然，列举用顿号更清楚。",
+          "ms": 45797,
+          "winner": [
+            "original",
+            "amd"
+          ]
+        },
+        {
+          "id": "museum",
+          "model": "Qwen3.8-27B",
+          "reversed": true,
+          "order": [
+            [
+              "original",
+              "amd"
+            ],
+            [
+              "local"
+            ]
+          ],
+          "choice": "A",
+          "status": 200,
+          "tokens": 1007,
+          "stop": "stop",
+          "reason": "A表述更顺畅，B“没有增加了”“以及”重复，需润色。",
+          "ms": 42782,
+          "winner": [
+            "original",
+            "amd"
+          ]
+        }
+      ],
+      "matched": true
+    },
+    {
+      "id": "journal",
+      "xy": [
+        99.987471,
+        99.748081,
+        99.889427,
+        99.98883
+      ],
+      "yb": [
+        0.420053,
+        0.230524,
+        0.285387,
+        0.416647
+      ],
+      "reviews": [
+        {
+          "id": "journal",
+          "model": "Qwen3.8-27B",
+          "reversed": false,
+          "order": [
+            [
+              "original"
+            ],
+            [
+              "local"
+            ],
+            [
+              "amd"
+            ]
+          ],
+          "choice": null,
+          "error": "TimeoutError",
+          "ms": 60020,
+          "winner": []
+        }
+      ],
+      "matched": false
+    },
+    {
+      "id": "catalog",
+      "xy": [
+        98.11368,
+        95.327419,
+        95.327419,
+        98.11368
+      ],
+      "yb": [
+        0.120581,
+        0.105521,
+        0.105521,
+        0.120581
+      ],
+      "reviews": [
+        {
+          "id": "catalog",
+          "model": "Qwen3.8-27B",
+          "reversed": false,
+          "order": [
+            [
+              "local"
+            ],
+            [
+              "original",
+              "amd"
+            ]
+          ],
+          "choice": null,
+          "error": "TimeoutError",
+          "ms": 60040,
+          "winner": []
+        }
+      ],
+      "matched": false
+    },
+    {
+      "id": "reading",
+      "xy": [
+        99.993777,
+        99.993634,
+        99.993777,
+        99.993765
+      ],
+      "yb": [
+        97.302216,
+        21.149474,
+        96.36665,
+        98.108888
+      ],
+      "reviews": [
+        {
+          "id": "reading",
+          "model": "Qwen3.8-27B",
+          "reversed": false,
+          "order": [
+            [
+              "amd"
+            ],
+            [
+              "local"
+            ],
+            [
+              "original"
+            ]
+          ],
+          "choice": "C",
+          "status": 200,
+          "tokens": 1568,
+          "stop": "stop",
+          "reason": "C衔接更顺，观点短文语气自然，无明显断句问题。",
+          "ms": 44312,
+          "winner": [
+            "original"
+          ]
+        },
+        {
+          "id": "reading",
+          "model": "Qwen3.8-27B",
+          "reversed": true,
+          "order": [
+            [
+              "original"
+            ],
+            [
+              "local"
+            ],
+            [
+              "amd"
+            ]
+          ],
+          "choice": "A",
+          "status": 200,
+          "tokens": 1966,
+          "stop": "stop",
+          "reason": "A更顺畅自然，个人视角更贴合观点短文，C略硬。",
+          "ms": 58182,
+          "winner": [
+            "original"
+          ]
+        }
+      ],
+      "matched": true
+    }
+  ],
+  "prior": [
+    {
+      "id": "prev-report",
+      "arm": "original",
+      "windows": 1,
+      "xy": 96.93710207939148,
+      "yb": 99.905354
+    },
+    {
+      "id": "prev-report",
+      "arm": "amd",
+      "windows": 1,
+      "xy": 68.49504113197327,
+      "yb": 0.074866
+    },
+    {
+      "id": "prev-report",
+      "arm": "bailu",
+      "windows": 1,
+      "xy": 41.60139262676239,
+      "yb": 0.242313
+    },
+    {
+      "id": "prev-report",
+      "arm": "amdDeep",
+      "windows": 1,
+      "xy": 77.36167311668396,
+      "yb": 1.735895
+    },
+    {
+      "id": "prev-report",
+      "arm": "bailuDeep",
+      "windows": 1,
+      "xy": 91.86466336250305,
+      "yb": 98.934442
+    },
+    {
+      "id": "prev-paper",
+      "arm": "original",
+      "windows": 1,
+      "xy": 99.99083280563354,
+      "yb": 18.455905
+    },
+    {
+      "id": "prev-paper",
+      "arm": "amd",
+      "windows": 1,
+      "xy": 99.99245405197144,
+      "yb": 98.498857
+    },
+    {
+      "id": "prev-paper",
+      "arm": "bailu",
+      "windows": 1,
+      "xy": 99.99288320541382,
+      "yb": 99.837446
+    },
+    {
+      "id": "prev-notice",
+      "arm": "original",
+      "windows": 1,
+      "xy": 98.2229232788086,
+      "yb": 66.812557
+    },
+    {
+      "id": "prev-notice",
+      "arm": "amd",
+      "windows": 1,
+      "xy": 98.90761375427246,
+      "yb": 96.075892
+    },
+    {
+      "id": "prev-notice",
+      "arm": "bailu",
+      "windows": 1,
+      "xy": 97.19300866127014,
+      "yb": 95.773286
+    },
+    {
+      "id": "prev-long",
+      "arm": "original",
+      "windows": 4,
+      "xy": 97.71387428045273,
+      "yb": 0.052903
+    },
+    {
+      "id": "prev-long",
+      "arm": "amd",
+      "windows": 4,
+      "xy": 89.45703506469727,
+      "yb": 0.054826
+    },
+    {
+      "id": "prev-long",
+      "arm": "bailu",
+      "windows": 4,
+      "xy": 83.03527757525444,
+      "yb": 0.055845
+    },
+    {
+      "id": "prev-long",
+      "arm": "amd2",
+      "windows": 4,
+      "xy": 83.81141349673271,
+      "yb": 0.332965
+    },
+    {
+      "id": "prev-fresh",
+      "arm": "original",
+      "windows": 4,
+      "xy": 99.24575686454773,
+      "yb": 0.257475
+    },
+    {
+      "id": "prev-fresh",
+      "arm": "amd",
+      "windows": 4,
+      "xy": 97.7466881275177,
+      "yb": 0.549029
+    }
+  ]
+}

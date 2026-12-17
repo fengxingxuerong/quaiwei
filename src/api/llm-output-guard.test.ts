@@ -2,6 +2,44 @@ import { describe, expect, it } from "vitest";
 import { llmOutputIssues } from "./llm-output-guard.ts";
 
 describe("LLM 客观保真门禁", () => {
+  it("纯文本公文标题与中文条目编号必须保留，编号顺序不可颠倒", () => {
+    const title = "关于临时调整开放时间的通知";
+    const body = "一、按时到场。\n二、依次入场。";
+    const doc = title + "\n\n" + body;
+    expect(llmOutputIssues(doc, body)).toContain("headings-changed");
+    expect(llmOutputIssues(doc, title + "\n按时到场。\n依次入场。")).toContain(
+      "step-markers-changed",
+    );
+    expect(llmOutputIssues(body, "二、依次入场。\n一、按时到场。")).toContain(
+      "step-markers-changed",
+    );
+    expect(llmOutputIssues(doc, "  " + title + "\r\n　一、准时到场。\r\n 二、依次入场。")).toEqual(
+      [],
+    );
+  });
+
+  it("保留括号编号，但不对普通叙述中的顿号和通知一词误报", () => {
+    const source = "（一）提交。\n（二）审核。";
+    expect(llmOutputIssues(source, "先提交，再审核。")).toContain("step-markers-changed");
+    expect(
+      llmOutputIssues("我接到了通知，周一、周二开放。", "收到通知后，我知道周一和周二开放。"),
+    ).toEqual([]);
+    expect(llmOutputIssues("我接到了通知\n今天要开会。", "我接到通知，今天开会。")).toEqual([]);
+  });
+
+  it("计划动作不能改写成确定安排，也不能把作为宾语的计划当成情态词", () => {
+    const original = "社区计划在下个月增加活动场次。";
+    expect(llmOutputIssues(original, "社区下个月将增加活动场次。")).toContain(
+      "planned-action-lost",
+    );
+    expect(llmOutputIssues(original, "社区打算下月增加活动场次。")).toEqual([]);
+    expect(llmOutputIssues("中心拟于下月开放。", "中心下月开放。")).toContain(
+      "planned-action-lost",
+    );
+    expect(llmOutputIssues("施工计划已经印发。", "已印发施工方案。")).toEqual([]);
+    expect(llmOutputIssues("我们模拟了流程。", "我们对流程进行了模拟。")).toEqual([]);
+  });
+
   it("正常改写不误拦", () => {
     expect(
       llmOutputIssues(
@@ -182,5 +220,51 @@ describe("LLM 客观保真门禁", () => {
       "这是一段足够长的正文，用于验证严重缩水和信息增殖守卫不会被短文本误触发。".repeat(4);
     expect(llmOutputIssues(original, "太短。")).toContain("severe-shrink");
     expect(llmOutputIssues(original, original + "新增内容".repeat(200))).toContain("inflation");
+  });
+
+  it("简报、报告等独立首行标题丢失必须拦截，保留标题不误报", () => {
+    const brief = "关于社区阅读空间九月运营情况的简报\n\n本月接待读者1280人次。";
+    expect(llmOutputIssues(brief, "本月接待读者1280人次。")).toContain("headings-changed");
+    expect(llmOutputIssues(brief, brief)).toEqual([]);
+    const report = "城东区公共文化服务体系建设调研报告\n\n调研组走访了多个街道。";
+    expect(llmOutputIssues(report, "调研组走访了多个街道。")).toContain("headings-changed");
+    expect(llmOutputIssues(report, report)).toEqual([]);
+    // 单换行的「我接到了通知」不是独立标题，旧测试口径不受影响
+    expect(llmOutputIssues("我接到了通知\n今天要开会。", "我接到通知，今天开会。")).toEqual([]);
+  });
+
+  it("去模板化过度压缩：仅显式传入下限时拦截 excessive-shrink，默认 40% 口径不变", () => {
+    const original = "这是一段足够长的正文，用于验证过度压缩守卫不会被短文本误触发。".repeat(4);
+    const compressed = original.slice(0, 58); // 去空白 59/124 ≈ 0.48：落在 40%~50% 之间
+    expect(llmOutputIssues(original, compressed)).toEqual([]);
+    expect(llmOutputIssues(original, compressed, { minLengthRatio: 0.5 })).toContain(
+      "excessive-shrink",
+    );
+    const kept = original + "。";
+    expect(llmOutputIssues(original, kept, { minLengthRatio: 0.5 })).not.toContain(
+      "excessive-shrink",
+    );
+  });
+
+  it("中英空格跟随原文：原文无空格排版时改写不得新增 spacing-added", () => {
+    expect(
+      llmOutputIssues(
+        "本设备支持Wi-Fi 6与蓝牙5.3，售价1999元。",
+        "本设备支持 Wi-Fi 6 与蓝牙 5.3，售价 1999 元。",
+      ),
+    ).toContain("spacing-added");
+    expect(
+      llmOutputIssues(
+        "本设备支持Wi-Fi 6与蓝牙5.3，售价1999元。",
+        "本设备支持Wi-Fi 6和蓝牙5.3，售价1999元。",
+      ),
+    ).toEqual([]);
+    // 原文本身带空格排版：交给 restoreMixedSpacing 处理，本守卫不重复报
+    expect(
+      llmOutputIssues(
+        "从 Webpack 迁移到 Vite，共 100 个文件。",
+        "从Webpack迁移到Vite，共100个文件。",
+      ),
+    ).not.toContain("spacing-added");
   });
 });

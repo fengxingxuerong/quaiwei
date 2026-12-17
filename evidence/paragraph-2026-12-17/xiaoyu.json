@@ -1,0 +1,74 @@
+[
+  {
+    "id": "walk",
+    "arm": "original",
+    "score": 99.97565150260925,
+    "windows": 1
+  },
+  {
+    "id": "walk",
+    "arm": "before",
+    "score": 99.95811581611633,
+    "windows": 1
+  },
+  {
+    "id": "walk",
+    "arm": "after",
+    "score": 99.96230602264404,
+    "windows": 1
+  },
+  {
+    "id": "argument",
+    "arm": "original",
+    "score": 99.98369216918945,
+    "windows": 1
+  },
+  {
+    "id": "argument",
+    "arm": "before",
+    "score": 99.95781779289246,
+    "windows": 1
+  },
+  {
+    "id": "argument",
+    "arm": "after",
+    "score": 99.98773336410522,
+    "windows": 1
+  },
+  {
+    "id": "office",
+    "arm": "original",
+    "score": 99.88184571266174,
+    "windows": 1
+  },
+  {
+    "id": "office",
+    "arm": "before",
+    "score": 93.59810948371887,
+    "windows": 1
+  },
+  {
+    "id": "office",
+    "arm": "after",
+    "score": 7.052001357078552,
+    "windows": 1
+  },
+  {
+    "id": "paper2",
+    "arm": "original",
+    "score": 99.95627999305725,
+    "windows": 1
+  },
+  {
+    "id": "paper2",
+    "arm": "before",
+    "score": 99.99244213104248,
+    "windows": 1
+  },
+  {
+    "id": "paper2",
+    "arm": "after",
+    "score": 99.991774559021,
+    "windows": 1
+  }
+]

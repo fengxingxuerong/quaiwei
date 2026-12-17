@@ -16,7 +16,7 @@ export * from "./llm-humanize";
 export * from "./llm-judge";
 
 import { humanize, aiScore, checkFidelityLocal, crossChunkCleanup } from "../engine/humanize";
-import { humanizeBestOf } from "../engine/humanize-bestof";
+import { humanizeBestOf, type BestOfResult } from "../engine/humanize-bestof";
 import { numericFidelityWarning } from "../engine/number-fidelity";
 import { aggregateStages, type PipelineTrace } from "../engine/pipeline-trace";
 import type { StageTrace } from "../engine/humanize-primitives";
@@ -27,16 +27,23 @@ import {
   effectiveKeys,
   withApiBudget,
 } from "./llm-config";
-import { CHUNK_THRESHOLD, splitIntoChunks } from "./llm-chunk";
+import { CHUNK_THRESHOLD, splitIntoSectionChunks } from "./llm-chunk";
 import {
   humanizeViaApi,
   humanizeViaApiDeep,
+  humanizeLongSelective,
+  type LongSelectiveOutcome,
   buildSystemPrompt,
   FabricationVetoError,
 } from "./llm-humanize";
 import { chat, resetApiCallCount } from "./llm-chat";
 import { errMsg } from "./llm-judge";
-import { llmOutputIssues } from "./llm-output-guard";
+import { shouldDetemplate } from "./llm-prompts";
+import {
+  DETEMPLATE_SHRINK_FLOOR,
+  llmOutputIssues,
+  type LlmOutputGuardOptions,
+} from "./llm-output-guard";
 import {
   fabricationReview,
   semanticSpecificityIssues,
@@ -62,9 +69,21 @@ export interface RunResult {
   /** 深度模式各轮评分 */
   roundScores: number[];
   /** 多候选择优信息（仅本地引擎路径有） */
-  bestOf?: { tried: number; rejected: number; seed: number };
+  bestOf?: Pick<BestOfResult, "tried" | "rejected" | "seed" | "keptOriginal">;
   /** v0.9.4 P2 压缩率（去空白产出/原文，仅 API 路径）：UI 知情用 */
   shrinkRatio?: number;
+  /** v0.9.94 长文段落级定向去模板：命中/改写段数（仅长文单轮路径有） */
+  longSelective?: Pick<
+    LongSelectiveOutcome,
+    | "totalCandidates"
+    | "hits"
+    | "changed"
+    | "skipped"
+    | "retried"
+    | "secondWaveHits"
+    | "secondWaveChanged"
+    | "aggressiveApplied"
+  >;
   /**
    * v0.9.47 流水线 trace：本地引擎逐步骤的真实执行记录。
    *
@@ -77,6 +96,7 @@ export interface RunResult {
 
 /** 本地引擎选项：多候选择优 */
 export interface LocalOptions {
+  onCandidate?: (position: number, total: number) => void;
   bestOf?: boolean;
   candidates?: number;
   /** v0.9.82：受限句序重排（默认关；与 CLI --structural / MCP structural 同一开关） */
@@ -107,6 +127,7 @@ function runLocal(
       style,
       genre,
       candidates: local.candidates,
+      onCandidate: local.onCandidate,
       structural: local.structural,
       conservative: local.conservative,
     });
@@ -115,7 +136,7 @@ function runLocal(
     return {
       text: r.text,
       after: r.after,
-      bestOf: { tried: r.tried, rejected: r.rejected, seed: r.seed },
+      bestOf: { tried: r.tried, rejected: r.rejected, seed: r.seed, keptOriginal: r.keptOriginal },
     };
   }
   if (collectTrace) {
@@ -160,8 +181,9 @@ export async function enforceLlmOutputGuard(
   candidate: string,
   cfg: ApiConfig,
   intensity: number,
+  opts?: LlmOutputGuardOptions,
 ): Promise<LlmGuardResult> {
-  const initialIssues = llmOutputIssues(original, candidate);
+  const initialIssues = llmOutputIssues(original, candidate, opts);
   let text = candidate;
   let repaired = false;
   if (initialIssues.length) {
@@ -175,7 +197,9 @@ export async function enforceLlmOutputGuard(
             content:
               `下面这版改写未通过客观保真门禁，请只修复列出的问题，尽量保留其余改写。\n` +
               `问题清单：\n${initialIssues.map((issue) => `- ${issue}`).join("\n")}\n\n` +
-              `数字缺失、新增或单位变化必须按原文恢复；语言漂移必须改回原文语言；引语、代码、标题、链接、表格和步骤必须保住原文内容与结构；大写缩写与技术标识符（如 API、QPS、user_id、torch.compile、Wi-Fi）不得丢失或改写；严重缩水或增殖必须恢复到合理篇幅。\n` +
+              `数字缺失、新增或单位变化必须按原文恢复；语言漂移必须改回原文语言；引语、代码、标题、链接、表格和步骤必须保住原文内容与结构；大写缩写与技术标识符（如 API、QPS、user_id、torch.compile、Wi-Fi）不得丢失或改写；严重缩水或增殖必须恢复到合理篇幅；excessive-shrink 表示压缩过多，须对照原文补回被删的细节，但不得新增事实，也不得把已删掉的「首先/其次/最后」等排比骨架或空泛套话重新写回，补回时用自然句式表达；spacing-added 表示原文没有中英/中数空格排版，改写稿不得自行新增空格。\n` +
+              `如有 planned-action-lost，按原文恢复计划或拟议状态，不能改成已决定或已经发生。原文首行独立成行的标题（含通知、简报、报告等）须逐字保留，各条编号及顺序与原文一致。\n` +
+              `若因 headings-changed / step-markers-changed 需要恢复标题或编号，只恢复标题/编号文字本身，保留已经改写好的正文，不得因此把全文回退成原文，也不得恢复已删掉的「首先/其次/最后/一是/二是」等排比与套话。\n` +
               `不要新增事实、例子、数据或观点，只输出修复后的全文。\n\n` +
               `【原文】\n${original}\n\n【待修复改写】\n${candidate}`,
           },
@@ -192,7 +216,7 @@ export async function enforceLlmOutputGuard(
         };
       }
       text = crossChunkCleanup(restoreMixedSpacing(original, response.content));
-      const remainingIssues = llmOutputIssues(original, text);
+      const remainingIssues = llmOutputIssues(original, text, opts);
       if (remainingIssues.length) {
         return {
           text: original,
@@ -353,7 +377,8 @@ export async function runHumanize(
       // 长文分块（v0.5.0）：超阈值按段落切块逐块处理再拼接，避免长上下文中段质量衰减
       const visibleLen = text.replace(/\s/g, "").length;
       if (visibleLen > CHUNK_THRESHOLD) {
-        const chunks = splitIntoChunks(text);
+        outText = "";
+        const chunks = splitIntoSectionChunks(text);
         const parts: string[] = [];
         const allScores: number[] = [];
         const allQc: boolean[] = [];
@@ -363,53 +388,81 @@ export async function runHumanize(
         // v0.8.6 调用预算跨块共享：整篇 reset 一次，各块累计计数，
         // maxApiCalls 语义从"每块一次"修正为"整篇一次"
         resetApiCallCount(cfg);
-        for (let i = 0; i < chunks.length; i++) {
-          const stage = `块 ${i + 1}/${chunks.length} `;
-          if (cfg.deepMode) {
-            // 每块深度闭环但轮数收敛到 2（块多时控制总时长）；
-            // budgetShared=true：不清零计数，块间继承已消耗预算
-            try {
-              const deep = await humanizeViaApiDeep(
-                chunks[i],
-                cfg,
-                (r, sc) => onProgress?.(r, sc, stage),
-                cfg.deepTargetScore ?? DEEP_TARGET_SCORE,
-                2,
-                intensity,
-                true,
-              );
-              parts.push(deep.text);
-              allScores.push(...deep.roundScores);
-              allQc.push(...deep.qcPassed);
-              if (deep.qcIssues.length) anyIssue = true;
-            } catch (e: unknown) {
-              // 单块失败（如预算耗尽且该块零产出/各轮质检全挂）只回退该块本地引擎，
-              // 不再让整篇抛错丢弃已完成块的 API 成果（v0.8.6 行为修正）
-              // v0.9.5 P4：回退块强制温和档（≤0.5、不开本地）——深度稿是自然口语，
-              // 全强度机械扰动产物（垫词/语气词/句序打乱）混进来是质量断崖
-              // （s7 事故实测：后 1/3 出现"是啊/对哦"堆叠与断引用）。温和档只做
-              // 套话与连接词清理，与 LLM 稿的风格落差最小。
-              parts.push(humanize(chunks[i], { intensity: Math.min(intensity, 0.5) }));
-              anyIssue = true;
-              localChunks++;
-              // v0.9.14：编造否决要说成"被拒收"，不是"API 失败"——两者对用户是完全
-              // 不同的事实（一个是主动拦下有问题的稿，一个是通路坏了）
-              degrade.push(
-                `第 ${i + 1}/${chunks.length} 块 ${
-                  e instanceof FabricationVetoError ? "LLM 稿编造否决" : "LLM 未产出"
-                }，已由本地引擎温和档补位`,
-              );
-            }
-          } else {
-            parts.push(await humanizeViaApi(chunks[i], cfg, intensity));
+        let selectiveNote = "";
+        let usedSelective = false;
+        let selectiveOutcome: LongSelectiveOutcome | undefined;
+        // v0.9.94：长文单轮优先段落级定向去模板（只改高模板段落，其余逐字保留）；
+        // 没有命中高模板段或全部改写未过守卫时回退到原逐块处理。
+        if (!cfg.deepMode && shouldDetemplate(cfg.style, intensity, text, true)) {
+          const sel = await humanizeLongSelective(text, cfg, intensity);
+          if (sel.hits > 0 && sel.changed > 0) {
+            outText = sel.text;
+            usedSelective = true;
+            selectiveOutcome = sel;
+            selectiveNote =
+              ` · 段落定向去模板：命中 ${sel.hits}/${sel.totalCandidates} 段，改写 ${sel.changed} 段` +
+              (sel.retried > 0 ? `（含返修 ${sel.retried} 段）` : "") +
+              (sel.skipped.length ? `（跳过 ${sel.skipped.length} 段：${sel.skipped[0]}）` : "") +
+              (sel.secondWaveHits > 0
+                ? ` · 第二波补改：命中 ${sel.secondWaveHits} 段，改写 ${sel.secondWaveChanged} 段`
+                : "");
           }
         }
-        outText = parts.join("\n\n");
+        if (!usedSelective) {
+          for (let i = 0; i < chunks.length; i++) {
+            const stage = `块 ${i + 1}/${chunks.length} `;
+            if (cfg.deepMode) {
+              // 每块深度闭环但轮数收敛到 2（块多时控制总时长）；
+              // budgetShared=true：不清零计数，块间继承已消耗预算
+              try {
+                const deep = await humanizeViaApiDeep(
+                  chunks[i],
+                  cfg,
+                  (r, sc) => onProgress?.(r, sc, stage),
+                  cfg.deepTargetScore ?? DEEP_TARGET_SCORE,
+                  2,
+                  intensity,
+                  true,
+                );
+                parts.push(deep.text);
+                allScores.push(...deep.roundScores);
+                allQc.push(...deep.qcPassed);
+                if (deep.qcIssues.length) anyIssue = true;
+              } catch (e: unknown) {
+                // 单块失败（如预算耗尽且该块零产出/各轮质检全挂）只回退该块本地引擎，
+                // 不再让整篇抛错丢弃已完成块的 API 成果（v0.8.6 行为修正）
+                // v0.9.5 P4：回退块强制温和档（≤0.5、不开本地）——深度稿是自然口语，
+                // 全强度机械扰动产物（垫词/语气词/句序打乱）混进来是质量断崖
+                // （s7 事故实测：后 1/3 出现"是啊/对哦"堆叠与断引用）。温和档只做
+                // 套话与连接词清理，与 LLM 稿的风格落差最小。
+                parts.push(humanize(chunks[i], { intensity: Math.min(intensity, 0.5) }));
+                anyIssue = true;
+                localChunks++;
+                // v0.9.14：编造否决要说成"被拒收"，不是"API 失败"——两者对用户是完全
+                // 不同的事实（一个是主动拦下有问题的稿，一个是通路坏了）
+                degrade.push(
+                  `第 ${i + 1}/${chunks.length} 块 ${
+                    e instanceof FabricationVetoError ? "LLM 稿编造否决" : "LLM 未产出"
+                  }，已由本地引擎温和档补位`,
+                );
+              }
+            } else {
+              parts.push(await humanizeViaApi(chunks[i], cfg, intensity, true));
+            }
+          }
+          outText = parts.join("\n\n");
+        }
         // 跨块反指纹清理：各块独立去味时"每块各出现一次"的垫词/破折号/段首过渡词
         // 在块边界会累积成新指纹——拼接后做全文级限额去重（零改写）
         outText = crossChunkCleanup(outText);
         usedApi = true;
-        const guarded = await enforceLlmOutputGuard(text, outText, cfg, intensity);
+        // 长文分块同样注入去模板化规则：单轮分块也挂 0.5 压缩率下限，
+        // 防止逐块去模板时把整篇删过头（深度分块沿用 40% 口径）。
+        const chunkGuardOpts: LlmOutputGuardOptions | undefined =
+          !cfg.deepMode && shouldDetemplate(cfg.style, intensity, text, true)
+            ? { minLengthRatio: DETEMPLATE_SHRINK_FLOOR }
+            : undefined;
+        const guarded = await enforceLlmOutputGuard(text, outText, cfg, intensity, chunkGuardOpts);
         outText = guarded.text;
         if (guarded.issues.length) {
           if (cfg.strictFidelity) {
@@ -447,6 +500,8 @@ export async function runHumanize(
             degrade,
             note: (degrade.length ? `⚠️ ${degrade.join("；")}。` : "") + note,
             roundScores: allScores,
+            bestOf,
+            ...(selectiveOutcome ? { longSelective: selectiveOutcome } : {}),
           };
         }
         engine = localChunks === 0 ? "llm" : "mixed";
@@ -460,6 +515,7 @@ export async function runHumanize(
             : "";
         note =
           `长文分块处理（${chunks.length} 块）` +
+          selectiveNote +
           (allScores.length
             ? `：各块评分 ${allScores.map((x) => (x < 0 ? "失败" : x)).join("、")}`
             : "") +
@@ -480,6 +536,7 @@ export async function runHumanize(
           degrade,
           note: (degrade.length ? `⚠️ ${degrade.join("；")}。` : "") + note,
           roundScores: allScores,
+          ...(selectiveOutcome ? { longSelective: selectiveOutcome } : {}),
         };
       }
       if (cfg.deepMode) {
@@ -547,7 +604,15 @@ export async function runHumanize(
         }
       }
       if (engine !== "local") {
-        const guarded = await enforceLlmOutputGuard(text, outText, cfg, intensity);
+        // 去模板化提示词会诱发过度压缩（极端可压到原文四成）：仅对启用该规则的
+        // 单轮书面短中篇把附加压缩率下限定为 0.5（40%~50% 触发定向补回）；
+        // 深度模式与长文分块沿用原有 40% 口径（正常 LLM 改写压缩带 25~44%，
+        // 0.75 会误杀去模板化好稿并把它逼回原文模板句——见 DETEMPLATE_SHRINK_FLOOR）。
+        const guardOpts: LlmOutputGuardOptions | undefined =
+          !cfg.deepMode && shouldDetemplate(cfg.style, intensity, text, false)
+            ? { minLengthRatio: DETEMPLATE_SHRINK_FLOOR }
+            : undefined;
+        const guarded = await enforceLlmOutputGuard(text, outText, cfg, intensity, guardOpts);
         outText = guarded.text;
         if (guarded.issues.length) {
           if (cfg.strictFidelity) {

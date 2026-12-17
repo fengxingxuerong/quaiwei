@@ -99,6 +99,33 @@ describe("BatchModal", () => {
     expect(onOpen).toHaveBeenCalledWith("原文-a.txt", "改后-原文-a.txt", "a.txt");
   });
 
+  it("所有候选被淘汰时明确提示保留原文，并将提示写入批量报告", async () => {
+    runHumanize.mockImplementationOnce(async (text) => ({
+      ...(await DEFAULT_RUN(text)),
+      text,
+      after: { score: 10 },
+      bestOf: { tried: 8, rejected: 8, seed: 42, keptOriginal: true },
+    }));
+    const ui = render(
+      <BatchModal
+        files={[new File(["甲"], "a.txt")]}
+        api={API}
+        intensity={0.6}
+        enhancementMode={false}
+        local={{ bestOf: true, candidates: 8 }}
+        detector={DETECTOR_OFF}
+        onClose={() => {}}
+        onOpen={() => {}}
+      />,
+    );
+    fireEvent.click(ui.getByText("开始处理"));
+    expect(await ui.findByText("已保留原文")).toBeTruthy();
+    fireEvent.click(ui.getByText("打包下载（1）"));
+    await waitFor(() =>
+      expect(makeZipBlobMock.mock.lastCall?.[0][0].text).toContain("候选均未通过检查，已保留原文"),
+    );
+  });
+
   it("有 Key 时显示 LLM 选项，勾选后把 enabled 配置传给 runHumanize", async () => {
     const api = { ...API, apiKey: "sk-test" };
     const { getByText, getByLabelText } = render(

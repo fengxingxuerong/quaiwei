@@ -75,15 +75,14 @@ describe("relaxQuotes（引号放松）", () => {
 });
 
 describe("splitOnConnectors（连接词断句）", () => {
-  // 未覆盖行 69：「使得/导致」→ 「。结果」
-  it("使得：前段 ≥4 字、后段 ≥3 字时断成「。结果」", () => {
-    expect(splitOnConnectors("这套方案使得效率提升明显", rng0, 1)).toBe(
-      "这套方案。结果效率提升明显",
-    );
+  it("使得是谓语，不能把名词主语切成孤句", () => {
+    expect(splitOnConnectors("这套方案使得效率提升明显", rng0, 1)).toBe("这套方案使得效率提升明显");
   });
 
   it("p=0 → 连接词原样", () => {
-    expect(splitOnConnectors("这套方案使得效率提升明显", rng0, 0)).toBe("这套方案使得效率提升明显");
+    expect(splitOnConnectors("经过讨论这样一来大家就明白了", rng0, 0)).toBe(
+      "经过讨论这样一来大家就明白了",
+    );
   });
 
   // 未覆盖行 75：「这样一来/在此基础上/与此同时/正因如此」→ 「。」+ 原词保留

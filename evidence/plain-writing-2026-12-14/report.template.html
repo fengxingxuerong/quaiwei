@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>趣AI味 · 书面表达对照</title>
+<style>
+__CSS__
+body{max-width:1130px}
+header div{display:flex;align-items:center;gap:11px}
+svg{color:#54dfec;width:30px;height:30px}
+button{touch-action:manipulation}
+#blind{color:#7ce8f2;border-color:#346777;display:flex;align-items:center;gap:8px}
+#blind svg{width:20px;height:20px}
+#levels button b{font-size:20px}
+#levels button span{font-size:15px}
+#levels button[aria-pressed=true] b{color:#79e6ef}
+#levels small{font-size:14px}
+#status{margin-top:8px}
+#source{background:#0e1725}
+#source h3{background:transparent;padding-bottom:0;color:#c3d1e4}
+#source div{padding-top:6px}
+#pair article div{font-size:18px;line-height:1.9}
+#votes{display:flex;flex-wrap:wrap;gap:10px;margin:18px auto;justify-content:center}
+#votes button{min-width:130px}
+.blind #pair article h3{color:#e7effc}
+.blind #pair article{border-color:#3a526e}
+.blind .version,.blind #filters,.blind #metrics{display:none}
+#results{font-size:19px;line-height:1.85;margin:28px 0}
+#results button{margin-top:14px}
+@media(max-width:820px){#levels button b{font-size:17px}#levels button small{font-size:12px}
+#levels button span{font-size:14px}#levels button{padding:9px 7px}
+#pair article div{font-size:16px}#votes{gap:7px}#votes button{flex:1 0 42%;min-width:0}
+.pager{gap:5px}.head{margin-top:20px}#blind{padding-inline:10px}
+header{gap:4px}header div{gap:6px}header svg{width:23px}
+#levels{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:480px){#levels button b{font-size:15px}#levels button small{font-size:12px}
+#levels button{text-align:center}nav{gap:17px}#pair{gap:10px}#pair article div{padding-block:10px}
+#votes{margin:10px auto}#context{font-size:13px} h1{margin-top:20px}}
+</style>
+</head>
+<body>
+<header><div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h22M5 15h13M5 23h6M20 22l3 3 5-9"/></svg><b>趣AI味</b><span>本地评测</span></div>
+<button id="blind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-1 2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>隐藏版本比读</span></button></header>
+<main>
+<h1 id="title">书面表达前后对照</h1>
+<p id="intro">32 条短稿，3 档强度，每档 5 个随机种子。选择一组，看看两版各改了什么。</p>
+<section id="metrics" aria-label="分类统计">
+<nav aria-label="样本组"><button data-group="concise">精简句式</button><button data-group="register">书面语气</button><button data-group="control">原文保护</button></nav>
+<div id="levels" aria-label="改写强度"></div>
+<p id="summary"></p>
+</section>
+<section id="reader" aria-label="文字对照">
+<div class="head"><h2 id="name" aria-live="polite"></h2>
+<div class="pager version"><button id="prev">上一条</button><span id="pos"></span><button id="next">下一条</button></div></div>
+<div id="filters" class="filters">
+<label><span>短稿</span><select id="sample"></select></label>
+<label><span>种子</span><select id="seed"></select></label>
+</div>
+<article id="source"><h3>原文<span id="flag" class="version"></span></h3><div id="input"></div></article>
+<div id="pair">
+<article><h3><b id="la"></b><span id="aText" class="version"></span></h3><div id="a"></div></article>
+<article id="current"><h3><b id="lb"></b><span id="bText" class="version"></span></h3><div id="b"></div></article>
+</div>
+<p id="context" class="version">高亮表示两个版本之间的文字差异。右上角可以隐藏版本，按自己的阅读感受选择。</p>
+<div id="votes" hidden><button data-choice="a">A 更好</button><button data-choice="b">B 更好</button><button data-choice="tie">差不多</button><button data-choice="skip">跳过</button></div>
+</section>
+<section id="results" hidden aria-live="polite"><h2>本轮比读结果</h2><div id="outcome"></div><p>只统计本次个人选择。刷新页面即清空，数据不会上传。</p><button id="again">重新比读</button></section>
+<details class="version"><summary>这些数字如何解读？</summary>
+<p>两版使用相同的输入、强度和种子，以平实文风生成 8 个候选再择优。每篇运行 5 次，次数不能当作独立的文章数。上版为前一轮本地预览，新版为本次工作区构建。</p>
+<p>精简组去掉标点与空白后比较文字。书面语组检查预先列出的不合语境表达。保护组逐字比较，标点和空白也计入。命中与否不能替代人工通读。</p>
+<p>在另一批 35 篇旧样本上，默认强度的项目自评分均值从上版 7.39 变成新版 7.43，原文均值 17.80。这个分数越低，程序识别到的模板特征越少。它不能衡量读者偏好。</p>
+</details>
+</main>
+<script>
+const rows=__DATA__;
+const el=id=>document.getElementById(id);
+const set=(id,t)=>el(id).textContent=t;
+const groups=[...document.querySelectorAll('[data-group]')];
+let group='concise',intensity=0.6,samples=[],blind=false,queue=[],step=0,votes={};
+const uniq=xs=>[...new Set(xs)];
+const statistic={concise:['正文变化','changed'],register:['语气问题','residue'],control:['完整保留','identical']};
+const count=(xs,k)=>[xs.filter(r=>r.old[k]).length,xs.filter(r=>r.current[k]).length].join(' → ');
+function metrics(){
+  groups.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===group)));
+  const items=rows.filter(r=>r.group===group);
+  const [label,prop]=statistic[group];
+  el('levels').replaceChildren(...[0.3,0.6,0.9].map(t=>{
+    const xs=items.filter(r=>r.intensity===t);
+    const btn=document.createElement('button');
+    btn.setAttribute('aria-pressed',String(intensity===t));
+    const level=document.createElement('span'),number=document.createElement('b'),note=document.createElement('small');
+    level.textContent=Math.round(t*100)+'%'+(t===.6?' 默认':'');
+    number.textContent=count(xs,prop);
+    note.textContent=label+' / '+xs.length+' 次';
+    btn.append(level,number,note);
+    btn.onclick=()=>{intensity=t;metrics();render();el('levels').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+    return btn;
+  }));
+  const xs=items.filter(r=>r.intensity===intensity);
+  set('summary','上版 → 新版。'+({concise:'正文变化不计标点与空白。仍含目标冗长表达的结果为 '+count(xs,'residue')+' 次。',register:'统计命中指定语气问题的次数，包括书面场景下突兀的口语。',control:'完整保留要求输出与原文逐字一致，含标点和空白。'})[group]);
+}
+function fillSelect(id,values){
+  el(id).replaceChildren(...values.map(value=>new Option(String(value),String(value))));
+}
+function selectGroup(g){
+  group=g;
+  samples=uniq(rows.filter(r=>r.group===g).map(r=>r.id));
+  fillSelect('sample',samples);
+  metrics();render();
+}
+function describe(s){return s.identical?'原文未变':s.changed?'正文有改动':'仅标点或空白变化'}
+function show(id,s,label){
+  set('l'+id,label);set(id+'Text',blind?'':describe(s));
+  el(id).replaceChildren(...s.parts.map(([text,diff])=>{
+    if(blind||!diff)return document.createTextNode(text);
+    const mark=document.createElement('mark');mark.textContent=text;return mark;
+  }));
+}
+function render(){
+  const end=blind&&step>=queue.length;
+  el('reader').hidden=end;el('results').hidden=!end;
+  if(end){
+    set('outcome','上版更好 '+votes.old+' 次 · 新版更好 '+votes.current+' 次 · 差不多 '+votes.tie+' 次 · 跳过 '+votes.skip+' 次');
+    el('again').focus({preventScroll:true});return;
+  }
+  const r=blind?queue[step].row:rows.find(r=>r.id===el('sample').value&&r.seed===+el('seed').value&&r.intensity===intensity);
+  set('name',blind?'第 '+(step+1)+' / '+queue.length+' 条':r.id);
+  set('pos',(el('sample').selectedIndex+1)+' / '+samples.length);
+  set('input',r.input);set('flag',blind?'':r.different?'两版有差异':'两版相同');
+  const swap=blind&&queue[step].swap;
+  show('a',swap?r.current:r.old,blind?'A':'上版');
+  show('b',swap?r.old:r.current,blind?'B':'新版');
+}
+function flip(on){
+  blind=on;document.body.classList.toggle('blind',on);
+  el('votes').hidden=!on;
+  el('blind').querySelector('span').textContent=on?'返回对照':'隐藏版本比读';
+  set('title',on?'哪一版更自然、忠实？':'书面表达前后对照');
+  set('intro',on?'仅比较默认强度下有差异的短稿。每篇随机抽一对，A、B 顺序随机。全部选完后显示个人结果，返回对照或刷新会清空。':'32 条短稿，3 档强度，每档 5 个随机种子。选择一组，看看两版各改了什么。');
+  if(on){
+    const possible=rows.filter(r=>r.intensity===.6&&r.different);
+    queue=uniq(possible.map(r=>r.id)).map(id=>{
+      const options=possible.filter(r=>r.id===id);
+      return {row:options[Math.floor(Math.random()*options.length)],swap:Math.random()<.5};
+    });
+    for(let i=queue.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]];
+    }
+  }
+  step=0;votes={old:0,current:0,tie:0,skip:0};render();window.scrollTo(0,0);
+}
+groups.forEach(btn=>btn.onclick=()=>selectGroup(btn.dataset.group));
+function move(n){const s=el('sample');s.selectedIndex=(s.selectedIndex+n+samples.length)%samples.length;render()}
+el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);
+el('sample').onchange=el('seed').onchange=render;
+el('blind').onclick=()=>flip(!blind);el('again').onclick=()=>flip(true);
+document.querySelectorAll('[data-choice]').forEach(btn=>btn.onclick=()=>{
+  if(!blind||step>=queue.length)return;
+  let choice=btn.dataset.choice;
+  if(choice==='a'||choice==='b')choice=(choice==='b')!==queue[step].swap?'current':'old';
+  votes[choice]++;step++;render();
+  if(innerWidth<821&&step<queue.length)el('name').scrollIntoView({block:'start'});
+});
+fillSelect('seed',uniq(rows.map(r=>r.seed)));selectGroup(group);
+</script>
+</body>
+</html>

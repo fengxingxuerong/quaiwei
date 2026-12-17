@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { splitIntoChunks, CHUNK_SIZE } from "./llm-chunk";
+import { splitIntoChunks, splitIntoSectionChunks, CHUNK_SIZE } from "./llm-chunk";
 import { crossChunkCleanup } from "../engine/humanize";
 import { PAD_WORDS } from "../engine/humanize-text";
 
@@ -41,6 +41,49 @@ describe("splitIntoChunks（长文分块 · 段落/句子边界）", () => {
     const chunks = splitIntoChunks(text);
     expect(chunks).toHaveLength(1);
     expect(chunks[0]).toBe(text);
+  });
+});
+
+describe("splitIntoSectionChunks（P1 按小节切块）", () => {
+  it("没有小节标题时与 splitIntoChunks 逐字一致", () => {
+    const para = "这是测试句子，用来堆长度。".repeat(20);
+    const text = Array(8).fill(para).join("\n\n");
+    expect(splitIntoSectionChunks(text)).toEqual(splitIntoChunks(text));
+    expect(splitIntoSectionChunks("")).toEqual([]);
+  });
+
+  it("按小节标题成块，不把小节和编号列表劈开，内容零丢失", () => {
+    const body =
+      "这一节记录调研走访的具体情况，工作人员逐户核对材料并整理居民意见，形成问题清单供后续改进参考。".repeat(
+        6,
+      );
+    const text = [
+      "关于社区服务情况的调研报告",
+      "为全面了解情况，调研组开展了走访。",
+      "一、基本情况",
+      body,
+      "二、存在的主要问题",
+      "一是设施布局不均衡。二是服务供给匹配度不高。三是人才队伍薄弱。",
+      "三、下一步工作建议",
+      body,
+    ].join("\n\n");
+    const chunks = splitIntoSectionChunks(text, 400);
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(chunks.join("").replace(/\s/g, "")).toBe(text.replace(/\s/g, ""));
+    // 小节标题保留，且第二小节的问题列表与标题在同一块（不跨块拆散）
+    for (const h of ["一、基本情况", "二、存在的主要问题", "三、下一步工作建议"]) {
+      expect(chunks.some((c) => c.includes(h))).toBe(true);
+    }
+    const problemChunk = chunks.find((c) => c.includes("二、存在的主要问题"))!;
+    expect(problemChunk).toContain("二是服务供给匹配度不高");
+    expect(problemChunk).toContain("三是人才队伍薄弱");
+  });
+
+  it("超长单小节仍回退段落/句子切分，不丢内容", () => {
+    const text = "一、超长小节\n\n" + "这是很长的段落内容，用来验证超长小节仍会被切开。".repeat(60);
+    const chunks = splitIntoSectionChunks(text, CHUNK_SIZE);
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(chunks.join("").replace(/\s/g, "")).toBe(text.replace(/\s/g, ""));
   });
 });
 

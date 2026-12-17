@@ -117,6 +117,21 @@ export function isProtectedTerm(text: string, from: number, to: number): boolean
   return false;
 }
 
+/** 句式改写要同时保护完整术语和嵌在长句式中的局部术语。 */
+export function protectedTermSpans(text: string): { start: number; end: number }[] {
+  const spans: { start: number; end: number }[] = [];
+  for (const terms of [BUILT_IN_TERMS, userTerms]) {
+    for (const word of terms) {
+      let start = text.indexOf(word);
+      while (start >= 0) {
+        spans.push({ start, end: start + word.length });
+        start = text.indexOf(word, start + 1);
+      }
+    }
+  }
+  return spans;
+}
+
 /** 内置保护词列表（测试/展示用） */
 export function builtinProtectedTerms(): string[] {
   return [...BUILT_IN_TERMS];

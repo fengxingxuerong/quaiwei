@@ -13,6 +13,8 @@
  * dev 由 vite proxy 接管、Web 版没有 window.proxy ⇒ 原样返回，行为不变。
  */
 
+import { AMD_PROXY, isAmdBaseUrl } from "./providers";
+
 declare global {
   interface Window {
     /** 桌面版 preload 暴露的本机转发服务查询桥；Web 版不存在。 */
@@ -52,6 +54,13 @@ export async function desktopProxyPort(): Promise<number | null> {
  * Web 版的自备反代都依赖原值，不能在这里改。
  */
 export async function resolveDesktopBaseUrl(baseUrl: string): Promise<string> {
+  if (isAmdBaseUrl(baseUrl)) {
+    // Web 用户显式选择同源代理。Node 和自有服务的绝对地址不自动改写。
+    if (typeof window === "undefined" || !window.proxy) return baseUrl.trim();
+    const port = await desktopProxyPort();
+    if (port === null) throw new Error("AMD 桌面转发服务未启动，请重启应用后重试");
+    return `http://127.0.0.1:${port}${AMD_PROXY}`;
+  }
   if (!isSenseNovaRelativePath(baseUrl)) return baseUrl;
   const port = await desktopProxyPort();
   if (port === null) return baseUrl;

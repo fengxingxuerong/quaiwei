@@ -181,6 +181,19 @@ describe("HistoryPanel（去味历史）", () => {
     expect(p.onClear).toHaveBeenCalledTimes(1);
   });
 
+  it("历史如实显示升分与持平，键盘可以载入条目", () => {
+    const entries = [
+      { ...e1, afterScore: 80 },
+      { ...e2, afterScore: 75 },
+    ];
+    const p = props({ entries });
+    const { getByText } = render(<HistoryPanel {...p} />);
+    expect(getByText("持平")).toBeTruthy();
+    fireEvent.keyDown(getByText("升 5 分"), { key: "Enter" });
+    expect(p.onLoad).toHaveBeenCalledWith(entries[0]);
+    expect(p.onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("点条目触发 onLoad 并自动关闭；无 engine 字段的旧记录按 usedApi 推断", () => {
     const p = props({ entries: [e2, e1] });
     const { container, getAllByText } = render(<HistoryPanel {...p} />);

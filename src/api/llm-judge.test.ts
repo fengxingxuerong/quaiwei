@@ -10,7 +10,7 @@ import {
   errMsg,
   parseJudgeVerdict,
 } from "./llm-judge";
-import { DEFAULT_API } from "./llm-config";
+import { DEFAULT_API, withApiBudget } from "./llm-config";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -73,6 +73,91 @@ describe("judgeWithCritique（痕迹清单 + 末行整数解析）", () => {
 });
 
 describe("judgeScoreStable（中位数 / 交叉均值聚合）", () => {
+  it("用本轮相同的三次评分延迟复核串行与双路时间，返回分数和评语保持一致", async () => {
+    vi.useFakeTimers();
+    try {
+      const run = async (baseUrl: string) => {
+        const latencies = [3810, 4824, 4834];
+        const delays = [...latencies];
+        const values = ["评语甲\n8", "评语乙\n16", "评语丙\n12"];
+        vi.stubGlobal(
+          "fetch",
+          vi.fn(() => {
+            const ms = delays.shift()!;
+            const response = values.shift()!;
+            return new Promise<Response>((resolve) =>
+              setTimeout(() => resolve(okJson(response)), ms),
+            );
+          }),
+        );
+        const start = Date.now();
+        const pending = judgeScoreStable("简报", { ...DEFAULT_API, baseUrl, apiKey: "k" }).then(
+          (result) => ({ result, elapsed: Date.now() - start }),
+        );
+        await vi.advanceTimersByTimeAsync(latencies.reduce((a, b) => a + b, 0) + 1);
+        return pending;
+      };
+      const serial = await run("https://example.invalid/v1");
+      const parallel = await run("/amd/v1");
+      expect(serial.elapsed).toBe(13468);
+      expect(parallel.elapsed).toBe(9658);
+      expect(parallel.result).toEqual(serial.result);
+      expect(serial.result).toEqual({ score: 12, critique: ["评语甲"] });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("并发评分不突破共享调用预算", async () => {
+    const cfg = withApiBudget({ ...DEFAULT_API, baseUrl: "/amd/v1", apiKey: "k", maxApiCalls: 1 });
+    const { calls } = stubChat(() => ({ content: "结构清晰\n16" }));
+    expect((await judgeScoreStable("测试文本", cfg)).score).toBe(16);
+    expect(calls()).toHaveLength(1);
+  });
+  it("两票均无评语仍补第三票供修订使用", async () => {
+    let index = 0;
+    stubChat(() => ({ content: ["16", "16", "仍有赘述\n82"][index++] }));
+    expect(
+      await judgeScoreStable("测试文本", { ...DEFAULT_API, baseUrl: "/amd/v1", apiKey: "k" }),
+    ).toEqual({ score: 16, critique: ["仍有赘述"] });
+    expect(index).toBe(3);
+  });
+  it("同模型两次同分且有评语即可确定三票中位数", async () => {
+    const { calls } = stubChat(() => ({ content: "段落组织有重复\n23" }));
+    const r = await judgeScoreStable("测试文本", {
+      ...DEFAULT_API,
+      baseUrl: "/amd/v1",
+      enabled: true,
+      apiKey: "k",
+    });
+    expect(r).toEqual({ score: 23, critique: ["段落组织有重复"] });
+    expect(calls()).toHaveLength(2);
+  });
+
+  it("并行前两票，分数不同时补第三票，按请求次序保留评语", async () => {
+    const pending: ((response: Response) => void)[] = [];
+    const spy = vi.fn(() => new Promise<Response>((resolve) => pending.push(resolve)));
+    vi.stubGlobal("fetch", spy);
+    const task = judgeScoreStable("测试文本", {
+      ...DEFAULT_API,
+      baseUrl: "https://bailucode.com/openapi/v1",
+      apiKey: "k",
+    });
+    await vi.waitFor(() => expect(pending).toHaveLength(2), { timeout: 600 });
+    pending[1](okJson("第二条\n77"));
+    pending[0](okJson("第一条\n30"));
+    await vi.waitFor(() => expect(pending).toHaveLength(3));
+    pending[2](okJson("第三条\n34"));
+    expect(await task).toEqual({ score: 34, critique: ["第一条"] });
+  });
+
+  it("评分遇到其中一票失败，继续取足剩余有效票", async () => {
+    let i = 0;
+    stubChat(() => ({ content: ["格式错误", "建议分段\n25", "重复\n27"][i++] }));
+    const r = await judgeScoreStable("稿件", { ...DEFAULT_API, baseUrl: "/amd/v1", apiKey: "k" });
+    expect(r).toEqual({ score: 26, critique: ["建议分段"] });
+    expect(i).toBe(3);
+  });
   it("单模型 3 次采样取中位数（离群值被吸收）", async () => {
     let i = 0;
     stubChat(() => {

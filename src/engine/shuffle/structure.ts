@@ -56,6 +56,13 @@ const QA_ANSWER_HEAD_RE =
 /** 判断某一句能否自由移动（不承载序列/因果/承接依赖） */
 function sentenceIsFreestanding(s: string): boolean {
   if (SEQUENCE_HEAD_RE.test(s)) return false;
+  // 致辞称呼要留在开头，列举中依附前文的句子也不能参与相邻交换。
+  if (
+    /^\s*(?:尊敬的|亲爱的|各位来宾|女士们|先生们|先说一个|最后说一句|也是最|回顾过去|展望未来)/.test(
+      s,
+    )
+  )
+    return false;
   // v0.9 专家修复 P4 长尾：QA 问句与其答案拆散后各自漂移
   //（「例子呢？」留在原位而「我随便举一个你就懂了。」被换走）——
   // QA 问句头与答案头一律视为非自由句，保持问答绑定
@@ -94,6 +101,10 @@ export function shuffleSentencesSafe(
     const i = 1 + Math.floor(rng() * (out.length - 1));
     const j = rng() < 0.5 ? i - 1 : i + 1;
     if (j < 0 || j >= out.length) continue;
+    // 分号两侧属于同一组列举。只交换其中一项会把别的句子插进列表。
+    const left = Math.min(i, j);
+    if ([out[left - 1], out[left], out[left + 1]].some((part) => part && /[；;]$/.test(part)))
+      continue;
     if (!sentenceIsFreestanding(out[i]) || !sentenceIsFreestanding(out[j])) continue;
     if (rng() < 0.5) continue;
     [out[i], out[j]] = [out[j], out[i]];
@@ -176,7 +187,8 @@ export function breakEnumerationStructure(
           let guard = 0;
           while (usedHeads.has(head) && guard++ < 3) head = pick(rng, heads);
           usedHeads.add(head);
-          out[mi] = head + rest;
+          // 第一个列举项没有前项可承接，不能以「再者」或「同时」起句。
+          out[mi] = mi === startIdx && style !== "casual" ? rest : head + rest;
         } else {
           out[mi] = rest;
         }
@@ -205,10 +217,11 @@ export function breakSummaryTail(
   const summarySentence = out.pop()!;
   const freeSpots: number[] = [];
   for (let i = 1; i < out.length - 1; i++) {
-    if (sentenceIsFreestanding(out[i])) freeSpots.push(i);
+    if (!/[；;]$/.test(out[i]) && sentenceIsFreestanding(out[i])) freeSpots.push(i);
   }
   if (freeSpots.length === 0) {
     const mid = Math.max(1, Math.floor(out.length * (0.3 + rng() * 0.3)));
+    if (/[；;]$/.test(out[mid - 1])) return { sentences };
     out.splice(mid, 0, summarySentence);
   } else {
     const spot = freeSpots[Math.floor(rng() * freeSpots.length)];
@@ -550,6 +563,8 @@ export function structuralShuffleParagraph(
   opts: {
     enhancementMode?: boolean;
     expoForceP3?: boolean;
+    /** 产品管线保留句序，旧的自由换序只供独立实验入口使用。 */
+    preserveOrder?: boolean;
     skipSceneInject?: boolean;
     skipSelfQA?: boolean; // v0.9.1：narrative/humanHead 跳过全部自问自答
     style?: RewriteStyle;
@@ -568,7 +583,9 @@ export function structuralShuffleParagraph(
   const style = opts.style ?? "plain";
   let working = sents;
   working = breakEnumerationStructure(working, rng, intensity, style);
-  const { sentences: afterSummary, splitAfter } = breakSummaryTail(working, rng, intensity);
+  const { sentences: afterSummary, splitAfter } = opts.preserveOrder
+    ? { sentences: working, splitAfter: undefined }
+    : breakSummaryTail(working, rng, intensity);
   working = deParallelizeStructure(afterSummary, rng, intensity);
   // 2026-08-26 v2 P3-1/P3-2：论说结构语义级拆毁（插叙/颠倒顺序/拆编号）
   // P7-B 体裁门控：(enhancementMode AND expoScore≥0.55) OR (enhancementMode AND expoForceP3)
@@ -579,13 +596,13 @@ export function structuralShuffleParagraph(
     enhancementBoost && (expoScore >= 0.55 || (opts.expoForceP3 === true && expoScore >= 0.35));
   if (runP3) {
     working = dismantleExpositionTrilogy(working, rng, intensity);
-    working = hardNumberedEnumerationShuffle(working, rng, intensity);
+    if (!opts.preserveOrder) working = hardNumberedEnumerationShuffle(working, rng, intensity);
     // P3-3/P3-4 接收的是整段文本（非句数组），需先 join 再继续
     const joined = working.join("");
     const afterVariance = enforceParagraphLeadSentVariance(joined, rng, intensity);
     working = splitSentences(injectFirstPersonAnchorPoints(afterVariance, rng, intensity));
   }
-  working = shuffleSentencesSafe(working, rng, intensity);
+  if (!opts.preserveOrder) working = shuffleSentencesSafe(working, rng, intensity);
   // P7-E：剧本【场景/人物/背景】段落跳过自问自答注入 + 错别字注入（由调用者外层也过滤 injectHumanTypos）
   // 按行扫描判定：前置注入可能把多行折叠成单段并污染段首，^ 锚定的整段匹配会失配击穿保护
   // v0.9 专家修复 P5：academic 文风禁用自问自答（「不信？」「例子呢？」是纯口语装置，

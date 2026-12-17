@@ -28,7 +28,7 @@ export function AcademicPanel({
   return (
     <div className="bench">
       <div className="bench-head">
-        学术自检（本地 路 只判能不能投，不判论证）
+        学术自检 · 数字、引用与结构
         <button className="ghost sm" style={{ marginLeft: 10 }} onClick={onClose}>
           收起
         </button>
@@ -101,8 +101,7 @@ export function AcademicPanel({
 
       <div className="bench-row" style={rowStyle}>
         <span style={{ color: "var(--muted)", fontSize: 11 }}>
-          READY 不等于审稿人会收（论证是否成立机器判不了）；NOT READY 也不等于稿子差，
-          等于「机器看见了必须人看一眼的改动」。
+          READY 不等于审稿人会收，请自行复核论证和结论。NOT READY 表示存在需要核对的改动。
         </span>
         <button className="ghost sm" onClick={onRun}>
           重新去味再检

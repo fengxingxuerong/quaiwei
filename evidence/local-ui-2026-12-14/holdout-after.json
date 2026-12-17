@@ -1,0 +1,1802 @@
+[
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果否定",
+    "input": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "没有证据表明短期内的温度波动导致了样本损坏。调查组将继续复核记录。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "因果推测",
+    "input": "无法确定前一周的连续降雨是否导致部分线路延误，运营部门仍在核实。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "无法确定前一周的连续降雨是否导致部分线路延误。运营部门仍在核实。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "此次政策调整可能使得供应周期延长。具体影响仍需观察。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "此次政策调整可能使得供应周期延长。具体影响仍需观察。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "此次政策调整可能使得供应周期延长。具体影响仍需观察。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "此次政策调整可能使得供应周期延长。具体影响仍需观察。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "此次政策调整可能使得供应周期延长。具体影响仍需观察。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "此次政策调整可能使得供应周期延长。具体影响仍需观察。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "此次政策调整可能使得供应周期延长。具体影响仍需观察。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "此次政策调整可能使得供应周期延长。具体影响仍需观察。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "此次政策调整可能使得供应周期延长。具体影响仍需观察。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "可能性",
+    "input": "此次政策调整可能使得供应周期延长，但具体影响仍需观察。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "此次政策调整可能使得供应周期延长。具体影响仍需观察。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "条件否定",
+    "input": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "如果投入不足导致项目暂停，管理方不得直接扣除全部款项。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "名词主语",
+    "input": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "这次排班变动使得夜班工人的休息时间缩短了两个小时。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "充分条件",
+    "input": "只要在周三之前提交资料，就能参加本轮评审。每人仅有一次机会。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "只要在周三之前提交资料，便能参加本轮评审。每人仅有一次机会。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "必要条件",
+    "input": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "只有仓库完成清点并确认无误，财务部门才能办理退款。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "这项服务有助于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "这项服务利于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "这项服务利于缩短现场办理时间，还有利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "这项服务有利于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "这项服务利于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "这项服务有助于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "这项服务利于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "这项服务利于缩短现场办理时间，还有利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "这项服务有利于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "这项服务利于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "这项服务利于缩短现场办理时间，还有利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "这项服务利于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "这项服务利于缩短现场办理时间，还有利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "这项服务有利于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "搭配",
+    "input": "这项服务有助于缩短现场办理时间，还有助于减少纸张浪费。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "这项服务利于缩短现场办理时间，还利于减少纸张浪费。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "固定短语",
+    "input": "社区和学校应共同探索互利共赢的合作方案，争取实现长期稳定的合作。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "社区和学校应共同探索互利双赢的合作方案。争取实现长期稳定的合作。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "初检合格率为 92.6%，复检后为 96.1%。两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "初检合格率为 92.6%，复检后为 96.1%。两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "初检合格率为 92.6%，复检后为 96.1%。两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "初检合格率为 92.6%，复检后为 96.1%。两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "数量与单位",
+    "input": "初检合格率为 92.6%，复检后为 96.1%，两次相差 3.5 个百分点。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "初检合格率为 92.6%。复检后为 96.1%，两次相差 3.5 个百分点。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "原有复叠",
+    "input": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "春天栽下的苹果树终于结果了。爷爷说，周末回家再一起商量商量。",
+    "match": true,
+    "changed": false,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.3,
+    "seed": 11,
+    "output": "项目要求平台提供多语言、多地区的售后服务。并设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.3,
+    "seed": 29,
+    "output": "项目要求平台提供多语言、多地区的售后服务。并设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.3,
+    "seed": 53,
+    "output": "项目要求平台提供多语言、多地区的售后服务。并设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.3,
+    "seed": 101,
+    "output": "项目要求平台提供多语言、多地区的售后服务。并设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.3,
+    "seed": 613,
+    "output": "项目要求平台提供多语言、多地区的售后服务。并设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.6,
+    "seed": 11,
+    "output": "项目要求平台提供多语言、多地区的售后服务。设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.6,
+    "seed": 29,
+    "output": "项目要求平台提供多语言、多地区的售后服务。设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.6,
+    "seed": 53,
+    "output": "项目要求平台提供多语言、多地区的售后服务。设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.6,
+    "seed": 101,
+    "output": "项目要求平台提供多语言、多地区的售后服务。设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.6,
+    "seed": 613,
+    "output": "项目要求平台提供多语言、多地区的售后服务。设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.9,
+    "seed": 11,
+    "output": "项目要求平台提供多语言、多地区的售后服务。设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.9,
+    "seed": 29,
+    "output": "项目要求平台提供多语言、多地区的售后服务。设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.9,
+    "seed": 53,
+    "output": "项目要求平台提供多语言、多地区的售后服务。设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.9,
+    "seed": 101,
+    "output": "项目要求平台提供多语言、多地区的售后服务。设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  },
+  {
+    "id": "并列",
+    "input": "项目要求平台提供多语言、多地区的售后服务，并设立统一的服务热线。",
+    "intensity": 0.9,
+    "seed": 613,
+    "output": "项目要求平台提供多语言、多地区的售后服务。设立统一的服务热线。",
+    "match": true,
+    "changed": true,
+    "fallback": false
+  }
+]

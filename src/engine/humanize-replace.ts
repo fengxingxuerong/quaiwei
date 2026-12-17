@@ -110,14 +110,18 @@ export function replaceVocab(
   const p = intensity <= 0 ? 0 : Math.min(1, REPLACE_VOCAB_BASE + REPLACE_VOCAB_SLOPE * intensity);
   const academic = style === "academic";
   const formalSubstituteBlocked = formal || academic;
+  const research = /研究(?:表明|发现|显示)|实验结果|本文|本研究|摘要[：:]/.test(text);
   // v0.9.50 书名号保护：《…》内的字面不得改写（文件标题改一个字就是篡改事实，
   // 比语体崩严重一档，与 URL 不得丢同性质）。
   // ⚠️ 每个词条重算一次：替换会平移下标，用循环外的旧区间会错位。
   //    代价 O(词条数 × 文本长)，实测单篇亚毫秒，不值得为它维护增量结构。
   const hasTitle = text.includes("《");
+  // 「让飞轮转起来」也可能是字面的设备操作，商业语境下才整组改写。
+  const business = /(?:业务|客户|增长|市场|运营|营销|商业|品牌|对齐心智|生态闭环)/.test(text);
   let inCitedTitle: (idx: number) => boolean = () => false;
   let base = text;
   for (const [from, candidates] of REPLACE_VOCAB_CANDIDATES) {
+    if (from === "让飞轮转起来" && !business) continue;
     if (hasTitle) inCitedTitle = spanGuard(citedTitleSpans(base));
     let idx = base.indexOf(from);
     if (idx === -1) continue;
@@ -159,6 +163,8 @@ export function replaceVocab(
             : candidates;
         let rep = formalPool.length ? pick(rng, formalPool) : "";
         if (!formalPool.length) rng();
+        // 工作稿不宜在数据前插入「说具体点」等聊天式过渡。
+        if (style === "plain" && from === "具体而言" && rep) rep = "具体来说";
         // v0.9.60：「推动→拉动」只对经济/需求类宾语成立。接「可持续发展/技术进步」
         // 会产出搭配病句（默认档实测 12/40），回退到同样正式的「推进」。
         if (from === "推动" && rep === "拉动" && !PULL_OBJECT_RE.test(base.slice(end, end + 12))) {
@@ -167,6 +173,18 @@ export function replaceVocab(
         // 基石 → 固定「根基」：底子/地基在技术/公文体里是口语降级，
         // 而体裁判定可能把科普文判成 narrative（formal 门控失效），所以在这里兜底。
         if (from === "基石") rep = "根基";
+        if (research && style !== "casual" && from === "不仅" && rep === "不光") rep = "不但";
+        // 「持续优化」表达动作延续，「连续优化」则有多次操作的含义。
+        if (
+          from === "持续" &&
+          /^(?:优化|改进|改善|提升|推进|推动|助力|赋能|积累|总结|沉淀)/.test(
+            base.slice(end, end + 2),
+          )
+        ) {
+          rep = style === "casual" ? "继续" : from;
+        }
+        // 「沉淀经验」可换成「积累经验」，「沉淀最佳实践」宜用「总结」。
+        if (from === "沉淀" && base.startsWith("最佳实践", end)) rep = "总结";
         // 「提升→拔高」在技术/说明文里是语体崩（拔高系统可用性），全体裁兜底到「提高」。
         if (from === "提升" && rep === "拔高") rep = "提高";
         // v0.9.41 替身降级（MEDIUM_DOWNGRADE）：「通过」后紧邻媒介/渠道名词时，
@@ -231,7 +249,8 @@ export function replaceVocab(
          * ⚠️ 只比**紧邻窗口**（rep 自身长度），不做全句搜重：
          * 远距离重复是作者自己的行文问题，不该由替换层背锅。
          */
-        const clashDuplicate = base.startsWith(rep, end);
+        // 两侧都比较整段替身。单字检查发现不了「互利 + 共赢 → 互利互利」。
+        const clashDuplicate = base.startsWith(rep, end) || base.endsWith(rep, idx);
         // v0.9.31：方向修饰语 + 行为动词 = 搭配不当（见 DIR_MODIFIER_VERB_CLASH_RE 注释）。
         // 只测 `替身 + 右邻 2 字`：够判定"正向"后面接的是不是行为动词。
         const clashDirVerb = DIR_MODIFIER_VERB_CLASH_RE.test(rep + base.slice(end, end + 2));
@@ -325,11 +344,20 @@ export function replaceWithDevelopment(text: string, rng: () => number, intensit
 }
 
 /** 句首连接词替换 */
-export function replaceOpener(sentence: string, rng: () => number, p: number): string {
+export function replaceOpener(
+  sentence: string,
+  rng: () => number,
+  p: number,
+  style: RewriteStyle = "casual",
+): string {
   for (const [from, tos] of Object.entries(OPENERS)) {
     if (sentence.startsWith(from)) {
       if (!"，、。：；".includes(sentence.charAt(from.length))) continue;
-      if (rng() < p) return pick(rng, tos) + sentence.slice(from.length);
+      if (rng() < p) {
+        const chosen = pick(rng, tos);
+        if (style !== "casual" && /^(?:首先|其次|最后|第一|第二)$/.test(from)) return sentence;
+        return chosen + sentence.slice(from.length);
+      }
     }
   }
   return sentence;
@@ -342,7 +370,16 @@ const RELAX_REDUNDANT_RES = ["进行", "予以", "加以"].map(
 
 export function relaxRedundantVerb(text: string, rng: () => number, p: number): string {
   for (const re of RELAX_REDUNDANT_RES) {
-    text = text.replace(re, (_m, verb: string) => (rng() < p ? verb : _m));
+    text = text.replace(re, (match, verb: string, at: number, full: string) => {
+      if (rng() >= p) return match;
+      // 「对文件进行核对」若不能整组调整，单删「进行」会留下「对文件核对」。
+      if (
+        match.startsWith("进行") &&
+        /[对就][^，。；！？\n]{0,30}$/.test(full.slice(Math.max(0, at - 29), at))
+      )
+        return match;
+      return verb;
+    });
   }
   return text;
 }
@@ -469,6 +506,10 @@ export function relaxLe(text: string, rng: () => number, p: number): string {
     );
     const candidateClause = str.slice(clauseStart + 1, offset) + verb + "\u4e86" + end;
     if (
+      // 「质量没有增加」「尚未明显提高」中的谓语不表示已完成。只看最近分句。
+      /(?:没有|并未|尚未|未能|未曾|从未|还没|未|没)(?:再|能|继续|进一步|明显|显著|大幅|有效|完全|得到|有所){0,2}$/.test(
+        str.slice(Math.max(clauseStart + 1, offset - 16), offset),
+      ) ||
       PURPOSE_LE_RE.test(candidateClause) ||
       // v0.9.50 规范性子句：与上面同一机制，只多一类引导形态（见 NORMATIVE_LE_RE 注释）
       NORMATIVE_LE_RE.test(candidateClause)
@@ -491,79 +532,94 @@ export function dropLeadingConnectives(text: string, rng: () => number, intensit
 }
 
 /**
- * 模板替换规则表（v0.9.54：从 `replaceTemplates` 函数体内提到模块级）。
+ * 模板规则。written 供 plain 和 academic 使用，null 表示保留原文，缺省表示共用候选。
  *
- * 原因：原先每次调用都重建这份 27 条规则数组（含 27 个正则字面量求值）。
+ * 原因：原先每次调用都重建规则数组和其中的正则。
  * 与 `shuffle/primitives.ts` 的同款先例一致——表是常量，编译一次即可。
  * 安全性：全部带 `g` 标志、只用于 `String.replace`（replace 会先重置 lastIndex），
  * 共享实例无状态残留，行为与现场构造逐字等价。
  */
-const TEMPLATE_RULES: { re: RegExp; tos: string[] }[] = [
+const TEMPLATE_RULES: { re: RegExp; tos: string[]; written?: string | null }[] = [
   {
     re: /以([\u4e00-\u9fa5A-Za-z0-9]{1,12}?)为抓手/g,
     tos: ["拿$1当发力点", "靠$1发力", "用$1当突破口"],
+    written: "从$1入手",
   },
   {
     re: /在([\u4e00-\u9fa5A-Za-z0-9]{1,12}?)的(背景|大环境)下/g,
     tos: ["借着$1的风", "在$1当口", "赶上$1这波"],
+    written: "在$1$2下",
   },
   {
     re: /为([\u4e00-\u9fa5A-Za-z0-9]{1,12}?)注入(?:了|了一)?(?:新|强劲|强大|新的)?(动能|活力|动力|血液)/g,
     // v0.9 专家修复 P6：原正则缺「了/强劲」可选组，「为经济增长注入了强劲动力」
     // 整句漏匹配（专家实测 0.9 档原样存活）
     tos: ["给$1添了把劲", "让$1更有劲", "给$1加了把火", "带动了$1"],
+    written: null,
   },
   {
     re: /为([\u4e00-\u9fa5A-Za-z0-9]{1,12}?)提供了(有力|坚实|重要)?(支撑|保障)/g,
     tos: ["给$1撑了腰", "为$1兜了底"],
+    written: null,
   },
   {
     re: /成为([\u4e00-\u9fa5A-Za-z0-9]{1,12}?)的重要组成部分/g,
     tos: ["成了$1里重要的一块", "变$1里少不了的部分"],
+    written: "成为$1的重要部分",
   },
-  { re: /以([\s\S]{1,12}?)为契机/g, tos: ["借着$1的机会", "趁$1"] },
-  { re: /([\s\S]{1,14}?)发挥着([\s\S]{1,8}?)作用/g, tos: ["$1很重要", "$1顶用", "$1是关键"] },
   {
-    re: /为([\s\S]{1,10}?)奠定了(坚实|良好|重要)?基础/g,
+    re: /以([^，,。；;：:！？!?\n]{1,12}?)为契机/g,
+    tos: ["借着$1的机会", "趁$1"],
+    written: "借$1的机会",
+  },
+  // 保留作用的性质与程度，例如「发挥着抑制作用」不能写成「很重要」。
+  { re: /发挥着([^，,。；;：:！？!?\n]{1,12}?)作用/g, tos: ["起着$1作用"] },
+  {
+    re: /为([^，,。；;：:！？!?\n]{1,10}?)奠定了(坚实|良好|重要)?基础/g,
     tos: ["给$1打了底", "为$1铺了路", "给$1垫了基"],
+    written: "为$1打下了$2基础",
   },
   {
-    re: /在([\s\S]{1,12}?)方面取得(了)?(显著|明显|良好|阶段性)?成效/g,
+    re: /在([^，,。；;：:！？!?\n]{1,12}?)方面取得(了)?(显著|明显|良好|阶段性)?成效/g,
     tos: ["在$1上见到了真章", "在$1上干出了名堂"],
+    written: null,
   },
   {
-    re: /以([\s\S]{1,10}?)为(引领|统领|指导|核心)/g,
+    re: /以([^，,。；;：:！？!?\n]{1,10}?)为(引领|统领|指导|核心)/g,
     tos: ["由$1带着", "拿$1当头", "以$1为主心骨"],
+    written: null,
   },
   {
     // v0.9.22：末尾补一段可选的"看类动词"。原正则只吃到"...的角度"，后面的动词
     // （审视/观察/考量/分析）会被留在原地 → 实测「从治理与合规的角度审视」
     // → 模板产出"从治理与合规看" + 残留"审视" = **"从治理与合规看审视"**。
     // 这些动词正是"从X的角度"这个套话的谓语，套话要整块替换，不能只换半截。
-    re: /(?:从|站在)([\s\S]{1,10}?)的(?:角度|视角)(?:来看|出发|讲)?(?:审视|观察|考量|分析|考察)?/g,
+    re: /(?:从|站在)([^，,。；;：:！？!?\n]{1,10}?)的(?:角度|视角)(?:来看|出发|讲)?(?:审视|观察|考量|分析|考察)?/g,
     tos: ["搁$1看", "站$1这边看", "从$1看"],
+    written: "从$1看",
   },
   {
-    re: /不仅([\s\S]{1,16}?)，而且([\s\S]{1,16}?)(?=[。，；;])/g,
-    tos: ["$1，也$2", "$1，还$2", "不光$1，还$2"],
+    re: /不仅([^，,。；;：:！？!?\n]{1,16}?)，而且([^，,。；;：:！？!?\n]{1,16}?)(?=[。，；;])/g,
+    tos: ["$1，也$2", "$1，还$2", "不但$1，还$2"],
   },
   {
-    re: /不但([\s\S]{1,16}?)，而且([\s\S]{1,16}?)(?=[。，；;])/g,
-    tos: ["$1，也$2", "$1，还$2", "不光$1，还$2"],
+    re: /不但([^，,。；;：:！？!?\n]{1,16}?)，而且([^，,。；;：:！？!?\n]{1,16}?)(?=[。，；;])/g,
+    tos: ["$1，也$2", "$1，还$2", "不但$1，还$2"],
   },
   {
-    re: /一方面([\s\S]{1,16}?)，另一方面([\s\S]{1,16}?)(?=[。，；;])/g,
+    re: /一方面([^，,。；;：:！？!?\n]{1,16}?)，另一方面([^，,。；;：:！？!?\n]{1,16}?)(?=[。，；;])/g,
     tos: ["先说$1，再说$2", "一头$1，另一头$2"],
+    written: null,
   },
   {
     re: /既要([^，。；\n]{1,16}?)，也要([^，。；\n]{1,16}?)(?=[。，；;])/g,
-    tos: ["$1，也要$2", "又$1，又$2"],
+    tos: ["要$1，也要$2", "既要$1，也要$2"],
   },
   {
     re: /既要([^，。；\n]{1,16}?)，又要([^，。；\n]{1,16}?)(?=[。，；;])/g,
-    tos: ["$1，也要$2", "又$1，又$2"],
+    tos: ["要$1，也要$2", "既要$1，也要$2"],
   },
-  { re: /只要([^，。；\n]{1,16}?)，就([^，。；\n]{1,16}?)(?=[。，；;])/g, tos: ["$1，便$2"] },
+  { re: /只要([^，。；\n]{1,16}?)，就([^，。；\n]{1,16}?)(?=[。，；;])/g, tos: ["只要$1，便$2"] },
   {
     re: /无论([^，。；\n]{1,16}?)，都([^，。；\n]{1,16}?)(?=[。，；;])/g,
     tos: ["不管$1，都$2", "不论$1，都$2"],
@@ -571,34 +627,56 @@ const TEMPLATE_RULES: { re: RegExp; tos: string[] }[] = [
   { re: /不管([^，。；\n]{1,16}?)，都([^，。；\n]{1,16}?)(?=[。，；;])/g, tos: ["不论$1，都$2"] },
   {
     re: /并非([^，。；\n]{1,16}?)，而是([^，。；\n]{1,16}?)(?=[。，；;])/g,
-    tos: ["不是$1，是$2", "倒不是$1，是$2", "压根不是$1，而是$2"],
+    // 保留转折和否定的强度，避免「压根」等额外判断。
+    tos: ["不是$1，而是$2"],
   },
   {
     re: /与其(?!说)([^，。；\n]{1,16}?)，不如([^，。；\n]{1,16}?)(?=[。，；;])/g,
     tos: ["与其$1，还不如$2"],
   },
-  { re: /这说明([^，。；\n]{1,20}?)(?=[。，；;])/g, tos: ["这其实意味着$1", "说白了就是$1"] },
+  {
+    re: /这说明([^，。；\n]{1,20}?)(?=[。，；;])/g,
+    tos: ["这其实意味着$1", "说白了就是$1"],
+    written: "这表明$1",
+  },
   {
     re: /由此(?:可见|可以看出)([^，。；\n]{1,20}?)(?=[。，；;])/g,
     tos: ["这么看$1", "照这么说$1"],
+    written: "由此可见$1",
   },
-  { re: /可以看出([^，。；\n]{1,20}?)(?=[。，；;])/g, tos: ["能瞅出$1", "看得出$1"] },
-  { re: /通过([\s\S]{1,8}?)(可以)?看出/g, tos: ["从$1能看出", "拿$1说，能看出"] },
   {
-    re: /关于([\s\S]{1,12}?)的(论述|分析|研究|探讨|思考|认识)(表明|指出|发现|显示)?[，,]?/g,
-    tos: ["$1这块，", "聊到$1，", "$1这事儿，"],
+    re: /可以看出([^，。；\n]{1,20}?)(?=[。，；;])/g,
+    tos: ["能瞅出$1", "看得出$1"],
+    written: null,
   },
-  { re: /充分发(挥了|挥)/g, tos: ["用足了", "用足"] },
+  {
+    re: /通过([^，,。；;：:！？!?\n]{1,8}?)(可以)?看出/g,
+    tos: ["从$1能看出", "拿$1说，能看出"],
+    written: null,
+  },
+  // 不删「关于…的研究表明」等归因。研究结论不能变成作者的断言。
+  { re: /充分发(挥了|挥)/g, tos: ["用足了", "用足"], written: null },
 ];
 
 /** 处理带"……"通配的套话模板 */
-export function replaceTemplates(text: string, rng: () => number, intensity: number): string {
+export function replaceTemplates(
+  text: string,
+  rng: () => number,
+  intensity: number,
+  style: RewriteStyle = "casual",
+): string {
   let result = text;
-  for (const { re, tos } of TEMPLATE_RULES) {
+  for (const { re, tos, written } of TEMPLATE_RULES) {
+    // 保留每次命中的随机数消耗，切换书面模板不会错开后续词表的种子。
     result = result.replace(re, (...args) => {
       if (rng() >= intensity) return args[0] as string;
       const groups = args.slice(1, args.length - 2);
       let out = pick(rng, tos);
+      if (style !== "casual" && written !== undefined) {
+        if (written === null) return args[0] as string;
+        out = written;
+      }
+
       for (let i = 0; i < groups.length; i++) {
         out = out.split("$" + (i + 1)).join(groups[i] ?? "");
       }

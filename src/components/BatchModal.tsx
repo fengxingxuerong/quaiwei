@@ -28,6 +28,7 @@ interface Item {
   before: number;
   after: number;
   status: Status;
+  keptOriginal?: boolean;
   error?: string;
   /** v0.9.72：外部检测器逐档读数（没接检测器 / 未勾选时为空数组） */
   ext?: ExtScore[];
@@ -97,9 +98,12 @@ export function buildBatchReport(
   }
   rows.forEach((r, i) => {
     const errors = (r.ext ?? []).filter((x) => x.error);
-    const note = errors.length
+    const errorNote = errors.length
       ? `外部检测失败：${errors.map((e) => `${e.name}=${(e.error ?? "").slice(0, 30)}`).join("；")}`
       : "";
+    const note = [r.keptOriginal ? "候选均未通过检查，已保留原文" : "", errorNote]
+      .filter(Boolean)
+      .join("；");
     if (extNames.length > 0) {
       const cells = extNames.map((n) => {
         const hit = (r.ext ?? []).find((x) => x.name === n);
@@ -248,11 +252,12 @@ export function BatchModal({
          * 分数也要跟着走：界面上显示的就是用户要发出去的稿子，分数若按引擎原始产出来算，
          * 会跟眼前的字对不上。
          */
-        const v = loadVariant();
+        const v = r.bestOf?.keptOriginal ? "none" : loadVariant();
         const delivered = v === "none" ? r.text : applyRegionalVariant(r.text, v).text;
         update(it.id, {
           status: "done",
           output: delivered,
+          keptOriginal: r.bestOf?.keptOriginal,
           before: r.before.score,
           after: v === "none" ? r.after.score : aiScore(delivered).score,
         });
@@ -456,7 +461,7 @@ export function BatchModal({
                 {it.status === "running" && "去味中"}
                 {it.status === "done" && (
                   <>
-                    {`${it.before} → ${it.after}`}
+                    {it.keptOriginal ? "已保留原文" : `${it.before} → ${it.after}`}
                     {/* v0.9.66/72：外部检测器分数与本地代理分并排但不混为一谈；多档时逐档列出 */}
                     {(it.ext ?? []).map((x) =>
                       typeof x.before === "number" && typeof x.after === "number" ? (

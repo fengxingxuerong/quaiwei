@@ -14,6 +14,15 @@ import {
 } from "./llm-config";
 import {
   SYSTEM_PROMPT,
+  WRITTEN_SYSTEM_PROMPT,
+  LONG_FORM_EDIT,
+  DETEMPLATE_RULE,
+  LONG_FORM_DETEMPLATE_RULE,
+  POLICY_TERM_REWRITE_RULE,
+  LONG_AGGRESSIVE_REWRITE_RULE,
+  PARAGRAPH_DETEMPLATE_FOCUS,
+  shouldDetemplate,
+  paragraphGuidance,
   pickExemplarBlock,
   buildRevisionPrompt,
   intensityDirective,
@@ -22,7 +31,14 @@ import {
   TRANSLATE_TO_EN_PROMPT,
   BACK_TRANSLATE_HINT,
 } from "./llm-prompts";
-import { chat, resetApiCallCount, getApiCallCount, isApiBudgetExhausted } from "./llm-chat";
+import {
+  chat,
+  resetApiCallCount,
+  getApiCallCount,
+  isApiBudgetExhausted,
+  OutputTruncatedError,
+  ApiNotFoundError,
+} from "./llm-chat";
 import { processCandidate, fabricationReview, addedContentSignals } from "./llm-quality";
 import { restoreMixedSpacing } from "../engine/humanize-shuffle.ts";
 import { quotedSpans, type TextSpan } from "../engine/text-shield.ts";
@@ -31,8 +47,23 @@ import { checkFidelityLocal } from "../engine/humanize-metrics";
 import { voiceDirectiveBlock } from "../engine/voice-profile";
 import { numericFidelityWarning } from "../engine/number-fidelity";
 import { errMsg } from "./llm-judge";
+import {
+  buildLongEditPlan,
+  formatLongPlanBlock,
+  residualTemplateMarkers,
+  RESIDUAL_REWRITE_HINTS,
+  selectLongParagraphTargets,
+  shouldRewritePolicyTerms,
+  isAggressiveLongEligible,
+  LONG_SECOND_WAVE_MAX,
+  LONG_SECOND_WAVE_THRESHOLD,
+  type LongParagraphTarget,
+} from "../engine/long-targets.ts";
+import { llmOutputIssues, DETEMPLATE_SHRINK_FLOOR } from "./llm-output-guard";
 
 const deepBudgets = new WeakMap<ApiConfig, ApiBudget>();
+/** 单个段落残留返修的最大尝试次数（首次未减少残留时再给一次更强约束） */
+const LONG_RESIDUAL_RETRY_MAX = 2;
 
 /** v0.9.89：事实钉住标记指令。原文里的 ⟦逐字保留N⟧ 是硬占位符，必须原样带回。 */
 export function pinDirectiveBlock(count?: number): string {
@@ -47,7 +78,7 @@ export function pinDirectiveBlock(count?: number): string {
 const AUTO_PIN_OPEN = "⟦逐字保留Q";
 const AUTO_PIN_CLOSE = "⟧";
 const CHINESE_FACT_RE =
-  /(?:第)?[零〇一二两三四五六七八九十百千万亿半几]+(?:[百千万亿]+[零〇一二两三四五六七八九十]?)?(?:个|名|条|场|次|份|人|余|年|季度|天|小时|分钟|秒钟|岁|元|万元|亿元|倍|成|点)/g;
+  /(?:第)?[零〇一二两三四五六七八九十百千万亿半几]+(?:[百千万亿]+[零〇一二两三四五六七八九十]?)?(?:个|名|条|场|次|份|人|余|年|季度|天|小时|分钟|秒钟?|岁|元|万元|亿元|倍|成|点)/g;
 
 interface AutoPin {
   marker: string;
@@ -59,17 +90,23 @@ export interface AutoPinPrepared {
   pins: AutoPin[];
 }
 
-export function prepareAutoPins(text: string): AutoPinPrepared {
+// 书面调研稿中的「我们」未必指前文的机构，尤其在拆分长文之后。
+const AUTHOR_LABEL = /我们|我方|我司|笔者|本团队|本单位|本机构/;
+
+export function prepareAutoPins(text: string, preserveAuthor = false): AutoPinPrepared {
   if (!text || text.includes(AUTO_PIN_OPEN) || text.includes(AUTO_PIN_CLOSE)) {
     return { text, pins: [] };
   }
-  const chineseSpans: TextSpan[] = [];
-  for (const match of text.matchAll(CHINESE_FACT_RE)) {
-    chineseSpans.push({ start: match.index ?? 0, end: (match.index ?? 0) + match[0].length });
+  const spans = [...quotedSpans(text)];
+  const patterns = preserveAuthor
+    ? [CHINESE_FACT_RE, new RegExp(AUTHOR_LABEL.source, "g")]
+    : [CHINESE_FACT_RE];
+  for (const pattern of patterns) {
+    for (const match of text.matchAll(pattern)) {
+      spans.push({ start: match.index, end: match.index + match[0].length });
+    }
   }
-  const candidates = [...quotedSpans(text), ...chineseSpans].sort(
-    (a, b) => b.end - b.start - (a.end - a.start),
-  );
+  const candidates = spans.sort((a, b) => b.end - b.start - (a.end - a.start));
   const selected: TextSpan[] = [];
   for (const span of candidates) {
     if (selected.some((s) => span.start < s.end && span.end > s.start)) continue;
@@ -109,12 +146,20 @@ export function restoreAutoPins(
   return { text, missing, duplicate };
 }
 
-function autoPinDirective(count: number): string {
-  if (count <= 0) return "";
+function autoPinDirective(pins: AutoPin[]): string {
+  const count = pins.length;
+  if (!count) return "";
+  const authors = pins.filter((p) => p.original.match(AUTHOR_LABEL)?.[0] === p.original);
+  const attribution = authors.length
+    ? "其中作者称谓对应的标记是" +
+      authors.map((p) => p.marker).join("、") +
+      "。让它们与原有动作保持对应，不要另加主语。"
+    : "";
   return (
     `\n\n【最高优先级 · 自动逐字保留】原文里有 ${count} 个形如 ⟦逐字保留Q0⟧ 的标记，` +
-    `代表必须逐字保留的引语或中文数字量纲。每个标记都必须原样出现在输出里（包括 Q 与数字），` +
-    `不得删除、改写、翻译或替换；它们会在之后还原。`
+    `代表必须逐字保留的${authors.length ? "作者称谓、" : ""}引语或中文数字量纲。每个标记都必须原样出现在输出里（包括 Q 与数字），` +
+    `不得删除、改写、翻译或替换；它们会在之后还原。` +
+    attribution
   );
 }
 
@@ -202,13 +247,46 @@ async function mapLimited<T>(
 
 /** 组装改写用的 system 提示词（基础战术 + 按体裁选范例 + 文风预设 + 人味人格 + 强度档位 + 声线样本）。
  *  声线块放最后：样本优先级最高，冲突时以用户本人的写作习惯为准（竞品吸收（一））。 */
-export function buildSystemPrompt(cfg: ApiConfig, intensity: number, sourceText?: string): string {
+export function buildSystemPrompt(
+  cfg: ApiConfig,
+  intensity: number,
+  sourceText?: string,
+  longForm = false,
+  opts?: { rewritePolicyTerms?: boolean; aggressiveRule?: boolean },
+): string {
+  const written = cfg.style !== "casual";
+  const base = written
+    ? WRITTEN_SYSTEM_PROMPT
+    : SYSTEM_PROMPT + pickExemplarBlock(sourceText ?? "", cfg.style);
+  const strength =
+    written && intensity >= 0.75
+      ? "\n\n重度模式下可重组句式、精简重复表达，仍须保留论证顺序和分条结构。"
+      : intensityDirective(intensity);
+  const detemplate = shouldDetemplate(cfg.style, intensity, sourceText, longForm);
+  const rewritePolicy = opts?.rewritePolicyTerms ?? shouldRewritePolicyTerms(cfg.style, sourceText);
+  const aggressiveLong =
+    opts?.aggressiveRule ??
+    (detemplate &&
+      longForm &&
+      cfg.aggressiveLongRewrite === true &&
+      intensity >= 0.75 &&
+      isAggressiveLongEligible(sourceText ?? ""));
   return (
-    SYSTEM_PROMPT +
-    pickExemplarBlock(sourceText ?? "", cfg.style) +
+    base +
     styleDirective(cfg.style) +
+    (written && sourceText && AUTHOR_LABEL.test(sourceText)
+      ? "\n保留原有第一人称及行动主体。不能猜测作者的机构身份，也不能把作者的活动或判断归到文中其他人或机构名下。"
+      : "") +
     personaDirective(cfg.persona) +
-    intensityDirective(intensity) +
+    strength +
+    (written && longForm && intensity >= 0.35 ? LONG_FORM_EDIT : "") +
+    (written && !longForm && intensity >= 0.35 && (sourceText?.trim().length ?? 0) >= 100
+      ? "\n短稿请做实质编辑。找出最值得改的两处，优先解决重复说明、动词空泛或长定语造成的阅读负担，用清楚的主谓结构重新组织句子。保留作者自称与观察角度，例如原稿写“我”时不要换成客观断言。保留文体、每项限制和全部例外，不要仅调整标点或替换近义词。原句已简洁自然或不能安全改写时保留。直接交付全文。"
+      : "") +
+    paragraphGuidance(sourceText ?? "", cfg.style, intensity) +
+    (detemplate ? `\n\n${longForm ? LONG_FORM_DETEMPLATE_RULE : DETEMPLATE_RULE}` : "") +
+    (detemplate && rewritePolicy ? `\n\n${POLICY_TERM_REWRITE_RULE}` : "") +
+    (aggressiveLong ? `\n\n${LONG_AGGRESSIVE_REWRITE_RULE}` : "") +
     voiceDirectiveBlock(cfg.voiceSample) +
     pinDirectiveBlock(cfg.pinCount)
   );
@@ -293,17 +371,18 @@ export async function humanizeViaApi(
   text: string,
   cfgInput: ApiConfig,
   intensity = 0.6,
+  longForm = false,
 ): Promise<string> {
   const cfg = withApiBudget(cfgInput);
   // v0.9.90：单轮此前裸调一次 chat()，思考型模型偶发 content 空（reasoning 吃光
   // 16000 token）就直接回退本地引擎——实测本地 GLM 23 篇里 C4 耗 274s 仍回退。
   // 改为与深度路径同款的降级重试（默认 → token 翻倍 → 换 altModel），提高单轮可用性。
-  // 单轮没有调用预算概念，传 () => false 让降级链跑完；判据/提示词/产出格式均不变。
-  const auto = prepareAutoPins(text);
+  // 单轮使用配置的硬预算，不附加深度模式的额外停止条件。
+  const auto = prepareAutoPins(text, cfg.style !== "casual");
   const messages: { role: "system" | "user"; content: string }[] = [
     {
       role: "system",
-      content: buildSystemPrompt(cfg, intensity, text) + autoPinDirective(auto.pins.length),
+      content: buildSystemPrompt(cfg, intensity, text, longForm) + autoPinDirective(auto.pins),
     },
     { role: "user", content: auto.text },
   ];
@@ -354,6 +433,208 @@ export async function humanizeViaApi(
   return restoreMixedSpacing(text, retried.text);
 }
 
+export interface LongSelectiveOutcome {
+  text: string;
+  totalCandidates: number;
+  hits: number;
+  changed: number;
+  skipped: string[];
+  /** 残留模板表达触发定向返修并成功替换的段数 */
+  retried: number;
+  /** 第二波补改：首波未覆盖、次高模板段落的命中/改写段数 */
+  secondWaveHits: number;
+  secondWaveChanged: number;
+  /** 本轮是否实际启用了 aggressive 句式重组（强度≥0.75、开关开且整篇可见字>1600） */
+  aggressiveApplied: boolean;
+}
+
+async function rewriteLongTargetParagraph(
+  target: { text: string; heading: string; before: string; after: string },
+  cfg: ApiConfig,
+  intensity: number,
+  planBlock: string,
+  retryResiduals: string[] = [],
+  rewritePolicyTerms = true,
+  aggressiveLong = false,
+  retryAttempt = 1,
+): Promise<string> {
+  const auto = prepareAutoPins(target.text, cfg.style !== "casual");
+  const system =
+    buildSystemPrompt(cfg, intensity, target.text, true, {
+      rewritePolicyTerms,
+      aggressiveRule: false,
+    }) +
+    `\n\n${PARAGRAPH_DETEMPLATE_FOCUS}` +
+    (aggressiveLong ? `\n\n${LONG_AGGRESSIVE_REWRITE_RULE}` : "") +
+    autoPinDirective(auto.pins);
+  const hints = retryResiduals
+    .map((label) => RESIDUAL_REWRITE_HINTS[label])
+    .filter((h): h is string => Boolean(h));
+  const retryNote = retryResiduals.length
+    ? `\n【返修要求】上一版仍保留以下模板表达：${retryResiduals.join("、")}。请在这一版彻底改掉它们（该合并的合并、该具体化的具体化），同时保留全部事实、数字、专名与原文信息，不要压缩到原文的70%以下，也不要扩写无关内容。` +
+      (hints.length ? `\n参考改法：${hints.join("；")}。` : "") +
+      (retryAttempt > 1
+        ? `\n这是第 ${retryAttempt} 次返修，上一版仍未通过；本次输出不得再出现上述任何表达。`
+        : "") +
+      "\n"
+    : "";
+  const user =
+    `${planBlock}\n${retryNote}\n` +
+    `【所属小节】${target.heading || "（无）"}\n` +
+    (target.before ? `【前一段 · 仅供理解，不要改写】\n${target.before}\n` : "") +
+    `【待改写段落】\n${auto.text}\n` +
+    (target.after ? `【后一段 · 仅供理解，不要改写】\n${target.after}` : "");
+  const r = await chatNonEmpty(
+    cfg,
+    [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+    { temperature: cfg.temperature, maxTokens: 8000 },
+    cfg.altModel,
+    () => false,
+  );
+  if (!r.content) throw new Error("定向段落改写返回空内容");
+  const restored = restoreAutoPins(r.content, auto.pins);
+  if (restored.missing.length || restored.duplicate.length) {
+    throw new Error("定向段落改写丢失逐字保留标记");
+  }
+  return restoreMixedSpacing(target.text, restored.text).trim();
+}
+
+/** 长文段落级定向去模板（v0.9.94）：只改写高模板段落，其余段逐字保留。 */
+export async function humanizeLongSelective(
+  text: string,
+  cfgInput: ApiConfig,
+  intensity = 0.6,
+): Promise<LongSelectiveOutcome> {
+  const cfg = withApiBudget(cfgInput);
+  const plan = buildLongEditPlan(text);
+  const { blocks, targets, totalCandidates } = plan;
+  const aggressiveLong =
+    cfg.style !== "casual" &&
+    intensity >= 0.75 &&
+    cfg.aggressiveLongRewrite === true &&
+    isAggressiveLongEligible(text);
+  if (!targets.length) {
+    return {
+      text,
+      totalCandidates,
+      hits: 0,
+      changed: 0,
+      skipped: [],
+      retried: 0,
+      secondWaveHits: 0,
+      secondWaveChanged: 0,
+      aggressiveApplied: aggressiveLong,
+    };
+  }
+  const rewrittenBlocks = blocks.map((b) => b.raw);
+  const skipped: string[] = [];
+  let changed = 0;
+  let retried = 0;
+  const rewritePolicyTerms = shouldRewritePolicyTerms(cfg.style, text);
+
+  const processTarget = async (target: LongParagraphTarget): Promise<"changed" | "skipped"> => {
+    try {
+      const planBlock = formatLongPlanBlock(plan, target);
+      let candidate = await rewriteLongTargetParagraph(
+        target,
+        cfg,
+        intensity,
+        planBlock,
+        [],
+        rewritePolicyTerms,
+        aggressiveLong,
+      );
+      if (!candidate.trim()) throw new Error("空段落");
+      const issues = llmOutputIssues(target.text, candidate, {
+        minLengthRatio: DETEMPLATE_SHRINK_FLOOR,
+      });
+      if (issues.length) {
+        skipped.push(`段${target.blockIndex + 1}:${issues[0]}`);
+        return "skipped";
+      }
+      // v0.9.95：改写后仍有模板残留时，带残留清单定向返修；返修稿通过保真校验
+      // 且残留数量严格减少才替换。最多尝试 LONG_RESIDUAL_RETRY_MAX 次：首次返修
+      // 未减少残留（模型原样保留「不断完善」等）时，再给一次更强的约束提示。
+      let residual = residualTemplateMarkers(target.text, candidate, { rewritePolicyTerms });
+      let didRetry = false;
+      for (let attempt = 0; attempt < LONG_RESIDUAL_RETRY_MAX && residual.length > 0; attempt++) {
+        try {
+          const retry = await rewriteLongTargetParagraph(
+            target,
+            cfg,
+            intensity,
+            planBlock,
+            residual,
+            rewritePolicyTerms,
+            aggressiveLong,
+            attempt + 1,
+          );
+          if (!retry.trim()) continue;
+          const retryIssues = llmOutputIssues(target.text, retry, {
+            minLengthRatio: DETEMPLATE_SHRINK_FLOOR,
+          });
+          if (retryIssues.length) continue;
+          const retryResidual = residualTemplateMarkers(target.text, retry, {
+            rewritePolicyTerms,
+          });
+          if (retryResidual.length < residual.length) {
+            candidate = retry;
+            residual = retryResidual;
+            didRetry = true;
+          }
+        } catch {
+          /* 本次返修失败则继续下一次尝试，最终保留当前最优稿 */
+        }
+      }
+      if (didRetry) retried++;
+      rewrittenBlocks[target.blockIndex] = candidate;
+      changed++;
+      return "changed";
+    } catch (e: unknown) {
+      skipped.push(`段${target.blockIndex + 1}:${errMsg(e).slice(0, 40)}`);
+      return "skipped";
+    }
+  };
+
+  for (const target of targets) await processTarget(target);
+  const firstWaveChanged = changed;
+
+  // v0.9.96：第二波补改——首波按分数/上限处理完后，对首波未覆盖的次高模板段落
+  // （score>=2，最多 2 段）再补改一轮，清理长度较长时落在上限之外的段落。
+  const processed = new Set(targets.map((t) => t.blockIndex));
+  const secondWave = selectLongParagraphTargets(text, {
+    threshold: LONG_SECOND_WAVE_THRESHOLD,
+    maxTargets: Math.max(16, targets.length + LONG_SECOND_WAVE_MAX + 4),
+  })
+    .targets.filter((t) => !processed.has(t.blockIndex))
+    .sort((a, b) => b.score - a.score || a.blockIndex - b.blockIndex)
+    .slice(0, LONG_SECOND_WAVE_MAX)
+    .sort((a, b) => a.blockIndex - b.blockIndex);
+  let secondWaveChanged = 0;
+  for (const target of secondWave) {
+    if ((await processTarget(target)) === "changed") secondWaveChanged++;
+  }
+
+  const outText =
+    firstWaveChanged + secondWaveChanged > 0
+      ? blocks.map((b, i) => rewrittenBlocks[i] + b.sep).join("")
+      : text;
+  return {
+    text: outText,
+    totalCandidates,
+    hits: targets.length,
+    changed: firstWaveChanged,
+    skipped,
+    retried,
+    secondWaveHits: secondWave.length,
+    secondWaveChanged,
+    aggressiveApplied: aggressiveLong,
+  };
+}
+
 /**
  * v0.8.9 P0：空响应降级重试。
  *
@@ -370,27 +651,31 @@ async function chatNonEmpty(
   opts: { temperature: number; maxTokens: number; model?: string },
   altModel: string,
   isOverBudget: () => boolean,
-): Promise<{ content: string; via: string; failure?: string }> {
+): Promise<{
+  content: string;
+  via: string;
+  failure?: string | OutputTruncatedError | ApiNotFoundError;
+}> {
   // 保留最后一次真实失败原因（429 限流 / 请求超时 / 401 鉴权…）。
   // 2026-11-05 实测：全档失败只回空串，上层一律报「思考预算耗尽」，
   // 把网关故障伪装成模型问题，用户无从判断该换网关还是调 max_tokens。
-  let lastFailure = "";
+  let lastFailure: string | OutputTruncatedError | ApiNotFoundError = "";
   /** v0.9.92：是否已确认"思考吃满预算"（正文空、reasoning 非空）。确认后跳过翻倍档。 */
   let thinkingExhausted = false;
   const attempts: { model?: string; maxTokens: number; label: string }[] = [
     { model: opts.model, maxTokens: opts.maxTokens, label: "" },
     { model: opts.model, maxTokens: Math.min(32000, opts.maxTokens * 2), label: "token 预算翻倍" },
   ];
-  if (altModel && altModel !== opts.model) {
+  if (altModel && altModel !== (opts.model ?? cfg.model)) {
     attempts.push({ model: altModel, maxTokens: opts.maxTokens, label: `换模型 ${altModel}` });
   }
   for (let i = 0; i < attempts.length; i++) {
-    if (i > 0 && isOverBudget()) break;
+    if (i > 0 && (isOverBudget() || isApiBudgetExhausted(cfg))) break;
     // v0.9.92：上一档明确"思考吃满"（正文空、reasoning 有内容）时跳过翻倍档。
     // 依据（2026-11-26 实测 discovery deepseek-v4.1-flash-1017）：512 tokens → 4.1s
     // reasoning 786 字、4096 tokens → 29.9s reasoning 4096 tokens，正文两次都是 0 字节。
     // 翻倍预算只会让思考更长，白等一轮；换模型（altModel）才有意义，所以只跳过翻倍。
-    if (thinkingExhausted && attempts[i].label.includes("翻倍")) continue;
+    if ((thinkingExhausted || lastFailure instanceof ApiNotFoundError) && i === 1) continue;
     try {
       const r = await chat(
         cfg,
@@ -414,7 +699,11 @@ async function chatNonEmpty(
           `该模型是思考型，加预算无效——请换非思考模型或关闭思考`;
       }
     } catch (e) {
-      lastFailure = errMsg(e).slice(0, 200);
+      if (e instanceof OutputTruncatedError) {
+        thinkingExhausted = e.reasoningOnly;
+        lastFailure = e;
+      } else if (e instanceof ApiNotFoundError) lastFailure = e;
+      else lastFailure = errMsg(e).slice(0, 200);
       // 单档失败交给下一档降级；全部失败由调用方按空内容处理。
       // 预算到点(BudgetStopped)也走这里：其结果是"本轮拿不到内容"，与既有
       // "超预算带已有最优结果收场"是同一条路径，不改变交付语义。
@@ -427,7 +716,12 @@ async function chatNonEmpty(
  * 「空内容」错误的唯一构造点。有网关失败原因就带上（429 限流 / 请求超时 / 401 鉴权），
  * 否则沿用原来的「思考预算耗尽」提示。保留「模型返回空内容」前缀，既有降级契约不变。
  */
-export function emptyContentError(failure?: string): Error {
+export function emptyContentError(
+  failure?: string | OutputTruncatedError | ApiNotFoundError,
+): Error {
+  if (failure instanceof ApiNotFoundError)
+    return new Error(failure.message + "，请检查 Base URL 和模型名称，或更换可用模型");
+  if (failure instanceof Error) return failure;
   const why = failure ? `网关失败：${failure.slice(0, 200)}；` : "";
   return new Error(
     `模型返回空内容（${why}也可能是思考型模型 token 预算耗尽，可重试或换非思考型模型）`,
@@ -680,7 +974,7 @@ export async function humanizeViaApiDeep(
         const r = await chatNonEmpty(
           cfg,
           [
-            { role: "system", content: buildSystemPrompt(cfg, intensity, text) },
+            { role: "system", content: buildSystemPrompt(cfg, intensity, text, budgetShared) },
             { role: "user", content: text },
           ],
           { temperature: cfg.temperature, maxTokens: 8000, model: m },
@@ -760,7 +1054,7 @@ export async function humanizeViaApiDeep(
     // 单轮失败（限流耗尽/网络）不丢掉已完成成果：有 bestText 就带结果收场
     let content: string;
     let retryVia: string | undefined; // v0.8.9：记录本轮靠哪档降级重试拿到的内容（undefined=未重试）
-    let lastFailure: string | undefined; // 本轮网关真实失败原因，用于把「空内容」错误说清楚
+    let lastFailure: string | OutputTruncatedError | ApiNotFoundError | undefined; // 本轮网关真实失败原因，用于把「空内容」错误说清楚
     try {
       const userMsg = bestText
         ? buildRevisionPrompt(
@@ -768,13 +1062,14 @@ export async function humanizeViaApiDeep(
             bestScore > 100 ? 50 : bestScore, // 无分底稿（999）按 50 计；失败标记/-1 不进提示词
             effTarget(),
             lastCritique,
+            cfg.style === "casual" ? undefined : text,
           )
         : text; // 没有可用底稿（如前轮质检全挂）就重新改写原文
       // v0.8.9 P0：空响应不再直接放弃，走降级重试（token 预算翻倍 / 换备选模型）
       const r = await chatNonEmpty(
         cfg,
         [
-          { role: "system", content: buildSystemPrompt(cfg, intensity, text) },
+          { role: "system", content: buildSystemPrompt(cfg, intensity, text, budgetShared) },
           { role: "user", content: userMsg },
         ],
         // v0.9.5 能力优化：修订温度递减。旧实现逐轮升温（+0.05）——设计意图是
@@ -814,7 +1109,7 @@ export async function humanizeViaApiDeep(
       const fb = await chatNonEmpty(
         cfg,
         [
-          { role: "system", content: buildSystemPrompt(cfg, intensity, text) },
+          { role: "system", content: buildSystemPrompt(cfg, intensity, text, budgetShared) },
           { role: "user", content: text },
         ],
         { temperature: cfg.temperature, maxTokens: 8000, model: writerModel },
@@ -833,7 +1128,8 @@ export async function humanizeViaApiDeep(
       }
       // v0.8.9：已走完降级重试仍为空才放弃，并把重试情况写进 note 让 UI 可见
       note = `第 ${round} 轮模型返回空内容${retryVia ? `（已重试：${retryVia}）` : "（降级重试亦为空）"}，返回已有最优结果`;
-      if (lastFailure) note += `｜网关原因：${lastFailure}`;
+      if (lastFailure)
+        note += `｜网关原因：${lastFailure instanceof Error ? lastFailure.message : lastFailure}`;
       break;
     }
 

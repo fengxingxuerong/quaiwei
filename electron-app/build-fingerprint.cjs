@@ -29,6 +29,7 @@ const GROUPS = {
     "electron-app/main.js",
     "electron-app/preload.js",
     "electron-app/ppl-engine.cjs",
+    "electron-app/amd-relay.cjs",
     "electron-app/package.json",
     "electron-app/使用说明.txt",
     "electron-app/启动 QuAiWei.bat",

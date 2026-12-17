@@ -82,6 +82,7 @@ import {
 } from "./humanize-shuffle.ts";
 
 import { isSceneMetaSentence, isSpecTableParagraph } from "./anti-fingerprint.ts";
+import { condensePlain, outsideProtected } from "./plain-writing";
 import { suppressSelfQA } from "./classify-genre.ts";
 import { keepOnlyIfDetectDrops } from "./detector.ts";
 import { cutSentenceAt, sameSentenceBoundaries } from "./sentence-boundary.ts";
@@ -264,9 +265,11 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   if (quoted.length) {
     const rewriteOutside = (piece: string): string => {
       if (!piece.trim()) return piece;
-      const leading = /^\s*/.exec(piece)?.[0] ?? "";
+      // 引号外的句末标点属于前一句，不交给清理段首标点的管线。
+      const leading = /^[\s，。！？；、：,;!?]*/.exec(piece)?.[0] ?? "";
+      if (leading.length === piece.length) return piece;
       const trailing = /\s*$/.exec(piece)?.[0] ?? "";
-      return leading + humanizeSingle(piece.trim(), opts) + trailing;
+      return leading + humanizeSingle(piece.slice(leading.length).trim(), opts) + trailing;
     };
     let cursor = 0;
     let protectedText = "";
@@ -363,9 +366,16 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   );
   working = step(
     "redundant",
-    "去冗余动词",
-    "「进行 / 予以 / 加以 + 动词」是公文式冗余，去掉后动词直接落地，句子立刻短一截。",
-    () => relaxRedundantVerb(working, rng, 0.85 * intensity),
+    "精简冗余表达",
+    "删去重复的目的和原因提示，把合适的「对某事进行核对」改成「核对某事」，保留时间和限定语。",
+    () => {
+      const plain =
+        isCasual || specTablePara || opts.genre === "humanHand"
+          ? working
+          : condensePlain(working, intensity);
+      if (!/进行|予以|加以/.test(plain)) return plain;
+      return outsideProtected(plain, (part) => relaxRedundantVerb(part, rng, 0.85 * intensity));
+    },
   );
   working = step(
     "intensifier",
@@ -380,10 +390,11 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     // v0.9.50：正式语体下不补。
     () => relaxLe(working, rng, 0.6 * intensity), // 补"了"概率从 0.4 提到 0.6，人味更强
   );
-  // 正式语体 = main / academic（与 guardFormalRegister 完全同口径）。
+  // 沿用整篇书面语体判定，避免邮件称呼和正文走不同词表。
   // 被动改主动也要吃这道门控：C12 学术摘要实测「受到广泛关注」→「被不少人盯着看」，
   // 正式体里的口语替身是语体崩，改用「广受关注」这类正式变体。
-  const formalRegister = opts.genre === "main" || style === "academic";
+  const writtenDocument = opts.officialDoc ?? suppressSelfQA(text);
+  const formalRegister = opts.formalRegister ?? (opts.genre === "main" || isAcademic);
   // 必须排在 replaceVocab 之前：否则"受到广泛关注"的"关注"先被换成"留意"，
   // 这里再也匹配不到，实测会留下"受到广泛留意"这种搭配病句。
   working = step(
@@ -395,10 +406,10 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   working = step(
     "template",
     "模板套话改写",
-    "整句级模板替换：「值得注意的是…」「综上所述…」这类开场套式按表改写，比逐词替换更贴近真人起笔方式。",
-    () => replaceTemplates(working, rng, intensity),
+    "按文风调整固定句式。平实和学术稿保留研究归属与判断程度，减少不合语境的口语。",
+    () => outsideProtected(working, (part) => replaceTemplates(part, rng, intensity, style)),
   );
-  // v0.9.46：正式语体 = main / academic（与 guardFormalRegister 完全同口径）。
+  // 替换词表与 guardFormalRegister 使用同一判据。
   // 传给 replaceVocab 后，口语替身就地否掉，不再走"先改成病句、再靠下游还原"的老路。
   // （formalRegister 已在被动改主动之前计算，供两处共用。）
   // 词汇替换要给出真实命中数：本步单独手写 emit（step 的 emit 不带动态 metric，这里需要前后计数差）
@@ -517,8 +528,10 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     //    ⇒ 「判形态，不判体裁」：签了名的正式稿件冻，观点文/营销文的口语替身
     //    仍是设计意图（casual 营销文「先说一个」有效）。
     //    另：academic 文风是用户显式声明的正式体，与签名并列冻结。
-    const openerFrozen = (opts.officialDoc ?? suppressSelfQA(text)) || style === "academic";
-    if (!openerFrozen) s = replaceOpener(s, rng, intensity);
+    const openerFrozen = writtenDocument || isAcademic;
+    // 明确开启表达增强时沿用更口语的开头。平实档不把序号改成「收个尾」。
+    if (!openerFrozen)
+      s = replaceOpener(s, rng, intensity, opts.enhancementMode ? "casual" : style);
 
     // v0.9.8 P0 收敛：句首垫词注入的三重门控。
     //
@@ -680,7 +693,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       // 引擎此前是在**注入自己判定为污染的东西**。
       //
       // 需要口语人味的用户有 dialogue 这个显式选项，不必由 main 兜底。
-      const tailForbiddenGenre = opts.genre !== "dialogue";
+      const tailForbiddenGenre = opts.genre !== "dialogue" || writtenDocument || isAcademic;
       // v0.9.36：引述标记「X道」（说道/问道/答道…）收尾不加语气词——「说道吧。」「问道呢。」
       // 是引述标记与口语气词的错位组合（对话体语料实测全种子复现，min repro: artifacts/_repro-v8.ts）。
       // 与 scan-bugs v8.0 探针「引述动词+语气词」共用 REPORTING_DAO_RE，判据天然对齐。

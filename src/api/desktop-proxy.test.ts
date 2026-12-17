@@ -23,6 +23,23 @@ afterEach(() => {
   delete w.proxy;
 });
 
+describe("AMD 转发路径", () => {
+  it("浏览器保留同源相对路径，桌面版经独立路由转发", async () => {
+    expect(await resolveDesktopBaseUrl("/amd/v1")).toBe("/amd/v1");
+    expect(await resolveDesktopBaseUrl("https://developer.amd.com.cn/radeon/api/v1")).toBe(
+      "https://developer.amd.com.cn/radeon/api/v1",
+    );
+    w.proxy = { port: () => 18966 };
+    for (const base of [" /amd/v1/ ", "https://developer.amd.com.cn/radeon/api/v1/"])
+      expect(await resolveDesktopBaseUrl(base)).toBe("http://127.0.0.1:18966/amd/v1");
+    expect(await resolveDesktopBaseUrl("/amd/v123")).toBe("/amd/v123");
+  });
+  it("桌面转发异常不会误发至其他通道", async () => {
+    w.proxy = { port: () => null };
+    await expect(resolveDesktopBaseUrl("/amd/v1")).rejects.toThrow("AMD");
+  });
+});
+
 describe("isSenseNovaRelativePath：只认整段 /sensenova 前缀", () => {
   it("/sensenova 与 /sensenova/... 都算", () => {
     expect(isSenseNovaRelativePath("/sensenova/v1")).toBe(true);

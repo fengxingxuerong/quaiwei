@@ -1,6 +1,7 @@
 // 趣AI味 · Electron 主进程（仅负责开窗口加载本地 Web 构建，无 Rust）
 const { app, BrowserWindow, ipcMain, safeStorage, session } = require("electron");
 const http = require("http");
+const { handleAmd } = require("./amd-relay.cjs");
 const { registerPplIpc } = require("./ppl-engine.cjs");
 
 // 内置 SenseNova 网关代理（常驻 LLM 通道的 CORS 解法，自 C 盘副本 v0.6.1 吸收）。
@@ -23,6 +24,7 @@ function startProxy() {
         res.writeHead(204, cors);
         return res.end();
       }
+      if (req.url === "/amd" || req.url.startsWith("/amd/")) return handleAmd(req, res, cors);
       const url = new URL(req.url, "http://127.0.0.1");
       // UI 里baseUrl 填的是同源相对路径 /sensenova/v1（dev 走 vite 代理、桌面版走本机转发），
       // main.js 的 onBeforeRequest 又把 file:///sensenova/* 整体重写到这里，所以本进程收到的

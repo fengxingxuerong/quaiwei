@@ -38,11 +38,13 @@ export function DiffView({ before, after, onClose }: DiffViewProps) {
               ? `改动了 ${spots} 处 · ${stat.removed + stat.added}/${stat.total} 字（${stat.ratio}%）`
               : "无改动"}
           </span>
-          <button onClick={onClose}>✕</button>
+          <button aria-label="关闭对比" onClick={onClose}>
+            ✕
+          </button>
         </div>
         <p className="modal-tip">
           只有底色标注的部分是实际改动的字，其余为原样保留；整句被替换或删除时才会整句标色。
-          数字与专名经忠实度校验，不会丢失。
+          请重点核对数字、专名和因果关系。
         </p>
         <div className="diff-grid">
           <Column title="原文（AI 稿）" parts={left} />

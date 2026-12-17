@@ -23,7 +23,7 @@ const INPUT_TEXT =
 
 /**
  * 专业档才有的入口（简洁档必须一个都不出现）。
- * 「表达增强」是 label.mode-tag（文本里带 emoji，getByText 精确匹配不到）⇒ 用选择器。
+ * 「表达增强」是 label.mode-tag⇒ 用选择器。
  */
 const PRO_ONLY: { text?: string; sel?: string }[] = [
   { sel: "label.mode-tag" }, // 表达增强
@@ -73,9 +73,9 @@ describe("简洁模式：默认形态", () => {
 
   it("三步引导出现：用户最需要的是「我该干什么」", () => {
     const { getByText } = render(<App />);
-    expect(getByText("① 把 AI 写的稿子粘进左边")).toBeTruthy();
-    expect(getByText("② 点「去味」")).toBeTruthy();
-    expect(getByText("③ 复制右边的结果")).toBeTruthy();
+    expect(getByText("输入原文")).toBeTruthy();
+    expect(getByText("点击去味")).toBeTruthy();
+    expect(getByText("复制结果")).toBeTruthy();
   });
 
   it("导入多选文件时打开批量面板（单选用原导入路径）", () => {
@@ -90,6 +90,26 @@ describe("简洁模式：默认形态", () => {
     expect(getByText(/批量处理 · 2 个文件/)).toBeTruthy();
   });
 
+  it("两种视图共用的学术自检可查看、收起，切换审题时报告不会叠加", () => {
+    const ui = render(<App />);
+    const source = ui.getByRole("textbox", { name: "原文" }) as HTMLTextAreaElement;
+    const output = ui.getByRole("textbox", { name: "去味结果" }) as HTMLTextAreaElement;
+    const run = ui.getByRole("button", { name: "去味" }) as HTMLButtonElement;
+    expect(run.disabled).toBe(true);
+    fireEvent.change(source, { target: { value: INPUT_TEXT } });
+    expect(run.disabled).toBe(false);
+    fireEvent.click(ui.getByText("学术自检"));
+    expect(ui.getByText(/本地引擎按 academic/)).toBeTruthy();
+    fireEvent.click(ui.getByText("审题"));
+    expect(ui.queryByText(/本地引擎按 academic/)).toBeNull();
+    expect(ui.getByText(/AI 味痕迹地图/)).toBeTruthy();
+    fireEvent.click(ui.getByText("学术自检"));
+    expect(ui.queryByText(/AI 味痕迹地图/)).toBeNull();
+    fireEvent.click(ui.getByText("收起"));
+    expect(ui.queryByText(/本地引擎按 academic/)).toBeNull();
+    expect(source.value).toBe(INPUT_TEXT);
+    expect(output.value).toBe("");
+  });
   it("主流程按钮齐备", () => {
     const { getByText } = render(<App />);
     for (const t of CORE_BUTTONS) {
@@ -113,13 +133,13 @@ describe("简洁模式：默认形态", () => {
   it("强度滑块配人话标签，不只给一个百分比", () => {
     const { getByText, container } = render(<App />);
     // 默认 0.6 → 「标准」
-    expect(getByText(/标准：换词 \+ 调句式/)).toBeTruthy();
+    expect(getByText(/标准 · 换词与调整句式/)).toBeTruthy();
     // 低两档此前从未被显示过（所有用例都停在默认档，两档文案没人验过）
     const slider = container.querySelector('input[type="range"]') as HTMLInputElement;
     fireEvent.change(slider, { target: { value: "0.3" } });
-    expect(getByText(/轻度：只清套话和连接词/)).toBeTruthy();
+    expect(getByText(/低强度，仍可能调整句式/)).toBeTruthy();
     fireEvent.change(slider, { target: { value: "0" } });
-    expect(getByText(/几乎不动/)).toBeTruthy();
+    expect(getByText(/本地引擎保留原文/)).toBeTruthy();
   });
 });
 
@@ -137,9 +157,7 @@ describe("简洁模式：去味闭环与结果条", () => {
     expect(scoreBox.textContent).toContain(String(before));
 
     // 结论必须是四种人话之一，不能是空白或技术术语
-    expect(scoreBox.textContent).toMatch(
-      /套话清得很干净|剩下的多是正常书面词|还有一批套话|套话偏多/,
-    );
+    expect(scoreBox.textContent).toMatch(/套话命中较少|仍有部分套话|仍有多处套话|套话较多/);
 
     expect(utils.getByText("复制结果")).toBeTruthy();
     expect(utils.getByText("导出 .docx")).toBeTruthy();
@@ -178,17 +196,17 @@ describe("简洁模式：去味闭环与结果条", () => {
   it("产出后三步引导撤掉（腾地方给结果）", async () => {
     const utils = render(<App />);
     await runOnce(utils);
-    expect(utils.queryByText("① 把 AI 写的稿子粘进左边")).toBeNull();
+    expect(utils.queryByText("输入原文")).toBeNull();
   });
 
-  it("草稿只剩产出（没跑过本轮也没原文）时：结果条给「已生成」兜底，不画没有依据的分数", async () => {
+  it("草稿只剩产出（没跑过本轮也没原文）时：结果条提示缺少当次评分，不画没有依据的分数", async () => {
     // 真实路径：上次去味后清掉原文、关掉应用，再打开——Output 从草稿恢复，before/after 都是 null。
     saveDraft("", "上次留下的产出稿子，还没复制走。");
     const utils = render(<App />);
     await waitFor(() => expect(utils.getByText(/已恢复/)).toBeTruthy());
     const bar = utils.container.querySelector(".resultbar");
     expect(bar, "产出已恢复，但结果条没出现").toBeTruthy();
-    expect(bar!.textContent).toContain("已生成，复制后请用真实检测器复核");
+    expect(bar!.textContent).toContain("当前文本没有对应评分，请核对原文与结果");
     // 兜底形态不冒充评分：分数位不渲染
     expect(utils.container.querySelector(".result-score b")).toBeNull();
   });

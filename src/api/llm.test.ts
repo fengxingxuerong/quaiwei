@@ -42,6 +42,93 @@ function stubRewriteSequence(...replies: (string | Response)[]) {
   return fetchSpy;
 }
 
+describe("网关返回非空残稿", () => {
+  const source = "运营团队发现了重复记录。相关记录尚未删除，复核工作将于周五完成。";
+  const incomplete = "运营团队发现了重复记录，相关记录还没删除。";
+  const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+  const truncated = (reason = "length") =>
+    Response.json({ choices: [{ finish_reason: reason, message: { content: incomplete } }] });
+
+  it.each(["length", "max_tokens"])(
+    "达到输出上限 %s 时不交付残稿，预算用完仍报告原因",
+    async (reason) => {
+      const calls = stubRewriteSequence(truncated(reason));
+      const r = await runHumanize(source, 0.6, { ...cfg, maxApiCalls: 1 });
+      expect(calls).toHaveBeenCalledTimes(1);
+      expect(r.engine).toBe("local");
+      expect(r.text).toContain("周五");
+      expect(r.note).toContain("截断");
+      expect(r.note).not.toContain("模型返回空内容");
+    },
+  );
+
+  it("推理耗尽长度而正文为空时不继续提高同模型上限", async () => {
+    const calls = stubRewriteSequence(
+      Response.json({
+        choices: [
+          {
+            finish_reason: "length",
+            message: { content: null, reasoning_content: "内部推理占位" },
+          },
+        ],
+      }),
+    );
+    const r = await runHumanize(source, 0.6, cfg);
+    expect(calls).toHaveBeenCalledTimes(1);
+    expect(r.engine).toBe("local");
+    expect(r.note).toContain("推理耗尽输出上限");
+    expect(r.note).not.toContain("内部推理占位");
+  });
+  it("404 不再翻倍重试同一模型，直接给出检查配置提示", async () => {
+    const calls = stubRewrite(() =>
+      Response.json({ error: { message: "model not found" } }, { status: 404 }),
+    );
+    const r = await runHumanize(source, 0.6, cfg);
+    expect(calls).toHaveBeenCalledTimes(1);
+    expect(r.engine).toBe("local");
+    expect(r.note).toContain("404");
+    expect(r.note).toContain("模型名称");
+    expect(r.note).not.toContain("思考型模型");
+  });
+  it("模型不存在时仍可使用配置的备选模型", async () => {
+    const calls = stubRewriteSequence(
+      Response.json({ error: { message: "model not found" } }, { status: 404 }),
+      source,
+    );
+    const r = await runHumanize(source, 0.6, { ...cfg, altModel: "alternate" });
+    expect(r.engine).toBe("llm");
+    expect(calls).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(calls.mock.calls[1][1]?.body ?? "{}").model).toBe("alternate");
+  });
+  it("允许重试时只采用完整的下一稿", async () => {
+    const full = "运营团队查出了重复记录。这些记录还没有删除，周五完成复核。";
+    const calls = stubRewriteSequence(truncated(), full);
+    const r = await runHumanize(source, 0.6, { ...cfg, maxApiCalls: 2 });
+    expect(calls).toHaveBeenCalledTimes(2);
+    expect(r.engine).toBe("llm");
+    expect(r.text).toBe(full);
+  });
+
+  it("分块时丢弃未完成的第二块，不把第一块误作全文", async () => {
+    const para = "核对结束后，还需按原件逐项复查。".repeat(40);
+    const input = para + "\n\n" + para + "周五复核结束。";
+    const calls = stubRewriteSequence(para, truncated());
+    const r = await runHumanize(input, 0.6, { ...cfg, maxApiCalls: 2 });
+    expect(calls).toHaveBeenCalledTimes(2);
+    expect(r.engine).toBe("local");
+    expect(r.text).toContain("周五");
+    expect(r.note).toContain("截断");
+  });
+  it("深度模式不会把截断稿送入评分", async () => {
+    const calls = stubRewriteSequence(truncated(), truncated());
+    const r = await runHumanize(source, 0.6, { ...cfg, deepMode: true, maxApiCalls: 2 });
+    expect(calls).toHaveBeenCalledTimes(2);
+    expect(r.engine).toBe("local");
+    expect(r.roundScores).toEqual([]);
+    expect(r.note).toContain("截断");
+  });
+});
+
 describe("runHumanize 分发", () => {
   it("API 未启用：直走本地引擎，usedApi=false", async () => {
     const cfg = { ...DEFAULT_API, enabled: false };
@@ -163,12 +250,95 @@ describe("runHumanize 分发", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
+  describe("去模板化提示词的配套守卫（单轮）", () => {
+    const SOURCE =
+      "这套办公流程经过多轮核对，仍然存在重复提交、审批缓慢和记录缺失等问题，需要尽快梳理并简化。各部门应当明确责任人，逐项核对材料，保留必要记录，避免后续反复沟通造成时间和人力浪费。此外，现行登记表仍要求重复填写相同信息，建议一并整合，减少基层负担。同时，建议每月公开办理进度，接受群众监督，让改进措施真正落到日常工作中。";
+    const COMPRESSED =
+      "这套办公流程存在重复提交、审批缓慢和记录缺失等问题，需尽快梳理简化。现行登记表仍要求重复填写相同信息，建议整合。同时建议每月公开办理进度，接受监督。";
+    const REPAIRED =
+      "这套办公流程经过核对，仍存在重复提交、审批缓慢和记录缺失等问题，需要尽快梳理并简化。各部门应明确责任人，逐项核对材料、保留必要记录，避免反复沟通造成时间和人力浪费。现行登记表仍要求重复填写相同信息，建议一并整合，减少基层负担。同时建议每月公开办理进度，接受群众监督。";
+
+    it("单轮书面短中篇过度压缩：excessive-shrink 触发定向补回并交付修复稿", async () => {
+      const fetchSpy = stubRewriteSequence(COMPRESSED, REPAIRED);
+      const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+      const r = await runHumanize(SOURCE, 0.6, cfg);
+      expect(r.engine).toBe("llm");
+      expect(r.text).toBe(REPAIRED);
+      expect(r.note).toContain("excessive-shrink");
+      expect(r.note).toContain("保真修复 1 次");
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+      const repairBody = JSON.parse(fetchSpy.mock.calls[1][1]?.body ?? "{}") as {
+        messages: { content: string }[];
+      };
+      expect(repairBody.messages[1].content).toContain("excessive-shrink");
+    });
+
+    it("过度压缩且修复仍失败：保留原文并如实记录 excessive-shrink", async () => {
+      const fetchSpy = stubRewriteSequence(COMPRESSED, COMPRESSED);
+      const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+      const r = await runHumanize(SOURCE, 0.6, cfg);
+      expect(r.engine).toBe("passthrough");
+      expect(r.text).toBe(SOURCE);
+      expect(r.note).toContain("excessive-shrink");
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it("口语体不注入去模板化规则，同比例压缩不触发 excessive-shrink", async () => {
+      const fetchSpy = stubRewriteSequence(COMPRESSED);
+      const cfg = {
+        ...DEFAULT_API,
+        enabled: true,
+        apiKey: "k",
+        deepMode: false,
+        style: "casual" as const,
+      };
+      const r = await runHumanize(SOURCE, 0.6, cfg);
+      expect(r.engine).toBe("llm");
+      expect(r.text).toBe(COMPRESSED);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("单轮新增中英空格触发 spacing-added 并定向修复", async () => {
+      const src = "本设备支持Wi-Fi 6与蓝牙5.3，内置8000mAh电池，售价1999元。";
+      const spaced = "本设备支持 Wi-Fi 6 与蓝牙 5.3，内置 8000mAh 电池，售价 1999 元。";
+      const fixed = "本设备支持Wi-Fi 6和蓝牙5.3，内置8000mAh电池，售价1999元。";
+      const fetchSpy = stubRewriteSequence(spaced, fixed);
+      const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+      const r = await runHumanize(src, 0.6, cfg);
+      expect(r.engine).toBe("llm");
+      expect(r.text).toBe(fixed);
+      expect(r.note).toContain("spacing-added");
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it("客观保真修复返回空内容时保留原文并记录原因", async () => {
     stubRewriteSequence("");
     const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
     const r = await enforceLlmOutputGuard("这套方案稳定可靠。", "这套方案效率提升40%。", cfg, 0.7);
     expect(r.text).toBe("这套方案稳定可靠。");
     expect(r.repairError).toBe("模型无输出");
+  });
+
+  it("保真修复提示词：只恢复标题/编号骨架，不回退已改写正文、不恢复排比套话", async () => {
+    const title = "关于社区阅读空间九月运营情况的简报";
+    const body =
+      "本月，社区阅读空间围绕全民阅读主题优化服务供给，提升居民获得感与幸福感，各项工作取得明显成效。下一步将继续丰富活动内容，创新服务模式。";
+    const original = `${title}\n\n${body}`;
+    let repairPrompt = "";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_u: string, init?: { body?: string }) => {
+        const payload = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+        repairPrompt = payload.messages[1].content;
+        return okJson(original);
+      }),
+    );
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const result = await enforceLlmOutputGuard(original, body, cfg, 0.7);
+    expect(result.repaired).toBe(true);
+    expect(repairPrompt).toContain("只恢复标题/编号文字本身");
+    expect(repairPrompt).toContain("不得恢复已删掉的「首先/其次/最后/一是/二是」等排比与套话");
   });
 
   it("严格模式客观保真修复失败时回退保守本地引擎", async () => {
@@ -433,6 +603,133 @@ describe("runHumanize 分发", () => {
     expect(r.text).not.toContain("这是改写后的段落内容");
   });
 
+  it("长文分块：逐块 system 提示词注入去模板化硬规则与长文补充", async () => {
+    const unit =
+      "数字化转型正在改变企业的协作方式，过去需要反复沟通的流程如今可以更快完成。团队把重复性的整理工作交给工具处理，腾出时间讨论真正重要的问题。与此同时，新的挑战也随之出现：内容同质化、原创性判断以及使用规范都需要在实践中慢慢摸索。如何在效率与风险之间找到平衡，仍然是许多组织必须面对的课题。";
+    const long = Array.from({ length: 9 }, () => unit).join("\n\n");
+    expect(long.replace(/\s/g, "").length).toBeGreaterThan(1200);
+    const prompts: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_u: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+        prompts.push(body.messages[0].content);
+        return okJson(body.messages[1].content);
+      }),
+    );
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(long, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(prompts.length).toBeGreaterThan(1);
+    for (const p of prompts) {
+      expect(p).toContain("长文去模板改写规则");
+      expect(p).toContain("长文分块");
+      expect(p).toContain("写在段落里的「一是…二是…」一律按行文排比处理");
+    }
+  });
+
+  it("长文分块：单轮逐块压缩过度触发 excessive-shrink 整篇定向补回", async () => {
+    const unit =
+      "数字化转型正在改变企业的协作方式，过去需要反复沟通的流程如今可以更快完成。团队把重复性的整理工作交给工具处理，腾出时间讨论真正重要的问题。与此同时，新的挑战也随之出现：内容同质化、原创性判断以及使用规范都需要在实践中慢慢摸索。如何在效率与风险之间找到平衡，仍然是许多组织必须面对的课题。";
+    const long = Array.from({ length: 9 }, () => unit).join("\n\n");
+    let repairCalls = 0;
+    const fetchSpy = vi.fn(async (_u: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+      const user = body.messages[1].content;
+      if (user.startsWith("下面这版改写未通过客观保真门禁")) {
+        repairCalls++;
+        return okJson(long);
+      }
+      // 每块只保留约 45%：整篇落在 40%~50% 的过度压缩带
+      return okJson(user.slice(0, Math.ceil(user.length * 0.45)));
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(long, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(r.note).toContain("excessive-shrink");
+    expect(r.note).toContain("保真修复 1 次");
+    expect(repairCalls).toBe(1);
+  });
+
+  it("长文单轮段落级定向去模板：只改写高模板段，其余段落逐字保留", async () => {
+    const FILL =
+      "调研过程中，工作人员逐户走访并记录居民意见，整理形成问题清单，随后与社区负责人逐项核对材料，确认各项数据和情况准确无误，为后续改进提供可靠依据。";
+    const heading1 = "一、基本情况";
+    const formula =
+      "近年来，城东区紧紧围绕文化惠民的工作思路，持续加大公共文化设施建设力度，不断完善公共文化服务网络，取得阶段性成效。各部门扎实推进各项任务，基层服务能力稳步提高，群众参与热情持续增强，整体工作呈现出良好的发展态势。";
+    const heading2 = "二、存在的主要问题";
+    const parallel =
+      "一是公共文化设施布局不够均衡，部分老旧小区周边缺少活动场所，居民步行可达比例偏低。二是公共文化服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。三是基层文化人才队伍建设亟待加强，专职人员比例偏低。四是数字化服务能力有待提升，线上平台活跃用户不足。";
+    const heading3 = "三、下一步工作建议";
+    const ending =
+      "下一步，城东区将继续坚持以人民为中心的发展思想，不断完善公共文化服务体系，努力让人民群众享有更加充实、更为丰富、更高质量的精神文化生活。各部门将按照统一部署抓好落实。";
+    const long = [
+      "关于城东区公共文化服务体系建设情况的调研报告",
+      heading1,
+      formula,
+      ...Array.from({ length: 12 }, () => FILL),
+      heading2,
+      parallel,
+      heading3,
+      ending,
+    ].join("\n\n");
+    expect(long.replace(/\s/g, "").length).toBeGreaterThan(1200);
+    const fetchSpy = vi.fn(async (_u: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+      const user = body.messages[1].content;
+      const m = user.match(/【待改写段落】\n([\s\S]*?)(?:\n【后一段|$)/);
+      if (!m) return okJson(user); // 非定向请求（如回退分块）
+      const p = m[1].trim();
+      return okJson(
+        p
+          .replace(/近年来，/g, "")
+          .replace(/紧紧围绕/g, "围绕")
+          .replace(/持续加大/g, "加大")
+          .replace(/不断完善/g, "完善")
+          .replace(/取得阶段性成效/g, "见到成效")
+          .replace(/一是/g, "")
+          .replace(/二是/g, "")
+          .replace(/三是/g, "")
+          .replace(/四是/g, "")
+          .replace(/下一步，/g, "")
+          .replace(/将继续/g, "会")
+          .replace(/以人民为中心/g, "以群众需求为导向")
+          .replace(/高质量发展/g, "提质增效"),
+      );
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(long, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(r.note).toContain("段落定向去模板");
+    expect(r.note).toMatch(/命中 3\/\d+ 段，改写 3 段/);
+    expect(r.longSelective).toMatchObject({ hits: 3, changed: 3 });
+    expect(r.longSelective!.totalCandidates).toBeGreaterThanOrEqual(3);
+    expect(r.text).toContain(heading1);
+    expect(r.text).toContain(heading2);
+    expect(r.text).toContain(heading3);
+    expect(r.text).toContain(FILL); // 非目标段逐字保留
+    expect(r.text).not.toContain("紧紧围绕");
+    expect(r.text).not.toContain("近年来");
+    expect(r.text).not.toContain("下一步，");
+    expect(r.text).not.toContain("一是公共文化设施");
+    // 3 个目标段各 1 次定向请求，没有整篇回退重写
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    const firstBody = JSON.parse(fetchSpy.mock.calls[0][1]?.body ?? "{}") as {
+      messages: { content: string }[];
+    };
+    const firstSystem = firstBody.messages[0].content;
+    const firstUser = firstBody.messages[1].content;
+    expect(firstSystem).toContain("长文去模板改写规则");
+    expect(firstSystem).toContain("只改写【待改写段落】");
+    expect(firstUser).toContain("【全文改造计划 · 仅供理解，绝不输出】");
+    expect(firstUser).toContain("本文段改造任务：");
+    expect(firstUser).toContain("当前小节：");
+  });
+
   it("长文分块：拼接稿门禁失败后整篇定向修复一次", async () => {
     const unit =
       "值得注意的是，随着人工智能技术的快速发展，AI 写作工具应运而生，并且在内容生产领域获得了广泛的应用场景，成为了许多从业者日常工作中不可或缺的辅助手段之一，无论是新闻稿件的初稿撰写，还是营销文案的多版本迭代，都能看到这类工具活跃的身影。综上所述，数字化办公不仅极大地提升了工作效率，而且有效地降低了运营成本，同时还推动了组织内部协作方式的整体变革与持续演进，让跨部门的信息流转变得更加顺畅透明。然而，技术的变革也带来了一系列值得关注的挑战，比如内容同质化的隐忧、原创性判定的争议，以及对从业者技能结构的重塑压力。与此同时，如何平衡创新与风险，成为至关重要的课题，既不能因噎废食地拒绝新工具，也不能不加甄别地全盘接受，需要在实践探索中逐步建立相应的使用规范与质量标准。";
@@ -457,6 +754,364 @@ describe("runHumanize 分发", () => {
     expect(r.text).toContain("写作工具应运而生");
     expect(repairCalls).toBe(1);
     expect(fetchSpy.mock.calls.length).toBeGreaterThan(2);
+  });
+
+  it("长文定向改写：残留排比/套话时带清单返修一次，只在残留减少且保真通过时采用", async () => {
+    const FILL =
+      "调研过程中，工作人员逐户走访并记录居民意见，整理形成问题清单，随后与社区负责人逐项核对材料，确认各项数据和情况准确无误，为后续改进提供可靠依据。";
+    const target =
+      "一是公共文化设施布局不够均衡，部分老旧小区周边缺少活动场所，居民步行可达比例偏低。二是公共文化服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。三是基层文化人才队伍建设亟待加强，专职人员比例偏低。";
+    const clean =
+      "公共文化设施布局仍不够均衡，部分老旧小区周边缺少活动场所。服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。基层文化人才队伍建设也需加强，专职人员比例偏低。";
+    const long = [
+      "关于城东区公共文化服务体系建设情况的调研报告",
+      "二、存在的主要问题",
+      target,
+      ...Array.from({ length: 16 }, () => FILL),
+    ].join("\n\n");
+    expect(long.replace(/\s/g, "").length).toBeGreaterThan(1200);
+    let targetedCalls = 0;
+    let sawRetryPrompt = false;
+    const fetchSpy = vi.fn(async (_u: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+      const user = body.messages[1].content;
+      const m = user.match(/【待改写段落】\n([\s\S]*?)(?:\n【后一段|$)/);
+      if (!m) return okJson(user);
+      targetedCalls++;
+      if (user.includes("【返修要求】")) {
+        sawRetryPrompt = true;
+        return okJson(clean);
+      }
+      // 首稿只是把“三是”去掉，仍残留“一是/二是”
+      return okJson(m[1].trim().replace(/三是/g, ""));
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(long, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(r.longSelective?.retried).toBe(1);
+    expect(r.note).toContain("含返修 1 段");
+    expect(targetedCalls).toBe(2);
+    expect(sawRetryPrompt).toBe(true);
+    expect(r.text).toContain(clean);
+    expect(r.text).not.toContain("一是公共文化设施");
+  });
+
+  it("长文定向改写：首次返修未减少残留时再返修一次，成功减少后采用", async () => {
+    const FILL =
+      "调研过程中，工作人员逐户走访并记录居民意见，整理形成问题清单，随后与社区负责人逐项核对材料，确认各项数据和情况准确无误，为后续改进提供可靠依据。";
+    const target =
+      "下一步，城东区将持续加大资金投入，不断完善公共文化服务体系和设施网络，努力让群众享有更优质的文化生活。";
+    const firstDraft =
+      "城东区将加大资金投入，不断完善公共文化服务体系和设施网络，让群众享有更优质的文化生活。";
+    const retrySame =
+      "城东区将加大资金投入力度，不断完善公共文化服务体系和设施网络，让群众享有更优质的文化生活。";
+    const clean =
+      "城东区将加大资金投入力度，健全公共文化服务体系和设施网络，让群众享有更优质的文化生活。";
+    const long = [
+      "关于城东区公共文化服务体系建设情况的调研报告",
+      "三、下一步工作建议",
+      target,
+      ...Array.from({ length: 16 }, () => FILL),
+    ].join("\n\n");
+    expect(long.replace(/\s/g, "").length).toBeGreaterThan(1200);
+    let targetedCalls = 0;
+    const retryPrompts: string[] = [];
+    const fetchSpy = vi.fn(async (_u: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+      const user = body.messages[1].content;
+      const m = user.match(/【待改写段落】\n([\s\S]*?)(?:\n【后一段|$)/);
+      if (!m) return okJson(user);
+      targetedCalls++;
+      if (user.includes("【返修要求】")) {
+        retryPrompts.push(user);
+        return okJson(retryPrompts.length === 1 ? retrySame : clean);
+      }
+      return okJson(firstDraft);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(long, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(r.longSelective?.retried).toBe(1);
+    expect(r.note).toContain("含返修 1 段");
+    expect(targetedCalls).toBe(3);
+    expect(retryPrompts).toHaveLength(2);
+    expect(retryPrompts[0]).toContain("不断完善");
+    expect(retryPrompts[0]).toContain("参考改法");
+    expect(retryPrompts[0]).toContain("健全");
+    expect(retryPrompts[1]).toContain("第 2 次返修");
+    expect(r.text).toContain(clean);
+    expect(r.text).not.toContain("不断完善");
+  });
+
+  it("长文定向改写：首稿把一是…换成首先…排比也触发残留返修", async () => {
+    const FILL =
+      "调研过程中，工作人员逐户走访并记录居民意见，整理形成问题清单，随后与社区负责人逐项核对材料，确认各项数据和情况准确无误，为后续改进提供可靠依据。";
+    const target =
+      "一是公共文化设施布局不够均衡，部分老旧小区周边缺少活动场所，居民步行可达比例偏低。二是公共文化服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。三是基层文化人才队伍建设亟待加强，专职人员比例偏低。";
+    const firstDraft =
+      "首先，公共文化设施布局不够均衡，部分老旧小区周边缺少活动场所，居民步行可达比例偏低。其次，公共文化服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。再次，基层文化人才队伍建设亟待加强，专职人员比例偏低。";
+    const clean =
+      "公共文化设施布局仍不够均衡，部分老旧小区周边缺少活动场所。服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。基层文化人才队伍建设也需加强，专职人员比例偏低。";
+    const long = [
+      "关于城东区公共文化服务体系建设情况的调研报告",
+      "二、存在的主要问题",
+      target,
+      ...Array.from({ length: 16 }, () => FILL),
+    ].join("\n\n");
+    expect(long.replace(/\s/g, "").length).toBeGreaterThan(1200);
+    let targetedCalls = 0;
+    let retryPrompt = "";
+    const fetchSpy = vi.fn(async (_u: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+      const user = body.messages[1].content;
+      const m = user.match(/【待改写段落】\n([\s\S]*?)(?:\n【后一段|$)/);
+      if (!m) return okJson(user);
+      targetedCalls++;
+      if (user.includes("【返修要求】")) {
+        retryPrompt = user;
+        return okJson(clean);
+      }
+      return okJson(firstDraft);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(long, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(r.longSelective?.retried).toBe(1);
+    expect(r.note).toContain("含返修 1 段");
+    expect(targetedCalls).toBe(2);
+    expect(retryPrompt).toContain("首先/其次/最后排比");
+    expect(r.text).toContain(clean);
+    expect(r.text).not.toContain("首先，公共文化设施");
+  });
+
+  it("长文定向改写：政策固定语保留时触发返修，按语境替换后采用", async () => {
+    const FILL =
+      "调研过程中，工作人员逐户走访并记录居民意见，整理形成问题清单，随后与社区负责人逐项核对材料，确认各项数据和情况准确无误，为后续改进提供可靠依据。";
+    const target =
+      "下一步，城东区将继续坚持以人民为中心的发展思想，紧紧围绕公共文化服务高质量发展目标，持续加大投入，不断完善服务网络，努力让群众享有更优质的文化生活。";
+    const firstDraft =
+      "城东区会坚持以人民为中心的发展思想，围绕公共文化服务高质量发展目标，加大投入，完善服务网络，让群众享有更优质的文化生活。";
+    const clean =
+      "城东区把群众需求放在首位，围绕公共文化服务提质增效目标，加大投入，完善服务网络，让群众享有更优质的文化生活。";
+    const long = [
+      "关于城东区公共文化服务体系建设情况的调研报告",
+      "三、下一步工作建议",
+      target,
+      ...Array.from({ length: 16 }, () => FILL),
+    ].join("\n\n");
+    expect(long.replace(/\s/g, "").length).toBeGreaterThan(1200);
+    let targetedCalls = 0;
+    let retryPrompt = "";
+    const fetchSpy = vi.fn(async (_u: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+      const user = body.messages[1].content;
+      const m = user.match(/【待改写段落】\n([\s\S]*?)(?:\n【后一段|$)/);
+      if (!m) return okJson(user);
+      targetedCalls++;
+      if (user.includes("【返修要求】")) {
+        retryPrompt = user;
+        return okJson(clean);
+      }
+      return okJson(firstDraft);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(long, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(r.longSelective?.retried).toBe(1);
+    expect(r.note).toContain("含返修 1 段");
+    expect(targetedCalls).toBe(2);
+    expect(retryPrompt).toContain("以人民为中心");
+    expect(retryPrompt).toContain("高质量发展");
+    expect(r.text).toContain(clean);
+    expect(r.text).not.toContain("以人民为中心");
+    expect(r.text).not.toContain("高质量发展");
+  });
+
+  it("长文定向改写：学术体裁保留政策固定语，不注入具体化规则也不触发返修", async () => {
+    const FILL =
+      "调研过程中，工作人员逐户走访并记录居民意见，整理形成问题清单，随后与社区负责人逐项核对材料，确认各项数据和情况准确无误，为后续改进提供可靠依据。";
+    const target =
+      "下一步，城东区将继续坚持以人民为中心的发展思想，紧紧围绕公共文化服务高质量发展目标，持续加大投入，不断完善服务网络，努力让群众享有更优质的文化生活。";
+    const kept =
+      "城东区会坚持以人民为中心的发展思想，围绕公共文化服务高质量发展目标，加大投入，完善服务网络，让群众享有更优质的文化生活。";
+    const long = [
+      "关于城东区公共文化服务体系建设情况的调研报告",
+      "三、下一步工作建议",
+      target,
+      ...Array.from({ length: 16 }, () => FILL),
+    ].join("\n\n");
+    expect(long.replace(/\s/g, "").length).toBeGreaterThan(1200);
+    let targetedCalls = 0;
+    let systemPrompt = "";
+    const fetchSpy = vi.fn(async (_u: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+      const user = body.messages[1].content;
+      const m = user.match(/【待改写段落】\n([\s\S]*?)(?:\n【后一段|$)/);
+      if (!m) return okJson(user);
+      targetedCalls++;
+      systemPrompt = body.messages[0].content;
+      return okJson(kept);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      style: "academic" as const,
+    };
+    const r = await runHumanize(long, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(targetedCalls).toBe(1);
+    expect(systemPrompt).not.toContain("政策固定语具体化");
+    expect(r.longSelective?.retried).toBe(0);
+    expect(r.text).toContain(kept);
+    expect(r.text).toContain("以人民为中心");
+    expect(r.text).toContain("高质量发展");
+    expect(r.text).not.toContain("紧紧围绕");
+  });
+
+  it("长文定向改写：高强度+实验开关注入句式重组规则", async () => {
+    const FILL =
+      "调研过程中，工作人员逐户走访并记录居民意见，整理形成问题清单，随后与社区负责人逐项核对材料，确认各项数据和情况准确无误，为后续改进提供可靠依据。";
+    const target =
+      "一是公共文化设施布局不够均衡，部分老旧小区周边缺少活动场所，居民步行可达比例偏低。二是公共文化服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。三是基层文化人才队伍建设亟待加强，专职人员比例偏低。";
+    const clean =
+      "公共文化设施布局仍不够均衡，部分老旧小区周边缺少活动场所。服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。基层文化人才队伍建设也需加强，专职人员比例偏低。";
+    const long = [
+      "关于城东区公共文化服务体系建设情况的调研报告",
+      "二、存在的主要问题",
+      target,
+      ...Array.from({ length: 24 }, () => FILL),
+    ].join("\n\n");
+    expect(long.replace(/\s/g, "").length).toBeGreaterThan(1600);
+    let systemPrompt = "";
+    const fetchSpy = vi.fn(async (_u: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+      const user = body.messages[1].content;
+      const m = user.match(/【待改写段落】\n([\s\S]*?)(?:\n【后一段|$)/);
+      if (!m) return okJson(user);
+      systemPrompt = body.messages[0].content;
+      return okJson(clean);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      aggressiveLongRewrite: true,
+    };
+    const r = await runHumanize(long, 0.8, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(systemPrompt).toContain("高强度句式重组");
+    expect(systemPrompt).toContain("不得新增原文没有的事实");
+    // 实验规则排在段落级定向指令之后，避免被前文的保守要求稀释
+    expect(systemPrompt.indexOf("【高强度句式重组")).toBeGreaterThan(
+      systemPrompt.indexOf("【段落级定向改写】"),
+    );
+    expect(r.longSelective?.aggressiveApplied).toBe(true);
+    expect(r.text).toContain(clean);
+  });
+
+  it("长文定向改写：可见字不超过 1600 时即使开实验开关也不启用 aggressive", async () => {
+    const FILL =
+      "调研过程中，工作人员逐户走访并记录居民意见，整理形成问题清单，随后与社区负责人逐项核对材料，确认各项数据和情况准确无误，为后续改进提供可靠依据。";
+    const target =
+      "一是公共文化设施布局不够均衡，部分老旧小区周边缺少活动场所，居民步行可达比例偏低。二是公共文化服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。三是基层文化人才队伍建设亟待加强，专职人员比例偏低。";
+    const clean =
+      "公共文化设施布局仍不够均衡，部分老旧小区周边缺少活动场所。服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。基层文化人才队伍建设也需加强，专职人员比例偏低。";
+    const long = [
+      "关于城东区公共文化服务体系建设情况的调研报告",
+      "二、存在的主要问题",
+      target,
+      ...Array.from({ length: 16 }, () => FILL),
+    ].join("\n\n");
+    const visible = long.replace(/\s/g, "").length;
+    expect(visible).toBeGreaterThan(1200);
+    expect(visible).toBeLessThanOrEqual(1600);
+    let systemPrompt = "";
+    const fetchSpy = vi.fn(async (_u: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+      const user = body.messages[1].content;
+      const m = user.match(/【待改写段落】\n([\s\S]*?)(?:\n【后一段|$)/);
+      if (!m) return okJson(user);
+      systemPrompt = body.messages[0].content;
+      return okJson(clean);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const cfg = {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "k",
+      deepMode: false,
+      aggressiveLongRewrite: true,
+    };
+    const r = await runHumanize(long, 0.8, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(r.longSelective?.aggressiveApplied).toBe(false);
+    expect(systemPrompt).not.toContain("高强度句式重组");
+    expect(r.text).toContain(clean);
+  });
+
+  it("长文定向改写：首波上限之外的次高模板段落触发第二波补改", async () => {
+    const FILL =
+      "调研过程中，工作人员逐户走访并记录居民意见，整理形成问题清单，随后与社区负责人逐项核对材料，确认各项数据和情况准确无误，为后续改进提供可靠依据。";
+    const main =
+      "一是公共文化设施布局不够均衡，部分老旧小区周边缺少活动场所，居民步行可达比例偏低。二是公共文化服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。三是基层文化人才队伍建设亟待加强，专职人员比例偏低。";
+    const cleanMain =
+      "公共文化设施布局仍不够均衡，部分老旧小区周边缺少活动场所。服务供给与群众需求匹配度有待提高，活动内容同质化现象较为突出。基层文化人才队伍建设也需加强，专职人员比例偏低。";
+    const secondary =
+      "调研组同时注意到，部分社区的文化活动内容较为单一，需要进一步结合居民年龄结构丰富活动形式，并切实提升基层文化管理员的专业能力，让公共文化服务更贴近群众日常生活。";
+    const cleanSecondary = secondary.replace(/进一步/g, "深入").replace(/切实/g, "扎实");
+    const long = [
+      "关于城东区公共文化服务体系建设情况的调研报告",
+      "二、存在的主要问题",
+      main,
+      secondary,
+      ...Array.from({ length: 16 }, () => FILL),
+    ].join("\n\n");
+    expect(long.replace(/\s/g, "").length).toBeGreaterThan(1200);
+    let targetedCalls = 0;
+    const fetchSpy = vi.fn(async (_u: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { messages: { content: string }[] };
+      const user = body.messages[1].content;
+      const m = user.match(/【待改写段落】\n([\s\S]*?)(?:\n【后一段|$)/);
+      if (!m) return okJson(user);
+      targetedCalls++;
+      const p = m[1].trim();
+      if (p.includes("部分社区的文化活动内容较为单一")) return okJson(cleanSecondary);
+      return okJson(cleanMain);
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(long, 0.7, cfg);
+    expect(r.usedApi).toBe(true);
+    expect(r.engine).toBe("llm");
+    expect(r.longSelective).toMatchObject({
+      hits: 1,
+      changed: 1,
+      secondWaveHits: 1,
+      secondWaveChanged: 1,
+    });
+    expect(r.note).toMatch(/段落定向去模板：命中 1\/\d+ 段，改写 1 段/);
+    expect(r.note).toContain("第二波补改：命中 1 段，改写 1 段");
+    expect(targetedCalls).toBe(2);
+    expect(r.text).toContain(cleanMain);
+    expect(r.text).toContain(cleanSecondary);
+    expect(r.text).toContain(FILL);
+    expect(r.text).not.toContain("需要进一步");
   });
 
   it("深度模式：走 humanizeViaApiDeep 闭环，note 汇总各轮评分", async () => {

@@ -93,7 +93,7 @@ import {
 } from "./anti-fingerprint.ts";
 
 // P7 引擎级体裁联动：自动体裁识别 + 每体裁参数旋钮
-import { classifyGenre, AutoGenre, suppressSelfQA } from "./classify-genre.ts";
+import { classifyGenre, AutoGenre, suppressSelfQA, hasWrittenHeader } from "./classify-genre.ts";
 // v0.9.82：受限句序重排（--structural，默认关；守卫与设计缘由见模块头注释）
 import { structuralSentenceShuffle } from "./structural-shuffle.ts";
 // v0.9.53 拆分阶段 1b：表达增强 + 本地引擎单遍主体搬到 humanize-enhancement-apply.ts
@@ -389,6 +389,11 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 判据取原始输入 text：签名词理论上可能被管线中途改写，且注入决策本就该看
   // "用户给的是什么稿"。实测分离见 classify-genre.ts 两个签名的注释。
   const officialDoc = suppressSelfQA(text);
+  // 自动识别为对话时用文档特征纠偏。手选对话体时，正文里的零散公文词不能冻结整篇。
+  const formalRegister =
+    effectiveGenre === "main" ||
+    opts.style === "academic" ||
+    (opts.style !== "casual" && (opts.genre ? hasWrittenHeader(text) : officialDoc));
   // P7-D：humanHand 强约束——强度硬钳制到 ≤0.48，避免过度改写
   const intensity = Math.min(Math.max(0, Math.min(1, opts.intensity ?? 0.6)), knobs.intensityCap);
   if (preserveBoundaries) {
@@ -397,6 +402,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       intensity,
       genre: effectiveGenre,
       officialDoc,
+      formalRegister,
       enhancementMode: false,
       structural: false,
       convergence: false,
@@ -483,7 +489,13 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     // 单段（可能整个文本就是一个围栏块）：冻结则原样返回
     result = frozen[0]
       ? text
-      : humanizeSingle(text, { ...opts, intensity, genre: effectiveGenre, officialDoc });
+      : humanizeSingle(text, {
+          ...opts,
+          intensity,
+          genre: effectiveGenre,
+          officialDoc,
+          formalRegister,
+        });
   } else {
     const baseSeed = opts.seed;
     const parts = paragraphs.map((p, i) => {
@@ -494,6 +506,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
         genre: effectiveGenre,
         para: i,
         officialDoc,
+        formalRegister,
         seed: baseSeed === undefined ? undefined : (baseSeed + i * 2654435761) >>> 0,
       });
       // v0.9.65：紧凑结构行（列表/表格/引用）的**行首缩进是语义**——嵌套层级就写在缩进里。
@@ -609,6 +622,8 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     // P7-B：论说文 + 强度≥0.75 → 强制开启 P3 结构增强（覆盖 expoScore 略低于 0.55 的边缘论说文）
     // P7-E：对话体 → 剧本【场景/人物/背景】块跳过自问自答注入
     const structOpts = {
+      // 产品入口只允许下方 structuralSentenceShuffle 在用户开启时换序。
+      preserveOrder: true,
       enhancementMode: enhancementOn,
       expoForceP3: knobs.expoForceP3(intensity),
       skipSceneInject: knobs.skipSceneInject,
@@ -622,7 +637,10 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       // v0.9.62：切段本身改成围栏感知——否则围栏内空行会把一个代码块劈成两段，
       // 第二段（`b = 2` 开头）不满足 isProtectedBlock，照样被结构层吃掉换行。
       .map((p) =>
-        isProtectedBlock(p) || isFactDenseParagraph(p)
+        isProtectedBlock(p) ||
+        isFactDenseParagraph(p) ||
+        // 正式函件里的分项要求不能只剩「一、」，丢掉后续编号。
+        (officialDoc && /[；;]\s*(?:[一二三四五六七八九十]+、|\d+[.、](?!\d))/.test(p))
           ? p
           : structuralShuffleParagraph(p, structRng, intensity, structOpts),
       )
@@ -682,11 +700,11 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       {
         id: "structure",
         name: intensity >= 0.55 && structuralAllowedGenre ? "结构层扫荡" : "结构层扫荡（跳过）",
-        why: "对段落骨架再动刀：拆三段式、破排比、打散总-分-总。叙事/人写体裁整体跳过——原文的断句与分段是作者的表达，动它属于破坏性改写，不是去 AI 味。",
+        why: "调整列举和段落节奏。只有开启句序重排后才尝试调换相邻句，叙事和人写体裁跳过这一步。",
         charsBefore: text.length,
         metric:
           intensity >= 0.55 && structuralAllowedGenre
-            ? "拆解论说文骨架 + 段落重排 + 错别字锚点" + (opts.structural ? " + 受限句序重排" : "")
+            ? "列举与段落节奏" + (opts.structural ? " + 受限句序重排" : "")
             : intensity < 0.55
               ? `强度 ${intensity.toFixed(2)} < 0.55，不动结构`
               : `体裁 ${effectiveGenre} 按设计跳过结构层`,
@@ -812,7 +830,6 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     result = capLongTemplateRepetition(result);
   }
   //  B) 语体门控：论说/学术（formal）下还原过度口语替换；双连接词叠放不限语体
-  const formalRegister = effectiveGenre === "main" || (opts.style ?? "plain") === "academic";
   result = guardFormalRegister(result, formalRegister);
   //  B') v0.9.46：与体裁无关的坏替身修复（「借在…上」「拔高表现」）。
   //      必须放在 guardFormalRegister 之后：那张表会先把「拔高」整词还原成「提升」，

@@ -2,12 +2,12 @@
  * 趣AI味 · 多候选择优（bestOf，自 C 盘副本 v0.7.4 吸收）
  *
  * 本地引擎是"随机采样"式的改写：同一个种子出一种写法，换个种子就是另一稿。
- * 评选不能只看分——分低往往是"改得最狠"的那稿，可能已经改坏。四重硬门槛：
+ * 评选不能只看分。先筛掉高置信错误，再比较疑似误切、指纹和本地分数。
  *   1) 忠实度：数字/英文术语被改坏直接淘汰（checkFidelityLocal）
  *   2) 改动幅度：长度比跑出 [0.6, 1.4] 说明改过头或几乎没改
  *   3) 成句：谓语被删成光杆主语的直接淘汰（collapseIssues）——aiScore 对这种塌句给 0 分，
  *      不拦就等于用"目标函数最低"奖励"删得最狠"
- *   4) 高危指纹：一票抓的把柄（套话残留/垫词复读/空格指纹）优先于分数排序
+ *   4) 限制词、因果关系、量纲和替换词复叠（candidateReview）
  */
 
 import {
@@ -19,12 +19,15 @@ import {
   type ScoreBreakdown,
   type FingerprintReport,
 } from "./humanize";
+import { candidateReview } from "./candidate-quality";
 import type { HumanizeOptions } from "./humanize-primitives";
 import { createBoundaryLedger, type BoundaryLedger } from "./sentence-boundary";
 
 export interface BestOfOptions extends HumanizeOptions {
   /** 候选稿数量（不传则按文本长度自动定 4~10） */
   candidates?: number;
+  /** 开始第几份候选稿，包含稍后被淘汰的尝试。 */
+  onCandidate?: (position: number, total: number) => void;
 }
 
 export interface BestOfResult {
@@ -33,8 +36,10 @@ export interface BestOfResult {
   after: ScoreBreakdown;
   /** 实际生成的候选数 */
   tried: number;
-  /** 被三重门槛淘汰的候选数 */
+  /** 被质量检查淘汰的非空候选数 */
   rejected: number;
+  /** 全部候选均不可用时保留原文，此时 seed 是起始种子。 */
+  keptOriginal?: true;
   /** 中选稿的种子（可复现） */
   seed: number;
   /** 中选稿的指纹体检 */
@@ -49,52 +54,62 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
   const n = Math.max(1, Math.min(30, Math.round(opts.candidates ?? auto)));
   const srcLen = text.replace(/\s/g, "").length || 1;
 
+  const review = candidateReview(text);
   type Cand = {
     text: string;
     after: ScoreBreakdown;
     seed: number;
     fp: FingerprintReport;
-    rank: number;
+    fragmented: boolean;
   };
   let best: Cand | null = null;
   let rejected = 0;
 
   let selectedLedger: BoundaryLedger | undefined;
   for (let i = 0; i < n; i++) {
+    opts.onCandidate?.(i + 1, n);
     // 质数步长，保证各候选的种子在 mulberry32 空间里足够分散
     const seed = (base + i * 7919) & 0xffffffff;
     const candidateLedger = opts.boundaryLedger ? createBoundaryLedger() : undefined;
     const out = humanize(text, { ...opts, seed, boundaryLedger: candidateLedger });
     if (!out.trim()) continue;
 
-    const fid = checkFidelityLocal(text, out);
-    const fp = fingerprintCheck(out);
-    // D 盘引擎的 FingerprintIssue 全部是硬把柄（无 warn/hint 分级），计数即高危指纹数
-    const warns = fp.issues.length;
-    const ratio = (out.replace(/\s/g, "").length || 1) / srcLen;
-    const collapse = collapseIssues(text, out);
-    if (!fid.pass || ratio < 0.6 || ratio > 1.4 || collapse.length) {
+    const ratio = out.replace(/\s/g, "").length / srcLen;
+    const verdict = review(out);
+    if (
+      verdict === "reject" ||
+      ratio < 0.6 ||
+      ratio > 1.4 ||
+      !checkFidelityLocal(text, out).pass ||
+      collapseIssues(text, out).length
+    ) {
       rejected++;
       continue;
     }
 
+    const fragmented = verdict === "fragment";
+    const fp = fingerprintCheck(out);
     const after = aiScore(out);
-    // 排序：高危指纹优先（把柄比分数更要命），其次本地分
-    const rank = warns * 1000 + after.score;
-    if (!best || rank < best.rank) {
-      best = { text: out, after, seed, fp, rank };
+    // 先避免把原文的并列项拆成孤句。各项相同时保留最先生成的一稿。
+    if (
+      !best ||
+      (best.fragmented !== fragmented
+        ? !fragmented
+        : fp.issues.length !== best.fp.issues.length
+          ? fp.issues.length < best.fp.issues.length
+          : after.score < best.after.score)
+    ) {
+      best = { text: out, after, seed, fp, fragmented };
       selectedLedger = candidateLedger;
     }
   }
 
   if (!best) {
-    // 全部被淘汰：退回单次生成，保证一定有输出（不静默返回空）。
-    // v0.9.54 修复：必须把 `seed: base` 显式传下去——否则 humanize 内部自行取
-    // Date.now() 新种子，与返回结果里报出的 `seed: base` 对不上，
-    // 用户拿报出的种子复现不出这一稿（这条回退路径此前没有可复现性测试）。
-    const out = humanize(text, { ...opts, seed: base });
+    // 同一种子重跑会再生成已经淘汰的首稿。保留原文与空白输入的既有约定。
+    const out = text.trim() ? text : "";
     return {
       text: out,
+      keptOriginal: true,
       before,
       after: aiScore(out),
       tried: n,

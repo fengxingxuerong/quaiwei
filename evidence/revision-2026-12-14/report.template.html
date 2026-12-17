@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>趣AI味 · 语义与逐句审阅复测</title>
+<style>
+__CSS__
+#levels{grid-template-columns:repeat(4,1fr)}
+#levels b{font-size:19px}
+#levels button{padding:11px 14px}
+#pair .diff span{white-space:pre-wrap}
+#context {color:#ffce92}
+@media(max-width:700px){#levels{grid-template-columns:repeat(2,1fr)}#levels button{display:flex;gap:2px 7px}#levels b{font-size:16px}#levels small{font-size:12px}#levels span{font-size:13px}}
+</style>
+</head><body>
+<header><b>趣AI味 · QuAiWei</b><span>离线复测　2026-12-14</span></header>
+<h1>句序、指代和用词</h1>
+<p id="overview"></p>
+<nav aria-label="检查类型"><button id="real">实际改写 · 480 次</button><button id="synthetic">人为错稿 · 12 组</button></nav>
+<div id="levels" role="group" aria-label="切换强度"></div>
+<p id="summary"></p>
+<div class="head"><h2>逐篇核对</h2><div class="pager"><button id="back">上一组</button><span id="pos"></span><button id="next">下一组</button></div></div>
+<div class="filters">
+<label><span>案例</span><select id="sample"></select></label>
+<label id="seedBox"><span>种子</span><select id="seed"></select></label>
+</div>
+<section aria-live="polite">
+<article id="source"><h3>原文</h3><div id="input"></div></article>
+<div id="pair"><article><h3 id="first"></h3><div class="diff" id="prev"></div></article>
+<article><h3 id="second"></h3><div class="diff" id="current"></div></article></div>
+<p id="context"></p><p id="detail"></p>
+</section>
+<details><summary>测试方法和边界</summary>
+<p>实际改写使用 12 篇短稿，每篇跑 4 档强度与 10 个种子。关闭表达增强与额外的句序重排，文风为 plain，每次生成 8 份候选。次数包含同稿重复运行。</p>
+<p>四项专项检查覆盖时间线、前后指代、排版术语和持续时长，共 4 篇 × 40 次。其余 8 篇作为对照。全体检查数字和英文术语的保留情况。</p>
+<p>人为错稿只测试筛选能力。橙色、绿色标注文本差异，颜色不代表对错。黄色提示来自逐句审阅。此处没有外部检测或真人盲评，未报风险也可能含有语义错误。</p>
+</details>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), {runs,challenges}=JSON.parse($('data').textContent);
+const focus={"时序":"周一到周五是否依序出现","交叉指代":"王敏和李明能否与前者、后者正确对应","技术指令":"是否保留「对齐到网格」","模态":"是否误写成「一直了两周」或「连续了两周」"};
+const total=(arr,key)=>arr.filter(r=>r[key]).length;
+let test=false, level=60, id='交叉指代', list=[];
+$('seed').replaceChildren(...[...new Set(runs.map(r=>r.seed))].map(n=>new Option(n,n)));
+$('seed').value="34";
+function draw(el,items){
+ el.replaceChildren(...items.map(x=>{
+  if(x.type==='same')return document.createTextNode(x.text);
+  const m=document.createElement('mark');m.textContent=x.text;return m;
+ }));
+}
+function show(){
+ let n=list.findIndex(x=>x.id===id);if(n<0)n=0;
+ const x=list[n]; id=x.id;$('sample').value=id;
+ $('pos').textContent=(n+1)+' / '+list.length;
+ $('input').textContent=x.input;
+ draw($('prev'),x.left);draw($('current'),x.right);
+ $('first').textContent=test?'正确原文':'修复前';
+ $('second').textContent=test?'人为错误候选':'修复后';
+ const warnings=test?x.warnings:x.priorWarnings;
+ $('context').textContent=warnings.length?'审阅提示 · '+warnings.join('、'):'未识别到专项风险，仍需人工核对。';
+ if(test){
+  $('detail').textContent='筛选结果　修复前'+(x.previouslyAccepted?'放过':'拦截')+'，修复后'+(x.accepted?'放过':'拦截')+'。';
+ } else {
+  const scope=focus[x.id]?'核对'+focus[x.id]+'。':'本篇为对照样本。';
+  $('detail').textContent=scope+'新版'+(x.unchanged?'保留原文。':'改写了文本。')+(x.warnings.length?'新版仍需核对'+x.warnings.join('、')+'。':'');
+ }
+}
+function update(){
+ $('levels').hidden=$('seedBox').hidden=$('source').hidden=test;
+ $('real').setAttribute('aria-pressed',!test);$('synthetic').setAttribute('aria-pressed',test);
+ list=test?challenges:runs.filter(x=>x.seed===+$('seed').value&&x.intensity*100===level);
+ $('sample').replaceChildren(...list.map(r=>new Option(r.id+(r.priorIssue?' · 旧版异常':''),r.id)));
+ const failed=runs.filter(r=>r.priorIssue);
+ $('overview').textContent=test?
+ '人工将数值、方向、否定或条件改错，检验候选筛选能否拦截。旧版放过 '+total(challenges,'previouslyAccepted')+' 组，新版放过 '+total(challenges,'accepted')+' 组。这些错误由测试者构造。':
+ '四类指定问题从 '+failed.length+' 次降到 '+total(runs,'issue')+' 次。旧版出错的样本中，新版有 '+(failed.length-total(failed,'unchanged'))+' 次仍做了修改，'+total(failed,'unchanged')+' 次保留全文。';
+ $('summary').textContent=test?'下方展示正确原文和故意写错的候选。':'上方数字为同一强度下四类指定问题的次数。每档 120 次，其中 40 次涉及四类专项样本。黄色提示针对旧版输出。';
+ for(const b of $('levels').children)b.setAttribute('aria-pressed',level===+b.dataset.i);
+ show();
+}
+for(const i of [30,50,60,90]){
+ const b=document.createElement('button'),set=runs.filter(x=>x.intensity*100===i);
+ b.dataset.i=i;
+ b.innerHTML='<span>强度 '+i+'%</span><b>'+total(set,'priorIssue')+' → '+total(set,'issue')+'</b><small>新版保留原文 '+total(set,'unchanged')+' 次</small>';
+ b.onclick=()=>{level=i;update()};$('levels').append(b);
+}
+$('real').onclick=()=>{test=false;id='交叉指代';update()};
+$('synthetic').onclick=()=>{test=true;id='对象归属';update()};
+$('sample').onchange=e=>{id=e.target.value;show()};
+$('seed').onchange=update;
+for(const [name,step] of [['next',1],['back',-1]])$(name).onclick=()=>{id=list[(list.findIndex(r=>r.id===id)+step+list.length)%list.length].id; show()};
+update();
+</script></body></html>

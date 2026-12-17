@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>趣AI味 · 双模型改写实测</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0b111b;--border:#2a394b;--card:#111c2a;--muted:#adbed0;--cyan:#6ce4ef;--green:#82e5b5;--orange:#ffcb8a;--purple:#bfacff}
+body{margin:0;background:var(--bg);color:#edf4fb;font:15px/1.66 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1200px;margin:auto;padding:0 36px 54px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.3;letter-spacing:.02em}
+h2{font-size:22px}h3{font-size:17px}
+header,.brand,nav,.bar,.buttons,.metric,.cardtop,summary.head,.selector,.title,.tools,footer,.sub{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar,.title,.tools,.cardtop,summary.head,footer{justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid var(--border)}
+.brand b{font-size:19px;color:#fff}
+.brand svg{width:29px;height:29px;color:var(--cyan)}
+.brand small{font-size:14px;padding-left:14px;border-left:1px solid #496077}
+small,.muted,footer,header,p,details{color:var(--muted)}
+small,header,footer{font-size:13px}
+.title{margin:28px 0 8px}
+strong{font-weight:600}
+button,select{font:inherit;color:#dfebfa;cursor:pointer;min-height:40px;touch-action:manipulation;border:1px solid #395069;background:var(--card);border-radius:8px;padding:6px 12px}
+button:hover,select:hover{border-color:var(--cyan)}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+button[aria-pressed=true]{background:#183641;color:#8becf4;border-color:#2b7888}
+.buttons{gap:4px}
+nav{margin-top:24px;gap:25px;border-bottom:1px solid var(--border)}
+nav button,nav button[aria-pressed=true]{color:var(--muted);background:transparent;border:none;border-bottom:2px solid transparent;padding:9px 0;border-radius:0}
+nav button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan);font-weight:600}
+nav button:hover{color:white}
+.tools{margin:18px 0}
+.selector,.tools label{font-size:14px;color:var(--muted)}
+.selector select{min-width:100px}
+.tools label{display:flex;align-items:center;gap:8px;min-height:40px}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--cyan);margin:0}
+[hidden]{display:none!important}
+#pair,.keyfigures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#pair{align-items:start}
+.panel,article,.metric{border:1px solid var(--border);background:var(--card);border-radius:13px;overflow:hidden;min-width:0}
+.keyfigures{margin:20px 0 12px}
+.metric{align-items:stretch;gap:0;flex-wrap:nowrap}
+.figure{flex:1;padding:13px 17px;min-width:0;display:flex;align-items:center;gap:10px}
+.figure b{font-size:23px;line-height:1.3;white-space:nowrap;font-weight:600}
+.figure+.figure{border-left:1px solid var(--border)}
+.figure span{font-size:13px;color:var(--muted)}
+.figure span b{font-weight:400;font-size:12px;display:block}
+.panel{padding:15px 19px;margin:14px 0;background:#101a27}
+.panel h3{font-size:15px;margin-bottom:6px;color:var(--cyan)}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.92}
+#input{font-size:15px;line-height:1.84}
+article .body{padding:18px 21px;color:#e4edf9}
+.cardtop{padding:16px 20px 10px}
+.cardtop h3{display:flex;gap:9px;align-items:center}
+.dot{display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:3px}
+.cardtop small{font-size:13px;color:var(--accent)}
+.sub{padding:0 20px 14px;border-bottom:1px solid var(--border);color:var(--muted);font-size:13px;gap:7px 15px}
+.sub b{color:#f5f9ff;font-size:17px;margin-left:5px;font-weight:600;white-space:nowrap}
+.bench{padding-top:23px;margin:27px 0 0;border-top:1px solid var(--border)}
+.bench h2{margin-bottom:12px}
+.mark{background:#1b483d;color:#aaffd2;border-radius:3px}
+del{color:#f3bdab;background:#482d31;text-decoration-thickness:1px;border-radius:3px}
+.legend{margin:10px 1px;font-size:13px}
+#readout{font-size:14px;border-left:3px solid #4e9eb1;background:#101f2b;color:#cadeed;margin:12px 0;padding:10px 16px;line-height:1.8}
+summary{cursor:pointer;font-size:14px;color:#d1e2ef;font-weight:600}
+summary.head::after{content:"展开原稿 ＋";color:var(--cyan);font-weight:400;font-size:13px}
+[open]>summary.head::after{content:"收起原稿 −"}
+summary.head{list-style:none}
+summary.head::-webkit-details-marker{display:none}
+#source[open] summary{margin-bottom:7px}
+#source{color:#d9e5f1}
+#checks{margin-top:16px}
+#checks ol{padding-left:22px;columns:2;column-gap:46px;margin-bottom:3px;font-size:14px}
+li{break-inside:avoid;margin:3px 0}
+details.log{padding:10px 20px 12px;border-top:1px solid var(--border)}
+details.log summary{font-weight:400;font-size:13px;color:#b2c6dc}
+details.log p,#method p{font-size:14px;margin:10px 0 3px}
+.tableWrap{overflow:auto;border-radius:10px;border:1px solid var(--border)}
+table{font-size:14px;width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{border-bottom:1px solid var(--border);padding:11px 17px}
+th{font-weight:500;color:var(--muted);background:var(--card)}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border:0}
+td{color:#eef6ff}
+tbody tr.selected{background:#142a39}
+td button{border:0;padding:0;min-height:28px;background:transparent;color:#8eeaf2;font-size:14px}
+td button:hover{text-decoration:underline}
+td em{font-style:normal;color:var(--orange);font-size:13px}
+details.log table{font-size:13px;white-space:normal;margin-top:8px}
+details.log th,details.log td{padding:5px 3px}
+#method{margin-top:20px}
+footer{padding-top:20px;margin-top:27px;border-top:1px solid var(--border)}
+#runsTable+small{display:block;margin-top:8px}
+@media(max-width:985px){
+.figure{display:block;padding:10px 14px}.figure span{display:block}.figure span b{display:inline}
+.cardtop,.sub,article .body,details.log{padding-inline:15px}
+main{padding-inline:21px}
+}
+@media(max-width:750px){
+#pair{grid-template-columns:1fr;gap:12px}
+.keyfigures{gap:8px}.figure{padding:10px 12px}
+.figure b{font-size:20px}
+.figure span{font-size:12px}
+#checks ol{columns:1}
+nav{gap:9px 19px}nav button{font-size:14px}
+.panel{padding:12px 14px}
+.body{font-size:15px}
+#input{font-size:14px}
+article .body{padding-block:12px}
+header{padding-block:14px}
+#readout{padding:9px 12px}
+th,td{padding-inline:12px}
+}
+@media(max-width:570px){
+main{padding-inline:14px;padding-bottom:28px}
+header{gap:5px}header time{font-size:12px}
+.brand{gap:7px}.brand b{font-size:17px}.brand small{font-size:12px;padding-left:8px}
+.brand svg{width:24px}
+.title{margin:21px 0 6px}
+.keyfigures{margin-top:15px}
+.metric{display:block}
+.figure+.figure{border:0;border-top:1px solid var(--border)}
+.figure{display:flex;align-items:baseline;justify-content:space-between;padding:8px 10px;gap:5px}
+.figure b{font-size:18px}.figure span{font-size:12px;text-align:right}
+nav{margin-top:12px;justify-content:space-between;gap:2px}
+nav button{font-size:13px;letter-spacing:0;padding-block:8px}
+.tools{gap:6px;margin:12px 0}
+.selector{gap:6px;width:100%;justify-content:space-between}
+.selector label{flex:1}
+.selector select{min-width:0;max-width:100%;padding:7px;flex:1}
+.tools>.buttons{width:100%}
+.buttons button{font-size:14px;flex:1;padding-inline:6px}
+#readout{margin:10px 0}
+.sub{gap:2px 13px;font-size:12px}.sub b{font-size:16px}
+.cardtop{padding-top:12px}
+h3{font-size:16px}h2{font-size:19px}
+.cardtop small{font-size:12px}
+#source{margin:10px 0}
+#panelHead{font-size:14px}
+}
+.compact{display:none}
+@media(max-width:750px){
+#runsTable th:nth-child(n+4),#runsTable td:nth-child(n+4),#runsTable th span{display:none}
+#runsTable th,#runsTable td{padding:9px 7px;font-size:13px}
+#runsTable td button{font-size:13px}
+.compact{display:block;font-size:12px;color:var(--muted)}
+}
+@media(max-width:365px){
+.brand small{display:none}.figure{display:block}.figure span{text-align:left}.selector label{gap:3px}
+nav button{font-size:12px}.sub{gap:3px 9px}.cardtop{gap:5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/><path d="M19 4 7 18h8l-2 10 12-15h-9Z" fill="#0b1926"/></svg><b>趣AI味</b><small>LLM 实测</small></div>
+<time datetime="2026-12-16">2026 年 12 月 16 日</time>
+</header>
+<div class="title"><h1>同一篇稿，两种改法</h1></div>
+<p>AMD DeepSeek 与白鹿的真实输出。选一篇稿件，比较模型、核对修正前后，或看看深度模式多花的时间换来了什么。</p>
+<section class="keyfigures" aria-label="最终轮汇总">
+<div class="metric"><div class="figure"><b id="delivered"></b><span>模型交付</span></div><div class="figure"><b id="fallback"></b><span>本地回退</span></div></div>
+<div class="metric"><div class="figure"><b id="amdmed"></b><span>AMD 中位耗时</span></div><div class="figure"><b id="bailumed"></b><span>白鹿中位耗时</span></div></div>
+</section>
+<small>以上均为最终轮，含重试。各模型 5 份任务来自 4 篇原稿，运营简报分别跑了单轮和深度模式。</small>
+<section id="reader">
+<nav aria-label="稿件"></nav>
+<div class="tools"><div class="buttons" id="mode">
+<button value="models">两家模型</button><button value="version">修正前后</button><button value="depth">单轮与深度</button>
+</div>
+<div class="selector">
+<label id="phaseLabel">版本<select id="phase" aria-label="版本"></select></label>
+<label id="modelLabel" hidden>模型<select id="model" aria-label="模型"><option value="amd">AMD DeepSeek</option><option value="bailu">白鹿</option></select></label>
+<label><input type="checkbox" id="diff">显示修改痕迹</label>
+</div></div>
+<p id="readout" aria-live="polite"></p>
+<details class="panel" id="source" open><summary class="head"><span id="panelHead"></span></summary><div class="body" id="input"></div></details>
+<section id="pair" aria-label="实测输出">
+<article id="left"></article><article id="right"></article>
+</section>
+<p class="legend" id="legend"><span class="mark">绿色</span> 是新增文字，<del>删除线</del> 是原文删去的文字。高亮按片段显示，包含相邻文字和标点。改动率只计算正文。</p>
+<details id="checks" class="panel"><summary>逐项核对原意</summary><ol></ol></details>
+</section>
+<section class="bench"><div class="bar"><h2>最终轮明细</h2><small>点击任务名查看原稿</small></div>
+<div class="tableWrap" id="runsTable" tabindex="0" role="region" aria-label="最终轮明细，可横向滚动"><table>
+<thead><tr><th>任务</th><th>AMD<span> 耗时</span></th><th>白鹿<span>耗时</span></th><th>AMD 改动率</th><th>白鹿改动率</th><th>白鹿重试</th></tr></thead><tbody></tbody>
+</table></div>
+<small>AMD 最终轮 10 次请求全部成功。白鹿发起 13 次请求，其中 3 次返回 503，之后重试成功。</small>
+</section>
+<details id="method" class="panel"><summary>评测方法和适用范围</summary>
+<p>使用项目的 Node 改写入口，实际请求 DeepSeek-V4.1-Flash 和 bailu-2.8-free。两家均使用默认 60% 强度，论文用学术体，其余用平实书面体。关闭严格保真、备选模型和额外结构重排。未接入其他检测器。样本是自拟稿件，每个组合只跑一次。</p>
+<p>初测已启用截断拦截。中间稿更换书面提示，补充标题、编号和计划措辞检查。最终版还针对调研稿保护作者称谓，只有长文触发了这项变化并单独重跑。样本参与了修正，不能用于估计一般成功率。</p>
+<p>正文改动率是去除空白和标点后的字符编辑距离除以较长一方的字符数。用时从进入改写流程算到返回结果，包含分块、退避和评分。Token 数按网关报告的成功请求加总，各家计量方式可能不同。最终轮 AMD 返回 8,172 tokens，白鹿返回 41,120 tokens。未查平台账单，无法确认实际费用。</p>
+<p>深度模式每次完成一次改写、一次质量检查和三次同模型评分。两家均在首轮进入项目的提前结束区间，未触发第二轮修订。套话指数和模型自评都不能代替读者判断。</p>
+</details>
+<footer><span>趣AI味 · 本地离线报告</span><span>4 篇原稿 · 22 份实测输出 · 不联网</span></footer>
+</main>
+<script>
+const {samples,runs}=__DATA__;
+const $=id=>document.getElementById(id);
+const make=(tag,t,cl)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cl)e.className=cl;return e};
+const names={amd:'AMD DeepSeek',bailu:'白鹿'};
+const titles={initial:'修正前',interim:'中间稿',current:'最终版'};
+const tasks=[['report',false,'运营简报'],['paper',false,'论文摘要'],['notice',false,'公文通知'],['long',false,'调研长文'],['report',true,'深度简报']];
+const seconds=ms=>(Math.round(ms/10)/100).toFixed(2)+' 秒';
+const state={index:0,mode:'models',phase:'current'};
+const current=runs.filter(r=>r.phase==='current');
+$('delivered').textContent=current.filter(x=>x.engine==='llm').length+' / '+current.length;
+$('fallback').textContent=current.filter(x=>x.engine!=='llm').length+' 次';
+for(const n of ['amd','bailu']){
+  const a=current.filter(r=>r.name===n).map(r=>r.elapsedMs).sort((a,b)=>a-b);
+  $(n+'med').textContent=seconds(a[2]);
+}
+function find(name,phase,deep,index=state.index){
+ const task=tasks[index];return runs.find(r=>r.name===name&&r.phase===phase&&r.deep===(deep??task[1])&&r.id===task[0]);
+}
+function showCard(id,r,caption){
+ const el=$(id);el.replaceChildren();el.style.setProperty('--accent',r.name==='amd'?'var(--cyan)':'var(--purple)');
+ const head=make('div',null,'cardtop'),title=make('h3');title.append(make('span',null,'dot'),document.createTextNode(caption));
+ head.append(title,make('small',r.model));
+ const sub=make('div',null,'sub');
+ for(const [label,value] of [['耗时',seconds(r.elapsedMs)],['改动率',r.pct.toFixed(1)+'%'],['请求',r.attempts.length+' 次']]){
+  const node=make('span',label);node.append(make('b',value));sub.append(node);
+ }
+ const body=make('div',null,'body');
+ if($('diff').checked){
+   for(const [text,t] of r.parts){
+     body.append(t===0?document.createTextNode(text):t<0?make('del',text):make('span',text,'mark'));
+   }
+ }else body.textContent=r.output;
+ const log=make('details',null,'log'),bad=r.attempts.filter(a=>a.status!==200).length;
+ const summary=make('summary','模型出稿 · '+r.tokens.toLocaleString('en-US')+' tokens'+(bad?' · '+bad+' 次重试':'')+' · 详情');
+ const t=make('table'),thead=make('thead'),heading=make('tr');
+ for(const col of ['阶段','HTTP','请求用时','Tokens'])heading.append(make('th',col));thead.append(heading);t.append(thead);
+ const tbody=make('tbody');
+ for(const a of r.attempts){
+  const tr=make('tr');
+  for(const v of [{rewrite:'改写',check:'质检',score:'评分'}[a.stage],a.status,seconds(a.ms),a.total_tokens??'—'])tr.append(make('td',v));
+  tbody.append(tr);
+ }
+ t.append(tbody);
+ const detail='编辑距离 '+r.edits+' · 本地套话指数 '+r.before+' → '+r.after+(r.deep?' · 模型自评 '+r.roundScores.join(' / '):'');
+ log.append(summary,make('p',detail),t);
+ if(r.issues.length)log.append(make('p','按新规则回查发现 '+r.issues.map(k=>({'headings-changed':'标题有变','step-markers-changed':'条目编号缺失','planned-action-lost':'计划措辞丢失'}[k]||k)).join('、')+'。'));
+ if(r.id==='long')log.append(make('p','原文有 4 处「我们」，本稿保留 '+r.authors+' 处。'));
+ el.append(head,sub,body,log);
+}
+const notes={
+  report:'重点核对「计划」和「只有」。初测两份单轮稿都把计划写成确定安排，修正后两份都保留了计划和排班条件。',
+  paper:'两家最终都保留了随机分配、P 值和结论边界。DeepSeek 主要精简首句，白鹿还调整了研究方法与目的的顺序。',
+  notice:'初测两家都移除了编号，DeepSeek 还删了标题。最终都保留了三条编号和公益讲座的例外，正文改动很少。',
+  long:'1,495 字分成两块。中间稿曾把「我们」写成「服务站」。最终两家都保留了 4 处「我们」，请重点读访谈、费用和最后的开放条件。',
+  deep:'深度模式在首轮结束。两家都做了质检和三次自评，没有再修订。改动更多不一定读起来更好。'
+};
+function render(){
+ const [id,deep]=tasks[state.index],s=samples.find(v=>v.id===id);
+ const v=state.mode==='version',d=state.mode==='depth';
+ if(id!=='long'&&state.phase==='interim')state.phase='current';
+ $('modelLabel').hidden=!v&&!d;
+ $('phaseLabel').hidden=v;
+ const phases=id==='long'?['current','interim','initial']:['current','initial'];
+ $('phase').replaceChildren(...phases.map(k=>new Option(titles[k],k)));
+ $('phase').value=state.phase;
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.index)));
+ document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===state.mode)));
+ const n=$('model').value;
+ $('panelHead').textContent=s.title+'原文 · '+s.input.replace(/\s/g,'').length+' 字';
+ $('readout').textContent=notes[d||deep?'deep':id];
+ $('input').textContent=s.input;
+ $('checks').querySelector('ol').replaceChildren(...s.checks.map(x=>make('li',x)));
+ if(v){showCard('left',find(n,'initial'),'修正前');showCard('right',find(n,'current'),'最终版')}
+ else if(d){showCard('left',find(n,state.phase,false),'单轮');showCard('right',find(n,state.phase,true),'深度模式')}
+ else {showCard('left',find('amd',state.phase),names.amd);showCard('right',find('bailu',state.phase),names.bailu)}
+ $('legend').hidden=!$('diff').checked;
+ document.querySelectorAll('#runsTable tbody tr').forEach((tr,i)=>tr.classList.toggle('selected',d?tasks[i][0]==='report':state.index===i));
+}
+function select(i){
+ state.index=i;
+ if(state.mode==='depth')state.mode='models';
+ if(tasks[i][0]!=='long')state.phase='current';
+ $('source').open=tasks[i][0]!=='long';
+ render();
+}
+for(const [i,task] of tasks.entries()){
+ const b=make('button',task[2]);b.onclick=()=>select(i);document.querySelector('nav').append(b);
+ const tr=make('tr'),td=make('td'),link=make('button',task[2]);
+ link.onclick=()=>{state.mode='models';state.phase='current';select(i);$('reader').scrollIntoView()};
+ td.append(link);tr.append(td);
+ const a=find('amd','current',null,i),z=find('bailu','current',null,i);
+ const bad=z.attempts.filter(x=>x.status===503).length;
+ for(const val of [seconds(a.elapsedMs),seconds(z.elapsedMs),a.pct.toFixed(1)+'%',z.pct.toFixed(1)+'%'])tr.append(make('td',val));
+ for(const [i,row] of [a,z].entries()){
+   tr.children[i+1].append(make('span','改动 '+row.pct.toFixed(1)+'%','compact'));
+ }
+ if(bad)tr.children[2].append(make('em','重试 '+bad+' 次','compact'));
+ const extra=make('td',bad?null:'0');if(bad)extra.append(make('em',bad+' 次'));tr.append(extra);
+ document.querySelector('#runsTable tbody').append(tr);
+}
+for(const b of document.querySelectorAll('#mode button'))b.onclick=()=>{
+ if(b.value==='depth'){state.index=4;$('source').open=true}
+ if(state.mode==='version'||state.phase==='interim')state.phase='current';
+ state.mode=b.value;render();
+};
+$('phase').onchange=e=>{state.phase=e.target.value;render()};
+$('model').onchange=render;$('diff').onchange=render;
+render();
+</script></body></html>

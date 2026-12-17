@@ -5,14 +5,23 @@
  * （v0.9.15 修的"假话文案"），此前埋在 1033 行组件里无法单测；纯函数化后
  * 四种引擎产出分支 + 拼接规则可直接锁死。
  */
+import type { RunResult } from "./api/llm";
 import type { ScoreBreakdown } from "./engine/humanize";
+
+/** 这里仅判断文字变化，不对作者身份或写作质量打分。 */
+export function describeEdit(input: string, output: string): string {
+  if (input === output) return "与原文逐字相同";
+  const body = (s: string) => s.replace(/[\p{P}\s]/gu, "");
+  if (body(input) === body(output)) return "仅标点或空白变化";
+  return "正文有改动";
+}
 
 /** handleHumanize 结果对象里文案需要的最小形状（避免耦合完整 RunResult 类型） */
 export interface HumanizeNoteResult {
   engine?: string;
   usedApi?: boolean;
   note?: string;
-  bestOf?: { tried: number; rejected: number; seed: number } | null;
+  bestOf?: RunResult["bestOf"] | null;
   roundScores?: number[];
 }
 
@@ -34,20 +43,22 @@ export interface BuildHumanizeNoteArgs {
  */
 export function buildHumanizeNote({ r, din, dout, detectorNote }: BuildHumanizeNoteArgs): string {
   let msg: string;
-  if (r.engine === "llm") {
+  if (r.bestOf?.keptOriginal) {
+    msg = `本地引擎的 ${r.bestOf.tried} 份候选均未通过检查，已保留原文。请人工复核。`;
+  } else if (r.engine === "llm") {
     msg = r.roundScores?.length ? "已使用 API 深度去味" : "已使用 API（LLM）去味";
   } else if (r.engine === "mixed") {
     msg = "⚠️ 本稿是 LLM + 本地引擎混拼（部分块 LLM 未产出，已本地补位）";
   } else if (r.engine === "passthrough") {
-    msg = "文本过短，未做去味处理";
+    msg = r.usedApi ? "模型稿未通过检查，已保留原文" : "文本过短，未做去味处理";
   } else {
     msg = r.usedApi ? "⚠️ 调用过 API 但最终仍由本地引擎产出" : "使用本地引擎去味（未走 LLM）";
   }
   if (r.note) msg += " · " + r.note;
-  if (r.bestOf) {
+  if (r.bestOf && !r.bestOf.keptOriginal) {
     msg += ` · 多候选择优：${r.bestOf.tried} 稿中挑最优（淘汰 ${r.bestOf.rejected} 稿，中选种子 ${r.bestOf.seed}）`;
   }
-  msg += ` · 本地检测：${din.levelText}(${din.probability}%) → ${dout.levelText}(${dout.probability}%)`;
+  msg += ` · 本地特征分 ${din.probability} → ${dout.probability}（不代表外部检测结果）`;
   if (detectorNote) msg += detectorNote;
   return msg;
 }

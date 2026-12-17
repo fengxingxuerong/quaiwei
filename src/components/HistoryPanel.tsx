@@ -38,7 +38,9 @@ export function HistoryPanel({ entries, onLoad, onClear, onClose }: HistoryPanel
       >
         <div className="modal-head">
           <span>去味历史 · 最近 {entries.length} 条</span>
-          <button onClick={onClose}>✕</button>
+          <button aria-label="关闭历史" onClick={onClose}>
+            ✕
+          </button>
         </div>
         {entries.length === 0 ? (
           <p className="modal-tip">暂无历史记录。每次去味完成后自动保存。</p>
@@ -48,6 +50,14 @@ export function HistoryPanel({ entries, onLoad, onClear, onClose }: HistoryPanel
               <div
                 key={e.id}
                 className="bench-row"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    event.currentTarget.click();
+                  }
+                }}
                 style={{
                   cursor: "pointer",
                   padding: "10px 12px",
@@ -89,7 +99,11 @@ export function HistoryPanel({ entries, onLoad, onClear, onClose }: HistoryPanel
                       {e.afterScore}
                     </span>
                     <span style={{ color: "var(--muted)", marginLeft: 8 }}>
-                      降 {e.beforeScore - e.afterScore} 分
+                      {e.beforeScore === e.afterScore
+                        ? "持平"
+                        : (e.beforeScore > e.afterScore ? "降 " : "升 ") +
+                          Math.abs(e.beforeScore - e.afterScore) +
+                          " 分"}
                     </span>
                     {/* v0.9.68：外部检测器的真实分（当次自动送检留下的），与本地代理分分开显示 */}
                     {e.detector && (

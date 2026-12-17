@@ -26,11 +26,11 @@ function renderPro() {
 describe("App 冒烟（默认空配置）", () => {
   it("整棵树挂载：标题、双输入面板与主操作按钮全部渲染", () => {
     const { getByText, getByPlaceholderText } = render(<App />);
-    expect(getByText("趣AI味 · QuAiWei")).toBeTruthy();
-    expect(getByText("原文（AI 稿）")).toBeTruthy();
-    expect(getByText("去味后（人写感）")).toBeTruthy();
+    expect(getByText("趣AI味")).toBeTruthy();
+    expect(getByText("原文")).toBeTruthy();
+    expect(getByText("去味结果")).toBeTruthy();
     expect(getByText("去味")).toBeTruthy();
-    expect(getByText("⚙ 设置")).toBeTruthy();
+    expect(getByText("设置")).toBeTruthy();
     expect(getByPlaceholderText(/把 AI 写的文章粘进来/)).toBeTruthy();
   });
 
@@ -87,7 +87,7 @@ describe("App 冒烟（默认空配置）", () => {
     fireEvent.click(getByText("历史"));
     expect(container.textContent).toContain("暂无历史记录");
     fireEvent.click(getByText("关闭"));
-    fireEvent.click(getByText("⚙ 设置"));
+    fireEvent.click(getByText("设置"));
     expect(container.textContent).toContain("API 设置（可选）");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(container.textContent).not.toContain("API 设置（可选）");

@@ -120,6 +120,24 @@ function coalesce(parts: DiffPart[]): DiffPart[] {
   return out;
 }
 
+/** 不做句间空白归一化。大块文本退回公共前后缀，避免创建过大的字符矩阵。 */
+export function diffPassage(
+  before: string,
+  after: string,
+): { left: DiffPart[]; right: DiffPart[] } {
+  if (before.length <= CHAR_DIFF_MAX && after.length <= CHAR_DIFF_MAX)
+    return charParts(before, after);
+  const { pre, midOld, midNew, post } = trimCommon(before, after);
+  const side = (type: "ins" | "del", mid: string) => {
+    const parts: DiffPart[] = [];
+    pushIf(parts, "same", pre);
+    pushIf(parts, type, mid);
+    pushIf(parts, "same", post);
+    return parts;
+  };
+  return { left: side("del", midOld), right: side("ins", midNew) };
+}
+
 /** 逐字符 LCS，返回两侧对齐的 same/del/ins 块——一句里有多处小改动时才能分开标出 */
 function charParts(a: string, b: string): { left: DiffPart[]; right: DiffPart[] } {
   const m = a.length;
@@ -196,19 +214,9 @@ export function diffInline(before: string, after: string): { left: DiffPart[]; r
       .map((p) => p.text)
       .join("");
     if (delText && insText) {
-      if (delText.length <= CHAR_DIFF_MAX && insText.length <= CHAR_DIFF_MAX) {
-        const cp = charParts(delText, insText);
-        left.push(...cp.left);
-        right.push(...cp.right);
-      } else {
-        const { pre, midOld, midNew, post } = trimCommon(delText, insText);
-        pushIf(left, "same", pre);
-        pushIf(left, "del", midOld);
-        pushIf(left, "same", post);
-        pushIf(right, "same", pre);
-        pushIf(right, "ins", midNew);
-        pushIf(right, "same", post);
-      }
+      const cp = diffPassage(delText, insText);
+      left.push(...cp.left);
+      right.push(...cp.right);
     } else if (delText) {
       left.push({ type: "del", text: delText });
     } else if (insText) {

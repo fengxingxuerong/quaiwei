@@ -24,6 +24,7 @@
  * - 结构性调整（切句、重排、整句重写）只能归到 `structure` —— 反查不出它是哪条 pass 干的。
  */
 import { diffSentences } from "./diff";
+import { condensePlain } from "./plain-writing";
 import {
   VOCAB,
   VOCAB_ENTRIES,
@@ -54,6 +55,7 @@ export const INJECTION_MARKERS: string[] = Array.from(
 export type ExplainKind =
   | "cliche" // 套话改写（有明确 rewrite 表）
   | "vocab" // 词表替换（有明确替身表）
+  | "condense" // 句式精简（原句可由相同规则复现）
   | "connector" // 段首/句首连接词删除
   | "pad" // 垫词删除
   | "formulaic" // 公式化表达清理
@@ -78,6 +80,10 @@ export interface ExplainItem {
 
 /** 每类改动的人话解释 + 依据出处 */
 const REASON: Record<ExplainKind, { reason: string; basis: string }> = {
+  condense: {
+    reason: "精简重复表述，或把动作直接放在对象之前，让句子更紧凑。",
+    basis: "plain-writing.ts 中的句式规则能逐字复现这处改动",
+  },
   cliche: {
     reason: "这是公文/报道套话，AI 写得最多，换成大白话说法",
     basis: "humanize-text.ts 的 MECH_CLICHE_REWRITE（逐条写死的改写表）",
@@ -150,7 +156,7 @@ function matchAllInPair(
   // VOCAB_ENTRIES 已按词长降序，长词先命中
   for (const [word, alts] of VOCAB_ENTRIES) {
     if (!restDel.includes(word)) continue;
-    const hit = (alts ?? []).find((a) => a && restIns.includes(a));
+    const hit = (alts ?? []).find((a) => a && a !== word && restIns.includes(a));
     if (hit) {
       hits.push({ kind: "vocab", before: word, after: hit });
       carve(word, hit);
@@ -234,6 +240,11 @@ export function explainChanges(before: string, after: string): ExplainItem[] {
     const ins = inss[i] ?? "";
 
     if (del && ins) {
+      // 只在整句可以逐字重现时标为确定，保留其他变动的原有反查路径。
+      if (del !== ins && [0.45, 0.75, 0.25].some((level) => condensePlain(del, level) === ins)) {
+        push("condense", del, ins, true);
+        continue;
+      }
       const hits = matchAllInPair(del, ins);
       if (hits.length) {
         for (const h of hits) push(h.kind, h.before, h.after);

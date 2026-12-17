@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';form-action 'none';base-uri 'none'">
+<title>趣AI味 · 真实效果与匿名比读</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#eef5ff;--muted:#aec1d5;--line:#2b3d51;--bg:#0b131e;--surface:#101d2b;--cyan:#67ddeb;--amber:#ffca82;--white:#eaf1fa;--blue:#9cbbff}
+body{background:var(--bg);color:var(--text);margin:0;font:15px/1.7 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:0 32px 48px}
+header,nav,.bar,.brand,.options,.itemhead,.title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar,.title,.itemhead{justify-content:space-between}
+.brand b{font-size:20px;color:white}.brand svg{height:30px;width:30px;color:var(--cyan)}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);line-height:1.45;margin:25px 0 7px}
+h2{font-size:21px}h3{font-size:16px}
+p,small,.hint,header,footer,label{color:var(--muted)}small,.hint,footer,header{font-size:13px}
+nav{gap:26px;margin:18px 0 22px;border-bottom:1px solid var(--line)}
+button,select{background:#152538;border:1px solid #3c5169;color:#e3eefc;padding:7px 14px;font:inherit;cursor:pointer;border-radius:8px;min-height:42px;max-width:100%;touch-action:manipulation}
+button:hover,select:hover{border-color:var(--cyan)}:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+button[aria-pressed=true]{background:#163642;color:var(--cyan);border-color:#3e8291}
+nav button,nav button[aria-pressed=true]{background:none;border:0;border-bottom:2px solid transparent;padding:9px 0;border-radius:0}
+nav button[aria-pressed=true]{border-color:var(--cyan)}
+#blindGo,.choose{color:var(--cyan);background:#173242;border-color:#316c82}
+.panel,article,details{border:1px solid var(--line);border-radius:13px;background:var(--surface);min-width:0}
+.panel,details{margin:15px 0;padding:17px 20px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.cards article{padding:18px 20px}
+.large{font-size:32px;line-height:1.55;font-weight:600;white-space:nowrap;letter-spacing:.5px}
+.cell{padding:12px 0;display:grid;grid-template-columns:6em 1fr 3em;align-items:center;gap:12px;font-size:14px}
+.cell strong{text-align:right}
+.track{background:#26384d;border-radius:5px;height:9px;overflow:hidden}.track div{background:var(--cyan);height:100%;border-radius:5px}
+.cell:first-of-type .track div{background:#8d9eb3}
+#takeaway,#personal{border-left:3px solid var(--cyan);padding:11px 16px;background:#112636;color:#d8edfa;line-height:1.85;margin:18px 0}
+.caption{color:var(--muted);font-size:14px;margin:6px 0 10px}
+h2+small{font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+th,td{padding:11px 12px;white-space:nowrap}tr{border-bottom:1px solid var(--line)}tr:last-child{border-bottom:0}th{color:var(--muted);font-weight:500;background:#17263a}
+th:first-child,td:first-child{text-align:left}
+.table{overflow:auto;border:1px solid var(--line);border-radius:9px;margin:14px 0}
+summary{color:var(--white);cursor:pointer;font-weight:600}
+details p{margin-top:10px;font-size:14px}
+[hidden]{display:none!important}
+.options{gap:8px;margin:14px 0}
+.body{font-size:16px;color:var(--text);line-height:1.94;white-space:pre-wrap;overflow-wrap:anywhere}
+#source .body{font-size:15px;color:#cfdfef;margin-top:10px}
+.itemhead{border-bottom:1px solid var(--line);padding:12px 17px;background:#17283a}
+#draft,.blindcard{overflow:hidden}
+#draft .body,.blindcard .body{padding:17px 20px}
+#draft h3,.blindcard h3{color:var(--cyan)}
+#draft small{font-size:14px}
+#points{margin:10px 0;padding-left:21px;color:var(--muted)}
+#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;margin:19px 0}
+.blindcard{display:flex;flex-direction:column}.blindcard .body{flex:1;font-size:15px}.blindcard button{margin:0 16px 16px}
+#voteFoot{justify-content:center}
+footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line)}
+.note{font-size:14px}.note b{color:var(--amber)}
+@media(max-width:740px){
+ main{padding:0 15px 30px}.brand{gap:7px}.brand b{font-size:17px}.brand svg{height:23px;width:23px}
+ header{gap:6px;padding:13px 0}.cards{grid-template-columns:1fr;gap:11px}.large{font-size:27px}
+ .panel,details,.cards article{padding:12px 15px}h2{font-size:18px}
+ #draft .body,.blindcard .body{padding:14px;font-size:15px}
+ .cell{padding:8px 0;gap:6px}nav{gap:20px}button,select{padding:7px 10px;font-size:14px}
+ .bar{gap:7px}th,td{font-size:13px;padding:9px 8px}
+ .options button{flex:1 0 auto}.itemhead{padding:11px 14px}#draft small{font-size:12px}.title button{font-size:13px}
+}
+@media(max-width:380px){.brand span{display:none}nav{justify-content:space-between;gap:3px}.itemhead{gap:5px}#blindGo{font-size:13px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/><path d="M19 4 7 18h8l-2 10 12-15h-9Z" fill="#0b1926"/></svg><b>趣AI味</b><span>独立验证</span></div><button id="blindGo">匿名比读 8 篇</button></header>
+<section id="overview">
+<h1>改写前后，两个独立模型怎么看？</h1>
+<p>200 篇带来源标签的中文稿件，每篇用本地引擎改写一次。两种检测器分别对同一篇原稿和改写稿打分。</p>
+<nav><button data-page="results">检测结果</button><button data-page="examples">逐篇检查</button><button data-page="stress">长文实测</button></nav>
+<section id="results">
+<div class="bar"><h2>被判为有 AI 特征的篇数</h2><label>篇幅 <select id="band"><option value="all">全部长度</option><option value="200">200–399 字</option><option value="400">400–599 字</option><option value="600">600–799 字</option><option value="800">800–1,199 字</option></select></label></div>
+<div class="options"><button data-label="1">机器稿</button><button data-label="0">真人稿</button></div>
+<div class="cards" id="cards"></div>
+<div id="takeaway" aria-live="polite"></div>
+<div class="table"><table><thead><tr><th>均分</th><th>原稿</th><th>初次改写</th><th>修正后</th></tr></thead><tbody id="means"></tbody></table></div>
+<p class="note">本页统一用 <b>50 分</b> 作比较线，满分 100。真人稿原本被判高分属于误报。改写后已有人机共同参与，不能按原标签当作新的准确率。项目套话指数单独列出，不与检测分换算。</p>
+<details><summary>范围和局限</summary>
+<p>从 NLPCC 2025 DetectRL 中文开发集按内容哈希排序，每个长度区间抽取 25 篇机器稿和 25 篇真人稿。使用 60% 强度、平实文风及 8 个本地候选。首次记录后修正了否定、断句、统计学措辞等问题，再对相同输入回放。未按检测结果选稿。</p>
+<p>检测器为 ronghua/xiaoyu-chinese-ai-detect 和 yibo365/paperpass-v3 的公开权重，在本机运行。后者的名称不代表商业 PaperPass 官方结果。没有调用知网、维普或万方。长稿每窗 500 字符，步长 400，以等权平均汇总。没有验证检测器训练集是否与评测样本重叠。</p>
+</details>
+</section>
+<section id="examples" hidden>
+<div class="bar"><h2>8 篇新增测试稿</h2><select id="sample" aria-label="选择稿件"></select></div>
+<p class="caption">原稿由助手撰写。AMD 单轮共返回 8 份正文，其中 5 份与原文完全相同。以下两列检测分均来自本机独立模型。</p>
+<details id="source" open><summary>原文</summary><div class="body"></div></details>
+<div class="options" id="arms"><button data-arm="newLocal">本地修正后</button><button data-arm="local">本地初测</button><button data-arm="amd">AMD 单轮</button></div>
+<article id="draft"><div class="itemhead"><h3></h3><small></small></div><div class="body"></div></article>
+<div class="table"><table><thead><tr><th>版本</th><th>小鱼</th><th>Yibo365</th><th>套话指数</th></tr></thead><tbody id="sampleScores"></tbody></table></div>
+<details open><summary>需要核对的原意</summary><ul id="points"></ul></details>
+<details id="reviews"><summary>查看修正前的模型比读意见</summary><div></div></details>
+</section>
+<section id="stress" hidden>
+<h2>本地长文压力测试</h2>
+<p class="caption">4 篇机器长稿和 2 篇百科文本。这里的独立分取自小鱼，保留原文不计为有效改写。</p>
+<div class="table"><table><thead><tr><th>原稿</th><th>字数</th><th>输出</th><th>原分</th><th>改后</th></tr></thead><tbody id="longRows"></tbody></table></div>
+<div class="panel"><h3>AMD 长文 · 4,246 字产品体验稿</h3><p id="stressText"></p></div>
+<p class="note">首次遇到时长单位丢失，项目拒绝交付，最终保留了原文。补上「秒」的逐字保护后，第二次请求保留了两处「一秒」。该样本参与了修正，不能单独据此估计其他稿件的成功率。</p>
+</section>
+</section>
+<section id="blind" hidden>
+<h1>哪一份更适合直接使用？</h1>
+<p>按通顺、自然和文体是否合适来判断。原稿、本地修正稿和 AMD 稿混排，完全相同的文字只出现一次。选完再揭晓，返回或刷新就清空。</p>
+<div id="round" class="panel" aria-live="polite"></div>
+<div id="choices"></div><div class="options" id="voteFoot"><button value="tie">读起来差不多</button><button value="none">都需要修改</button><button value="skip">跳过</button></div>
+<div id="personal" hidden></div>
+</section>
+<footer>趣AI味 · 2026 年 12 月 16–17 日 · 离线报告。阅读选择仅保留在本页，不会上传。</footer>
+</main><script>
+const {cases,groups,stress,projector}=__DATA__;
+const $=id=>document.getElementById(id);
+const node=(tag,t,cl)=>{const q=document.createElement(tag);if(t!==undefined)q.textContent=t;if(cl)q.className=cl;return q};
+const entries=(id,attrs,click)=>Array.from(document.querySelectorAll('['+attrs+']')).forEach(el=>{el.setAttribute('aria-pressed',String(el.getAttribute(attrs)===id));el.onclick=()=>click(el.getAttribute(attrs))});
+const tr=items=>{const row=node("tr");items.forEach(x=>row.append(node('td',x)));return row};
+const fmt=n=>n.toFixed(2);
+const names={original:'原文',local:'本地初测',newLocal:'本地修正后',amd:'AMD 单轮',tie:'同等',none:'都需修改',skip:'跳过'};
+const keys=['original','local','newLocal','amd'];
+let arm='newLocal',label='1';
+function tab(id){for(const s of ['results','examples','stress'])$(s).hidden=s!==id;entries(id,'data-page',tab)}
+function draw(){
+ entries(label,'data-label',v=>{label=v;draw()});
+ const g=groups[$('band').value].find(r=>r.label===Number(label));
+ $('cards').replaceChildren();$('means').replaceChildren();
+ for(const [k,v] of [['xy','小鱼'],['yb','Yibo365'],['internal','项目套话指数']]){
+  const m=g[k];$('means').append(tr([v,...m.avg.map(fmt)]));
+  if(k==='internal')continue;
+  const card=node('article');card.append(node('h3',v+' · '+g.n+' 篇'));
+  const name=node('div',m.above[0]+' → '+m.above[2],'large');card.append(name);
+  for(const i of [0,2]){
+    const c=node('div',undefined,'cell'),t=node('div',undefined,'track'),fill=node('div');
+    fill.style.width=(m.above[i]/g.n*100)+'%';if(i===0)fill.style.background='#8498af';t.append(fill);
+    c.append(node('span',i?'本地修正后':'原稿'),t,node('strong',String(m.above[i])));card.append(c);
+  }
+  card.append(node('small',m.crossings[1][0]+' 篇从线上降到线下 · '+m.crossings[1][1]+' 篇从线下升到线上'));$('cards').append(card);
+ }
+ $('takeaway').textContent='共 '+g.n+' 篇，'+(g.changedAfter-g.punctuationOnly)+' 篇有正文改动，'+g.punctuationOnly+' 篇仅标点或空白改变，'+(g.n-g.changedAfter)+' 篇原样保留。两种模型对其中 '+g.disagree[2]+' 篇改写稿的判断不同。';
+}
+function view(){
+ const s=cases[+$('sample').value];entries(arm,'data-arm',v=>{arm=v;view()});
+ $('source').querySelector('.body').textContent=s.input;
+ $('draft').querySelector('h3').textContent=names[arm];
+ const same=s.choices[arm]===s.input?'逐字相同':s.choices[arm].replace(/[\s\p{P}]/gu,'')===s.input.replace(/[\s\p{P}]/gu,'')?'仅标点或空白有变':'正文有变';
+ $('draft').querySelector('small').textContent=same+(arm==='amd'?' · '+fmt(s.duration/1000)+' 秒':'');
+ $('draft').querySelector('.body').textContent=s.choices[arm];
+ $('sampleScores').replaceChildren(...keys.map((k,i)=>tr([names[k],fmt(s.xy[i]),fmt(s.yb[i]),s.internal[i]])));
+ $('points').replaceChildren(...s.checks.map(c=>node('li',c)));
+ const log=$('reviews').querySelector('div');log.replaceChildren(node('p','评委为 Qwen3.8-27B。每次打乱或反转候选顺序，重复稿合并，仅比较初测稿，未测本地修正稿。以下意见均由模型生成。'));
+ for(const r of s.reviews)log.append(node('p',(r.reversed?'换序':'首评')+' · '+(r.choice?r.winner.map(k=>names[k]).join('与')+'。'+r.reason:'请求超时，未计票。')));
+ if(s.reviews.length<2)log.append(node('p','首评未完成，没有进行换序复评。'));
+}
+$('sample').replaceChildren(...cases.map((v,i)=>new Option(v.title,String(i))));$('sample').onchange=view;$('band').onchange=draw;
+for(const x of stress){const title={plan:'物流方案',projector:'产品体验',city:'城市工程',ocean:'深海科普',physics:'量子力学',writer:'鲁迅'}[x.before.id];$('longRows').append(tr([title,x.before.chars,x.after.unchanged?'保留':'改动',fmt(x.xy[0]),fmt(x.xy[2])]))}
+$('stressText').textContent='第二次用时 '+fmt(projector.runs[1].elapsedMs/1000)+' 秒，完成 5 块拼接。小鱼 '+projector.xy.map(fmt).join(' → ')+'，Yibo365 '+projector.yb.map(fmt).join(' → ')+'。';
+let queue=[],votes=[],playing=false;
+function shuffle(list){for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}return list}
+function next(){
+ const i=votes.length,done=i===queue.length;
+ $('choices').replaceChildren();$('voteFoot').hidden=done;$('personal').hidden=!done;
+ if(done){
+  $('round').textContent='本轮个人比读结果';
+  $('personal').replaceChildren(...votes.map((v,n)=>node('p',queue[n].title+' · '+v.map(k=>names[k]).join('、'))),node('p','列出多个来源表示它们的文字完全相同。个人选择不能当作总体胜率。'));
+  const again=node('button','再读一轮');again.onclick=()=>flip(true);$('personal').append(again);
+ }else{
+  const item=queue[i];$('round').textContent=(i+1)+' / '+queue.length+' · '+item.title;
+  item.options.forEach((o,j)=>{
+   const article=node('article',undefined,'blindcard'),head=node('div',undefined,'itemhead');
+   head.append(node('h3','稿件 '+'ABC'[j]));const btn=node('button','选择 '+'ABC'[j],'choose');btn.onclick=()=>vote(o.arms);
+   article.append(head,node('div',o.text,'body'),btn);$('choices').append(article);
+  });
+ }
+ window.scrollTo(0,0);
+}
+function vote(choice){if(playing&&votes.length<queue.length){votes.push(choice);next()}}
+for(const btn of $('voteFoot').querySelectorAll('button'))btn.onclick=()=>vote([btn.value]);
+function flip(on){
+ playing=on;votes=[];queue=[];$('personal').replaceChildren();$('blind').hidden=!on;$('overview').hidden=on;$('blindGo').textContent=on?'返回结果':'匿名比读 8 篇';
+ if(!on){window.scrollTo(0,0);return}
+ queue=shuffle(cases.map(s=>{const options=[];for(const arm of ['original','newLocal','amd']){const text=s.choices[arm],same=options.find(x=>x.text===text);if(same)same.arms.push(arm);else options.push({text,arms:[arm]})}return {title:s.title,options:shuffle(options)}}));next();
+}
+$('blindGo').onclick=()=>flip(!playing);draw();tab('results');view();
+</script></body></html>

@@ -2,12 +2,11 @@ import { type DetectReport } from "../engine/detector";
 
 function LevelBadge({ label, rep }: { label: string; rep: DetectReport }) {
   const color = rep.level === "high" ? "#ff5d6c" : rep.level === "medium" ? "#ffb454" : "#3ddc97";
-  const mark = rep.level === "high" ? "🔴" : rep.level === "medium" ? "🟡" : "🟢";
   return (
     <div className="score-badge">
       <div className="score-label">{label}</div>
-      <div className="score-value" style={{ color, fontSize: 24 }}>
-        {mark} {rep.levelText}
+      <div className="score-value level-value" style={{ color }}>
+        {rep.levelText}
       </div>
       <div className="score-sub">
         启发式风险分 {rep.probability}% · 规则置信 {rep.confidence}%
@@ -37,7 +36,7 @@ export function LocalDetectPanel({
         </button>
       </div>
 
-      <div className="scores" style={{ marginBottom: 4 }}>
+      <div className="scores detection-scores">
         {detectIn && <LevelBadge label="原文" rep={detectIn} />}
         {detectOut && <LevelBadge label="去味稿" rep={detectOut} />}
         {detectIn && detectOut && (

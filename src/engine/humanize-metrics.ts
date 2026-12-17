@@ -607,7 +607,8 @@ export function checkFidelityLocal(original: string, rewritten: string): Fidelit
   }
   for (const [num, n] of cb) {
     const m = ca.get(num) || 0;
-    if (n > m && !ca.has(num)) problems.push(`改写新增了原文没有的数字 ${num}`);
+    if (!ca.has(num)) problems.push(`改写新增了原文没有的数字 ${num}`);
+    else if (n > m) problems.push(`数字 ${num} 出现次数增加（${m}→${n}）`);
   }
   // 英文专名/术语：纯字母+连字符，不含数字——否则 "GDP42%" 会被提取为 "GDP42"
   // 导致与原文 "GDP" 集合比对失败误报"丢失"。数字由上面的 nums() 单独提取。
@@ -660,6 +661,9 @@ export function collapseIssues(original: string, rewritten: string): string[] {
       (s) => s.length - frag.length >= 2 && s.startsWith(frag) && !outSet.has(s),
     );
     if (victim) {
+      // 这两种精简只去掉固定尾词，没有移除谓语。不能泛化到「…工作」等所有尾句。
+      if (victim === "截至目前为止" && frag === "截至目前") continue;
+      if (victim === frag + "工作" && /做好[^，。；]{2,12}的日常维护$/.test(frag)) continue;
       const tail = victim
         .slice(frag.length)
         .replace(/^(?:[\s，。！？；：、—–-]+|(?:导致|使得|让|使|于是|所以))+/, "");

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T03:48:58.408Z",
+  "generatedAt": "2026-12-17T11:45:04.601Z",
   "matrix": {
     "samples": 121,
     "seeds": [
@@ -72,9 +72,9 @@
       "case/gallery_report": {
         "runs": 20,
         "avgIn": 1,
-        "avgOut": 0.7,
-        "avgDelta": -0.3,
-        "improvedPct": 30
+        "avgOut": 3.1,
+        "avgDelta": 2.1,
+        "improvedPct": 0
       },
       "case/missing_metrics": {
         "runs": 20,
@@ -86,9 +86,9 @@
       "case/ongoing_planned": {
         "runs": 20,
         "avgIn": 14,
-        "avgOut": 6,
-        "avgDelta": -8,
-        "improvedPct": 100
+        "avgOut": 7.6,
+        "avgDelta": -6.4,
+        "improvedPct": 80
       },
       "case/passive_unknown": {
         "runs": 20,
@@ -156,16 +156,16 @@
       "email": {
         "runs": 360,
         "avgIn": 2.8,
-        "avgOut": 2.2,
-        "avgDelta": -0.6,
+        "avgOut": 2.1,
+        "avgDelta": -0.8,
         "improvedPct": 39.4
       },
       "essay": {
         "runs": 360,
         "avgIn": 15.7,
-        "avgOut": 8.9,
-        "avgDelta": -6.7,
-        "improvedPct": 73.1
+        "avgOut": 8.7,
+        "avgDelta": -7,
+        "improvedPct": 73.3
       },
       "markdown/structure": {
         "runs": 20,
@@ -177,30 +177,30 @@
       "paper": {
         "runs": 320,
         "avgIn": 32.6,
-        "avgOut": 11.3,
-        "avgDelta": -21.3,
+        "avgOut": 11.6,
+        "avgDelta": -21,
         "improvedPct": 89.1
       },
       "report": {
         "runs": 320,
         "avgIn": 16.1,
-        "avgOut": 7.5,
-        "avgDelta": -8.6,
-        "improvedPct": 85
+        "avgOut": 7.8,
+        "avgDelta": -8.2,
+        "improvedPct": 84.4
       },
       "social": {
         "runs": 320,
         "avgIn": 8.5,
-        "avgOut": 5,
-        "avgDelta": -3.5,
-        "improvedPct": 56.3
+        "avgOut": 4.9,
+        "avgDelta": -3.6,
+        "improvedPct": 49.4
       },
       "zhihu": {
         "runs": 360,
         "avgIn": 11.1,
-        "avgOut": 6.8,
-        "avgDelta": -4.3,
-        "improvedPct": 81.9
+        "avgOut": 7.3,
+        "avgDelta": -3.8,
+        "improvedPct": 70.8
       }
     }
   },

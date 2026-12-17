@@ -61,6 +61,7 @@ const mustKeep = [
   path.join(APP, "preload.js"),
   path.join(APP, "secure-store.cjs"),
   path.join(APP, "ppl-engine.cjs"),
+  path.join(APP, "amd-relay.cjs"),
   path.join(APP, "index.html"),
   path.join(APP, "package.json"),
   path.join(DIST, "locales", "zh-CN.pak"),

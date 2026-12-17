@@ -7,6 +7,19 @@ import {
   DEEP_TARGET_SCORE,
   SENSENOVA_PRESET,
 } from "../api/llm";
+import {
+  AMD_MODEL,
+  AMD_PROXY,
+  BAILU_ENDPOINT,
+  BAILU_MODEL,
+  BAILU_MODELS,
+  DISCOVERY_ENDPOINT,
+  DISCOVERY_MODEL,
+  DISCOVERY_MODELS,
+  isAmdBaseUrl,
+  isBailuBaseUrl,
+  isDiscoveryBaseUrl,
+} from "../api/providers";
 import { DetectorConfig, DEFAULT_DETECTOR } from "../api/detector";
 import { hasSecureStore } from "../store";
 import {
@@ -95,6 +108,10 @@ export function SettingsModal({
     setDraftDetector({ ...draftDetector, ...patch });
   // 声线样本实时画像预览（纯函数，输入变化即重算）
   const voiceProfile = extractVoiceProfile(draftApi.voiceSample ?? "");
+  const amd = isAmdBaseUrl(draftApi.baseUrl);
+  const bailu = isBailuBaseUrl(draftApi.baseUrl);
+  const discovery = isDiscoveryBaseUrl(draftApi.baseUrl);
+  const useAmdProxy = amd && (draftApi.baseUrl.trim().startsWith("/") || hasSecureStore());
 
   return (
     <div className="modal-mask" onClick={onClose}>
@@ -107,11 +124,12 @@ export function SettingsModal({
       >
         <div className="modal-head">
           <span>API 设置（可选）</span>
-          <button onClick={onClose}>✕</button>
+          <button onClick={onClose} aria-label="关闭设置" autoFocus>
+            ✕
+          </button>
         </div>
         <p className="modal-tip">
-          不填也能用：默认走本地引擎，完全离线、零成本。填了走 OpenAI
-          兼容接口（通吃各家），效果更强。
+          默认使用本地引擎。启用 API 后，稿件将发送至你配置的 OpenAI 兼容接口。
         </p>
         <label className="row">
           <span>启用 API</span>
@@ -121,6 +139,96 @@ export function SettingsModal({
             onChange={(e) => updateApi({ enabled: e.target.checked })}
           />
         </label>
+        <div className="row">
+          <span>AMD 中国站</span>
+          <button
+            type="button"
+            className="ghost sm"
+            onClick={() =>
+              updateApi({
+                enabled: true,
+                baseUrl: AMD_PROXY,
+                model: AMD_MODEL,
+                ...(isAmdBaseUrl(draftApi.baseUrl) ? {} : { apiKey: "", apiKeys: "" }),
+                judgeModel: "",
+                altModel: "",
+                reasoningEffort: undefined,
+                disableThinking: false,
+                deepMode: false,
+                contestSamples: 1,
+              })
+            }
+          >
+            使用 AMD DeepSeek
+          </button>
+        </div>
+        <div className="row">
+          <span>白鹿 BAILU</span>
+          <button
+            type="button"
+            className="ghost sm"
+            onClick={() =>
+              updateApi({
+                enabled: true,
+                baseUrl: BAILU_ENDPOINT,
+                model: BAILU_MODEL,
+                ...(isBailuBaseUrl(draftApi.baseUrl) ? {} : { apiKey: "", apiKeys: "" }),
+                judgeModel: "",
+                altModel: "",
+                reasoningEffort: undefined,
+                disableThinking: false,
+                deepMode: false,
+                contestSamples: 1,
+              })
+            }
+          >
+            使用白鹿 BAILU
+          </button>
+        </div>
+        <div className="row">
+          <span>书生 TokenPlan</span>
+          <button
+            type="button"
+            className="ghost sm"
+            onClick={() =>
+              updateApi({
+                enabled: true,
+                baseUrl: DISCOVERY_ENDPOINT,
+                model: DISCOVERY_MODEL,
+                ...(isDiscoveryBaseUrl(draftApi.baseUrl) ? {} : { apiKey: "", apiKeys: "" }),
+                judgeModel: "",
+                altModel: "",
+                reasoningEffort: undefined,
+                disableThinking: true,
+                deepMode: false,
+                contestSamples: 1,
+              })
+            }
+          >
+            使用书生 TokenPlan
+          </button>
+        </div>
+        {amd ? (
+          <p className="modal-tip">
+            {hasSecureStore()
+              ? "AMD 中国站 · 通过桌面应用本机转发。填写 AMD 密钥后保存即可。"
+              : useAmdProxy
+                ? "AMD 中国站 · 由当前站点转发。请仅在可信站点填写密钥。静态部署需单独配置转发。"
+                : "AMD 网页直连可能失败。点击上方按钮改用同源转发，保留当前 AMD 密钥。"}
+          </p>
+        ) : bailu ? (
+          <p className="modal-tip">
+            白鹿 BAILU · 直连 OpenAI 兼容接口，预置 {BAILU_MODEL} 单轮；请填写 sk-
+            开头的密钥。切换到其他服务商会清空草稿中的旧 Key，保存后生效。
+          </p>
+        ) : discovery ? (
+          <p className="modal-tip">
+            书生 TokenPlan · 预置 {DISCOVERY_MODEL} 并已关闭深度思考；当前账号额度紧张时 429
+            会自动回退本地引擎。切换服务商会清空草稿中的旧 Key。
+          </p>
+        ) : draftApi.apiKey || draftApi.apiKeys ? (
+          <p className="modal-tip">切换到以下预置会清空草稿中的其他服务密钥，保存后生效。</p>
+        ) : null}
         <label className="row">
           <span>Base URL</span>
           <input
@@ -129,9 +237,9 @@ export function SettingsModal({
             placeholder={DEFAULT_API.baseUrl}
           />
         </label>
-        {draftApi.baseUrl.trim().startsWith("/") && (
+        {!amd && draftApi.baseUrl.trim().startsWith("/") && (
           <p className="modal-tip" style={{ marginTop: -6 }}>
-            ⚠️ 以 / 开头的相对路径只在 <b>dev（vite 代理转发）</b>或 <b>Electron 桌面版</b>
+            ⚠️ 以 / 开头的相对路径只在 <b>开发和预览服务器</b>或 <b>Electron 桌面版</b>
             下可用。把 dist/ 托管到静态空间的用户需自备反向代理，或改填 CORS 放行的服务商 （如
             https://api.openai.com/v1）。
           </p>
@@ -142,7 +250,7 @@ export function SettingsModal({
             type="password"
             value={draftApi.apiKey}
             onChange={(e) => updateApi({ apiKey: e.target.value })}
-            placeholder="sk-..."
+            placeholder={amd ? "rc-..." : "sk-..."}
           />
         </label>
         {!hasSecureStore() && (
@@ -162,20 +270,9 @@ export function SettingsModal({
             </small>
           </span>
           <textarea
-            style={{
-              flex: 1,
-              minHeight: 60,
-              background: "rgba(8,12,22,0.7)",
-              color: "var(--text)",
-              border: "1px solid var(--border)",
-              borderRadius: 8,
-              padding: "8px 10px",
-              fontFamily: "inherit",
-              fontSize: 12,
-            }}
             value={draftApi.apiKeys ?? ""}
             onChange={(e) => updateApi({ apiKeys: e.target.value })}
-            placeholder={"sk-...\nsk-..."}
+            placeholder={amd ? "rc-...\nrc-..." : "sk-...\nsk-..."}
           />
         </label>
         <label className="row">
@@ -221,6 +318,17 @@ export function SettingsModal({
             <option value="deepseek-v4-flash">SenseNova · deepseek-v4-flash</option>
             <option value="glm-5.2">SenseNova · glm-5.2</option>
             <option value="sensenova-6.8-flash-lite">SenseNova · flash-lite</option>
+            <option value={AMD_MODEL}>AMD · DeepSeek V4.1 Flash</option>
+            {BAILU_MODELS.map((m) => (
+              <option key={`bailu-${m}`} value={m}>
+                白鹿 · {m}
+              </option>
+            ))}
+            {DISCOVERY_MODELS.map((m) => (
+              <option key={`discovery-${m}`} value={m}>
+                书生 TokenPlan · {m}
+              </option>
+            ))}
             <option value="gpt-4o-mini">OpenAI · gpt-4o-mini</option>
           </datalist>
         </label>
@@ -251,6 +359,7 @@ export function SettingsModal({
             className="ghost sm"
             onClick={() => {
               updateApi({
+                ...(isAmdBaseUrl(draftApi.baseUrl) ? { apiKey: "", apiKeys: "" } : {}),
                 baseUrl: "https://openrouter.ai/api/v1",
                 model: "stealth/ox-alpha",
                 reasoningEffort: "max",
@@ -334,18 +443,6 @@ export function SettingsModal({
         <label className="row" style={{ alignItems: "flex-start" }}>
           <span>声线样本</span>
           <textarea
-            style={{
-              flex: 1,
-              minHeight: 70,
-              background: "rgba(8,12,22,0.7)",
-              color: "var(--text)",
-              border: "1px solid var(--border)",
-              borderRadius: 8,
-              padding: "8px 10px",
-              fontFamily: "inherit",
-              fontSize: 12,
-              resize: "vertical",
-            }}
             value={draftApi.voiceSample ?? ""}
             onChange={(e) => updateApi({ voiceSample: e.target.value })}
             placeholder={`粘贴 2~3 段你自己写的东西（≥${VOICE_SAMPLE_MIN} 字）。改写会模仿你的句长节奏、标点习惯和口气；样本用破折号，就按你的密度保留。仅对 LLM 改写生效。`}
@@ -576,6 +673,7 @@ export function SettingsModal({
         </p>
         <textarea
           className="terms-input"
+          aria-label="自定义保护术语"
           value={draftTerms}
           onChange={(e) => setDraftTerms(e.target.value)}
           rows={3}

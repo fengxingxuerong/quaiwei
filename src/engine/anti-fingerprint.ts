@@ -414,6 +414,8 @@ export function fixOrphanConnectiveLeads(text: string): string {
         hasWordChar &&
         trimmed.length < MERGE_MIN_CHARS &&
         !PARTICLE_SHORT_RE.test(trimmed) &&
+        // 引号外的句点分隔的是两句完整内容，不能因后句短就并入引文。
+        !/[”"」』]。$/.test(acc[acc.length - 1]) &&
         /[。…]$/.test(acc[acc.length - 1])
       ) {
         acc[acc.length - 1] = acc[acc.length - 1].replace(/[。…]+$/, "") + "，" + trimmed;

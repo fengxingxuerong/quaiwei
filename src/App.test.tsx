@@ -235,6 +235,12 @@ describe("App 去味闭环", () => {
       expect(getByText(/NOT READY TO SUBMIT/)).toBeTruthy();
     });
     expect(getByText(/审现成产出/)).toBeTruthy();
+
+    runHumanizeMock.mockResolvedValueOnce(makeRunResult(PAPER, "local"));
+    fireEvent.click(getByText("重新去味再检"));
+    await waitFor(() => expect(getByText(/已复查本轮去味结果/)).toBeTruthy());
+    expect(getByText(/READY（机器没看见阻断项）/)).toBeTruthy();
+    expect(runHumanizeMock).toHaveBeenCalledTimes(2);
   });
 
   it("地区用词开关关着：产出逐字照搬引擎结果（零漂移）", async () => {
@@ -381,7 +387,7 @@ describe("App 持久化", () => {
     saveDraft("开启隐私前要清除的草稿", "");
     runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
     const { getByText, getByPlaceholderText } = await renderApp();
-    fireEvent.click(getByText("⚙ 设置"));
+    fireEvent.click(getByText("设置"));
     const privacy = getByText("不保存历史与草稿")
       .closest("label")!
       .querySelector('input[type="checkbox"]') as HTMLInputElement;
@@ -464,7 +470,7 @@ describe("App 一键配置链接（v0.9.81 #api= 消费）", () => {
 describe("App 设置弹窗", () => {
   it("点齿轮打开 API 设置弹窗，Esc 可关闭", () => {
     const { getByText, container } = render(<App />);
-    fireEvent.click(getByText("⚙ 设置"));
+    fireEvent.click(getByText("设置"));
     expect(getByText("API 设置（可选）")).toBeTruthy();
     // Esc 关闭（桌面应用标配交互）
     fireEvent.keyDown(container.querySelector(".app") ?? container, { key: "Escape" });
@@ -842,7 +848,7 @@ describe("App 集成：评分 / 检测闭环 / 设置 / 历史 / 草稿 / 面板
 
   it("「设置」保存：走真实 store 落盘并给出提示", async () => {
     const utils = render(<App />);
-    fireEvent.click(utils.getByText("⚙ 设置"));
+    fireEvent.click(utils.getByText("设置"));
     fireEvent.click(utils.getByText("保存"));
     await waitFor(() => {
       expect(utils.getByText(/设置已保存（仅存本地）/)).toBeTruthy();
@@ -1085,7 +1091,7 @@ describe("App 守卫分支与面板回调（行覆盖补锁）", () => {
 
   it("「表达增强」开关：勾选写入 store 并点亮 active 标签", () => {
     const { container, getByText } = render(<App />);
-    const label = getByText("🛡 表达增强").closest("label")!;
+    const label = getByText("表达增强").closest("label")!;
     const checkbox = label.querySelector("input") as HTMLInputElement;
     expect(checkbox.checked).toBe(false);
     expect(container.querySelector(".mode-tag.active")).toBeNull();
@@ -1097,7 +1103,7 @@ describe("App 守卫分支与面板回调（行覆盖补锁）", () => {
 
   it("「句序重排」开关（2026-11-03）：勾选写入 store，开启后 runHumanize 第 7 参带上 structural", async () => {
     const utils = render(<App />);
-    const label = utils.getByText("🔄 句序重排").closest("label")!;
+    const label = utils.getByText("句序重排").closest("label")!;
     const checkbox = label.querySelector("input") as HTMLInputElement;
     expect(checkbox.checked).toBe(false);
     expect(loadStructuralMode()).toBe(false);
@@ -1156,7 +1162,7 @@ describe("App 守卫分支与面板回调（行覆盖补锁）", () => {
     };
     const utils = render(<App />);
     expect(loadDetector().apiKey).toBe("sk-det"); // 前置：明文确实存在
-    fireEvent.click(utils.getByText("⚙ 设置"));
+    fireEvent.click(utils.getByText("设置"));
     fireEvent.click(utils.getByText("保存"));
     await waitFor(() => {
       expect(utils.getByText(/设置已保存（仅存本地）/)).toBeTruthy();
@@ -1173,7 +1179,7 @@ describe("App 守卫分支与面板回调（行覆盖补锁）", () => {
       set: setMock,
     };
     const utils = render(<App />);
-    fireEvent.click(utils.getByText("⚙ 设置"));
+    fireEvent.click(utils.getByText("设置"));
     fireEvent.click(utils.getByText("保存"));
     await waitFor(() => {
       expect(utils.getByText(/设置已保存（仅存本地）/)).toBeTruthy();
@@ -1358,7 +1364,7 @@ describe("指纹体检的空输入守卫（target 空串早退）", () => {
  * 内容由 `api.deepMode` 二选一。此前所有用例都没配过 API，
  * 于是这个 span 从来没出现过——deepMode 真/假两支与「Key 为空不渲染」三处都缺。
  *
- * ⚠️ 选择器必须限定 span：App.tsx 里「🛡 表达增强」还有一个同
+ * ⚠️ 选择器必须限定 span：App.tsx 里「表达增强」还有一个同
  *   `className="mode-tag"` 的 **label**（带 active 类）。第一版用
  *   `querySelector(".mode-tag")` 的第三条用例就是这么错的——拿到的是
  *   表达增强那个 label，不是这个 span。
@@ -1377,11 +1383,11 @@ describe("LLM 模式标签", () => {
     return render(<App />);
   }
 
-  it("deepMode 开 → 「⚡ 深度模式」，title 说明会多轮改写", () => {
+  it("deepMode 开 → 「深度模式」，title 说明会多轮改写", () => {
     const utils = renderWith({ enabled: true, deepMode: true });
     const tag = utils.container.querySelector(LLM_TAG) as HTMLElement;
     expect(tag).toBeTruthy();
-    expect(tag.textContent).toBe("⚡ 深度模式");
+    expect(tag.textContent).toBe("深度模式");
     // title 说的是「最多 N 轮」，N 取自常量，这里只断言形状不写死数字
     expect(tag.title).toMatch(/改写 → LLM评分 → 未达标自动再改写，最多 \d+ 轮/);
   });
@@ -1611,7 +1617,7 @@ describe("App 接线边角（进度 / 非 Error / 热键 / 剪贴板 / 目标回
     saveViewMode("simple"); // 结果条只属于简洁档；本文件默认 pro
     const { getByText, getByPlaceholderText } = render(<App />);
     const scores = [5, 20, 40, 99];
-    const verdicts = [/套话清得很干净/, /剩下的多是正常书面词/, /还有一批套话/, /套话偏多/];
+    const verdicts = [/套话命中较少/, /仍有部分套话/, /仍有多处套话/, /套话较多/];
     for (let i = 0; i < scores.length; i++) {
       const base = makeRunResult(OUTPUT_TEXT, "local");
       runHumanizeMock.mockResolvedValueOnce({

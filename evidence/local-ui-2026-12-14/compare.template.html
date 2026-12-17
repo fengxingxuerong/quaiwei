@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>趣AI味 · 本地引擎修复前后对照</title>
+<style>
+* {box-sizing:border-box}
+html{background:#0b121e;color:#eef5fb;color-scheme:dark;font:15px/1.7 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body{max-width:1220px;margin:auto;padding:0 34px 52px}
+header,nav,.head,.filters,.pager,article h3,label{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.head,article h3{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid #2b3c50;color:#9daec6}
+header b{color:#56deee;font-size:20px}
+h1{font-size:clamp(24px,3vw,34px);margin:26px 0 6px;line-height:1.38}
+h2,h3,p{margin:0}
+h2{font-size:22px}
+p,small,details{color:#b9c9dd}
+nav{margin:22px 0 0;gap:22px;border-bottom:1px solid #33445b}
+button,select{font:inherit;color:#e0ebfb;border:1px solid #3b4d68;border-radius:8px;background:#131f30;padding:6px 14px;min-height:40px;cursor:pointer}
+button:hover,select:hover{border-color:#61b3c7}
+:focus-visible {outline:2px solid #53dfed;outline-offset:2px}
+nav button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 0;color:#afc0d8}
+nav button[aria-pressed=true]{color:#58e2ef;border-color:currentColor}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 8px}
+#levels button{text-align:left;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;padding:12px 18px}
+#levels button[aria-pressed=true]{border-color:#55d7e3;background:#123042}
+#levels b{font-size:22px;font-weight:600;margin-left:auto}
+#levels span{font-size:14px}
+#levels small{width:100%;font-size:13px}
+#summary{font-size:14px}
+.head{margin:28px 0 13px}
+.pager,#context,label{color:#b9c9dd;font-size:14px}
+.filters{gap:12px 20px;margin-bottom:18px}
+label,select{min-width:0}
+select{max-width:100%}
+label{flex-wrap:nowrap}
+label span{flex:none}
+#pos{text-align:center;min-width:3.5em}
+article{border:1px solid #2b3c53;border-radius:12px;overflow:hidden;min-width:0;background:#101b2b}
+article h3{padding:10px 18px;background:#172437;font-size:16px;font-weight:600}
+article h3 span{font-size:14px;color:#b9cce3;font-weight:400}
+article div{padding:14px 18px 18px;line-height:1.92;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+#pair article:first-child h3{color:#ffcf91}
+#pair article:last-child h3{color:#7be7bd}
+mark{background:#624024;color:#ffe0ac;border-radius:3px}
+#current mark{background:#194839;color:#a4ffda}
+#context{margin:10px 0}
+details{margin-top:26px;border-top:1px solid #35465b;padding-top:16px}
+summary{cursor:pointer;color:#dbe9ff}
+details p{margin:9px 0}
+[hidden]{display:none!important}
+@media(max-width:820px){
+ body{padding-inline:16px}
+ #pair{grid-template-columns:minmax(0,1fr)}
+ #levels{gap:6px}
+ #levels button{padding:10px;display:block}
+ #levels b{display:block;font-size:19px}
+ #levels small{font-size:12px;display:block}
+ .filters{gap:10px}
+ label:has(#sample){width:100%}
+ select{flex:1;padding-inline:8px}
+ h2{font-size:18px}
+ .pager{gap:6px}
+ .pager button{padding-inline:10px}
+ header{font-size:13px;padding:12px 0}
+ header b{font-size:17px}
+ #pair article div,article div{padding:12px 14px;font-size:15px}
+ article h3{padding:10px 14px}
+}
+@media(max-width:420px){
+ nav{gap:14px;font-size:14px}
+ #levels button{padding:7px}
+ .filters label:not(:first-child){width:100%}
+ .filters label span{min-width:2em}
+ #summary{font-size:13px}
+ .head{margin-top:20px}
+}
+</style>
+</head><body>
+<header><b>趣AI味 · QuAiWei</b><span>本地引擎复测　2026-12-14</span></header>
+<h1>新旧引擎逐篇对照</h1>
+<p id="overview"></p>
+<nav aria-label="切换样本库"><button id="main">原始样本 · 315 次</button><button id="target">定向检查 · 180 次</button></nav>
+<div id="levels" role="group" aria-label="强度及对应问题次数"></div>
+<p id="summary"></p>
+<div class="head"><h2>逐篇对照</h2><div class="pager"><button id="back">上一篇</button><span id="pos"></span><button id="next">下一篇</button></div></div>
+<div class="filters">
+<label><span>样本</span><select id="sample"></select></label>
+<label><span>种子</span><select id="seed"></select></label>
+<label><span>筛选</span><select id="filter"><option value="all">全部样本</option><option value="prior">旧版命中问题</option><option value="change">两版输出有差异</option><option value="same">新版原样保留</option></select></label>
+</div>
+<section id="case" aria-live="polite">
+<article><h3>原文<span id="initial"></span></h3><div id="src"></div></article>
+<div id="pair"><article><h3>修复前<span id="prevLabel"></span></h3><div id="prev"></div></article>
+<article><h3>修复后<span id="currLabel"></span></h3><div id="current"></div></article></div>
+</section><p id="context" role="status"></p>
+<details><summary>如何理解这些数字</summary>
+<p>修复前使用 GitHub 主分支 4e295b8 的本地引擎，修复后使用同项目的本地修改版。按原文、样本编号、强度、种子配对。两版均离线运行，未接入外部模型或检测器。默认从 8 份候选中择优，极短文本直接返回原文。</p>
+<p>原始样本包括 12 篇自编材料和 23 篇仓库案例。检查输出是否新增「互利互利」「帮上进一步」「结果了」。三种字面问题是阅读旧版结果后选定的，不能涵盖其他病句。套话指数越低，说明内部规则命中越少，无法据此判断完整语义和真人偏好。</p>
+<p>定向检查使用另外 12 篇材料。每篇只核对一个事先指定的条件，如否定词与因果谓语是否仍在同一句、单位是否保留。保留原文也能通过这些检查。各组都包含同一篇稿件的多次运行，不能将次数当成独立文稿数。</p>
+<p>橙色与绿色高亮表示两版产出不同的文字，不代表每处改动都有质量差异。若分句会改变空格，直接展示完整文本。</p>
+</details>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id);
+const rows=JSON.parse($('data').textContent);
+let group,entries,strength=60,filtered=[],chosen;
+const counts=(set,key)=>set.filter(r=>r[key]).length;
+const average=(set,key)=>(set.reduce((n,r)=>n+r[key],0)/set.length).toFixed(2);
+const trend=set=>counts(set,"prevFailed")+" → "+counts(set,"nowFailed");
+const change=(el,value)=>el.setAttribute('aria-pressed',String(value));
+function switchGroup(name) {
+  group=name;
+  entries=rows.filter(r=>r.group===group);
+  change($('main'),group==='main'); change($('target'),group==='target');
+  const issue=group==='main'?'新增三类病句':'指定检查未通过';
+  const n=new Set(entries.map(x=>x.id)).size;
+  $('overview').textContent=n+' 篇材料，共 '+entries.length+' 次。'+issue+'的次数从 '+counts(entries,'prevFailed')+' 次降至 '+counts(entries,'nowFailed')+' 次。新版有 '+counts(entries,'unchanged')+' 次与输入完全相同。'+(counts(entries,'fallback')?'其中 '+counts(entries,'fallback')+' 次因全部候选不合格而保留原文。':'没有一次因全部候选不合格而回退。');
+  $('seed').replaceChildren(...Array.from(new Set(entries.map(r=>r.seed)),num=>new Option(num,num)));
+  $('filter').value='all';
+  chosen=name==='main'?'因果关系':'因果否定';
+  $('levels').replaceChildren();
+  for(const i of [30,60,90]){
+    const set=entries.filter(r=>r.strength===i);
+    const b=document.createElement('button'); b.dataset.level=i;
+    const label=document.createElement('span'), value=document.createElement('b'),desc=document.createElement('small');
+    label.textContent='强度 '+i+'%';
+    value.textContent=trend(set);
+    desc.textContent=group==='main'?'均分 '+average(set,'prevScore')+' → '+average(set,'score'):'保留原文 '+counts(set,'unchanged')+' 次';
+    b.append(label,value,desc);
+    b.onclick=()=>{strength=i;refresh()};
+    $('levels').append(b);
+  }
+  $('summary').textContent='每档 '+entries.length/3+' 次。大号数字为修复前后'+issue+'的次数。'+(group==='main'?'均分指本地套话指数，分数下降仍需复核句意。':'检查覆盖因果、条件、并列、词语搭配和数量等场景。');
+  refresh();
+}
+function refresh(){
+  for(const b of $('levels').children)change(b,+b.dataset.level===strength);
+  const mode=$('filter').value;
+  filtered=entries.filter(r=>r.strength===strength&&r.seed===+$('seed').value&&
+    ({all:true,same:r.unchanged,prior:r.prevFailed,change:r.differs})[mode]);
+  $('sample').replaceChildren(...filtered.map(r=>new Option(r.id,r.id)));
+  if(!filtered.some(r=>r.id===chosen)) chosen=filtered[0]?.id;
+  show();
+}
+function draw(id,pieces){
+  $(id).replaceChildren(...pieces.map(p=>{
+    if(p.type==='same')return document.createTextNode(p.text);
+    const m=document.createElement('mark');m.textContent=p.text;return m;
+  }));
+}
+function show(){
+  const index=filtered.findIndex(r=>r.id===chosen),r=filtered[index];
+  $('case').hidden=!r;
+  $('sample').disabled=!r;
+  $('back').disabled=$('next').disabled=filtered.length<2;
+  $('pos').textContent=(index+1)+' / '+filtered.length;
+  if(!r){$('context').textContent='这个种子和强度下没有匹配项，可切换种子或选择全部样本。';return}
+  $('sample').value=r.id;
+  $('src').textContent=r.input;
+  $('initial').textContent=(group==='main'?'套话指数 '+r.originalScore+'　':'')+r.input.length+' 字';
+  const label=(s,fail)=>(s==null?'':'套话指数 '+s+'　')+(group==='main'?(fail?'命中病句':'未命中三类病句'):(fail?'未通过':'通过'));
+  $('prevLabel').textContent=label(r.prevScore,r.prevFailed);
+  $('currLabel').textContent=label(r.score,r.nowFailed);
+  draw('prev',r.prev);draw('current',r.current);
+  $('context').textContent=(r.differs?'橙色为旧版差异，绿色为新版差异。':'两个版本的输出相同。')+
+  (r.fallback?'所有候选未通过检查，已保留原文。':r.engine==='passthrough'?'文本不足 10 字，未改写。':r.unchanged?'新版输出与原文一致。':'')+
+  (r.rejected?'本轮淘汰了 '+r.rejected+' 份候选。':'');
+}
+for(const [id,d] of [['next',1],['back',-1]]){
+  $(id).onclick=()=>{chosen=filtered[(filtered.findIndex(x=>x.id===chosen)+filtered.length+d)%filtered.length].id;show()};
+}
+$('sample').onchange=event=>{chosen=event.target.value;show()};
+$('seed').onchange=$('filter').onchange=refresh;
+$('main').onclick=()=>switchGroup('main');
+$('target').onclick=()=>switchGroup('target');
+switchGroup('main');
+</script></body></html>

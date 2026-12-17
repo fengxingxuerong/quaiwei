@@ -3,6 +3,7 @@ import { explainSummary, type ExplainItem } from "../engine/explain";
 /** 类别的人话标签（不改引擎里 ExplainKind 的英文键：那是规则表层面的名字） */
 const KIND_LABEL: Record<string, string> = {
   cliche: "套话改写",
+  condense: "句式精简",
   vocab: "词表替换",
   connector: "连接词",
   pad: "垫词",

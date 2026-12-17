@@ -218,6 +218,7 @@ describe("verify-pruned.cjs", () => {
     expect(r.out).toContain("缺失：resources/app/main.js");
     expect(r.out).toContain("缺失：resources/app/preload.js");
     expect(r.out).toContain("缺失：resources/app/secure-store.cjs");
+    expect(r.out).toContain("缺失：resources/app/amd-relay.cjs");
     // 版本判据真的跑了（而不是被前面的失败短路掉）
     const rootVersion = JSON.parse(
       fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
@@ -276,6 +277,7 @@ describe("verify-pruned.cjs", () => {
         { rel: "resources/app/preload.js" },
         { rel: "resources/app/secure-store.cjs" },
         { rel: "resources/app/ppl-engine.cjs" },
+        { rel: "resources/app/amd-relay.cjs" },
         { rel: "resources/app/index.html" },
         {
           rel: "resources/app/package.json",

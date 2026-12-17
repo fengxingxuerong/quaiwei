@@ -185,6 +185,138 @@ describe("SettingsModal（设置弹窗）", () => {
     expect(api.apiKeys).toBe("k1\nk2");
   });
 
+  it("AMD 预置清除前一服务的凭据与模型，只在保存时提交", () => {
+    const onSave = vi.fn();
+    const p = base({
+      onSave,
+      api: {
+        ...DEFAULT_API,
+        apiKey: "old",
+        apiKeys: "a\nb",
+        altModel: "unknown",
+        judgeModel: "oldjudge",
+        reasoningEffort: "max",
+      },
+    });
+    const { getByText } = render(<SettingsModal {...p} />);
+    fireEvent.click(getByText("使用 AMD DeepSeek"));
+    expect(p.onSave).not.toHaveBeenCalled();
+    expect(p.api.apiKey).toBe("old");
+    fireEvent.click(getByText("保存"));
+    expect(onSave.mock.calls[0][0]).toMatchObject({
+      baseUrl: "/amd/v1",
+      model: "DeepSeek-V4.1-Flash",
+      enabled: true,
+      apiKey: "",
+      apiKeys: "",
+      altModel: "",
+      judgeModel: "",
+      deepMode: false,
+      reasoningEffort: undefined,
+    });
+  });
+  it("从 AMD 官方地址切换到转发路径保留已有 AMD 凭据", () => {
+    const onSave = vi.fn();
+    const p = base({
+      onSave,
+      api: {
+        ...DEFAULT_API,
+        baseUrl: "https://developer.amd.com.cn/radeon/api/v1",
+        apiKey: "current-amd",
+      },
+    });
+    const { getByText } = render(<SettingsModal {...p} />);
+    fireEvent.click(getByText("使用 AMD DeepSeek"));
+    fireEvent.click(getByText("保存"));
+    expect(onSave.mock.calls[0][0].apiKey).toBe("current-amd");
+  });
+
+  it("白鹿 BAILU 预置：一键填入端点/模型并清空其他服务商草稿凭据", () => {
+    const onSave = vi.fn();
+    const p = base({
+      onSave,
+      api: {
+        ...DEFAULT_API,
+        apiKey: "old-amd",
+        apiKeys: "a\nb",
+        altModel: "old-alt",
+        judgeModel: "old-judge",
+        reasoningEffort: "max",
+        disableThinking: true,
+        deepMode: true,
+      },
+    });
+    const { getByText } = render(<SettingsModal {...p} />);
+    fireEvent.click(getByText("使用白鹿 BAILU"));
+    expect(p.onSave).not.toHaveBeenCalled();
+    expect(p.api.baseUrl).toBe(DEFAULT_API.baseUrl);
+    fireEvent.click(getByText("保存"));
+    expect(onSave.mock.calls[0][0]).toMatchObject({
+      enabled: true,
+      baseUrl: "https://bailucode.com/openapi/v1",
+      model: "bailu-2.7-free",
+      apiKey: "",
+      apiKeys: "",
+      altModel: "",
+      judgeModel: "",
+      reasoningEffort: undefined,
+      disableThinking: false,
+      deepMode: false,
+      contestSamples: 1,
+    });
+  });
+
+  it("白鹿 BAILU 预置：已在白鹿端点时再次点击保留已有密钥", () => {
+    const onSave = vi.fn();
+    const p = base({
+      onSave,
+      api: {
+        ...DEFAULT_API,
+        baseUrl: "https://bailucode.com/openapi/v1",
+        apiKey: "sk-bailu",
+        apiKeys: "sk-bailu-2",
+      },
+    });
+    const { getByText } = render(<SettingsModal {...p} />);
+    fireEvent.click(getByText("使用白鹿 BAILU"));
+    fireEvent.click(getByText("保存"));
+    expect(onSave.mock.calls[0][0]).toMatchObject({
+      baseUrl: "https://bailucode.com/openapi/v1",
+      model: "bailu-2.7-free",
+      apiKey: "sk-bailu",
+      apiKeys: "sk-bailu-2",
+    });
+  });
+
+  it("书生 TokenPlan 预置：一键填入端点/模型并关闭深度思考", () => {
+    const onSave = vi.fn();
+    const p = base({
+      onSave,
+      api: {
+        ...DEFAULT_API,
+        apiKey: "old-key",
+        disableThinking: false,
+        deepMode: true,
+        reasoningEffort: "high",
+      },
+    });
+    const { getByText } = render(<SettingsModal {...p} />);
+    fireEvent.click(getByText("使用书生 TokenPlan"));
+    fireEvent.click(getByText("保存"));
+    expect(onSave.mock.calls[0][0]).toMatchObject({
+      enabled: true,
+      baseUrl: "https://discovery-api.intern-ai.org.cn/v1",
+      model: "deepseek-v4.1-flash-1017",
+      apiKey: "",
+      apiKeys: "",
+      altModel: "",
+      judgeModel: "",
+      reasoningEffort: undefined,
+      disableThinking: true,
+      deepMode: false,
+      contestSamples: 1,
+    });
+  });
   it("OpenRouter 预设一键填充并随保存上抛", () => {
     const onSave = vi.fn();
     const { getByText } = render(<SettingsModal {...base({ onSave })} />);

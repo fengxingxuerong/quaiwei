@@ -82,11 +82,12 @@ describe("humanizeBestOf：候选数自适应与空输入兜底", () => {
     expect(humanizeBestOf(long, { seed: 1, candidates: 2 }).tried).toBe(2);
   });
 
-  it("纯空白输入：srcLen 兜底为 1 且走兜底单次生成，不静默崩（行 49 的 ||1 右支）", () => {
+  it("纯空白输入：保留引擎返回空串的约定", () => {
     const r = humanizeBestOf("   ", { seed: 1, candidates: 1 });
     expect(r.tried).toBe(1);
     expect(r.rejected).toBe(0); // 空输出在 `!out.trim()` 处就 continue 了，不算淘汰
-    expect(r.text).toBe(""); // 全部候选为空 → 走 84 行兜底，不抛异常
+    expect(r.text).toBe("");
+    expect(r.keptOriginal).toBe(true);
   });
 
   it("劣稿淘汰：默认路径下引擎不再产生被拉长的劣稿（v0.9.45 起 ratio 上限 1.4 不再被触发）", () => {

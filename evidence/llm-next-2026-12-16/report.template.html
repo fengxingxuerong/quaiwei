@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>趣AI味 · 长文与三端复测</title><style>
+__CSS__
+h1{font-size:clamp(25px,3vw,33px)}
+.trials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-block:20px}
+.trials article{padding:14px 18px}
+.trials h3{font-size:14px;color:var(--muted);font-weight:500}
+.trials b{color:var(--cyan);font-size:26px;display:block;margin-top:2px}
+.trials span{font-size:13px;color:#c5cfde}
+#readout{margin:15px 0}
+.sub{gap:5px 13px}
+.sub b{font-size:15px}
+#display{margin:10px 0 0}
+#display label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+#display select{max-width:195px;font-size:14px}
+#input{max-height:375px;overflow-y:auto;padding-right:5px}
+#pair article .body{font-size:16px}
+#pair article .body:empty{display:none}
+#apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:13px 0}
+#apps article{padding:16px}
+#apps h3{font-size:16px}
+#apps b{color:var(--green);font-weight:600;font-size:19px}
+#apps p{font-size:14px;line-height:1.8;margin-top:8px}
+#tips{font-size:14px;margin:8px 0}
+.clock{display:flex;margin:10px 0;gap:12px;align-items:center;font-size:14px}
+.clock span{display:inline-block;min-width:88px}
+.clock i{background:#334c65;height:10px;border-radius:4px;width:100%}
+.clock .faster{background:var(--cyan)}
+.clock b{min-width:80px;text-align:right}
+.panel p+p{margin-top:12px}
+@media(max-width:750px){.trials{gap:6px}.trials article{padding:10px 7px}.trials b{font-size:17px}.trials h3,.trials span{font-size:12px}
+#apps{grid-template-columns:1fr}
+#apps .cardtop{padding:0}
+#pair article .body{font-size:15px}
+}
+@media(max-width:480px){.trials{display:block;margin:13px 0}.trials article{margin-bottom:6px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}.trials h3{font-size:14px}.trials b{font-size:18px}.trials span{width:100%}nav{margin-top:11px;gap:8px}nav button{font-size:14px}#display{gap:6px}#display label{font-size:13px}#display select{max-width:123px}#apps article{padding:12px 14px}.clock span{min-width:62px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/><path d="M19 4 7 18h8l-2 10 12-15h-9Z" fill="#0b1926"/></svg><b>趣AI味</b><small>模型复测</small></div><time>2026 年 12 月 16 日</time></header>
+<div class="title"><h1>长文改了多少，评分省了多久？</h1></div>
+<p>同一模型、同一原稿、60% 强度。两篇长文分别测试了已知样本和新增样本，深度模式另做了固定延迟回放。</p>
+<div class="trials">
+<article><h3>社区调研 · 改动率</h3><b id="metric0"></b><span>1,495 字 · 两块拼接</span></article>
+<article><h3>展馆复盘 · 改动率</h3><b id="metric1"></b><span>1,312 字 · 新样本，未参与调参</span></article>
+<article><h3>评分阶段 · 固定延迟</h3><b id="speed"></b><span>相同的三次延迟，保留中位数和评语</span></article>
+</div>
+<section id="reader">
+<nav aria-label="场景"></nav>
+<p id="readout" aria-live="polite"></p>
+<div class="bar" id="display"><label>查看<select id="part" aria-label="选择段落"></select></label><label><input type="checkbox" id="diff">显示修改痕迹</label></div>
+<details class="panel" id="source"><summary class="head"><span id="panelHead"></span></summary><div class="body" id="input"></div></details>
+<div id="pair"><article id="old"></article><article id="next"></article></div>
+<p class="legend" id="legend" hidden><span class="mark">新增</span> 与 <del>删除</del> 均相对原文标注。高亮包含相邻短语和标点。</p>
+<p id="tips">指标按全文计算。正文改动率为去掉空白和标点后的字符编辑距离除以较长文本的字符数。段落按原文顺序展示。</p>
+</section>
+<section class="bench">
+<h2>AMD 三端实际出稿</h2>
+<p>在设置中点击「使用 AMD DeepSeek」，填写 AMD 中国站密钥并保存。以下为同一篇周报的实测结果。</p>
+<div id="apps"></div>
+<details class="panel"><summary>周报原文与接入条件</summary><p id="clientSource"></p><p>测试使用打包后的网页、Chrome 390 × 844 触屏模拟和 Windows Electron。设置中的占位密钥在请求发送前才临时替换，未保存真实密钥。浏览器需要项目的开发或预览服务器，独立静态托管需要同源转发。</p></details>
+</section>
+<section class="bench">
+<h2>评分阶段的时间对照</h2>
+<p>固定三次评分请求的耗时为 3.810、4.824、4.834 秒，两种调度都返回 12 分与相同评语。回放使用模拟时钟，不涉及联网。</p>
+<div class="panel"><div class="clock"><span>依次评分</span><i></i><b id="serial"></b></div>
+<div class="clock"><span>前两次并行</span><i class="faster"></i><b id="paired"></b></div>
+<p>实际深度简报总耗时从 112.72 秒降至 16.75 秒，包含网络波动和生成耗时。仅评分阶段在固定延迟下节省 3.81 秒，约 28.3%。</p></div>
+</section>
+<section class="bench"><h2>需要留意的结果</h2>
+<div class="panel"><p>社区稿的本地套话指数由 22 变为 28。「两者单位不同」缩为「单位不同」触发指代顺序提示。逐段核对后，前一项仍指 64 人次，后一项仍指 51 件，顺序没有互换。展馆稿首次请求超时，重试成功，耗时含等待。</p>
+<p>白鹿 bailu-2.8-free 返回 404，测试时的模型列表中已找不到它。替代型号 bailu-2.7-free 的长文在 235 秒内没有完成，回退本地。深度简报用时 217.60 秒，模型成功出稿。两个型号分开记录。</p>
+<p>每个条件各跑一次，无法据此推断平均速度、实际扣费、读者偏好或第三方检测结果。长文的本地套话指数只反映程序识别的特征，不能替代通读。</p></div></section>
+<footer><span>趣AI味 · 离线实测</span><span>DeepSeek-V4.1-Flash</span></footer>
+</main>
+<script>
+const {data,client,serial,paired}=__DATA__;
+const $=id=>document.getElementById(id);
+const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+function seconds(ms){return (Math.round(ms/10)/100).toFixed(2)+' 秒'}
+const pct=n=>n.toFixed(2)+'%';
+let idx=0;
+for(const i of [0,1])$('metric'+i).textContent=pct(data[i].prior.pct)+' → '+pct(data[i].next.pct);
+$('speed').textContent=seconds(serial)+' → '+seconds(paired);
+$('serial').textContent=seconds(serial);$('paired').textContent=seconds(paired);document.querySelector('.faster').style.width=100*paired/serial+'%';
+const notes=[
+'这篇调研稿在新版中保留了 4 处「我们」。第 5 段的「两者」被删，仍建议核对前后两项统计口径。',
+'展馆稿写于新规则确定后。对照稿只关闭长文编辑提示，其他设置相同。新版经历了一次超时。',
+'两次实测均只完成一轮改写与质检，随后同模型评分三次，首轮就达到提前结束条件。'
+];
+function show(id,row,heading,par){
+ const article=$(id);
+ article.style.setProperty('--accent',id==='old'?'var(--purple)':'var(--cyan)');
+ const top=node('div',null,'cardtop'),name=node('h3');name.append(node('span',null,'dot'),document.createTextNode(heading));
+ top.append(name,node('small',row.attempts+' 次请求 · '+row.tokens.toLocaleString('en-US')+' tokens'));
+ const sub=node('div',null,'sub');
+ for(const [label,number] of [['耗时',seconds(row.ms)],['改动率',pct(row.pct)],['套话指数',row.before+' → '+row.after]]){
+  const span=node('span',label);span.append(node('b',number));sub.append(span);
+ }
+ const body=node('div',null,'body');
+ if(!$('diff').checked){
+   body.textContent=par<0?row.output:row.output.split('\n\n')[par];
+ }else{
+   for(const [t,v] of (par<0?row.parts:row.byParagraph[par]))body.append(v===0?document.createTextNode(t):v<0?node('del',t):node('span',t,'mark'));
+ }
+ article.replaceChildren(top,sub,body);
+}
+function display(){
+ const item=data[idx],par=+$('part').value;
+ $('panelHead').textContent=item.title+'原文 · '+item.chars.toLocaleString('en-US')+' 字';
+ $('input').textContent=par<0?item.input:item.input.split('\n\n')[par];
+ $('input').scrollTop=0;
+ $('readout').textContent=notes[idx];
+ $('legend').hidden=!$('diff').checked;
+ show('old',item.prior,idx===1?'关闭长文提示':'上轮',par);
+ show('next',item.next,'本轮',par);
+}
+function select(i){
+ idx=i;
+ document.querySelectorAll('nav button').forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+ const options=data[i].prior.byParagraph.map((_,k)=>new Option('第 '+(k+1)+' 段',String(k)));
+ $('part').replaceChildren(new Option('全文','-1'),...options);
+ $('source').open=i===2;
+ display();
+}
+for(const [i,item] of data.entries()){
+ const btn=node('button',i===2?'深度简报':item.title);
+ btn.onclick=()=>select(i);document.querySelector('nav').append(btn);
+}
+$('part').onchange=()=>{if(+$('part').value>=0)$('source').open=true;display()};$('diff').onchange=display;
+$('clientSource').textContent=client[0].input;
+for(const c of client){
+ const card=node('article'),header=node('div',null,'cardtop');header.style.padding='0';
+ header.append(node('h3',({web:'电脑网页',phone:'手机触屏模拟',desktop:'Windows 桌面'})[c.mode]),node('b',seconds(c.elapsed)));
+ card.append(header,node('p',c.output));$('apps').append(card);
+}
+select(0);
+</script></body></html>

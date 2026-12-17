@@ -23,13 +23,13 @@ sample and locked by a test.
 
 ## 30-second demo (real engine output, reproducible)
 
-**Input** (151 chars, stock-phrase-heavy AI style, local proxy score **63**):
+**Input** (150 chars, stock-phrase-heavy AI style, local proxy score **30**):
 
 > 值得注意的是，数字化转型已经成为企业发展的必然趋势。综上所述，通过持续的创新能力，企业不仅能够提升自身的核心竞争力，更能够在激烈的市场竞争中立于不败之地。首先，企业需要构建全链路的数字化体系；其次，需要打造闭环的运营机制；最后，需要以数据赋能业务增长。总而言之，这一进程标志着行业进入了新的发展阶段。
 
-**Output** (intensity 0.6 · plain style · seed 20260905; proxy score 63→38):
+**Output** (intensity 0.6 · plain style · seed 20260905; proxy score 30→6):
 
-> 数字化转型已经成为企业发展的必然趋势。归结起来，借连续的创新能力，企业不光能够提高自身的核心竞争力，更能够在激烈的市场竞争中立于不败之地。总的来看，这一进程标志着行业进入了新的发展阶段。企业需要构建全流程的数字化体系；再者，需要建完整回路的运营机制；需要以数据助力业务增长。
+> 数字化转型已经成为企业发展的必然趋势。归结起来，通过持续的创新能力，企业不但能够提高自身的核心竞争力，更能够在激烈的市场竞争中立于不败之地。企业需要构建全流程的数字化体系；再者，需要打造闭环的运营机制；需要以数据助力业务增长。总的来看，这一进程标志着行业进入了新的发展阶段。
 
 Stock openers (`值得注意的是`, `综上所述`, `首先/其次/最后`) are gone; numbers and stance are
 untouched. Reproduce it yourself:
@@ -45,6 +45,18 @@ The proxy score is a **local heuristic** (stock-phrase density, sentence-length 
 useful for before/after trend on the same text, **not** calibrated to any vendor's detector.
 
 ---
+
+For AMD China, select **使用 AMD DeepSeek** in settings, enter the matching key, and save. The desktop app and the project's Vite development and preview servers forward `/amd/v1/chat/completions`. Static hosting requires its own trusted same-origin relay. The [follow-up evaluation](evidence/llm-next-2026-12-16/README.md) covers the three clients, long documents and scoring latency. Bailu's `bailu-2.8-free` returned 404 during this later run.
+
+The [December 16 comparison](evidence/llm-comparison-2026-12-16/README.md) includes original Chinese texts and outputs from DeepSeek and Bailu. Both models delivered all five tasks each through Node with strict fidelity disabled. The 1,495-character field report changed very little. The sample is too small to estimate reliability.
+
+## Reviewing a draft
+
+In the web or desktop editor, choose **逐句审阅** above the result. Pick the original or revised text for each change, then select **应用到结果**. Copy and export use the updated text. You can reopen the review and change your choices until you edit either text, start a new run, load another draft, or refresh. The editor groups related splits and merges. Always verify factual claims and references yourself.
+
+Plain and academic styles can trim redundant wording at 25% intensity, simplify selected verb phrases at 45%, and shorten some maintenance and feature descriptions at 75%. These rules skip clauses containing quotations, titles, URLs, code, or protected terms. See the [paired examples and evaluation notes in Chinese](evidence/plain-writing-2026-12-14/README.md).
+
+The local engine keeps sentence order by default. With the API disabled, the editor attempts to process drafts of at least 4,000 characters in a cancellable background worker. If the worker cannot load, processing continues on the main thread.
 
 ## What makes it different
 

@@ -15,7 +15,7 @@ import { readPackageVersion } from "../src/pkg-version";
 import { FORMULAIC_EXTRA } from "../src/engine/humanize-vocab-extra";
 import { GUARD_AFTER, VERB_PHRASE_AFTER } from "../src/engine/humanize-guard";
 import { LOW_YIELD_FORMAL_PER_1K } from "../src/engine/low-yield";
-import { humanize } from "../src/engine/humanize";
+import { aiScore, humanize } from "../src/engine/humanize";
 /* ---------------- 词表卫生（check-vocab-hygiene.ts 的核心规则固化） ---------------- */
 
 describe("词表卫生（check-vocab-hygiene 规则固化）", () => {
@@ -780,5 +780,7 @@ describe("README 30 秒示例可复现", () => {
     expect(input).toBeTruthy();
     expect(output).toBeTruthy();
     expect(humanize(input!, { intensity: 0.6, seed: 20260905, style: "plain" })).toBe(output);
+    expect(section).toContain(`${input!.length} 字`);
+    expect(section).toContain(`${aiScore(input!).score}→${aiScore(output!).score}`);
   });
 });

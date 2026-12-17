@@ -1,12 +1,35 @@
 import { describe, it, expect } from "vitest";
 import {
   SYSTEM_PROMPT,
+  DETEMPLATE_RULE,
+  LONG_FORM_DETEMPLATE_RULE,
+  POLICY_TERM_REWRITE_RULE,
+  LONG_AGGRESSIVE_REWRITE_RULE,
+  PARAGRAPH_DETEMPLATE_FOCUS,
+  shouldDetemplate,
+  paragraphGuidance,
   pickExemplarBlock,
   personaDirective,
   styleDirective,
   intensityDirective,
 } from "./llm-prompts";
 
+describe("书面按体裁注入编辑示例", () => {
+  it.each([
+    ["academic", "本文考察", "滤材"],
+    ["plain", "关于设备调整的通知\n", "关窗"],
+    ["plain", "我每天走这条路。", "钥匙"],
+    ["plain", "在我看来，", "老店"],
+    ["plain", "本季度工作汇总。", "零件"],
+  ] as const)("只使用匹配的一类 %s %s", (style, start, term) => {
+    const text = start + "上周的材料需要核实。".repeat(12);
+    const p = paragraphGuidance(text, style, 0.6);
+    expect(p).toContain(term);
+    expect(["滤材", "关窗", "钥匙", "老店", "零件"].filter((t) => p.includes(t))).toEqual([term]);
+    expect(paragraphGuidance(text, style, 0.2)).toBe("");
+    expect(paragraphGuidance(text, "casual", 0.6)).toBe("");
+  });
+});
 describe("SYSTEM_PROMPT 长文保真硬约束", () => {
   it("引语必须逐字保留", () => {
     expect(SYSTEM_PROMPT).toContain("引号内的内容必须逐字保留");
@@ -112,4 +135,55 @@ describe("intensityDirective（强度指令随滑块生效）", () => {
   it("中档（0.35 ~ 0.75）不追加强度指令", () => {
     expect(intensityDirective(0.5)).toBe("");
   });
+});
+
+describe("DETEMPLATE_RULE / shouldDetemplate（去模板化硬规则）", () => {
+  it("规则覆盖排比合并、套话删除、信息完整与篇幅下限", () => {
+    expect(DETEMPLATE_RULE).toContain("去模板化硬规则");
+    expect(DETEMPLATE_RULE).toContain("首先…其次…最后");
+    expect(DETEMPLATE_RULE).toContain("一是…二是…三是");
+    expect(DETEMPLATE_RULE).toContain("不得整句删除承载具体对象、举措、评价或数据的分句");
+    expect(DETEMPLATE_RULE).toContain("85%");
+    expect(DETEMPLATE_RULE).toContain("只输出改写后的正文");
+    // 政策固定语规则独立成块，按体裁由 buildSystemPrompt 条件注入
+    expect(DETEMPLATE_RULE).not.toContain("以群众需求为导向");
+    expect(LONG_FORM_DETEMPLATE_RULE).toContain("必须逐字保留");
+    expect(LONG_FORM_DETEMPLATE_RULE).toContain("写在段落里的「一是…二是…」一律按行文排比处理");
+    expect(LONG_FORM_DETEMPLATE_RULE).toContain("不再要求保持原段落边界");
+    expect(LONG_FORM_DETEMPLATE_RULE).toContain("以保真为准");
+    expect(LONG_FORM_DETEMPLATE_RULE).not.toContain("把群众需求放在首位");
+    expect(PARAGRAPH_DETEMPLATE_FOCUS).toContain("只改写【待改写段落】");
+    expect(PARAGRAPH_DETEMPLATE_FOCUS).toContain("只输出改写后的这一段正文");
+    expect(PARAGRAPH_DETEMPLATE_FOCUS).not.toContain("提质增效");
+    expect(POLICY_TERM_REWRITE_RULE).toContain("以群众需求为导向");
+    expect(POLICY_TERM_REWRITE_RULE).toContain("把群众需求放在首位");
+    expect(POLICY_TERM_REWRITE_RULE).toContain("提质增效");
+    expect(POLICY_TERM_REWRITE_RULE).toContain("提升服务质量");
+    expect(LONG_AGGRESSIVE_REWRITE_RULE).toContain("高强度句式重组");
+    expect(LONG_AGGRESSIVE_REWRITE_RULE).toContain("把长句拆开或合并");
+    expect(LONG_AGGRESSIVE_REWRITE_RULE).toContain("85%~105%");
+    expect(LONG_AGGRESSIVE_REWRITE_RULE).toContain("不得新增原文没有的事实");
+    expect(LONG_AGGRESSIVE_REWRITE_RULE).toContain("仍必须整组合并");
+    expect(LONG_AGGRESSIVE_REWRITE_RULE).toContain("不得以“数据罗列”为由保留");
+    expect(LONG_AGGRESSIVE_REWRITE_RULE).toContain("不要把排比改写成换行编号列表");
+  });
+
+  it.each([
+    ["plain", 0.6, "字".repeat(150), false, true],
+    ["academic", 0.6, "字".repeat(150), false, true],
+    ["plain", 0.34, "字".repeat(150), false, false],
+    ["plain", 0.6, "字".repeat(149), false, false],
+    ["plain", 0.6, "字".repeat(150), true, true],
+    ["academic", 0.6, "字".repeat(150), true, true],
+    ["plain", 0.6, "这是长文里的短块。", true, true],
+    ["plain", 0.34, "这是长文里的短块。", true, false],
+    ["casual", 0.6, "字".repeat(150), true, false],
+    ["casual", 0.6, "字".repeat(150), false, false],
+    ["plain", 0.6, "", false, false],
+  ] as const)(
+    "shouldDetemplate(%s, %s, len=%s, longForm=%s) = %s",
+    (style, intensity, text, longForm, expected) => {
+      expect(shouldDetemplate(style, intensity, text, longForm)).toBe(expected);
+    },
+  );
 });

@@ -377,6 +377,15 @@ export const SPEECH_DOC_RE =
 export const LITIGATION_DOC_RE =
   /(上诉人|被上诉人|民事判决|劳动争议|诉讼请求|本院认为|判决书|裁定书|起诉状)/;
 
+// 邮件称呼和摘要抬头常带冒号，不能据此把整封信当成聊天记录。
+const WRITTEN_HEADER =
+  /^\s*(?:主题[：:]|摘要(?:[：:]|\s)|[^。！？\n]{1,36}(?:情况汇报|情况说明|工作周报|整改报告)|[^。！？\n]{1,24}?[，,：:\s]*(?:您好|大家好)[！!，,：:])/;
+
+/** 抬头比正文中的「各部门」「筑牢」更能说明原稿是书面材料。 */
+export function hasWrittenHeader(text: string): boolean {
+  return WRITTEN_HEADER.test(text.slice(0, 160));
+}
+
 /**
  * 自问自答注入的体裁门控（v0.9.49）：公文/总结/学术摘要/致辞/参数表/诉讼文书
  * 返回 true（不注入）。
@@ -385,6 +394,7 @@ export const LITIGATION_DOC_RE =
  */
 export function suppressSelfQA(text: string): boolean {
   return (
+    hasWrittenHeader(text) ||
     OFFICIAL_DOC_RE.test(text) ||
     ACADEMIC_DOC_RE.test(text) ||
     SPEECH_DOC_RE.test(text) ||

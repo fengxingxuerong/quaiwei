@@ -36,35 +36,64 @@ export function relaxEmDash(text: string, rng: () => number, p: number): string 
 }
 
 export function relaxDunhao(text: string, rng: () => number, p: number): string {
-  return text.replace(/[^\n，。；！？、]{1,14}(?:、[^\n，。；！？、]{1,14})+/g, (run) => {
-    if (rng() >= p) return run;
-    const hasConj = /[与和及]/.test(run);
-    const verbish = /[推干办做化走抓建拉提打治整修铺]/.test(run);
-    const last = run.lastIndexOf("、");
-    // v0.9.34 编号守卫：紧邻最后一个顿号的前一个片段若是纯编号
-    // （「一、二、三、」或「1. 2.」），这个顿号是**枚举序列标记**不是并列顿号，
-    // 换掉会出「二以及完善制度体系」畸形（实测 _probe-dunhao-min.ts：
-    // 修前「二、」被换成「二以及」/「二，」）。
-    // 枚举骨架的打散归 breakEnumerationStructure 管（它 v0.9.34 起也认顿号编号），
-    // 两层各司其职，不在这里越权。
-    // v0.9.51 法条编号守卫（续）：C17 判决书实测「第十条、第八十二条之规定」
-    // 被换成「第十条，第八十二条之规定」5/13 seed，且 A/B 证明与体裁无关
-    // （auto/forced-main 均 4/12）⇒ 守卫必须认「第X条」。
-    // ⚠️ 首版写成「prevSeg **是**编号」（^…$ 全串锚定）不生效——artifacts/
-    //    _probe-dunhao-debug.ts 实测：run 的实际匹配是
-    //    「人民共和国劳动合同法》第十条、第八十二条之规定」（书名号长名词
-    //    也在字符类里），prevSeg 是整条左段而非「第十条」。
-    //    改为「左段**以**编号结尾」（只锚 $）：「……》第十条」命中、
-    //    「加强制度建设」不命中（普通并列照换，不误伤）。
-    const prevSeg = run.slice(0, last).split("、").pop() ?? "";
-    if (/(?:第?[一二三四五六七八九十百千零\d]+条?|[一二三四五六七八九十]+|\d+)$/.test(prevSeg))
-      return run;
-    // 法律列举的顿号承载并列关系，换成「以及」会改变法条表述。
-    if (/停业|关闭|吊销|罚款|处罚|责令|有期徒刑|拘役|罚金/.test(run)) return run;
-    // v0.8.5 去掉"跟"：「X拓宽跟搭台子」式连读拗口且命中接跟探针
-    const joint = hasConj || verbish ? "，" : pick(rng, ["以及", "和", "，"]);
-    return run.slice(0, last) + joint + run.slice(last + 1);
-  });
+  return text.replace(
+    /[^\n，。；！？、]{1,14}(?:、[^\n，。；！？、]{1,14})+/g,
+    (run, offset: number) => {
+      if (rng() >= p) return run;
+      if (
+        /^[，,]\s*(?:以及|还有|及其)/.test(
+          text.slice(offset + run.length, offset + run.length + 10),
+        )
+      )
+        return run;
+      const hasConj = /[与和及]/.test(run);
+      const verbish = /[推干办做化走抓建拉提打治整修铺]/.test(run);
+      const last = run.lastIndexOf("、");
+      // v0.9.34 编号守卫：紧邻最后一个顿号的前一个片段若是纯编号
+      // （「一、二、三、」或「1. 2.」），这个顿号是**枚举序列标记**不是并列顿号，
+      // 换掉会出「二以及完善制度体系」畸形（实测 _probe-dunhao-min.ts：
+      // 修前「二、」被换成「二以及」/「二，」）。
+      // 枚举骨架的打散归 breakEnumerationStructure 管（它 v0.9.34 起也认顿号编号），
+      // 两层各司其职，不在这里越权。
+      // v0.9.51 法条编号守卫（续）：C17 判决书实测「第十条、第八十二条之规定」
+      // 被换成「第十条，第八十二条之规定」5/13 seed，且 A/B 证明与体裁无关
+      // （auto/forced-main 均 4/12）⇒ 守卫必须认「第X条」。
+      // ⚠️ 首版写成「prevSeg **是**编号」（^…$ 全串锚定）不生效——artifacts/
+      //    _probe-dunhao-debug.ts 实测：run 的实际匹配是
+      //    「人民共和国劳动合同法》第十条、第八十二条之规定」（书名号长名词
+      //    也在字符类里），prevSeg 是整条左段而非「第十条」。
+      //    改为「左段**以**编号结尾」（只锚 $）：「……》第十条」命中、
+      //    「加强制度建设」不命中（普通并列照换，不误伤）。
+      const prevSeg = run.slice(0, last).split("、").pop() ?? "";
+      if (/(?:第?[一二三四五六七八九十百千零\d]+条?|[一二三四五六七八九十]+|\d+)$/.test(prevSeg))
+        return run;
+      // 并列修饰语共用后面的中心词。改逗号后，后续切句可能将二者拆成两句。
+      const right = run.slice(last + 1);
+      // 「二层、三层连廊」「第2组、第3组成员」等编号共用中心词。
+      if (
+        /[一二三四五六七八九十百千零两\d]([层楼组号班期次年月日章节目页项])、第?[一二三四五六七八九十百千零两\d]+\1/.test(
+          run,
+        )
+      )
+        return run;
+      // 「需要学校、家长和社区参与」等并列项同属一个谓语，换成逗号容易误切。
+      if (
+        /(?:进行|开展|完成|需要)了?[\u4e00-\u9fff]{2,6}$/.test(prevSeg) &&
+        /^[\u4e00-\u9fff]{2,5}(?:和|与|及)/.test(right)
+      )
+        return run;
+      if (
+        (prevSeg.endsWith("化") && /^[\u4e00-\u9fff]{1,5}化/.test(right)) ||
+        /^[\u4e00-\u9fff]{1,5}的/.test(right)
+      )
+        return run;
+      // 法律列举的顿号承载并列关系，换成「以及」会改变法条表述。
+      if (/停业|关闭|吊销|罚款|处罚|责令|有期徒刑|拘役|罚金/.test(run)) return run;
+      // v0.8.5 去掉"跟"：「X拓宽跟搭台子」式连读拗口且命中接跟探针
+      const joint = hasConj || verbish ? "，" : pick(rng, ["以及", "和", "，"]);
+      return run.slice(0, last) + joint + run.slice(last + 1);
+    },
+  );
 }
 
 export function relaxColon(text: string, rng: () => number, p: number): string {
@@ -96,8 +125,9 @@ export function relaxQuotes(text: string, rng: () => number, p: number): string 
   );
 }
 
+// 「导致」「使得」是谓语。替换成「。结果」会切断主谓关系，甚至将假设或否定改成断言。
 const CONNECTOR_RES = new Map(
-  ["使得", "导致", "这样一来", "在此基础上", "与此同时", "正因如此"].map((c) => [
+  ["这样一来", "在此基础上", "与此同时", "正因如此"].map((c) => [
     c,
     new RegExp("([^。，；]{4,28}?)" + c + "([^。]{3,40})", "g"),
   ]),
@@ -111,20 +141,7 @@ export function splitOnConnectors(
   p: number,
   ledger?: BoundaryLedger,
 ): string {
-  for (const c of ["使得", "导致"]) {
-    const re = CONNECTOR_RES.get(c)!;
-    text = text.replace(re, (match: string, pre: string, post: string, offset: number) => {
-      if (rng() >= p || NOUN_SUBJECT_RE.test(pre.trim())) return match;
-      recordBoundaryCut(ledger, {
-        reason: "connector",
-        cutIndex: offset + pre.length,
-        sentenceIndex: -1,
-      });
-      return pre + "。结果" + post;
-    });
-  }
-  for (const c of ["这样一来", "在此基础上", "与此同时", "正因如此"]) {
-    const re = CONNECTOR_RES.get(c)!;
+  for (const [c, re] of CONNECTOR_RES) {
     text = text.replace(re, (match: string, pre: string, post: string, offset: number) => {
       if (rng() >= p || NOUN_SUBJECT_RE.test(pre.trim())) return match;
       recordBoundaryCut(ledger, {

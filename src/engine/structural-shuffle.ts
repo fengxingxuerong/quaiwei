@@ -50,6 +50,10 @@ const QUOTE_RE = /[「『」』“”"]/;
 /** 数字与序号：跨句数字引用（"总计 X。其中 Y…"）交换后算术语境断裂 */
 const NUM_RE = /[0-9０-９]|[%％]|[百千万亿]|第[一二三四五六七八九十\d]/;
 
+// 「前者」依赖它前面的两个对象，仅保护回指句本身仍会把两个对象互换。
+const ORDER_DEPENDENCY =
+  /前者|后者|二者|两者|分别|依次|先后|次日|随后|当天|此前|之后|之前|先于|晚于|(?:周|星期|礼拜)[一二三四五六日天]|[昨今明]天|[上中下]旬|[早午晚]间|[一二三四五六七八九十][年月日时点]|先.{1,32}[，,。]再|除外|除非|才可|才能|导致|使得|[；;]/;
+
 /** 过短句不参与交换：切句碎片化语境下，短句多为承接/语气成分 */
 const MIN_SENT_CHARS = 8;
 
@@ -97,6 +101,7 @@ function findSwapIndex(sents: string[], rng: () => number): number {
  * 产出是原句排列——句多重集与原文逐字相同（测试锁定这一性质）。
  */
 export function sentenceShuffleParagraph(p: string, rng: () => number, intensity: number): string {
+  if (ORDER_DEPENDENCY.test(p)) return p;
   const sents = splitSentences(p);
   if (sents.length < 3) return p; // 至少 3 句才有（i≥1, i+1）的交换空间
   if (intensity < MIN_STRUCTURAL_INTENSITY) return p;

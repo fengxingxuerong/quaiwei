@@ -1,6 +1,7 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Connect } from "vite";
+import { createRequire } from "node:module";
 import react from "@vitejs/plugin-react";
-import { COVERAGE_THRESHOLDS } from "./scripts/coverage-thresholds";
+import { COVERAGE_THRESHOLDS } from "./scripts/coverage-thresholds.ts";
 
 // 中文/括号等非 ASCII 路径下，Windows 文件系统事件不可靠（HMR 失灵、改了不热更），
 // 需要轮询模式兜底（代价是一点 CPU）。纯 ASCII 路径用原生监听更省资源——
@@ -15,8 +16,26 @@ if (process.env.VITEST || process.argv.some((a) => a.includes("vitest"))) {
   process.env.NODE_ENV = "test";
 }
 
+// 使用与桌面端相同的固定目标转发器，开发和打包预览都支持 /amd/v1。
+const { handleAmd } = createRequire(import.meta.url)("./electron-app/amd-relay.cjs");
+const amdMiddleware: Connect.NextHandleFunction = (req, res, next) => {
+  if (!req.url?.startsWith("/amd/")) return next();
+  return handleAmd(req, res);
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "quaiwei-amd",
+      configureServer(server) {
+        server.middlewares.use(amdMiddleware);
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use(amdMiddleware);
+      },
+    },
+  ],
   server: {
     port: 5173,
     strictPort: true,

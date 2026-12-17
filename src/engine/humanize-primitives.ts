@@ -105,6 +105,8 @@ export interface HumanizeOptions {
    * 的口语化替身仍是设计意图。
    */
   officialDoc?: boolean;
+  /** 全文书面语体，为标题和称呼与正文分处不同段落的稿件保留上下文。 */
+  formalRegister?: boolean;
   /**
    * v0.9.85：按结构目标收敛句读密度（**实验性，默认关**）。
    *
@@ -451,10 +453,19 @@ export function fragmentFrontCanStand(front: string): boolean {
   // v0.9 长尾：「随着」引导的从句必须挂主句——切点落在其后必然产生
   // 悬空状语（「随着半导体制造工艺进入3纳米节点。」），一律否决
   if (/^随着/.test(front)) return false;
+  // 「为此」「为考察两者的关系」引出后续动作，切开会只剩一个目的状语。
+  if (
+    /^(?:为此|为(?:考察|探讨|研究|分析|核实|核对|验证|比较|确保|了解|检验|查明|评估|降低|提高|避免)[^，,。；;！？\n]{1,40})$/.test(
+      front,
+    )
+  )
+    return false;
   // v0.9.36：从属连词开头且从句未闭合（front 内无标点）⇒ 悬空从句残句，否决
   if (SUBORDINATE_LEAD_RE.test(front) && !/[，、；：]/.test(front)) return false;
   // v0.9.36：引述动词收尾（引述内容缺失）⇒ 残句；否定式"表态"义由正则内 lookbehind 放行
   if (REPORTING_TAIL_RE.test(front)) return false;
+  if (/(?:提到|想起来|想起|意识到|回忆起)$/.test(front)) return false;
+  if (/(?:可(?:以)?看出|能看出|看得出|需要说明的是|请注意)$/.test(front)) return false;
   // v0.9.43：及物动词收尾（宾语被留在后半句）⇒ 悬空及物动词残句（见 TRANSITIVE_TAIL_RE）
   if (TRANSITIVE_TAIL_RE.test(front)) return false;
   if (ADVERBIAL_HEAD_RE.test(front) && ADVERBIAL_TAIL_RE.test(front)) return false;
@@ -517,6 +528,17 @@ export function fragmentFrontCanStand(front: string): boolean {
     )
   )
     return false;
+  // 文首时间范围及带时分的日期都必须跟随它们所修饰的事件。
+  if (/^(?:本|上|下)(?:周|月|季度)[（(][^()（）\n]{1,36}[）)]$/.test(lastSeg)) return false;
+  if (
+    /^(?:于|在)?(?:\d{4}年)?(?:\d{1,2}月\d{1,2}日|(?:星期|周)[一二三四五六日天]|今天|昨天|明天)(?:早晨|凌晨|早上|清晨|上午|中午|下午|晚上|傍晚)?(?:\d{1,2}[点时](?:半|许|整|\d{1,2}分)?)?$/.test(
+      lastSeg.replace(/\s/g, ""),
+    )
+  )
+    return false;
+  if (/^如(?:问题|有|需|未|无|遇|仍|不|再|该|因)/.test(lastSeg)) return false;
+  // 编号后也可以跟条件从句，如「三、如设备未能按时恢复，…」。
+  if (/^如[^，。！？；\n]{1,20}(?:未能|无法|不能|未按|未在)/.test(lastSeg)) return false;
   // 2026-10-22：C5 新闻通稿实测「本报讯（记者 李明）10 月 12 日。蓝海科技…」——
   // 阿拉伯数字日期收尾同样是光杆时间短语，句号化即残句。
   if (
@@ -602,6 +624,15 @@ export function fragmentFrontCanStand(front: string): boolean {
   // ⚠️ 这里必须用 NP_PREDICATE_RE，不能用 CLAUSE_PREDICATE_RE：后者是单字宽表，
   //   「随着人工智能技术的快速发展」会被「智**能**」误判成有谓语。
   //   还要先剥掉状语头再测——「随着」里的「着」会被体标记分支误当成谓语。
+  // 「我们将围绕用户需求，制定…」中，围绕引出话题，主句谓语还未出现。
+  if (/围绕[^，。；]{1,22}(?:需求|主题|目标|议题|问题|任务)$/.test(lastSeg)) return false;
+  // 「通过对…进行分析，…」里的「进行」仍属于介词宾语，不能充当主句谓语。
+  if (
+    /^通过对.{1,32}(?:进行|开展|深入|全面|详细)[^，。；]{0,12}(?:分析|研究|比较|调查|评估|测试|验证|核对)$/.test(
+      lastSeg,
+    )
+  )
+    return false;
   const adverbialBody = lastSeg.replace(ADVERBIAL_HEAD_RE, "");
   if (ADVERBIAL_HEAD_RE.test(lastSeg) && !NP_PREDICATE_RE.test(adverbialBody)) return false;
   if (

@@ -10,6 +10,55 @@ import {
 const URL_RE = /https?:\/\/[^\s)）】，。；、"']+/g;
 const MAIL_RE = /[\w.+-]+@[\w-]+\.[\w.]+/g;
 const HEADING_RE = /^#{1,6}\s+.+$/gm;
+// 仅识别独立成行的公文标题，避免把「我接到了通知」这样的句子当作标题。
+// 2026-12-17：补简报/报告/方案/总结/通报/请示等文种——实测去模板化提示词下
+// 白鹿单轮把「关于……的简报」整行删掉，旧后缀表不含「简报」漏拦。
+const NOTICE_TITLE =
+  /^(?:关于|[^，。！？\n]{1,32}关于)[^，。！？\n]{1,80}(?:通知|通告|公告|决定|意见|函|简报|报告|方案|总结|通报|请示|批复|纪要|办法|细则|规划|计划|清单|须知|声明|启事)$/;
+// 通用独立首行标题：不要求「关于」，但须带常见文种后缀，避免把「先说结论」这类
+// 口语引导行误当标题；且必须后接空行（单换行的「我接到了通知\n今天要开会」不算）。
+const STANDALONE_TITLE_HINT =
+  /(?:通知|通告|公告|决定|意见|函|简报|报告|方案|总结|通报|请示|批复|纪要|办法|细则|规划|计划|清单|须知|声明|启事|介绍|说明|汇报|制度|规定|指南|手册|论文|摘要|目录|前言|序言|附录|大纲|要点)$/;
+const TITLE_BODY_PUNCT = /[。！？!?；;，,、：:]/;
+const TITLE_LIST_PREFIX = /^(?:[-*+>]\s|\d+[.、)）]|[（(]?[一二三四五六七八九十]+[)）、.])/;
+const firstLine = (s: string) => s.trimStart().split(/\r?\n/, 1)[0].trim();
+
+function firstLineTitle(original: string): string | null {
+  const m = original.match(/^([^\r\n]+)(\r?\n)([\s\S]*)$/);
+  if (!m) return null;
+  const head = m[1].trim();
+  const rest = m[3];
+  if (!head || !rest.trim()) return null;
+  if (NOTICE_TITLE.test(head)) return head;
+  if (
+    /^[ \t]*\r?\n/.test(rest) &&
+    head.length >= 2 &&
+    head.length <= 50 &&
+    !/^#{1,6}\s/.test(head) &&
+    !TITLE_BODY_PUNCT.test(head) &&
+    !TITLE_LIST_PREFIX.test(head) &&
+    STANDALONE_TITLE_HINT.test(head)
+  ) {
+    return head;
+  }
+  return null;
+}
+
+/** 原文完全没有「汉字↔字母/数字」空格排版时，改写稿不得擅自新增（与 restoreMixedSpacing 反向补齐同口径）。 */
+const CJK_EDGE_SPACE_RE = /[\u4e00-\u9fa5][ \t]+[A-Za-z0-9]|[A-Za-z0-9][ \t]+[\u4e00-\u9fa5]/g;
+const countCjkEdgeSpaces = (text: string) => (text.match(CJK_EDGE_SPACE_RE) ?? []).length;
+const chineseSteps = (s: string) =>
+  Array.from(
+    s.matchAll(
+      /^[ \t\u3000]*([一二三四五六七八九十百零]{1,5}、|（[一二三四五六七八九十百零]{1,5}）)/gm,
+    ),
+    (m) => m[1],
+  );
+// 仅检查明确以「计划/拟」修饰动作的情形，避免把名词「工作计划」一律当成未来意向。
+const PLANNED_ACTION =
+  /(?:计划|(?<![模草起虚])拟)(?:于|在|从|自|本[周月季年]|下[周月季年]|明[天年]|继续|增加|调整|增设|开放|开展|启动|实施|试行|推出|取消|新增|扩建|延长|提交|完成)/;
+const PLAN_CUE =
+  /计划|(?<![模草起虚])拟|打算|准备|有意|预计|预定|暂定|考虑|筹划|初步安排|意向|有望/;
 const LINK_TARGET_RE = /\]\(([^\n)]+)\)/g;
 const TABLE_ROW_RE = /^\|.*\|$/gm;
 const STEP_MARKER_RE = /^\d+[.)]\s/gm;
@@ -70,7 +119,30 @@ function languageDrift(original: string, rewritten: string): boolean {
   return originalCjk > originalLatin * 2 && rewrittenCjk / rewrittenVisible < 0.15;
 }
 
-export function llmOutputIssues(original: string, rewritten: string): string[] {
+export interface LlmOutputGuardOptions {
+  /**
+   * 可选的压缩率下限（0~1）。默认只拦 `<40%` 的 severe-shrink；
+   * 去模板化单轮路径传 DETEMPLATE_SHRINK_FLOOR，拦住比正常压缩带更狠的删减。
+   */
+  minLengthRatio?: number;
+}
+
+/**
+ * 去模板化单轮路径的附加压缩率下限。
+ * 初版按 0.75 试点（2026-12-17 真调 AMD DeepSeek 实测）：去模板化好稿压到 52%
+ * 就被 excessive-shrink 打回，定向补回又把「首先/其次/最后」模板句写回来，
+ * 再修一次仍不达标直接回退原文——与本规则目的相反；项目既有口径「正常 LLM
+ * 改写压缩带 25~44%（产出 56~75%）」也说明 0.75 高于正常带。现取 0.5：
+ * 只拦产出 40%~50% 的过度删减（低于 40% 仍由 severe-shrink 拦），不误伤
+ * 正常去模板化压缩。深度模式与长文分块不传，沿用原有口径。
+ */
+export const DETEMPLATE_SHRINK_FLOOR = 0.5;
+
+export function llmOutputIssues(
+  original: string,
+  rewritten: string,
+  opts?: LlmOutputGuardOptions,
+): string[] {
   const issues: string[] = [];
   if (!rewritten.trim()) return ["empty-output"];
 
@@ -82,6 +154,9 @@ export function llmOutputIssues(original: string, rewritten: string): string[] {
   if (units.length) issues.push(`changed-units:${units.join(",")}`);
 
   if (languageDrift(original, rewritten)) issues.push("language-drift");
+  if (countCjkEdgeSpaces(original) === 0 && countCjkEdgeSpaces(rewritten) > 0) {
+    issues.push("spacing-added");
+  }
 
   const originalUrls = grab(original, URL_RE);
   const lostUrls = missingItems(originalUrls, grab(rewritten, URL_RE));
@@ -125,20 +200,42 @@ export function llmOutputIssues(original: string, rewritten: string): string[] {
   const rewrittenInlineCode = spanTexts(rewritten, inlineCodeSpans(rewritten));
   if (missingItems(originalInlineCode, rewrittenInlineCode).length) issues.push("inline-code-lost");
 
-  if (!sameList(grab(original, HEADING_RE), grab(rewritten, HEADING_RE)))
+  const heading = firstLineTitle(original);
+  if (
+    (heading !== null && firstLine(rewritten) !== heading) ||
+    !sameList(grab(original, HEADING_RE), grab(rewritten, HEADING_RE))
+  )
     issues.push("headings-changed");
   if (!sameList(grab(original, LINK_TARGET_RE), grab(rewritten, LINK_TARGET_RE)))
     issues.push("link-targets-changed");
   if (!sameList(grab(original, TABLE_ROW_RE), grab(rewritten, TABLE_ROW_RE)))
     issues.push("table-rows-changed");
-  if (!sameList(grab(original, STEP_MARKER_RE), grab(rewritten, STEP_MARKER_RE)))
+  const steps = chineseSteps(original);
+  if (
+    !sameList(grab(original, STEP_MARKER_RE), grab(rewritten, STEP_MARKER_RE)) ||
+    (steps.length >= 2 && steps.join("|") !== chineseSteps(rewritten).join("|"))
+  )
     issues.push("step-markers-changed");
+  if (PLANNED_ACTION.test(original) && !PLAN_CUE.test(rewritten))
+    issues.push("planned-action-lost");
   if (!sameList(grab(original, EXPLICIT_ID_RE), grab(rewritten, EXPLICIT_ID_RE)))
     issues.push("explicit-ids-changed");
 
   const originalLength = visibleLength(original);
   const rewrittenLength = visibleLength(rewritten);
-  if (originalLength >= 60 && rewrittenLength < originalLength * 0.4) issues.push("severe-shrink");
+  if (originalLength >= 60 && rewrittenLength < originalLength * 0.4) {
+    issues.push("severe-shrink");
+  } else {
+    const floor = opts?.minLengthRatio;
+    if (
+      originalLength >= 60 &&
+      typeof floor === "number" &&
+      floor > 0.4 &&
+      rewrittenLength < originalLength * floor
+    ) {
+      issues.push("excessive-shrink");
+    }
+  }
   if (
     originalLength >= 60 &&
     rewrittenLength > originalLength * 1.5 &&

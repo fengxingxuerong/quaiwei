@@ -4,6 +4,7 @@
 
 import { ApiConfig } from "./llm-config";
 import { chat } from "./llm-chat";
+import { isAmdBaseUrl } from "./providers";
 
 /* ----------------------------- 评判 ----------------------------- */
 
@@ -117,16 +118,31 @@ export async function judgeScoreStable(
   const scores: number[] = [];
   let critique: string[] = [];
   let lastErr: unknown = null;
-  for (const model of plan) {
-    try {
-      const r = await judgeWithCritique(text, cfg, model, systemOverride);
-      scores.push(r.score);
-      if (model)
-        critique = r.critique; // 优先保留交叉模型的痕迹（视角不同，更犀利）
-      else if (!critique.length) critique = r.critique;
-    } catch (e) {
-      lastErr = e;
+  // 竞争稿已并发处理，不再嵌套并发。其余网关维持串行，避免额外的瞬时负载。
+  const fast =
+    !cross &&
+    samples === 3 &&
+    !cfg.altModel &&
+    (cfg.contestSamples ?? 1) <= 1 &&
+    (isAmdBaseUrl(cfg.baseUrl) ||
+      cfg.baseUrl.trim().replace(/\/+$/, "") === "https://bailucode.com/openapi/v1");
+  for (let i = 0; i < plan.length;) {
+    const batch = plan.slice(i, i + (fast && i === 0 ? 2 : 1));
+    const results = await Promise.allSettled(
+      batch.map((model) => judgeWithCritique(text, cfg, model, systemOverride)),
+    );
+    for (const [index, result] of results.entries()) {
+      if (result.status === "rejected") {
+        lastErr = result.reason;
+        continue;
+      }
+      scores.push(result.value.score);
+      // 以请求次序为准，避免响应快慢影响修订指令。
+      if (batch[index] || !critique.length) critique = result.value.critique;
     }
+    i += batch.length;
+    // 两票同分已锁定三票的中位数。如果前两票都没有评语，还需要取最后一票。
+    if (fast && scores.length === 2 && scores[0] === scores[1] && critique.length) break;
   }
   if (!scores.length) throw lastErr instanceof Error ? lastErr : new Error("评判失败");
   const score = cross

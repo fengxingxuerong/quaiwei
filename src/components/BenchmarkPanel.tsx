@@ -122,7 +122,7 @@ export function BenchmarkPanel({
       )}
       <div className="bench-row">
         <span>
-          本地套话指数（去味后）：<b>{after?.score}</b>
+          本地套话指数（去味后）：<b>{after?.score ?? "—"}</b>
         </span>
         <button
           className="ghost sm"
@@ -216,18 +216,10 @@ export function BenchmarkPanel({
         )}
         <select
           value={genre}
+          aria-label="改写体裁"
           onChange={(e) => onGenreSelect(e.target.value as EngineGenre)}
           title="体裁切换：把选中的体裁上抛给引擎（P7 联动），影响去味 knobs；不预测官方分。系统默认自动选择，手动切换后显示「手动体裁」可点按钮回到自动。"
-          style={{
-            marginLeft: 8,
-            fontSize: 12,
-            background: "rgba(8,12,22,0.6)",
-            color: "var(--text)",
-            border: "1px solid var(--border)",
-            borderRadius: 6,
-            padding: "4px 6px",
-            outline: "none",
-          }}
+          className="genre-select"
         >
           <option value="main">论说 · 公告/报告/学术</option>
           <option value="narrative">叙事 · 散文/游记/小说</option>

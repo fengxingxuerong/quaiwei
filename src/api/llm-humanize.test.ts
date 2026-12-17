@@ -12,6 +12,122 @@ import { DEFAULT_API } from "./llm-config.ts";
 import { buildRevisionPrompt } from "./llm-prompts.ts";
 import { pinDirectiveBlock } from "./llm-humanize.ts";
 import { runHumanize } from "./llm";
+describe("书面稿提示", () => {
+  it.each(["plain", "academic"] as const)(
+    "书面体 %s 不混入随手写、强制口语或删标题要求",
+    (style) => {
+      const p = buildSystemPrompt({ ...DEFAULT_API, style }, 0.6, "关于延长开放时间的通知");
+      expect(p).not.toMatch(/真人随手写|书面词全部换成口语|不要任何解释、标题|对照范例/);
+      expect(p).toContain("标题");
+      expect(p).toContain("计划");
+      expect(p).toContain("引号内的内容必须逐字保留");
+      expect(p).toContain("中文数字与量纲必须按原文保留");
+      if (style === "academic") expect(p).toContain("统计学");
+    },
+  );
+  it("书面修订带回原文核对事实，跳过强制碎句和口头禅", () => {
+    const text = buildRevisionPrompt(
+      "下周开放。",
+      32,
+      10,
+      ["遗漏必要条件", "结构工整", "句长平均", "刻意口语"],
+      "确认排班后才开放。",
+    );
+    expect(text).toContain("确认排班后才开放");
+    expect(text).toContain("删除新增内容");
+    expect(text).toContain("按论点");
+    expect(text).toContain("共用主语");
+    expect(text).toContain("模板式过渡");
+    expect(text).not.toContain("多来几个三五字短句");
+    expect(buildRevisionPrompt("已更新。", 30, 10, [], "已调整。")).toContain("检查有无赘述");
+  });
+  it("长文块拿到改组提示，轻度、短稿和口语保持原策略", () => {
+    const prompt = (
+      intensity: number,
+      chunk: boolean,
+      style: "plain" | "academic" | "casual" = "plain",
+    ) => buildSystemPrompt({ ...DEFAULT_API, style }, intensity, "这是较短的最后一块。", chunk);
+    expect(prompt(0.6, true)).toContain("长文分块");
+    expect(prompt(0.8, true, "academic")).toContain("长文分块");
+    expect(prompt(0.3, true)).not.toContain("长文分块");
+    expect(prompt(0.6, false)).not.toContain("长文分块");
+    expect(prompt(0.6, true, "casual")).not.toContain("长文分块");
+  });
+  it("常规书面短稿要求实质编辑，同时允许保留简练原句", () => {
+    const input = "这是测试材料。".repeat(21);
+    const prompt = buildSystemPrompt(DEFAULT_API, 0.6, input);
+    expect(prompt).toContain("实质编辑");
+    expect(prompt).toContain("保留作者自称");
+    expect(buildSystemPrompt(DEFAULT_API, 0.3, input)).not.toContain("实质编辑");
+    expect(buildSystemPrompt(DEFAULT_API, 0.6, input, true)).not.toContain("实质编辑");
+  });
+  it("重度书面改写保留条目和论证顺序", () => {
+    const p = buildSystemPrompt({ ...DEFAULT_API, style: "academic" }, 0.9);
+    expect(p).toContain("保留论证顺序和分条结构");
+    expect(p).not.toContain("结构打散越彻底越好");
+  });
+  it("去模板化硬规则：书面短中篇与长文分块都注入；轻度、超短独立稿、口语不注入", () => {
+    const input = "这是测试材料。".repeat(30);
+    expect(buildSystemPrompt(DEFAULT_API, 0.6, input)).toContain("去模板化硬规则");
+    expect(buildSystemPrompt({ ...DEFAULT_API, style: "academic" }, 0.6, input)).toContain(
+      "去模板化硬规则",
+    );
+    // 2026-12-17：长文分块注入专用「长文去模板改写规则」，不再与短稿规则混用
+    const chunkPrompt = buildSystemPrompt(DEFAULT_API, 0.6, input, true);
+    expect(chunkPrompt).toContain("长文分块");
+    expect(chunkPrompt).toContain("长文去模板改写规则");
+    expect(chunkPrompt).toContain("写在段落里的「一是…二是…」一律按行文排比处理");
+    expect(chunkPrompt).not.toContain("【去模板化硬规则");
+    // 长文分块不受 150 字下限约束：短块也要注入
+    expect(buildSystemPrompt(DEFAULT_API, 0.6, "这是长文里的短块。", true)).toContain(
+      "长文去模板改写规则",
+    );
+    expect(buildSystemPrompt(DEFAULT_API, 0.3, input)).not.toContain("去模板化硬规则");
+    expect(buildSystemPrompt({ ...DEFAULT_API, style: "casual" }, 0.6, input)).not.toContain(
+      "去模板化硬规则",
+    );
+    expect(buildSystemPrompt({ ...DEFAULT_API, style: "casual" }, 0.6, input, true)).not.toContain(
+      "去模板化硬规则",
+    );
+    expect(buildSystemPrompt(DEFAULT_API, 0.6, "太短。")).not.toContain("去模板化硬规则");
+    expect(buildSystemPrompt(DEFAULT_API, 0.6, "这是测试材料。".repeat(21))).not.toContain(
+      "去模板化硬规则",
+    );
+  });
+  it("口语模式仍保留原有示例", () => {
+    expect(buildSystemPrompt({ ...DEFAULT_API, style: "casual" }, 0.6, "每周开放。")).toContain(
+      "对照范例",
+    );
+  });
+  it("政策固定语具体化规则按体裁注入：平实公文启用，学术/学术签名/口语不启用", () => {
+    const official =
+      "关于城东区公共文化服务体系建设情况的调研报告\n\n" +
+      "城东区推动公共文化服务高质量发展，持续完善服务网络。".repeat(12);
+    expect(buildSystemPrompt(DEFAULT_API, 0.6, official)).toContain("政策固定语具体化");
+    expect(buildSystemPrompt(DEFAULT_API, 0.6, official, true)).toContain("政策固定语具体化");
+    expect(buildSystemPrompt({ ...DEFAULT_API, style: "academic" }, 0.6, official)).not.toContain(
+      "政策固定语具体化",
+    );
+    const academic = "本文提出了一种评估方法，实验结果表明该方法有效，数据集来自公开样本。".repeat(
+      5,
+    );
+    expect(buildSystemPrompt(DEFAULT_API, 0.6, academic)).not.toContain("政策固定语具体化");
+    expect(buildSystemPrompt({ ...DEFAULT_API, style: "casual" }, 0.6, official)).not.toContain(
+      "政策固定语具体化",
+    );
+  });
+  it("长文高强度实验开关：仅长文 + 强度≥0.75 + 可见字>1600 + aggressiveLongRewrite 时注入", () => {
+    const longInput = "字".repeat(1601);
+    const cfg = { ...DEFAULT_API, aggressiveLongRewrite: true };
+    expect(buildSystemPrompt(cfg, 0.8, longInput, true)).toContain("高强度句式重组");
+    expect(buildSystemPrompt(cfg, 0.8, "字".repeat(1600), true)).not.toContain("高强度句式重组");
+    expect(buildSystemPrompt(cfg, 0.6, longInput, true)).not.toContain("高强度句式重组");
+    expect(
+      buildSystemPrompt({ ...DEFAULT_API, aggressiveLongRewrite: false }, 0.8, longInput, true),
+    ).not.toContain("高强度句式重组");
+    expect(buildSystemPrompt(cfg, 0.8, longInput, false)).not.toContain("高强度句式重组");
+  });
+});
 /** 构造 OpenAI 兼容 200 响应 */
 function okJson(body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -183,6 +299,28 @@ describe("自动钉住引语与中文数字量纲", () => {
     expect(prepared.text).not.toContain("中台供数、前台用数");
     expect(prepared.text).not.toContain("万千条");
     expect(prepared.text).toContain("看一下");
+  });
+
+  it("书面稿保护作者称谓，引用内的称谓不重复标记", () => {
+    const input = "我们做了记录。主任说：“我们已通知。”我方正在核实。";
+    const prepared = prepareAutoPins(input, true);
+    expect(prepared.pins.map((x) => x.original)).toEqual(["我方", "“我们已通知。”", "我们"]);
+    expect(restoreAutoPins(prepared.text, prepared.pins).text).toBe(input);
+    expect(prepareAutoPins(input).pins).toHaveLength(1);
+  });
+
+  it("只有含作者称谓的书面稿提示不得推断机构身份", () => {
+    expect(buildSystemPrompt(DEFAULT_API, 0.6, "我们查阅了记录。")).toContain("不能猜测");
+    expect(
+      buildSystemPrompt({ ...DEFAULT_API, style: "casual" }, 0.6, "我们查阅了记录。"),
+    ).not.toContain("不能猜测");
+  });
+
+  it("秒和秒钟两种时长单位均能在长文分块时逐字还原", () => {
+    const original = "计时三秒钟，等一秒，再等一秒。";
+    const prepared = prepareAutoPins(original, true);
+    expect(prepared.pins.map((x) => x.original)).toEqual(["一秒", "一秒", "三秒钟"]);
+    expect(restoreAutoPins(prepared.text, prepared.pins).text).toBe(original);
   });
 
   it("还原要求每个标记恰好出现一次", () => {

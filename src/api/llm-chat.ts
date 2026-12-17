@@ -68,6 +68,26 @@ export function resolveRequestTimeoutMs(cfg: Pick<ApiConfig, "requestTimeoutMs">
   return Math.min(600_000, Math.round(n));
 }
 
+/** 同一地址或模型不存在时，加大输出长度也不能解决。 */
+export class ApiNotFoundError extends Error {
+  constructor(detail: string) {
+    super("API 返回 404" + detail);
+    this.name = "ApiNotFound";
+  }
+}
+
+/** 网关可在 HTTP 200 中返回半句，包含完整标点也不能推断整篇已结束。 */
+export class OutputTruncatedError extends Error {
+  constructor(readonly reasoningOnly: boolean) {
+    super(
+      reasoningOnly
+        ? "模型推理耗尽输出上限，未返回完整正文"
+        : "模型输出达到长度上限，已丢弃截断内容",
+    );
+    this.name = "OutputTruncated";
+  }
+}
+
 export async function chat(
   cfg: ApiConfig,
   messages: ChatMessage[],
@@ -202,6 +222,7 @@ export async function chat(
       } catch {
         // 响应体非 JSON（如网关 HTML 错误页）→ 不附加
       }
+      if (resp.status === 404) throw new ApiNotFoundError(detail);
       const dead = authDead.size ? `（失效 Key ${authDead.size}/${keys.length} 个已跳过重试）` : "";
       throw new Error(
         `API 返回 ${resp.status}${resp.status === 429 ? "（网关限流，已轮换 Key 并退避重试仍失败，稍后再试或回退本地引擎）" : ""}${dead}${detail}`,
@@ -209,10 +230,13 @@ export async function chat(
     }
     const data = await resp.json();
     if (getApiBudgetRemainingMs(cfg) === 0) throw new BudgetStoppedError();
-    const msg = data?.choices?.[0]?.message ?? {};
-    return {
-      content: String(msg.content ?? "").trim(),
-      reasoning: String(msg.reasoning_content ?? msg.reasoning ?? ""),
-    };
+    const choice = data?.choices?.[0];
+    const msg = choice?.message ?? {};
+    const content = String(msg.content ?? "").trim();
+    const reasoning = String(msg.reasoning_content ?? msg.reasoning ?? "");
+    if (choice?.finish_reason === "length" || choice?.finish_reason === "max_tokens") {
+      throw new OutputTruncatedError(!content && !!reasoning.trim());
+    }
+    return { content, reasoning };
   }
 }

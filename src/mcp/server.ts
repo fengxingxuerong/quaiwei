@@ -27,6 +27,7 @@ import { formatIssues } from "../engine/format-integrity";
 import { numericFidelityWarning } from "../engine/number-fidelity";
 import { applyRegionalVariant, formatRegionalSummary } from "../engine/regional-zh";
 import { academicAudit, formatAcademicReport } from "../engine/academic-check";
+import { reviewRelations } from "../engine/meaning";
 import { setProtectedTerms } from "../engine/term-protect";
 import { scoreViaDetector, type DetectorConfig } from "../api/detector";
 import type { HumanizeOptions, RewriteStyle } from "../engine/humanize-primitives";
@@ -451,13 +452,18 @@ function toolReport(args: Record<string, unknown>): ToolResult {
   const protect = asProtect(args);
   if (protect) setProtectedTerms(protect);
   try {
-    return runReport(text, opts, variant);
+    return runReport(text, opts, variant, protect ?? []);
   } finally {
     if (protect) setProtectedTerms([]);
   }
 }
 
-function runReport(text: string, opts: HumanizeOptions, variant: "zh-TW" | undefined): ToolResult {
+function runReport(
+  text: string,
+  opts: HumanizeOptions,
+  variant: "zh-TW" | undefined,
+  protect: string[],
+): ToolResult {
   const before = aiScore(text).score;
   const base = humanize(text, opts);
   const regional = applyRegionalVariant(base, variant);
@@ -504,6 +510,18 @@ function runReport(text: string, opts: HumanizeOptions, variant: "zh-TW" | undef
 
   lines.push("");
   lines.push("## 保真检查");
+  // 改动清单只展示前 12 条，保护词应按实际产出核对。
+  const terms = [...new Set(protect)]
+    .filter((t) => text.includes(t))
+    .map((term) => ({
+      term,
+      before: text.split(term).length - 1,
+      after: out.split(term).length - 1,
+    }));
+  const risks = reviewRelations(text)(out);
+  for (const t of terms.slice(0, 12))
+    lines.push(`- 保护词「${t.term}」出现次数 ${t.before} → ${t.after}`);
+  if (risks.length) lines.push(`- 请复核${risks.join("、")}，原文和改写稿的对应关系可能有变化。`);
   lines.push(issues.length ? `结构/格式违规 ${issues.length} 处：` : "结构/格式：没有发现违规。");
   for (const is of issues.slice(0, 8)) lines.push(`- [${is.rule}] ${is.detail}`);
   if (numWarn) lines.push(`- 数字保真：${numWarn}`);
@@ -524,7 +542,7 @@ function runReport(text: string, opts: HumanizeOptions, variant: "zh-TW" | undef
   lines.push("## 建议");
   lines.push(
     advice.code === "ok"
-      ? "可以交稿；要更保险，请把产出送真实检测器复测一次，别只看这里的分数。"
+      ? "请对照原文复核数字、因果和指代，再决定是否采用改写稿。"
       : advice.message,
   );
 
@@ -536,6 +554,8 @@ function runReport(text: string, opts: HumanizeOptions, variant: "zh-TW" | undef
       scoreAfter: after,
       changes: items.length,
       changesCertain: items.filter((i) => i.certain).length,
+      protectedTerms: terms,
+      relationWarnings: risks,
       formatIssues: issues,
       numberWarning: numWarn,
       fidelityPass: fid.pass,

@@ -63,6 +63,8 @@ export interface ApiConfig {
   contestSamples?: number;
   /** 文风预设：casual=自然口语 / plain=平实书面 / academic=学术体保术语 */
   style: RewriteStyle;
+  /** 实验开关（默认关）：长文高强度档（intensity≥0.75 且可见字 >1600）追加更积极的句式重组规则 */
+  aggressiveLongRewrite?: boolean;
   /** 推理强度（可选，仅推理模型如 Ox Alpha / o1 / DeepSeek-R1 支持）：
    *  low / medium / high / max / x-high。max 最强但最慢。
    *  OpenRouter 的推理模型通过 reasoning.effort 参数传入。 */

@@ -60,8 +60,11 @@ import {
 } from "./app-fileio";
 import { SettingsModal } from "./components/SettingsModal";
 import { ScoreBadge } from "./components/ScoreBadge";
+import { Icon } from "./components/Icon";
+import { startLocalJob, type LocalJob } from "./local-job";
 import { TextPane } from "./components/TextPane";
 import { DiffView } from "./components/DiffView";
+import { SentenceReview, type ReviewSelection } from "./components/SentenceReview";
 import { HistoryPanel } from "./components/HistoryPanel";
 import { FingerprintPanel } from "./components/FingerprintPanel";
 import { BenchmarkPanel } from "./components/BenchmarkPanel";
@@ -82,7 +85,7 @@ import {
 import { PipelineTracePanel } from "./components/PipelineTrace";
 import type { PipelineTrace } from "./engine/pipeline-trace";
 import { usePplFlow } from "./hooks/usePplFlow";
-import { buildHumanizeNote, formatRestoredNote } from "./app-messages";
+import { buildHumanizeNote, describeEdit, formatRestoredNote } from "./app-messages";
 
 type Score = ScoreBreakdown;
 
@@ -91,10 +94,10 @@ type Score = ScoreBreakdown;
  * 百分比只对调过参的人有意义；第一次用的人需要的是"轻改还是大改"。
  */
 function intensityWord(v: number): string {
-  if (v <= 0.05) return "（几乎不动）";
-  if (v < 0.45) return "（轻度：只清套话和连接词）";
-  if (v < 0.75) return "（标准：换词 + 调句式）";
-  return "（彻底：大改写法，可能动结构）";
+  if (v === 0) return "本地引擎保留原文";
+  if (v < 0.45) return "低强度，仍可能调整句式";
+  if (v < 0.75) return "标准 · 换词与调整句式";
+  return "高强度，可能调整结构";
 }
 
 /**
@@ -105,15 +108,15 @@ function intensityWord(v: number): string {
  * （artifacts/human-corpus，21 篇维基真人正文 17.2 万字）实测：
  * 真人文本 aiScore **中位 35、最高 95，10/21 篇超过 27**——
  * 而 27 这条线（AI_SCORE_HUMAN_MAX）来自 H6/H8 两个小样本（公文/技术说明），
- * 换个体裁就不成立。所以 ≤27 的正确表述是"套话清得干净"，
- * 而不是"像人写的"——后者是这枚指标证明不了的结论。
+ * 换个体裁就不成立。因此只描述套话命中情况，
+ * 另行提醒用户复核原意。
  * 分档数值仍沿用引擎口径（12 / 27 / 45），只改说法，不改判据。
  */
 function scoreVerdict(score: number): string {
-  if (score <= 12) return "套话清得很干净；本地分低不等于能过检测";
-  if (score <= 27) return "剩下的多是正常书面词；仍需真实检测器复核";
-  if (score <= 45) return "还有一批套话，可以把强度调高一档再跑一次";
-  return "套话偏多，建议提到「彻底」重跑";
+  if (score <= 12) return "套话命中较少，请核对断句和原意";
+  if (score <= 27) return "仍有部分套话，请核对改写内容";
+  if (score <= 45) return "仍有多处套话，可用「审题」定位原句";
+  return "套话较多，建议逐句检查";
 }
 
 /** 「示例」按钮载入的样例文本 */
@@ -146,7 +149,7 @@ export default function App({
   const [structuralMode, setStructuralMode] = useState<boolean>(loadStructuralMode());
   // v0.9.81：地区用词校正开关（pro 视图里的 chip）。默认 "none"
   const [variant, setVariant] = useState<"none" | "zh-TW">(loadVariant());
-  // v0.9.81：学术自检结果（pro 视图面板）。null = 面板没开
+  // v0.9.81：学术自检结果（两种视图共用）。null = 面板没开
   const [academic, setAcademic] = useState<{ audit: AcademicAudit; mode: string } | null>(null);
   const [genreOverride, setGenreOverride] = useState<
     "main" | "narrative" | "dialogue" | "humanHand" | null
@@ -174,6 +177,9 @@ export default function App({
   const [fingerprint, setFingerprint] = useState<FingerprintReport | null>(null);
   const [fidelity, setFidelity] = useState<{ pass: boolean; problems: string[] } | null>(null);
   const [showDiff, setShowDiff] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  // 在本次编辑过程中可以反复切回生成稿。换稿或手动编辑会使原先的分句位置失效。
+  const [selection, setSelection] = useState<ReviewSelection>();
   const [showHistory, setShowHistory] = useState(false);
   const [batchFiles, setBatchFiles] = useState<File[] | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
@@ -235,16 +241,30 @@ export default function App({
   // 回写到已被用户清掉的界面上。每次发起任务自增令牌，await 回来后令牌不匹配即丢弃结果。
   const runSeqRef = useRef(0);
   const analysisSeqRef = useRef(0);
+  const localJob = useRef<LocalJob | null>(null);
+  const [progress, setProgress] = useState("");
+  useEffect(
+    () => () => {
+      runSeqRef.current++;
+      localJob.current?.cancel();
+    },
+    [],
+  );
 
   /** 作废在途去味任务（清空/示例/导入时调用），并复位 loading，避免旧任务 finally 不再清它 */
   function cancelPendingRun() {
     runSeqRef.current += 1;
+    localJob.current?.cancel();
+    localJob.current = null;
+    setProgress("");
     setLoading(false);
   }
 
   /** 任一稿变化后，旧稿的评分、检测与流水线结论都不得继续显示或回写。 */
   function invalidateAnalysis() {
     analysisSeqRef.current += 1;
+    setSelection(undefined);
+    setReviewOpen(false);
     setBefore(null);
     setAfter(null);
     setRegisterCompare(null);
@@ -270,7 +290,7 @@ export default function App({
     setNote("");
   }
 
-  async function handleHumanize() {
+  async function handleHumanize(recheck = false) {
     if (loading) return; // 并发守卫：热键绕过按钮 disabled 的路径必须自己拦
     if (!input.trim()) return;
     const seq = ++runSeqRef.current;
@@ -283,30 +303,58 @@ export default function App({
     setFidelity(null);
     setTrace(null);
     try {
-      const r = await runHumanize(
-        input,
-        intensity,
-        api,
-        (round, score, stage) => {
-          if (runSeqRef.current !== seq) return; // 已被新一轮/清空取代：进度文案不再回写
-          setNote(
-            score !== null && score >= 0
-              ? `${stage ?? ""}深度去味第 ${round} 轮完成，LLM 评分 ${score}${score <= (api.deepTargetScore ?? DEEP_TARGET_SCORE) ? "（已达标）" : "，继续压…"}`
-              : `${stage ?? ""}深度去味第 ${round} 轮完成，本轮评分失败，继续…`,
-          );
-        },
-        enhancementMode,
-        genreOverride ?? undefined,
-        // v0.9.82：structural 并入第 7 参。两个开关全关时保持旧契约——**整个 undefined**
-        //（App.test「短路那半边」锁的就是这个分支，别改成总传对象）
+      const localOptions =
         local.bestOf || structuralMode
           ? {
               ...(local.bestOf ? { bestOf: true, candidates: local.candidates } : {}),
               ...(structuralMode ? { structural: true } : {}),
             }
-          : undefined,
-        true, // collectTrace：本地引擎路径下收集逐步执行记录
-      );
+          : undefined;
+      let backgroundResult = null;
+      if (!api.enabled && input.length >= 4000 && typeof Worker !== "undefined") {
+        const job = startLocalJob(
+          {
+            text: input,
+            intensity,
+            style: api.style,
+            strictFidelity: api.strictFidelity,
+            enhancementMode,
+            genre: genreOverride ?? undefined,
+            local: localOptions,
+            terms: parseProtectedTerms(protectedTermsRaw),
+          },
+          (position, total) => {
+            if (runSeqRef.current === seq) setProgress(position + " / " + total);
+          },
+        );
+        if (job) {
+          localJob.current = job;
+          setProgress("处理中");
+          backgroundResult = await job.result;
+          if (runSeqRef.current !== seq || analysisSeqRef.current !== analysisSeq) return;
+          localJob.current = null;
+          setProgress("");
+        }
+      }
+      const r =
+        backgroundResult ??
+        (await runHumanize(
+          input,
+          intensity,
+          api,
+          (round, score, stage) => {
+            if (runSeqRef.current !== seq) return; // 已被新一轮/清空取代：进度文案不再回写
+            setNote(
+              score !== null && score >= 0
+                ? `${stage ?? ""}深度去味第 ${round} 轮完成，LLM 评分 ${score}${score <= (api.deepTargetScore ?? DEEP_TARGET_SCORE) ? "（已达标）" : "，继续压…"}`
+                : `${stage ?? ""}深度去味第 ${round} 轮完成，本轮评分失败，继续…`,
+            );
+          },
+          enhancementMode,
+          genreOverride ?? undefined,
+          localOptions,
+          true, // collectTrace：本地引擎路径下收集逐步执行记录
+        ));
       if (runSeqRef.current !== seq || analysisSeqRef.current !== analysisSeq) return; // 结果已被作废（用户点了清空/导入了新稿）：整轮丢弃
       /**
        * v0.9.81：地区用词校正（开了才跑）。后处理，不进去味管线——引擎与标定都不动。
@@ -314,7 +362,7 @@ export default function App({
        * 不出现"界面上是软体、历史里是软件"这种两个版本并存的事。
        */
       let regionalNote = "";
-      if (variant !== "none") {
+      if (!r.bestOf?.keptOriginal && variant !== "none") {
         const regional = applyRegionalVariant(r.text, variant);
         if (regional.text !== r.text) {
           r.text = regional.text;
@@ -328,6 +376,9 @@ export default function App({
         llm: r.engine !== "local" && r.engine !== "passthrough",
       });
       setOutput(r.text);
+      if (recheck) {
+        setAcademic({ audit: academicAudit(input, r.text), mode: "已复查本轮去味结果" });
+      }
       setExplainItems(null);
       setReview(null); // 已经决定改写，痕迹地图退场（它是"改之前看"的东西）
       setBefore(r.before);
@@ -389,7 +440,11 @@ export default function App({
         setNote("出错了：" + (e instanceof Error ? e.message : String(e)));
       }
     } finally {
-      if (runSeqRef.current === seq) setLoading(false);
+      if (runSeqRef.current === seq) {
+        localJob.current = null;
+        setProgress("");
+        setLoading(false);
+      }
     }
   }
 
@@ -573,7 +628,10 @@ export default function App({
   const hotkeyRef = useRef<() => void>(() => {});
   hotkeyRef.current = handleHumanize;
   const handleInputHotkey = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") hotkeyRef.current();
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      hotkeyRef.current();
+    }
   }, []);
   const handleInputChange = useCallback((v: string) => {
     cancelPendingRun();
@@ -585,6 +643,19 @@ export default function App({
     invalidateAnalysis();
     setOutput(v);
   }, []);
+  function applySelection(text: string, next: ReviewSelection) {
+    if (text !== output) {
+      cancelPendingRun();
+      invalidateAnalysis();
+      setOutput(text);
+      setBefore(aiScore(input));
+      setAfter(aiScore(text));
+      setRegisterCompare({ before: registerIndex(input), after: registerIndex(text) });
+    }
+    setSelection(next);
+    setReviewOpen(false);
+    setNote(`已应用逐句选择，保留原文 ${next.restored.size} 处。可重新打开「逐句审阅」调整。`);
+  }
   const openSettings = useCallback(() => setShowSettings(true), []);
 
   /**
@@ -649,6 +720,7 @@ export default function App({
    */
   function handleReview() {
     if (!input.trim()) return;
+    setAcademic(null);
     setReview(reviewText(input));
   }
 
@@ -700,275 +772,319 @@ export default function App({
     setNote(`已导出 ${name}`);
   }
 
+  const checkPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (academic || review) checkPanel.current?.scrollIntoView?.({ block: "nearest" });
+  }, [academic, review]);
+
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">
-          <span className="logo">⚡</span>
-          <div>
-            <div className="title">趣AI味 · QuAiWei</div>
-            <div className="subtitle">本地引擎离线可用 · 可选接 LLM · 保留事实与格式</div>
-          </div>
-        </div>
+        <h1 className="brand">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path
+              d="M8 2h20a6 6 0 0 1 6 6v16l-10 10H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Z"
+              fill="var(--cyan)"
+            />
+            <path d="M20.5 6 8 20h8l-1.5 10L28 15h-9Z" fill="var(--bg)" />
+          </svg>
+          趣AI味 <span>QuAiWei</span>
+        </h1>
         <div className="topbar-right">
           <div className="viewswitch" role="group" aria-label="视图模式">
             <button
-              className={simple ? "on" : ""}
+              aria-pressed={simple}
               onClick={() => switchView("simple")}
-              title="只显示「粘贴 → 去味 → 复制」这条主流程"
+              title="显示正文和常用工具"
             >
               简洁
             </button>
             <button
-              className={!simple ? "on" : ""}
+              aria-pressed={!simple}
               onClick={() => switchView("pro")}
-              title="追加工程面板：指纹体检、本地检测、流水线追踪、历史等"
+              title="查看对比、检测、历史和流水线记录"
             >
               专业
             </button>
           </div>
-          <button className="gear" onClick={openSettings}>
-            ⚙ 设置
+          <button className="gear" onClick={openSettings} aria-label="设置" title="设置">
+            <Icon name="settings" size={19} />
+            <span>设置</span>
           </button>
         </div>
       </header>
+      <div className="workspace-head">
+        {simple && !outputHasText ? (
+          <ol className="guide" aria-label="使用步骤">
+            <li aria-current={!inputHasText ? "step" : undefined}>
+              <span>{inputHasText ? <Icon name="check" size={14} /> : "1"}</span>输入原文
+            </li>
+            <li aria-current={inputHasText ? "step" : undefined}>
+              <span>2</span>点击去味
+            </li>
+            <li>
+              <span>3</span>复制结果
+            </li>
+          </ol>
+        ) : simple ? (
+          <span className="workspace-title">原文与结果</span>
+        ) : (
+          <div className="options">
+            <label
+              className={`mode-tag ${enhancementMode ? "active" : ""}`}
+              title="表达增强：叠加方言/插入语/句式片段/主观意见/括号自语等表达特征"
+            >
+              <input
+                type="checkbox"
+                checked={enhancementMode}
+                onChange={(e) => {
+                  setEnhancementMode(e.target.checked);
+                  saveEnhancementMode(e.target.checked);
+                }}
+              />
+              表达增强
+            </label>
 
-      {/* 三步引导：第一次打开的人最需要的就是「我该干什么」，
-          有产出之后它就没用了，撤掉腾地方。 */}
-      {simple && !outputHasText && (
-        <div className="guide">
-          <span className="guide-step">① 把 AI 写的稿子粘进左边</span>
-          <span className="guide-arrow">›</span>
-          <span className="guide-step">② 点「去味」</span>
-          <span className="guide-arrow">›</span>
-          <span className="guide-step">③ 复制右边的结果</span>
+            <label
+              className={`mode-tag ${variant === "zh-TW" ? "active" : ""}`}
+              title="台湾用词：软件→软体、信息→资讯，顺手把中文里的半角标点转全角。不做简繁转换（字形请过 OpenCC），代码块与链接不动"
+            >
+              <input
+                type="checkbox"
+                checked={variant === "zh-TW"}
+                onChange={(e) => {
+                  const v = e.target.checked ? "zh-TW" : "none";
+                  setVariant(v);
+                  saveVariant(v);
+                }}
+              />
+              台湾用词
+            </label>
+
+            <label
+              className={`mode-tag ${structuralMode ? "active" : ""}`}
+              title="受限句序重排（默认关）：强度 ≥0.55 且论说/公文/学术体裁时，对守卫全过的相邻句做至多一次交换——产出是原句排列，不新增任何内容；叙事/人写体裁不受影响"
+            >
+              <input
+                type="checkbox"
+                checked={structuralMode}
+                onChange={(e) => {
+                  setStructuralMode(e.target.checked);
+                  saveStructuralMode(e.target.checked);
+                }}
+              />
+              句序重排
+            </label>
+          </div>
+        )}
+        <div className="engine-info">
+          {api.enabled && effectiveKeys(api).length > 0 ? (
+            <span
+              className="mode-tag"
+              title={
+                api.deepMode
+                  ? `改写 → LLM评分 → 未达标自动再改写，最多 ${DEEP_MAX_ROUNDS} 轮`
+                  : "单次 LLM 改写（设置里可开深度模式）"
+              }
+            >
+              {api.deepMode ? "深度模式" : "LLM 单轮"}
+            </span>
+          ) : (
+            <span className="local-mode">本地引擎</span>
+          )}
+          {detector.enabled && detector.url.trim() && (
+            <span className="external-mode">自动送检</span>
+          )}
+          {privacyMode && <span>隐私模式</span>}
         </div>
-      )}
-
+      </div>
       <main className="grid">
         <TextPane
-          label="原文（AI 稿）"
+          label="原文"
           value={input}
           onChange={handleInputChange}
           onHotkey={handleInputHotkey}
-          placeholder="把 AI 写的文章粘进来……（Ctrl+Enter 快速去味）"
+          placeholder="把 AI 写的文章粘进来，或导入文件…"
+          actions={
+            <>
+              <button onClick={handleSample}>
+                <Icon name="example" />
+                示例
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept=".txt,.md,.markdown,.docx,text/plain"
+                onChange={handleImportFile}
+                hidden
+              />
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                title="导入 .txt / .md / .docx，可多选批量处理，单文件 ≤2MB"
+              >
+                <Icon name="upload" />
+                导入
+              </button>
+            </>
+          }
+          footer={
+            <button onClick={handleClear} title="清空原文和结果" disabled={!input && !output}>
+              <Icon name="clear" size={15} />
+              清空
+            </button>
+          }
         />
+        <div className="controls">
+          <div className="slider">
+            <label htmlFor="intensity">
+              <Icon name="tune" />
+              去味强度 <b>{Math.round(intensity * 100)}%</b>
+              <span className="slider-word">{intensityWord(intensity)}</span>
+            </label>
+            <input
+              id="intensity"
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={intensity}
+              style={{ "--progress": Math.round(intensity * 100) + "%" } as React.CSSProperties}
+              aria-valuetext={Math.round(intensity * 100) + "% " + intensityWord(intensity)}
+              onChange={(e) => setIntensity(parseFloat(e.target.value))}
+            />
+          </div>
+          <div className="main-actions">
+            <button
+              className="ghost"
+              onClick={handleReview}
+              disabled={!inputHasText}
+              title="列出命中套话的句子和修改建议，保留原文"
+            >
+              <Icon name="search" />
+              审题
+            </button>
+            <button
+              className="ghost"
+              onClick={handleAcademicCheck}
+              disabled={!inputHasText}
+              title="核对数字、引用、结构和断言。没有结果时先在本地生成学术稿。"
+            >
+              <Icon name="school" size={19} />
+              学术自检
+            </button>
+            {progress ? (
+              <button
+                className="primary run cancel-run"
+                aria-label="取消处理"
+                onClick={() => {
+                  cancelPendingRun();
+                  setNote("已取消本次改写，原文和现有结果已保留。");
+                }}
+              >
+                <span>取消</span>
+                <small aria-live="polite">{progress}</small>
+              </button>
+            ) : (
+              <button
+                className="primary run"
+                onClick={() => void handleHumanize()}
+                disabled={loading || !inputHasText}
+                aria-busy={loading}
+                title="在原文区按 Ctrl + Enter 或 ⌘ + Enter 快速去味"
+              >
+                <Icon name="bolt" size={19} />
+                <span>{loading ? "处理中…" : "去味"}</span>
+                {!loading && <kbd aria-hidden="true">Ctrl ↵</kbd>}
+              </button>
+            )}
+          </div>
+        </div>
         <TextPane
-          label="去味后（人写感）"
+          result
+          label="去味结果"
           value={output}
           onChange={handleOutputChange}
-          placeholder="点击「去味」生成……（生成后可直接手工润色，改完点「指纹体检」复查）"
+          busy={loading}
+          placeholder="点击「去味」生成结果"
+          actions={
+            <>
+              {inputHasText && outputHasText && (
+                <button
+                  className="review-trigger"
+                  disabled={loading}
+                  onClick={() => setReviewOpen(true)}
+                >
+                  <Icon name="edit" size={16} />
+                  逐句审阅
+                </button>
+              )}
+              <button onClick={copy} disabled={!output}>
+                <Icon name="copy" />
+                复制
+              </button>
+            </>
+          }
+          footer={
+            <span className="edit-tip">
+              <Icon name="edit" size={14} />
+              可直接编辑
+            </span>
+          }
         />
       </main>
 
-      <div className="controls">
-        <div className="slider">
-          <label>
-            去味强度 <b>{Math.round(intensity * 100)}%</b>
-            {/* 百分比是给调参的人看的；对只想改稿的人，三档人话更好懂 */}
-            <span className="slider-word">{intensityWord(intensity)}</span>
-          </label>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={intensity}
-            onChange={(e) => setIntensity(parseFloat(e.target.value))}
-          />
-        </div>
-        {api.enabled && effectiveKeys(api).length > 0 && (
-          <span
-            className="mode-tag"
-            title={
-              api.deepMode
-                ? `改写 → LLM评分 → 未达标自动再改写，最多 ${DEEP_MAX_ROUNDS} 轮`
-                : "单次 LLM 改写（设置里可开深度模式）"
-            }
+      {!simple && (
+        <div className="tools">
+          <button
+            className="ghost"
+            onClick={handleExport}
+            disabled={!output}
+            title="把去味结果下载为 .txt"
           >
-            {api.deepMode ? "⚡ 深度模式" : "LLM 单轮"}
-          </span>
-        )}
-        {!simple && (
-          <label
-            className={`mode-tag ${enhancementMode ? "active" : ""}`}
-            title="表达增强：叠加方言/插入语/句式片段/主观意见/括号自语等表达特征"
-            style={
-              enhancementMode
-                ? {
-                    color: "#ff5d6c",
-                    borderColor: "rgba(255, 93, 108, 0.5)",
-                    background: "rgba(255, 93, 108, 0.1)",
-                    cursor: "pointer",
-                  }
-                : { cursor: "pointer" }
-            }
-          >
-            <input
-              type="checkbox"
-              checked={enhancementMode}
-              onChange={(e) => {
-                setEnhancementMode(e.target.checked);
-                saveEnhancementMode(e.target.checked);
-              }}
-              style={{ display: "none" }}
-            />
-            🛡 表达增强
-          </label>
-        )}
-        {!simple && (
-          <label
-            className={`mode-tag ${variant === "zh-TW" ? "active" : ""}`}
-            title="台湾用词：软件→软体、信息→资讯，顺手把中文里的半角标点转全角。不做简繁转换（字形请过 OpenCC），代码块与链接不动"
-            style={
-              variant === "zh-TW"
-                ? {
-                    color: "#4fd1c5",
-                    borderColor: "rgba(79, 209, 197, 0.5)",
-                    background: "rgba(79, 209, 197, 0.1)",
-                    cursor: "pointer",
-                  }
-                : { cursor: "pointer" }
-            }
-          >
-            <input
-              type="checkbox"
-              checked={variant === "zh-TW"}
-              onChange={(e) => {
-                const v = e.target.checked ? "zh-TW" : "none";
-                setVariant(v);
-                saveVariant(v);
-              }}
-              style={{ display: "none" }}
-            />
-            🇹🇼 台湾用词
-          </label>
-        )}
-        {!simple && (
-          <label
-            className={`mode-tag ${structuralMode ? "active" : ""}`}
-            title="受限句序重排（默认关）：强度 ≥0.55 且论说/公文/学术体裁时，对守卫全过的相邻句做至多一次交换——产出是原句排列，不新增任何内容；叙事/人写体裁不受影响"
-            style={
-              structuralMode
-                ? {
-                    color: "#b48bff",
-                    borderColor: "rgba(180, 139, 255, 0.5)",
-                    background: "rgba(180, 139, 255, 0.1)",
-                    cursor: "pointer",
-                  }
-                : { cursor: "pointer" }
-            }
-          >
-            <input
-              type="checkbox"
-              checked={structuralMode}
-              onChange={(e) => {
-                setStructuralMode(e.target.checked);
-                saveStructuralMode(e.target.checked);
-              }}
-              style={{ display: "none" }}
-            />
-            🔄 句序重排
-          </label>
-        )}
-        <button className="primary" onClick={handleHumanize} disabled={loading}>
-          {loading ? "处理中…" : "去味"}
-        </button>
-        <button
-          className="ghost"
-          onClick={handleReview}
-          disabled={!inputHasText}
-          title="只看不看改：列出第几句有 AI 味、命中哪类特征、建议怎么动"
-        >
-          审题
-        </button>
-        <button
-          className="ghost"
-          onClick={handleAcademicCheck}
-          disabled={!inputHasText}
-          title="学术自检：数字/单位、引用键（\cite/\ref/[@key]）、结构、断言变重、残留套话。有产出就审产出，没有先本地按学术文风跑一遍。不判论证对不对"
-        >
-          学术自检
-        </button>
-        <button className="ghost" onClick={copy} disabled={!output}>
-          复制
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept=".txt,.md,.markdown,.docx,text/plain"
-          onChange={handleImportFile}
-          style={{ display: "none" }}
-        />
-        <button
-          className="ghost"
-          onClick={() => fileInputRef.current?.click()}
-          title="从 .txt / .md / .docx 导入原文（可多选批量，单文件 ≤2MB）"
-        >
-          导入
-        </button>
-        {/* 以下都是排查/调参入口，简洁档收起：它们在主流程里没有位置。 */}
-        {!simple && (
-          <>
-            <button
-              className="ghost"
-              onClick={handleExport}
-              disabled={!output}
-              title="把去味结果下载为 .txt"
-            >
-              导出 .txt
-            </button>
-            <button
-              className="ghost"
-              onClick={handleExportDocx}
-              disabled={!output}
-              title="把去味结果下载为 .docx（纯文本内容，Word/WPS 可打开）"
-            >
-              导出 .docx
-            </button>
-            <button
-              className="ghost"
-              onClick={() => setShowDiff(true)}
-              disabled={!inputHasText || !outputHasText}
-            >
-              对比
-            </button>
-            <button
-              className="ghost"
-              onClick={handleExplain}
-              disabled={!inputHasText || !outputHasText}
-              title="逐条列出这次改动属于哪类规则、依据是哪张表"
-            >
-              为什么这么改
-            </button>
-            <button className="ghost" onClick={handleSample}>
-              示例
-            </button>
-            <button className="ghost" onClick={() => setShowHistory(true)}>
-              历史
-            </button>
-            <button
-              className="ghost"
-              onClick={handleFingerprint}
-              disabled={!outputHasText && !inputHasText}
-            >
-              指纹体检
-            </button>
-            <button className="ghost" onClick={handleLocalDetect} disabled={!inputHasText}>
-              本地检测
-            </button>
-          </>
-        )}
-        <button className="ghost" onClick={handleClear}>
-          清空
-        </button>
-        {simple && (
-          <button className="ghost" onClick={handleSample}>
-            示例
+            <Icon name="download" />
+            导出 .txt
           </button>
-        )}
-      </div>
+          <button
+            className="ghost"
+            onClick={handleExportDocx}
+            disabled={!output}
+            title="把去味结果下载为 .docx（纯文本内容，Word/WPS 可打开）"
+          >
+            <Icon name="download" />
+            导出 .docx
+          </button>
+          <button
+            className="ghost"
+            onClick={() => setShowDiff(true)}
+            disabled={!inputHasText || !outputHasText}
+          >
+            对比
+          </button>
+          <button
+            className="ghost"
+            onClick={handleExplain}
+            disabled={!inputHasText || !outputHasText}
+            title="逐条列出这次改动属于哪类规则、依据是哪张表"
+          >
+            为什么这么改
+          </button>
+          <button className="ghost" onClick={() => setShowHistory(true)}>
+            <Icon name="history" />
+            历史
+          </button>
+          <button
+            className="ghost"
+            onClick={handleFingerprint}
+            disabled={!outputHasText && !inputHasText}
+          >
+            指纹体检
+          </button>
+          <button className="ghost" onClick={handleLocalDetect} disabled={!inputHasText}>
+            本地检测
+          </button>
+        </div>
+      )}
 
       {/* 结果条：简洁档的「交稿动作」集中在这里。
           分数给结论（不只是数字），按钮给下一步（复制 / 导出）。 */}
@@ -985,11 +1101,15 @@ export default function App({
                 </span>
                 <b className="result-num">{before.score}</b>
                 <span className="result-arrow">→</span>
-                <b className="result-num ok">{after.score}</b>
-                <span className="result-hint">{scoreVerdict(after.score)}</span>
+                <b className={after.score > before.score ? "result-num higher" : "result-num"}>
+                  {after.score}
+                </b>
+                <span className="result-hint">
+                  {describeEdit(input, output)} · {scoreVerdict(after.score)}
+                </span>
               </>
             ) : (
-              <span className="result-hint">已生成，复制后请用真实检测器复核</span>
+              <span className="result-hint">当前文本没有对应评分，请核对原文与结果</span>
             )}
           </div>
           {registerCompare && (
@@ -1000,24 +1120,62 @@ export default function App({
               <span className="result-label">语体</span>
               <b className="result-num">{registerCompare.before.index}</b>
               <span className="result-arrow">→</span>
-              <b className="result-num ok">{registerCompare.after.index}</b>
+              <b className="result-num">{registerCompare.after.index}</b>
               <span className="result-hint">{registerCompare.after.label}</span>
             </div>
           )}
           <div className="result-actions">
             <button className="primary" onClick={copy}>
+              <Icon name="copy" />
               复制结果
             </button>
             <button className="ghost" onClick={handleExportDocx}>
+              <Icon name="download" />
               导出 .docx
             </button>
             <button className="ghost" onClick={handleExport}>
+              <Icon name="download" />
               导出 .txt
             </button>
           </div>
         </div>
       )}
 
+      {note && (
+        <div className="note" role="status">
+          {note}
+        </div>
+      )}
+
+      <div ref={checkPanel}>
+        {academic && (
+          <AcademicPanel
+            audit={academic.audit}
+            mode={academic.mode}
+            onClose={() => setAcademic(null)}
+            onRun={() => void handleHumanize(true)}
+          />
+        )}
+        {/* 审题面板不藏进简洁档——它就是给"只想看看问题在哪"的人用的 */}
+        {review && (
+          <ReviewPanel
+            report={review}
+            text={input}
+            onClose={() => setReview(null)}
+            onRun={() => {
+              setReview(null);
+              void handleHumanize();
+            }}
+            onClean={(cleaned) => {
+              const r = cleanInputJunk(input);
+              handleInputChange(cleaned); // 原文一改：旧 diff 归因与痕迹地图一并作废（内含 setReview(null)）
+              setNote(
+                `输入清洗完成：隐形字符 ${r.removed.invisible} · 聊天残渣 ${r.removed.chatbot} · 重复标点 ${r.removed.punct}（共 ${r.total} 处）。`,
+              );
+            }}
+          />
+        )}
+      </div>
       {!simple && (
         <FingerprintPanel
           fingerprint={fingerprint}
@@ -1092,38 +1250,6 @@ export default function App({
         <ExplainPanel items={explainItems} onClose={() => setExplainItems(null)} />
       )}
 
-      {!simple && academic && (
-        <AcademicPanel
-          audit={academic.audit}
-          mode={academic.mode}
-          onClose={() => setAcademic(null)}
-          onRun={() => {
-            setAcademic(null);
-            void handleHumanize();
-          }}
-        />
-      )}
-
-      {/* 审题面板不藏进简洁档——它就是给"只想看看问题在哪"的人用的 */}
-      {review && (
-        <ReviewPanel
-          report={review}
-          text={input}
-          onClose={() => setReview(null)}
-          onRun={() => {
-            setReview(null);
-            void handleHumanize();
-          }}
-          onClean={(cleaned) => {
-            const r = cleanInputJunk(input);
-            handleInputChange(cleaned); // 原文一改：旧 diff 归因与痕迹地图一并作废（内含 setReview(null)）
-            setNote(
-              `输入清洗完成：隐形字符 ${r.removed.invisible} · 聊天残渣 ${r.removed.chatbot} · 重复标点 ${r.removed.punct}（共 ${r.total} 处）。`,
-            );
-          }}
-        />
-      )}
-
       {!simple && (detectIn || detectOut) && (
         <LocalDetectPanel
           detectIn={detectIn}
@@ -1132,8 +1258,6 @@ export default function App({
           onToggleFeatures={() => setShowDetectFeatures((v) => !v)}
         />
       )}
-
-      {note && <div className="note">{note}</div>}
 
       {batchFiles && (
         <BatchModal
@@ -1193,6 +1317,15 @@ export default function App({
         />
       )}
 
+      {reviewOpen && (
+        <SentenceReview
+          input={input}
+          draft={selection?.draft ?? output}
+          previous={selection?.restored}
+          onApply={applySelection}
+          onClose={() => setReviewOpen(false)}
+        />
+      )}
       {showDiff && inputHasText && outputHasText && (
         <DiffView before={input} after={output} onClose={() => setShowDiff(false)} />
       )}
