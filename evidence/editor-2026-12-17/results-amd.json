@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-17T16:44:48.912Z",
+  "model": "DeepSeek-V4.1-Flash",
+  "intensity": 0.6,
+  "results": [
+    {
+      "model": "DeepSeek-V4.1-Flash",
+      "id": "rental",
+      "style": "plain",
+      "attempt": 1,
+      "started": "2026-12-17T16:43:57.120Z",
+      "elapsedMs": 8963,
+      "attempts": [
+        {
+          "stage": "rewrite",
+          "limit": 16000,
+          "offset": 7,
+          "status": 200,
+          "reason": "content",
+          "stop": "stop",
+          "chars": 121,
+          "prompt_tokens": 1114,
+          "completion_tokens": 73,
+          "total_tokens": 1187,
+          "ms": 8945
+        }
+      ],
+      "stages": [],
+      "engine": "llm",
+      "usedApi": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "roundScores": [],
+      "before": 18,
+      "after": 15,
+      "changed": true,
+      "output": "管理人员一直关注如何在共享设备实际使用中降低闲置率。为全面了解情况，管理处梳理了上季度的借用记录，结果显示投影仪每周平均借出 4 次，录音笔每月只借出 2 次。\n\n录音笔有一半时间处于维修状态，因此目前还不能简单地把借用次数少归结为需求不足。",
+      "hard": [],
+      "relations": [],
+      "numbers": null
+    },
+    {
+      "model": "DeepSeek-V4.1-Flash",
+      "id": "train",
+      "style": "academic",
+      "attempt": 1,
+      "started": "2026-12-17T16:44:09.093Z",
+      "elapsedMs": 7592,
+      "attempts": [
+        {
+          "stage": "rewrite",
+          "limit": 16000,
+          "offset": 3,
+          "status": 200,
+          "reason": "content",
+          "stop": "stop",
+          "chars": 150,
+          "prompt_tokens": 1155,
+          "completion_tokens": 91,
+          "total_tokens": 1246,
+          "ms": 7587
+        }
+      ],
+      "stages": [],
+      "engine": "llm",
+      "usedApi": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "roundScores": [],
+      "before": 4,
+      "after": 6,
+      "changed": true,
+      "output": "为探究练习间隔对识别成绩的影响，本研究采用分组实验比较两种练习安排。集中练习组在同一天完成全部训练，分散练习组分 3 天完成训练，两组训练总时长保持一致。\n\n结果显示，分散练习组平均正确率为 84%，集中练习组为 79%。由于未记录参与者课外的练习情况，这一差异尚不能完全归因于练习间隔。",
+      "hard": [],
+      "relations": [],
+      "numbers": null
+    },
+    {
+      "model": "DeepSeek-V4.1-Flash",
+      "id": "opinion",
+      "style": "plain",
+      "attempt": 1,
+      "started": "2026-12-17T16:44:19.695Z",
+      "elapsedMs": 13841,
+      "attempts": [
+        {
+          "stage": "rewrite",
+          "limit": 16000,
+          "offset": 1,
+          "status": 200,
+          "reason": "content",
+          "stop": "stop",
+          "chars": 158,
+          "prompt_tokens": 1232,
+          "completion_tokens": 112,
+          "total_tokens": 1344,
+          "ms": 13839
+        }
+      ],
+      "stages": [],
+      "engine": "llm",
+      "usedApi": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "roundScores": [],
+      "before": 15,
+      "after": 8,
+      "changed": true,
+      "output": "社区市集能丰富居民的日常生活。但在我看来，衡量一场市集是否成功，不能只看当天的销售额。上周末，修鞋摊只接了 3 单，却有十几个人停下来问师傅下一次什么时候来。\n\n我不知道这些人下次会不会真的带鞋过来。但如果只按成交金额安排摊位，下一场市集上，大家可能就找不到这位师傅了。",
+      "hard": [],
+      "relations": [],
+      "numbers": null
+    },
+    {
+      "model": "DeepSeek-V4.1-Flash",
+      "id": "memo",
+      "style": "plain",
+      "attempt": 1,
+      "started": "2026-12-17T16:44:36.545Z",
+      "elapsedMs": 12367,
+      "attempts": [
+        {
+          "stage": "rewrite",
+          "limit": 16000,
+          "offset": 2,
+          "status": 200,
+          "reason": "content",
+          "stop": "stop",
+          "chars": 150,
+          "prompt_tokens": 1102,
+          "completion_tokens": 98,
+          "total_tokens": 1200,
+          "ms": 12364
+        }
+      ],
+      "stages": [],
+      "engine": "llm",
+      "usedApi": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "roundScores": [],
+      "before": 8,
+      "after": 8,
+      "changed": true,
+      "output": "关于调整工具借用流程的通知\n\n各项目组：\n\n为加强工具管理，现就工具借用流程调整事项通知如下。\n\n一、从 9 月 1 日起，借用工具须在领用前完成登记。已借出的工具无须补办手续。\n\n二、如需延期归还，请在到期前 2 个工作日向库房提交申请。未经确认，不得自行延长借期。\n\n设备管理组\n8 月 26 日",
+      "hard": [],
+      "relations": [],
+      "numbers": null
+    }
+  ]
+}
