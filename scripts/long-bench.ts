@@ -9,8 +9,10 @@
  *       --max-calls <n> --max-wait <sec> 单篇调用/等待预算
  *       --dir <目录> 读取外部真实脱敏语料（目录下每个 .txt 作为一篇，id=文件名）
  *
- * 验收指标（不再只看 detectAI 代理分）：
+ * 验收指标（v0.9.95 起不只看模板标记与代理分，四项并列）：
  *  - 模板标记总数 / 每千字密度前后对照（templateMarkerStats）
+ *  - 「主题：说明」冒号并列句数（colonTopicClauses）——结构性残留，词表标记清零后仍可能剩
+ *  - AI 味代理分（detectAI）与语体指数（registerIndex，书面度，不是 AI 味）前后对照
  *  - 目标段落命中/改写覆盖率（buildLongEditPlan + longSelective）
  *  - 数字/术语保真（checkFidelityLocal）、标题保真、守卫修复次数、耗时
  */
@@ -20,6 +22,8 @@ import { fileURLToPath } from "node:url";
 import { LONG_BENCH_CORPUS, type LongBenchDoc } from "./long-bench-corpus.ts";
 import { buildLongEditPlan } from "../src/engine/long-targets.ts";
 import { templateMarkerStats } from "../src/engine/long-metrics.ts";
+import { detectAI } from "../src/engine/detector.ts";
+import { registerIndex } from "../src/engine/register-metrics.ts";
 import { checkFidelityLocal, humanize } from "../src/engine/humanize.ts";
 import { runHumanize } from "../src/api/llm.ts";
 import { DEFAULT_API } from "../src/api/llm-config.ts";
@@ -96,6 +100,15 @@ interface Row {
   markerDropPct: number;
   per1kBefore: number;
   per1kAfter: number;
+  /** 「主题：说明」冒号并列句数（结构性残留） */
+  colonBefore: number;
+  colonAfter: number;
+  /** 本地 AI 味代理分（同词表启发式，只看前后趋势） */
+  proxyBefore: number;
+  proxyAfter: number;
+  /** 语体指数（书面度，不是 AI 味） */
+  registerBefore: number;
+  registerAfter: number;
   editRatePct: number;
   targets: number;
   candidates: number;
@@ -153,6 +166,10 @@ async function runDoc(doc: LongBenchDoc): Promise<Row> {
   const ms = Date.now() - t0;
   const after = templateMarkerStats(out);
   const fid = checkFidelityLocal(doc.text, out);
+  const proxyBefore = detectAI(doc.text).probability;
+  const proxyAfter = detectAI(out).probability;
+  const registerBefore = registerIndex(doc.text).index;
+  const registerAfter = registerIndex(out).index;
   return {
     id: doc.id,
     genre: doc.genre,
@@ -165,6 +182,12 @@ async function runDoc(doc: LongBenchDoc): Promise<Row> {
       before.total > 0 ? Math.round(((before.total - after.total) / before.total) * 100) : 0,
     per1kBefore: before.per1k,
     per1kAfter: after.per1k,
+    colonBefore: before.colonTopicClauses,
+    colonAfter: after.colonTopicClauses,
+    proxyBefore,
+    proxyAfter,
+    registerBefore,
+    registerAfter,
     editRatePct: charEditRate(doc.text, out),
     targets: plan.targets.length,
     candidates: plan.totalCandidates,
@@ -190,7 +213,7 @@ async function main() {
       const row = await runDoc(doc);
       rows.push(row);
       console.log(
-        `${row.id} ${row.genre} | ${row.chars}字 ${row.engine} ${(row.ms / 1000).toFixed(1)}s | 模板标记 ${row.markersBefore}→${row.markersAfter}（${row.markerDropPct}%） | 编辑率 ${row.editRatePct}% | 目标 ${row.targets}/${row.candidates}${row.selectiveChanged !== null ? ` 改写${row.selectiveChanged}` : ""} | 保真${row.fidelityPass ? "✓" : "✗"} 标题${row.titleKept ? "✓" : "✗"}${row.guardRepaired ? " 修复1次" : ""}`,
+        `${row.id} ${row.genre} | ${row.chars}字 ${row.engine} ${(row.ms / 1000).toFixed(1)}s | 模板标记 ${row.markersBefore}→${row.markersAfter}（${row.markerDropPct}%） | 冒号并列 ${row.colonBefore}→${row.colonAfter} | 代理 ${row.proxyBefore}→${row.proxyAfter} | 语体 ${row.registerBefore}→${row.registerAfter} | 编辑率 ${row.editRatePct}% | 目标 ${row.targets}/${row.candidates}${row.selectiveChanged !== null ? ` 改写${row.selectiveChanged}` : ""} | 保真${row.fidelityPass ? "✓" : "✗"} 标题${row.titleKept ? "✓" : "✗"}${row.guardRepaired ? " 修复1次" : ""}`,
       );
     } catch (e: unknown) {
       console.log(`${doc.id} ERROR ${e instanceof Error ? e.message : String(e)}`);
@@ -201,6 +224,8 @@ async function main() {
   const totalAfter = rows.reduce((s, r) => s + r.markersAfter, 0);
   const totalHits = rows.reduce((s, r) => s + (r.selectiveHits ?? 0), 0);
   const totalChanged = rows.reduce((s, r) => s + (r.selectiveChanged ?? 0), 0);
+  const avg = (get: (r: Row) => number, digits = 1) =>
+    rows.length ? +(rows.reduce((s, r) => s + get(r), 0) / rows.length).toFixed(digits) : 0;
   const summary = {
     mode: useApi ? "api" : "local",
     model: useApi ? model : undefined,
@@ -211,9 +236,13 @@ async function main() {
     markerAfter: totalAfter,
     markerDropPct:
       totalBefore > 0 ? Math.round(((totalBefore - totalAfter) / totalBefore) * 100) : 0,
-    avgEditRatePct: rows.length
-      ? +(rows.reduce((s, r) => s + r.editRatePct, 0) / rows.length).toFixed(1)
-      : 0,
+    avgEditRatePct: avg((r) => r.editRatePct),
+    markerColonBefore: rows.reduce((s, r) => s + r.colonBefore, 0),
+    markerColonAfter: rows.reduce((s, r) => s + r.colonAfter, 0),
+    proxyBefore: avg((r) => r.proxyBefore),
+    proxyAfter: avg((r) => r.proxyAfter),
+    registerBefore: avg((r) => r.registerBefore),
+    registerAfter: avg((r) => r.registerAfter),
     selectiveHits: useApi ? totalHits : null,
     selectiveChanged: useApi ? totalChanged : null,
     fidelityPass: okRows,

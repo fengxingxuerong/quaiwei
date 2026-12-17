@@ -893,6 +893,9 @@ interface FileReport {
   /** v0.9.94 长文去模板验收指标：模板标记总数（报告前后对照，不替代本地代理分） */
   templateMarkersBefore?: number;
   templateMarkersAfter?: number;
+  /** v0.9.95「主题：说明」冒号并列句数：词表标记清零后仍可能存在的结构性残留 */
+  templateColonBefore?: number;
+  templateColonAfter?: number;
   /** v0.9.94 长文段落级定向去模板：命中/改写段数 */
   longSelective?: {
     totalCandidates: number;
@@ -1548,6 +1551,7 @@ async function main() {
         detectBefore: detectAI(raw).probability,
         detectAfter: 0,
         templateMarkersBefore: templateMarkerStats(raw, { rewritePolicyTerms }).total,
+        templateColonBefore: templateMarkerStats(raw, { rewritePolicyTerms }).colonTopicClauses,
         registerBefore: briefRegister(registerIndex(raw)),
         ok: true,
       };
@@ -1711,6 +1715,7 @@ async function main() {
       rep.charsOut = out.length;
       rep.detectAfter = detectAI(out).probability;
       rep.templateMarkersAfter = templateMarkerStats(out, { rewritePolicyTerms }).total;
+      rep.templateColonAfter = templateMarkerStats(out, { rewritePolicyTerms }).colonTopicClauses;
       rep.registerAfter = briefRegister(registerIndex(out));
       const ext = outExtOf(f, args.outFormat);
       const dest = path.join(args.out, name.replace(/\.(txt|md|docx)$/i, "") + args.suffix + ext);

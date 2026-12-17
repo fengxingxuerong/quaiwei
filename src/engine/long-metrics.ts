@@ -9,7 +9,7 @@
  * 改写目标选取，也不计入正文模板标记——否则会把受保护的标题词误报成残留。
  */
 
-import { isHeadingLine } from "./long-targets.ts";
+import { countColonTopicClauses, isHeadingLine } from "./long-targets.ts";
 
 export interface TemplateMarkerCount {
   marker: string;
@@ -21,6 +21,8 @@ export interface TemplateMarkerStats {
   /** 每千可见字命中数（保留 1 位小数） */
   per1k: number;
   breakdown: TemplateMarkerCount[];
+  /** 「主题：说明」式冒号并列句数（结构性残留，不计入 total；v0.9.95） */
+  colonTopicClauses: number;
 }
 
 const TEMPLATE_MARKERS: { marker: string; re: RegExp; policy?: boolean }[] = [
@@ -80,5 +82,6 @@ export function templateMarkerStats(
     total,
     per1k: visible > 0 ? +((total * 1000) / visible).toFixed(1) : 0,
     breakdown,
+    colonTopicClauses: countColonTopicClauses(body),
   };
 }

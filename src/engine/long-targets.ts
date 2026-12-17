@@ -120,6 +120,22 @@ const PARALLEL_FAMILIES: { label: string; re: RegExp }[] = [
   { label: "一方面/另一方面", re: /一方面|另一方面/ },
 ];
 
+/** 序数/对举枚举骨架：只认成组枚举词，不把「此外」「与此同时」这类普通连接词算进来。 */
+const ENUM_PARALLEL_RE = /首先|其次|再次|最后|一是|二是|三是|四是|五是|一方面|另一方面/g;
+
+/**
+ * 「主题：说明」式冒号并列句数（结构性模板残留，v0.9.95）。
+ * 实测 2026-12-17 v12 输出：模型把「一是布局不均。二是供给不足。…」换成
+ * 「布局不均：…。供给不足：…。」——词表标记清零，骨架原封不动。
+ * 只数句首 2~24 字主题短语后紧跟冒号的句子；是否算残留由调用方加
+ * 「原段有 ≥2 个枚举词」的前提（避免误伤「他说：…」这类正常用法）。
+ */
+const COLON_TOPIC_RE = /(?:^|[。！？\n])\s*[^。！？；\n：:]{2,24}[：:]/gm;
+export function countColonTopicClauses(text: string): number {
+  return (text.match(COLON_TOPIC_RE) ?? []).length;
+}
+export const COLON_PARALLEL_RESIDUAL = "冒号并列（主题：说明）";
+
 const RESIDUAL_CHECKS: { label: string; re: RegExp; policy?: boolean }[] = [
   { label: "值得注意的是/综上所述/总而言之", re: /值得注意的是|综上所述|总而言之|总之|由此可见/ },
   { label: "紧紧围绕", re: /紧紧围绕/ },
@@ -144,6 +160,8 @@ export const RESIDUAL_REWRITE_HINTS: Record<string, string> = {
   "下一步/将继续": "改为「接下来」「后续」或直接交代要做的事",
   以人民为中心: "改为「以群众需求为导向」「把群众需求放在首位」等",
   高质量发展: "改为「提质增效」「提升服务质量」等",
+  [COLON_PARALLEL_RESIDUAL]:
+    "不要用「主题：说明」的冒号并列顶替序数词；把并列项合并成有主次、有因果或时间衔接的连贯陈述，主题词融进句子里",
 };
 
 /** 返回原段与改写后段落共同残留的模板表达（用于触发定向返修）。 */
@@ -159,6 +177,13 @@ export function residualTemplateMarkers(
     for (const family of PARALLEL_FAMILIES) {
       if (family.re.test(rewritten)) labels.push(family.label);
     }
+  }
+  // 序数排比换成「主题：说明」的冒号并列：词表标记没了，骨架还在（2026-12-17 实测）。
+  if (
+    (original.match(ENUM_PARALLEL_RE) ?? []).length >= 2 &&
+    countColonTopicClauses(rewritten) >= 2
+  ) {
+    labels.push(COLON_PARALLEL_RESIDUAL);
   }
   for (const c of RESIDUAL_CHECKS) {
     if (c.policy && !rewritePolicy) continue;

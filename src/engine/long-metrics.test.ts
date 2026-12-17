@@ -14,7 +14,22 @@ describe("long-metrics（长文模板标记指标）", () => {
 
   it("干净文本为 0，空文本不产生 NaN", () => {
     expect(templateMarkerStats("调研组走访了三个社区，记录了居民意见。").total).toBe(0);
-    expect(templateMarkerStats("")).toEqual({ total: 0, per1k: 0, breakdown: [] });
+    expect(templateMarkerStats("")).toEqual({
+      total: 0,
+      per1k: 0,
+      breakdown: [],
+      colonTopicClauses: 0,
+    });
+  });
+
+  it("「主题：说明」冒号并列单独计数，不计入词表标记总数", () => {
+    const text =
+      "布局不够均衡：部分小区设施较为缺乏。供给匹配度有待提高：问卷显示满意度不高。基层人才亟待加强：专职人员比例偏低。";
+    const s = templateMarkerStats(text);
+    expect(s.colonTopicClauses).toBe(3);
+    expect(s.total).toBe(0); // 结构残留不混进词表计数，二者分别对照
+    expect(templateMarkerStats("调研组走访了三个社区，记录了居民意见。").colonTopicClauses).toBe(0);
+    expect(templateMarkerStats("他说：明天再来。").colonTopicClauses).toBe(1); // 只计数，是否残留由调用方判定
   });
 
   it("政策固定语纳入模板标记计数（作为改写目标验收）", () => {
