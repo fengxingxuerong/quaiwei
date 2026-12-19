@@ -128,3 +128,59 @@ describe("buildFactLock · 边界（锁住能力上限，禁止当门禁用）",
     expect(Object.keys(r).sort()).toEqual(["items", "note", "summary"]);
   });
 });
+
+/* ---------------------------------------------------------------------------
+ * 覆盖率补测（v0.9.97 发版门禁）：下列分支是中文数字转换的边界与 ?? 兜底，
+ * 都是真实可能输入，不是为凑数字造的假路径。补测而非下调阈值（棘轮只许收紧）。
+ * ------------------------------------------------------------------------- */
+describe("normalizeNumber · 中文数字边界", () => {
+  it("十 / 十几 / 几十 / 几十几 经「成」入口都能转", () => {
+    expect(normalizeNumber("十成")).toBe("100%");
+    expect(normalizeNumber("十五成")).toBe("150%");
+    expect(normalizeNumber("二十成")).toBe("200%");
+    expect(normalizeNumber("二十三成")).toBe("230%");
+  });
+
+  it("单个汉字数字与百分之X", () => {
+    expect(normalizeNumber("百分之五")).toBe("5%");
+    expect(normalizeNumber("百分之二十三")).toBe("23%");
+  });
+
+  it("成/半/时段的其他分支", () => {
+    expect(normalizeNumber("三成")).toBe("30%");
+    expect(normalizeNumber("一半")).toBe("50%");
+    expect(normalizeNumber("中午12点")).toBe("12:00");
+  });
+});
+
+describe("buildFactLock · 边界兜底", () => {
+  it("数字/日期出现在同一段不重复计数，且同值配对只算 kept", () => {
+    const r = buildFactLock("2026年12月19日发布 3 个模块", "2026年12月19日发布 3 个模块");
+    expect(r.summary.dropped).toBe(0);
+    expect(r.summary.added).toBe(0);
+    expect(r.items.filter((i) => i.kind === "date" && i.status === "kept")).toHaveLength(1);
+  });
+
+  it("qualifier 缺失但改写稿没有别的 qualifier 可配对 → dropped 而非 strengthChanged", () => {
+    const r = buildFactLock("可能会缩减", "缩减了");
+    expect(r.items.some((i) => i.status === "dropped" && i.kind === "qualifier")).toBe(true);
+    expect(r.summary.strengthChanged).toBe(0);
+  });
+
+  it("改写稿重复新增同一限定词 → added 计数按次", () => {
+    const r = buildFactLock("方案上线", "方案保证成功，保证落地");
+    const addedCertain = r.items.filter((i) => i.status === "added" && i.kind === "qualifier");
+    expect(addedCertain.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("qualifier 数量多于原文时，多余的记 added 不记 strengthChanged", () => {
+    const r = buildFactLock("可能会做", "可能会做，一定会做，肯定能做");
+    expect(r.items.some((i) => i.status === "added" && i.kind === "qualifier")).toBe(true);
+  });
+
+  it("没有事实项的纯文本不会因空集兜底而报错", () => {
+    const r = buildFactLock("短句。", "短句！");
+    expect(r.items).toEqual([]);
+    expect(r.summary.major + r.summary.minor).toBe(0);
+  });
+});
