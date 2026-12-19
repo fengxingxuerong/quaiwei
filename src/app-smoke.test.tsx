@@ -34,13 +34,14 @@ describe("App 冒烟（默认空配置）", () => {
     expect(getByPlaceholderText(/把 AI 写的文章粘进来/)).toBeTruthy();
   });
 
-  it("空输入时依赖输出的按钮禁用；强度滑块默认 60%", () => {
+  it("空输入时依赖输出的按钮禁用；不显示强度选择", () => {
     const { getByText, container } = renderPro();
     expect((getByText("复制").closest("button") as HTMLButtonElement).disabled).toBe(true);
     expect((getByText("对比").closest("button") as HTMLButtonElement).disabled).toBe(true);
     expect((getByText("指纹体检").closest("button") as HTMLButtonElement).disabled).toBe(true);
     expect((getByText("本地检测").closest("button") as HTMLButtonElement).disabled).toBe(true);
-    expect(container.textContent).toContain("去味强度 60%");
+    expect(container.querySelector("#intensity")).toBeNull();
+    expect(container.textContent).not.toContain("去味强度");
   });
 
   it("未配置 API 时不显示深度模式徽章；表达增强可点击切换", () => {

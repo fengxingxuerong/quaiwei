@@ -80,7 +80,6 @@ button,
 .pane-actions,
 .pane-head h2,
 .main-actions,
-.slider label,
 .tools,
 .result-score,
 .result-actions,
@@ -430,39 +429,6 @@ input[type="checkbox"] {
   padding: 16px var(--gutter);
   gap: 24px;
 }
-.slider {
-  flex: 0 1 calc(50% - 10px);
-  min-width: 0;
-}
-.slider label {
-  font-weight: 600;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.slider b {
-  color: var(--cyan);
-  font-size: 16px;
-}
-.slider-word {
-  font-size: 13px;
-  margin-left: auto;
-  color: var(--muted);
-  font-weight: 400;
-}
-.slider input {
-  width: 100%;
-  cursor: pointer;
-  appearance: none;
-  background: linear-gradient(
-      to right,
-      var(--cyan) var(--progress),
-      var(--border-strong) var(--progress)
-    )
-    center / 100% 5px no-repeat;
-  margin: 6px 0 0;
-  display: block;
-  height: 22px;
-}
 .main-actions {
   gap: 12px;
 }
@@ -503,20 +469,6 @@ button.cancel-run:hover:enabled {
 button.run:disabled {
   color: #0a2937;
   background: #6cbdcb;
-}
-.slider input::-webkit-slider-thumb {
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--cyan);
-  border: 3px solid #173946;
-  box-shadow: 0 0 0 1px var(--cyan);
-}
-.slider input::-moz-range-thumb {
-  background: var(--cyan);
-  border: 3px solid #173946;
-  border-radius: 50%;
 }
 .run .icon {
   fill: currentColor;
@@ -1146,9 +1098,6 @@ select:focus-visible,
   .run kbd {
     display: none;
   }
-  .slider {
-    flex: 1;
-  }
   .result-actions {
     flex: 1 0 100%;
   }
@@ -1254,13 +1203,6 @@ select:focus-visible,
   }
   .main-actions .run {
     flex: 1.4;
-  }
-  .slider input {
-    height: 29px;
-    margin: 2px 0 0;
-  }
-  .slider-word {
-    font-size: 12px;
   }
   .tools {
     gap: 6px;
@@ -1397,9 +1339,6 @@ select:focus-visible,
   }
 }
 @media (max-width: 380px) {
-  .slider-word {
-    font-size: 11px;
-  }
   .main-actions button:not(.run) .icon {
     display: none;
   }

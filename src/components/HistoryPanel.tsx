@@ -74,8 +74,7 @@ export function HistoryPanel({ entries, onLoad, onClear, onClose }: HistoryPanel
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 2 }}>
-                    {timeAgo(e.timestamp)} · 强度 {Math.round(e.intensity * 100)}% ·{" "}
-                    {engineLabel(e)}
+                    {timeAgo(e.timestamp)} · {engineLabel(e)}
                   </div>
                   <div
                     style={{

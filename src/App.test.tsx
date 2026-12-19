@@ -5,7 +5,7 @@
  * 此前 App.tsx（986 行主组件）语句覆盖仅 36.7%，是全项目最大的测试洞。
  * 本文件用 mock 隔离网络依赖（api/llm、ppl-client、quality-rubric、detector），
  * 引擎与 store 走真实实现，覆盖：渲染冒烟 / 示例载入 / 去味闭环（本地与 LLM 引擎
- * 两种产出来源的界面文案）/ 空输入守卫 / Ctrl+Enter 热键 / 强度持久化 / 历史落盘。
+ * 两种产出来源的界面文案）/ 空输入守卫 / Ctrl+Enter 热键 / 无强度控件 / 历史落盘。
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, fireEvent, cleanup, waitFor, within, act } from "@testing-library/react";
@@ -13,7 +13,6 @@ import App from "./App";
 import { aiScore, humanize } from "./engine/humanize";
 import { loadHistory } from "./store-history";
 import {
-  loadIntensity,
   saveDraft,
   loadDraft,
   loadEnhancementMode,
@@ -153,10 +152,11 @@ afterEach(() => {
 // 标题 / 双输入面板 / 去味按钮 / ⚙设置 等整树渲染断言在 app-smoke.test.tsx 里；
 // 这里只留它没覆盖的两项，避免同一条断言两处维护。
 describe("App 渲染冒烟（补 app-smoke.test.tsx 未覆盖项）", () => {
-  it("主界面：输出区与强度滑块齐备", () => {
+  it("主界面：输出区齐备，不显示去味强度滑块", () => {
     const { getByPlaceholderText, container } = render(<App />);
     expect(getByPlaceholderText(/点击「去味」生成/)).toBeTruthy();
-    expect(container.querySelector('input[type="range"]')).toBeTruthy();
+    expect(container.querySelector('input[type="range"]')).toBeNull();
+    expect(container.textContent).not.toContain("去味强度");
   });
 
   it("「示例」按钮：载入样例文本并给出提示", () => {
@@ -408,16 +408,17 @@ describe("App 持久化", () => {
     expect(loadHistory()).toEqual([]);
   });
 
-  it("强度滑块变更写入 localStorage（300ms 防抖后落盘）", async () => {
-    const { container } = render(<App />);
-    const slider = container.querySelector('input[type="range"]') as HTMLInputElement;
-    fireEvent.change(slider, { target: { value: "0.85" } });
-    await waitFor(
-      () => {
-        expect(loadIntensity()).toBeCloseTo(0.85, 5);
-      },
-      { timeout: 1500 },
-    );
+  it("去味强度不再暴露控件，历史按默认 0.6 落盘", async () => {
+    runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
+    const { container, getByText, getByPlaceholderText } = await renderApp();
+    expect(container.querySelector("#intensity")).toBeNull();
+    expect(container.querySelector('input[type="range"]')).toBeNull();
+    fireEvent.change(getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: INPUT_TEXT },
+    });
+    fireEvent.click(getByText("去味"));
+    await waitFor(() => expect(loadHistory().length).toBe(1));
+    expect(loadHistory()[0].intensity).toBe(0.6);
   });
 });
 

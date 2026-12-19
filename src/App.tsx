@@ -16,8 +16,6 @@ import { detectAI, type DetectReport } from "./engine/detector";
 import { DetectorConfig, scoreViaDetector } from "./api/detector";
 import {
   loadApi,
-  loadIntensity,
-  saveIntensity,
   loadDetector,
   saveDetector,
   loadEnhancementMode,
@@ -91,17 +89,6 @@ import { buildHumanizeNote, describeEdit, formatRestoredNote } from "./app-messa
 type Score = ScoreBreakdown;
 
 /**
- * 把「强度 65%」翻译成人话。
- * 百分比只对调过参的人有意义；第一次用的人需要的是"轻改还是大改"。
- */
-function intensityWord(v: number): string {
-  if (v === 0) return "本地引擎保留原文";
-  if (v < 0.45) return "低强度，仍可能调整句式";
-  if (v < 0.75) return "标准 · 换词与调整句式";
-  return "高强度，可能调整结构";
-}
-
-/**
  * 把 AI 味分数翻译成一句结论。
  *
  * ⚠️ v0.9.49 措辞降调（原措辞「已经落在人写区间」超出证据，已改）：
@@ -144,7 +131,8 @@ export default function App({
   const [restoredDraft] = useState(() => (privacyMode ? null : loadDraft()));
   const [input, setInput] = useState(() => restoredDraft?.input ?? "");
   const [output, setOutput] = useState(() => restoredDraft?.output ?? "");
-  const [intensity, setIntensity] = useState<number>(loadIntensity());
+  // 界面不再暴露去味强度调节；固定默认档 0.6（CLI --intensity / MCP intensity 仍可调）
+  const intensity = 0.6;
   const [enhancementMode, setEnhancementMode] = useState<boolean>(loadEnhancementMode());
   // v0.9.82：受限句序重排开关（pro 视图 chip，默认关）。与 --structural / MCP 同一开关
   const [structuralMode, setStructuralMode] = useState<boolean>(loadStructuralMode());
@@ -592,7 +580,7 @@ export default function App({
     // 只在挂载时消费一次；hash 在 effect 内已被清掉，依赖留空是刻意的
   }, []);
 
-  // 草稿防抖落盘：每次键入都写会让长文手感变卡（与强度滑块同一手法）
+  // 草稿防抖落盘：每次键入都写会让长文手感变卡
   const draftSaveRef = useRef<number | undefined>(undefined);
   useEffect(() => {
     window.clearTimeout(draftSaveRef.current);
@@ -611,15 +599,6 @@ export default function App({
   useEffect(() => {
     setProtectedTerms(parseProtectedTerms(protectedTermsRaw));
   }, [protectedTermsRaw]);
-
-  // 强度滑块防抖落盘：拖动时高频 onChange 只更新内存状态，停手 300ms 后再写 localStorage，
-  // 避免拖动过程连续同步 IO（长文场景下会卡手感）
-  const intensitySaveRef = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    window.clearTimeout(intensitySaveRef.current);
-    intensitySaveRef.current = window.setTimeout(() => saveIntensity(intensity), 300);
-    return () => window.clearTimeout(intensitySaveRef.current);
-  }, [intensity]);
 
   // 非空判定派生为布尔值：渲染体里只比布尔，避免每次按键对全文做 trim() 拷贝
   const inputHasText = useMemo(() => input.trim().length > 0, [input]);
@@ -864,7 +843,7 @@ export default function App({
 
             <label
               className={`mode-tag ${structuralMode ? "active" : ""}`}
-              title="受限句序重排（默认关）：强度 ≥0.55 且论说/公文/学术体裁时，对守卫全过的相邻句做至多一次交换——产出是原句排列，不新增任何内容；叙事/人写体裁不受影响"
+              title="受限句序重排（默认关）：论说/公文/学术体裁时，对守卫全过的相邻句做至多一次交换——产出是原句排列，不新增任何内容；叙事/人写体裁不受影响"
             >
               <input
                 type="checkbox"
@@ -937,24 +916,6 @@ export default function App({
           }
         />
         <div className="controls">
-          <div className="slider">
-            <label htmlFor="intensity">
-              <Icon name="tune" />
-              去味强度 <b>{Math.round(intensity * 100)}%</b>
-              <span className="slider-word">{intensityWord(intensity)}</span>
-            </label>
-            <input
-              id="intensity"
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={intensity}
-              style={{ "--progress": Math.round(intensity * 100) + "%" } as React.CSSProperties}
-              aria-valuetext={Math.round(intensity * 100) + "% " + intensityWord(intensity)}
-              onChange={(e) => setIntensity(parseFloat(e.target.value))}
-            />
-          </div>
           <div className="main-actions">
             <button
               className="ghost"

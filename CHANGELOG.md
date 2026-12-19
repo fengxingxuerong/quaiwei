@@ -4,6 +4,12 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-19 四轮：界面移除「去味强度」滑块（未发版，计入 v0.9.97）**：
+>
+> - 主界面不再显示 0~100% 去味强度滑块与档位文案（内部固定默认档 0.6）；批量 ZIP 报告不再输出「去味强度」行；历史条目不再显示「强度 xx%」；清理相关 `.slider` 样式、注释和 tooltip 文案，README / 使用教程 / 使用说明同步更新。
+> - 保留内部 `humanize(..., intensity)`、CLI `--intensity` 与 MCP `intensity` 参数（默认 0.6 不变）；旧 localStorage 强度键不再由界面读写（`loadIntensity/saveIntensity` 保留兼容）。
+> - **验证**：App / 简洁视图 / 冒烟 / 组件 / 批量 5 个测试文件 153 例通过；全量 `test:cov` 158 文件 / 2856 例全过（Stmt 94.6% / Branch 91.1% / Func 96.7% / Lines 95.5%），`check:release` 全过（`smoke:pack` 7/7）。
+>
 > **2026-12-19 二轮修复（测试后未发版补丁，仍计入 v0.9.97）**：修复 CLI 管道链路 5 个黑盒缺陷 + 1 个文档不一致（均未改变默认出稿路径）：
 >
 > - **BUG-01/02**：`VALUED_OPTS` 补 9 个带值选项（`--answers` / `--apply-only` / `--detector-key` / `--detector-path` / `--detector-scale` / `--detector-url` / `--notes` / `--sentence-boundary` / `--target`）。此前取值会被第一遍位置参数扫描当成输入路径：`cat 稿 | ai-humanizer --apply-only 1,3` 报「读不到 1,3」、`--notes 笔记 --api` 的 stdin 草稿写法把草稿悄悄换成笔记文件、选项在路径之前时路径变「未知参数」。

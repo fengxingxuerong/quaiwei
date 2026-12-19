@@ -130,16 +130,11 @@ describe("简洁模式：默认形态", () => {
     expect(container.querySelector(".pipe")).toBeNull();
   });
 
-  it("强度滑块配人话标签，不只给一个百分比", () => {
-    const { getByText, container } = render(<App />);
-    // 默认 0.6 → 「标准」
-    expect(getByText(/标准 · 换词与调整句式/)).toBeTruthy();
-    // 低两档此前从未被显示过（所有用例都停在默认档，两档文案没人验过）
-    const slider = container.querySelector('input[type="range"]') as HTMLInputElement;
-    fireEvent.change(slider, { target: { value: "0.3" } });
-    expect(getByText(/低强度，仍可能调整句式/)).toBeTruthy();
-    fireEvent.change(slider, { target: { value: "0" } });
-    expect(getByText(/本地引擎保留原文/)).toBeTruthy();
+  it("不显示去味强度滑块或百分比档位", () => {
+    const { container } = render(<App />);
+    expect(container.querySelector("#intensity")).toBeNull();
+    expect(container.querySelector('input[type="range"]')).toBeNull();
+    expect(container.textContent).not.toMatch(/去味强度|低强度，仍可能调整句式|本地引擎保留原文/);
   });
 });
 

@@ -64,10 +64,7 @@ function baseName(name: string): string {
  * 本地分是代理分（与去味引擎共用词表，必然变好看），外部分才是有意义的真值。
  * 没跑外部分时那一栏写「未送检」，而不是留空或填本地分冒充。
  */
-export function buildBatchReport(
-  rows: Item[],
-  opts: { intensity: number; llm: boolean; detector: string },
-): string {
+export function buildBatchReport(rows: Item[], opts: { llm: boolean; detector: string }): string {
   const now = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
   const stamp = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}`;
@@ -76,7 +73,6 @@ export function buildBatchReport(
     "",
     `- 生成时间：${stamp}`,
     `- 文件数：${rows.length}`,
-    `- 去味强度：${Math.round(opts.intensity * 100)}%`,
     `- 引擎：${opts.llm ? "当前 LLM 设置（失败自动回退本地）" : "本地引擎（离线、零成本）"}`,
     `- 外部检测器：${opts.detector || "未启用"}`,
     "",
@@ -332,7 +328,6 @@ export function BatchModal({
     // v0.9.69：ZIP 里先放一份**报告清单**——批量跑完最容易丢的就是"这批到底改了什么、
     // 前后分多少"。正文之外给一张表，交付/归档时不用再回头对着界面截图。
     const report = buildBatchReport(done, {
-      intensity,
       llm: useLlm && canUseLlm,
       detector: useDetector && canUseDetector ? detector.url : "",
     });

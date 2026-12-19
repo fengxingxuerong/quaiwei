@@ -430,7 +430,7 @@ describe("BatchModal", () => {
     ]);
     const report = entries[0].text;
     expect(report).toContain("# 批量去味报告");
-    expect(report).toContain("去味强度：90%");
+    expect(report).not.toContain("去味强度");
     expect(report).toContain("外部检测器：https://detector.example/score");
     expect(report).toMatch(/\| 1 \| a\.txt \| 10 → 2 \| \d+ → \d+ \|/); // 本地列与外部列都在
     expect(report).not.toContain("未送检"); // 这次跑了两篇，都有外部分

@@ -168,11 +168,12 @@ describe("HistoryPanel（去味历史）", () => {
     expect(getByText(/最近 0 条/)).toBeTruthy();
   });
 
-  it("有历史：条目含相对时间/强度/通道与降幅，清空按钮可用", () => {
+  it("有历史：条目含相对时间/通道与降幅，不显示强度百分比，清空按钮可用", () => {
     const p = props({ entries: [e1] });
     const { container, getByText } = render(<HistoryPanel {...p} />);
     expect(container.textContent).toContain("5 分钟前");
-    expect(container.textContent).toContain("强度 70%");
+    expect(container.textContent).not.toContain("强度");
+    expect(container.textContent).not.toContain("70%");
     expect(container.textContent).toContain("本地引擎");
     expect(container.textContent).toContain("降 55 分");
     const clear = getByText("清空历史") as HTMLButtonElement;

@@ -264,7 +264,7 @@ export const PRIORITY_PREAMBLE = `【改写约束的优先级（高于下文所�
 4. 具体表达问题的修复（套话、句式、节奏、排版等模式命中）——只在上面三条都满足时才执行。
 原文已经清楚自然、或改写会伤害上面任一条时，保留原句不改。不要求每次调用都产生修改。`;
 
-/** 强度指令：滑块对 LLM 模式同样生效（竞品标配） */
+/** 强度指令：intensity 对 LLM 模式同样生效（竞品标配；桌面界面固定 0.6，CLI/MCP 可调） */
 export function intensityDirective(intensity: number): string {
   if (intensity < 0.35) {
     return `\n\n本次为轻度模式：保持原句顺序与段落结构，只处理最刺眼的痕迹（连接词、AI套话、标点规整、垫词复读），不做大幅重构。中英数字间空格跟随原文，不要增删。`;
