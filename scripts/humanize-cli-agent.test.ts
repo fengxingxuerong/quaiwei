@@ -306,4 +306,55 @@ describe("CLI stdin + --api（LLM 通道）", () => {
     expect(r.stderr).toContain("stdin LLM 通道");
     expect(r.stderr).toContain("engine=llm");
   }, 60_000);
+
+  it("v0.9.98 BUG-01/02：--notes 在前且省略位置参数时 stdin 仍作为 AI 草稿（不再把笔记当草稿）", async () => {
+    const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "quaiwei-notes-stdin-"));
+    const notes =
+      "作者笔记：去年十月小区加装电梯征求意见，三楼以上都同意，一楼二楼担心采光和噪音。";
+    const draft =
+      "值得注意的是，随着城市化进程的不断推进，老旧小区加装电梯已经成为重要的民生工程。综上所述，这一举措不仅能够提升居民的幸福感，更能够促进社区的和谐发展。";
+    const notesFile = path.join(dir, "notes.txt");
+    fs.writeFileSync(notesFile, notes, "utf8");
+    let captured = "";
+    const srv = http.createServer((req, res) => {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        captured += body;
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            choices: [{ message: { content: "模拟成稿：电梯的事，楼上楼下各有顾虑。" } }],
+          }),
+        );
+      });
+    });
+    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
+    const url = `http://127.0.0.1:${(srv.address() as { port: number }).port}/v1`;
+    try {
+      const r = await runCli(
+        [
+          "--notes",
+          notesFile,
+          "--api",
+          "--base-url",
+          url,
+          "--api-key",
+          "sk-test",
+          "--model",
+          "mock-model",
+          "--no-deep",
+        ],
+        draft,
+      );
+      expect(r.code).toBe(0);
+      expect(r.stderr).toContain(`作者材料 ${notes.length} 字`);
+      expect(r.stderr).toContain(`AI 草稿 ${draft.length} 字`);
+      expect(captured).toContain("城市化进程的不断推进");
+      expect(captured).toContain("加装电梯");
+    } finally {
+      await new Promise<void>((resolve) => srv.close(() => resolve()));
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 });

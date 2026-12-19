@@ -268,3 +268,98 @@ describe("v0.9.90 低收益风险默认跳过（--force-low-risk 强制改写）
     }
   }, 60_000);
 });
+
+/* ─────────── v0.9.98 stdin 通道补齐：--apply-only / --pin / 选项顺序 / 强度告警 ───────────
+ * 来源：2026-12-19 黑盒测试 BUG-01~05。修复前 stdin 通道静默忽略 --apply-only 与 --pin；
+ * 带值选项漏进 VALUED_OPTS，`cat 稿 | ai-humanizer --apply-only 1,3` 报「读不到 1,3」。
+ */
+describe("v0.9.98 CLI stdin 通道修复（BUG-01~05）", () => {
+  const MULTI =
+    "值得注意的是，这个方案在效率上有明显提升。另外，这套流程目前还在试运行阶段，具体数据尚未公开。综上所述，我们认为这项技术具有广阔的发展前景。";
+
+  it("BUG-01/03：stdin 省略位置参数 + --apply-only 只改点名句，其余句子逐字不动", async () => {
+    const full = await runCli(["--seed", "42", "--force-low-risk"], MULTI);
+    const part = await runCli(["--apply-only", "1", "--seed", "42", "--force-low-risk"], MULTI);
+    expect(full.code).toBe(0);
+    expect(part.code).toBe(0);
+    const partText = part.stdout.trimEnd();
+    expect(partText).not.toBe(full.stdout.trimEnd());
+    expect(partText).toContain("另外，这套流程目前还在试运行阶段，具体数据尚未公开。");
+    expect(partText).toContain("综上所述，我们认为这项技术具有广阔的发展前景。");
+    expect(part.stderr).toContain("按编号改写");
+  }, 60_000);
+
+  it("BUG-03：stdin + --apply-only 编号全部越界 → 退出码 1 且报越界", async () => {
+    const r = await runCli(["--apply-only", "99", "--force-low-risk"], MULTI);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("全部越界");
+  }, 60_000);
+
+  it("BUG-04：stdin + --pin 事实钉住生效，钉住片段不被换词（对照不钉会被换）", async () => {
+    const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "quaiwei-stdin-pin-"));
+    const pinFile = path.join(dir, "pin.txt");
+    fs.writeFileSync(pinFile, "数字化转型\n数据赋能业务增长\n", "utf8");
+    const draft =
+      "值得注意的是，数字化转型已经成为企业发展的必然趋势。综上所述，通过持续的创新能力，企业不仅能够提升自身的核心竞争力，更能够在激烈的市场竞争中立于不败之地。首先，企业需要构建全链路的数字化体系；其次，需要打造闭环的运营机制；最后，需要以数据赋能业务增长。总而言之，这一进程标志着行业进入了新的发展阶段。";
+    try {
+      const pinned = await runCli(["--pin", pinFile, "--intensity", "0.8", "--seed", "42"], draft);
+      expect(pinned.code).toBe(0);
+      const out = pinned.stdout.trimEnd();
+      expect(out).toContain("数字化转型");
+      expect(out).toContain("数据赋能业务增长");
+      expect(out).not.toContain("数据助力业务增长");
+      expect(pinned.stderr).toContain("事实钉住");
+      expect(pinned.stderr).toContain("本稿尝试保留 2 段原文片段");
+      const ctrl = await runCli(["--intensity", "0.8", "--seed", "42"], draft);
+      expect(ctrl.code).toBe(0);
+      expect(ctrl.stdout).not.toContain("数据赋能业务增长");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
+
+  it("BUG-05：--intensity 非数字时 stderr 给警告，输出与默认 0.6 逐字一致", async () => {
+    const bad = await runCli(["--intensity", "abc", "--seed", "42"], AI_TEXT);
+    const def = await runCli(["--intensity", "0.6", "--seed", "42"], AI_TEXT);
+    expect(bad.code).toBe(0);
+    expect(def.code).toBe(0);
+    expect(bad.stdout).toBe(def.stdout);
+    expect(bad.stderr).toContain("--intensity 收到非数字");
+    expect(bad.stderr).toContain("0.6");
+  }, 60_000);
+
+  it("BUG-01/06：选项在前 + 文件路径在后可解析；文件模式 --apply-only 与 --pin 同用以 --apply-only 为准", async () => {
+    const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "quaiwei-arg-order-"));
+    const draftFile = path.join(dir, "src.txt");
+    const pinFile = path.join(dir, "pin.txt");
+    const outDir = path.join(dir, "out");
+    fs.mkdirSync(outDir);
+    fs.writeFileSync(draftFile, MULTI, "utf8");
+    fs.writeFileSync(pinFile, "这个方案\n具体数据尚未公开\n", "utf8");
+    try {
+      const r = await runCli(
+        [
+          "--apply-only",
+          "1",
+          draftFile,
+          "--pin",
+          pinFile,
+          "--intensity",
+          "0.8",
+          "--seed",
+          "42",
+          "--out",
+          outDir,
+        ],
+        "",
+      );
+      expect(r.code).toBe(0);
+      const out = fs.readFileSync(path.join(outDir, "src.humanized.txt"), "utf8").trimEnd();
+      expect(out).not.toBe(MULTI); // 修复前：误判 pin 丢失 → 整篇回退原文
+      expect(out).toContain("另外，这套流程目前还在试运行阶段，具体数据尚未公开。");
+      expect(r.stdout).toContain("以 --apply-only 为准");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
+});

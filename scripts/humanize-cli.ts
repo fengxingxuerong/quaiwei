@@ -380,6 +380,7 @@ const USAGE =
   "一个字都不改也不落盘，无需 API Key。与 --dry-run（列待处理文件清单）不是一回事。" +
   "\n  --apply-only <编号>：只改痕迹地图上点名的句子（1 起，支持 1,3,5 与 2-4），其余句子、" +
   "换行、缩进逐字不动。先 --detect-only 看地图拿编号，再回来执行。纯本地、不走 --api、不消耗额度；" +
+  "stdin 管道同样生效（选项可放在 stdin 之前或省略位置参数）。" +
   "与 --pin 同用时以本参数为准（逐句改写不经过钉住层）。--report 记 appliedSentences / skippedSentences。" +
   "编号全部越界时不落盘、退出码 1（部分越界只警告，其余照常改写）。" +
   "\n  --help / -h 打印本用法（退出码 0）。" +
@@ -389,6 +390,7 @@ const USAGE =
   "样本过短或文件读不到就原样出稿（不瞎画像）。本地引擎不消费这个参数。" +
   "\n  --pin <文件>：事实钉住。每行一段原文片段（数字、引文、承诺、专名），" +
   "这些片段改写前后逐字不变；任何一段没保住就整篇回退原文，宁可不改也不毁事实。" +
+  "文件批量与 stdin 管道均生效（与 --apply-only 同用时以 --apply-only 为准）。" +
   "空行与 # 注释行忽略，单段至少 4 个可见字符，单篇最多 64 段。" +
   "\n  --docx-inplace：docx 富文本原地编辑（只吃 .docx）。只改 word/document.xml 的 <w:t>，" +
   "样式/批注/修订/公式/文本框/图片逐字节保留；改写单位是段落、不跨段。保格式但去味强度受限。" +
@@ -566,6 +568,18 @@ function parseArgs(argv: string[]): Args {
     "--out-format",
     "--jobs",
     "--restore",
+    // v0.9.98：补上 9 个此前漏列的带值选项（BUG-01/02）。缺一个就会让它的取值
+    // 被第一遍位置参数扫描当成输入路径：`cat 稿 | --apply-only 1,3` 报「读不到 1,3」、
+    // `--notes 笔记.txt --api` 把草稿悄悄换成笔记文件本身、选项在前时路径被当未知参数。
+    "--answers",
+    "--apply-only",
+    "--detector-key",
+    "--detector-path",
+    "--detector-scale",
+    "--detector-url",
+    "--notes",
+    "--sentence-boundary",
+    "--target",
   ]);
   let inputIdx = -1;
   for (let i = 0; i < a.length; i++) {
@@ -600,9 +614,23 @@ function parseArgs(argv: string[]): Args {
       case "--out":
         args.out = a[++i] ?? "";
         break;
-      case "--intensity":
-        args.intensity = Math.max(0, Math.min(1, num(a[++i], 0.6)));
+      case "--intensity": {
+        // v0.9.98：非数字不再静默回退 0.6（BUG-05）——越界仍按 0~1 夹取，非数字给一句警告。
+        const rawIntensity = a[++i];
+        const parsedIntensity = parseFloat(rawIntensity ?? "");
+        if (
+          rawIntensity !== undefined &&
+          rawIntensity.trim() !== "" &&
+          !Number.isFinite(parsedIntensity)
+        ) {
+          console.error(`   ⚠ --intensity 收到非数字「${rawIntensity}」，已按默认 0.6 处理`);
+        }
+        args.intensity = Math.max(
+          0,
+          Math.min(1, Number.isFinite(parsedIntensity) ? parsedIntensity : 0.6),
+        );
         break;
+      }
       case "--enhancement":
         args.enhancement = true;
         break;
@@ -1110,6 +1138,8 @@ async function runPool<T>(
  * 边界（诚实声明）：
  *  · v0.9.95 起支持 LLM 通道（`--api`）：直接复用 runHumanize 同一条链路（单轮/深度、保真门禁、
  *    失败自动回退本地），配置校验与文件批量路径同一口径；不给 Key / 给相对 baseUrl 会立即报错退出。
+ *  · v0.9.98：`--apply-only` 与 `--pin` 在 stdin 通道生效（此前只在文件批量路径接线，
+ *    管道里会被静默忽略）；语义与文件模式对齐：`--apply-only` 纯本地、忽略 `--api`、优先于 `--pin`。
  *  · 编码：stdin 是 Node 已解码的 UTF-8 流，不走 readInputText 的
  *    BOM/UTF-16/GBK 探测（那是文件路径场景的能力）。
  *  · 输出分工：**正文一律 stdout、诊断一律 stderr**，`> 重定向` 不会把进度行混进产物。
@@ -1128,6 +1158,89 @@ async function runStdinMode(args: Args): Promise<void> {
   if (!raw.trim()) {
     console.error("✗ 标准输入为空（用法示例：cat 稿.txt | ai-humanizer -）");
     process.exit(1);
+  }
+  // v0.9.98：--pin 在 stdin 模式生效（BUG-04）。诊断走 stderr，正文 stdout 不被污染。
+  // 读不到/格式错与文件模式同一口径：报错退出，绝不静默忽略（用户以为钉住了其实没有）。
+  let pinLines: string[] = [];
+  if (args.pinFile) {
+    try {
+      const parsed = parsePinFile(fs.readFileSync(args.pinFile, "utf-8"));
+      pinLines = parsed.pins;
+      if (parsed.skipped.length)
+        console.error(
+          `   ⓘ 事实钉住清单：跳过 ${parsed.skipped.length} 行（空行/注释/过短/超上限）`,
+        );
+      console.error(`   ⓘ 事实钉住：本稿尝试保留 ${pinLines.length} 段原文片段`);
+    } catch (e) {
+      console.error(`✗ 读事实钉住清单失败（--pin ${args.pinFile}）：${(e as Error).message}`);
+      process.exit(1);
+    }
+  }
+  // v0.9.98：--apply-only 在 stdin 模式生效（BUG-03）。此前 runStdinMode 不读 args.applyOnly，
+  // `cat 稿 | ai-humanizer --apply-only 1,3` 静默变成整篇改写——用户以为只改点名句。
+  // 与文件模式对齐：只动点名句、其余逐字不动；纯本地、忽略 --api；与 --pin 同用以本参数为准。
+  if (args.applyOnly?.length && !args.detectOnly) {
+    if (args.api) console.error("   ⓘ --apply-only 为纯本地逐句改写，已忽略 --api");
+    if (args.pinFile)
+      console.error(
+        "   ⓘ --apply-only 与 --pin 同用：以 --apply-only 为准（逐句改写不经过钉住层）",
+      );
+    const t0 = Date.now();
+    const before = detectAI(raw).probability;
+    const lowYield = isLowYieldRisk(raw);
+    const skip = lowYield && args.skipLowRisk;
+    let out: string;
+    if (skip) {
+      out = raw;
+    } else {
+      const ar = applySelectedSentences(raw, args.applyOnly, {
+        intensity: args.intensity,
+        seed: args.seed,
+        style: args.style,
+        enhancementMode: args.enhancement,
+      });
+      if (ar.outOfRange.length && !ar.applied.length && !ar.skipped.length) {
+        console.error(
+          `✗ --apply-only 编号全部越界（${ar.outOfRange.join(",")}），本文共 ${ar.totalSentences} 句；未改动`,
+        );
+        process.exit(1);
+      }
+      out = ar.text;
+      if (args.variant !== "none") {
+        const regional = applyRegionalVariant(out, args.variant);
+        out = regional.text;
+        console.error(`ⓘ 地区校正（${args.variant}）：${formatRegionalSummary(regional)}`);
+      }
+      console.error(
+        `   ⓘ 按编号改写：改动 ${ar.applied.length} 句` +
+          (ar.skipped.length ? ` · 无变化 ${ar.skipped.length} 句` : "") +
+          (ar.outOfRange.length
+            ? ` · 编号越界 ${ar.outOfRange.join(",")}（共 ${ar.totalSentences} 句）`
+            : ""),
+      );
+    }
+    process.stdout.write(out.endsWith("\n") ? out : `${out}\n`);
+    const after = detectAI(out).probability;
+    console.error(
+      `✅ stdin：${before}→${after}（${Date.now() - t0}ms，${raw.length}→${out.length} 字）`,
+    );
+    if (skip) {
+      console.error(`⏭ 低收益风险：原样输出，未改写（默认保护；--force-low-risk 可强制改写）`);
+    } else if (lowYield) {
+      console.error(
+        `ⓘ 低收益风险：书面标记密度≤${LOW_YIELD_FORMAL_PER_1K}/千字，规则引擎主要只能动断句和用词，建议先与原文对比再决定要不要用`,
+      );
+    }
+    if (args.explain) {
+      const items = explainChanges(raw, out);
+      console.error(
+        formatExplain(items)
+          .split("\n")
+          .map((l) => `   ${l}`)
+          .join("\n"),
+      );
+    }
+    return;
   }
   if (args.api) {
     const cfg = buildApiConfig(args);
@@ -1154,8 +1267,32 @@ async function runStdinMode(args: Args): Promise<void> {
     }
     const t0 = Date.now();
     const before = detectAI(raw).probability;
-    const r = await runHumanize(raw, args.intensity, cfg, undefined, args.enhancement);
-    const out = args.variant === "none" ? r.text : applyRegionalVariant(r.text, args.variant).text;
+    // v0.9.98：--pin 与自动结构钉住走同一套占位符保真（与文件批量 --api 路径一致）
+    const effectivePins = [...new Set([...pinLines, ...autoStructurePins(raw)])];
+    const prep = effectivePins.length
+      ? preparePins(raw, effectivePins, true)
+      : { text: raw, pins: [] as string[], unmatched: [] as string[] };
+    const r = await runHumanize(prep.text, args.intensity, cfg, undefined, args.enhancement);
+    let out = args.variant === "none" ? r.text : applyRegionalVariant(r.text, args.variant).text;
+    if (prep.pins.length) {
+      const rr = await restorePinsWithRetry(out, prep.pins, true, async () => {
+        const r2 = await runHumanize(
+          prep.text,
+          Math.min(args.intensity, 0.4),
+          cfg,
+          undefined,
+          args.enhancement,
+        );
+        return r2.text;
+      });
+      if (rr.retried) console.error(`   ↻ 钉住内容没保住，低强度重试一次`);
+      if (rr.missing.length) {
+        out = raw;
+        console.error(`   ⚠ ${rr.missing.length} 段钉住内容没保住（含重试），整篇回退原文`);
+      } else {
+        out = rr.out;
+      }
+    }
     process.stdout.write(out.endsWith("\n") ? out : `${out}\n`);
     const after = detectAI(out).probability;
     console.error(
@@ -1179,9 +1316,15 @@ async function runStdinMode(args: Args): Promise<void> {
   const stdinAdvice = adviceFor(raw, aiScore(raw).score);
   const stdinLowYield = isLowYieldRisk(raw);
   const stdinSkip = stdinLowYield && args.skipLowRisk;
+  // v0.9.98：--pin（本地路径）——命中片段先换成私用区占位符再送进改写层，产出后还原；
+  // 任何一段没保住（本地不重试）→ 整篇回退原文，与文件批量口径一致。
+  const prep =
+    !stdinSkip && pinLines.length
+      ? preparePins(raw, pinLines, false)
+      : { text: raw, pins: [] as string[], unmatched: [] as string[] };
   const out0 = stdinSkip
     ? raw
-    : humanize(raw, {
+    : humanize(prep.text, {
         intensity: args.intensity,
         seed: args.seed,
         enhancementMode: args.enhancement,
@@ -1193,8 +1336,17 @@ async function runStdinMode(args: Args): Promise<void> {
   // v0.9.84：跳过改写时连地区校正也不跑，保证 stdout 与输入逐字一致
   const regional =
     stdinSkip || args.variant === "none" ? undefined : applyRegionalVariant(out0, args.variant);
-  const out = regional ? regional.text : out0;
+  let out = regional ? regional.text : out0;
   if (regional) console.error(`ⓘ 地区校正（${args.variant}）：${formatRegionalSummary(regional)}`);
+  if (!stdinSkip && prep.pins.length) {
+    const rr = await restorePinsWithRetry(out, prep.pins, false, null);
+    if (rr.missing.length) {
+      out = raw;
+      console.error(`   ⚠ ${rr.missing.length} 段钉住内容没保住，整篇回退原文`);
+    } else {
+      out = rr.out;
+    }
+  }
   // 正文：stdout（保留引擎产出的换行结构，末尾补一个换方便终端查看）
   process.stdout.write(out.endsWith("\n") ? out : `${out}\n`);
   // 诊断：stderr
@@ -2031,6 +2183,12 @@ async function main() {
       process.exit(1);
     }
   }
+  // v0.9.98：文档写明「--apply-only 与 --pin 同用以 --apply-only 为准（不经过钉住层）」，
+  // 但此前文件模式仍执行了 pin 还原：apply-only 产出里没有占位符 → 被误判丢失 → 整篇回退原文。
+  // 这里与 stdin 同一口径：同用时钉住层不参与，只跑逐句改写。
+  if (args.applyOnly?.length && pinLines.length) {
+    console.log("   ⓘ --apply-only 与 --pin 同用：以 --apply-only 为准（逐句改写不经过钉住层）");
+  }
 
   // v0.9.32：--dry-run 在 Key 校验/建目录之前返回——预览不该被网关配置挡住，也不该留下空目录
   if (args.dryRun) {
@@ -2325,7 +2483,8 @@ async function main() {
       }
       // 事实钉住还原：任何一段没保住 → v0.9.90 先低强度重试一次，仍失败才整篇回退原文。
       // （"宁可不改也不毁事实"的契约不变，只是多给一次机会——C21 围栏块原本一次失败就放弃。）
-      if (prep.pins.length) {
+      // v0.9.98：--apply-only 不经过钉住层（USAGE 约定以 --apply-only 为准），不跑还原，避免误判丢失整篇回退。
+      if (prep.pins.length && !args.applyOnly?.length) {
         // 重试通道只对 LLM 路径开放：用更低强度（0.4）重跑同一段，改写幅度小更容易保住哨兵。
         // 本地引擎不重试（它的 format-integrity 本就逐字保护，pin 失败是确定性错误，重试无用）。
         const retryRewrite = cfg

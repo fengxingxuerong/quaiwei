@@ -194,6 +194,7 @@ describe("搭配卫生（单音节/动补式替身必须带守卫或豁免）", 
 // 渐进测试不改动 CLI 行为。
 import { readFileSync } from "fs";
 import { transformSync } from "esbuild";
+import { parseIndexList } from "../src/engine/apply-selected";
 
 /** parseArgs 的返回形状（只列断言用到的字段，够用即可） */
 interface CliArgs {
@@ -224,6 +225,17 @@ interface CliArgs {
   help: boolean;
   /** v0.9.93：--version / -v 置位 */
   version: boolean;
+  /** v0.9.98：带值选项回归断言用 */
+  applyOnly?: number[];
+  notes: string;
+  answersFile: string;
+  target: number;
+  sentenceBoundary: string;
+  detectorUrl: string;
+  detectorKey: string;
+  detectorPath: string;
+  detectorScale: string;
+  pinFile: string;
 }
 
 function loadCliFns(): {
@@ -259,6 +271,7 @@ function loadCliFns(): {
     console: { error: (...a: unknown[]) => void };
     process: { exit: (code: number) => never };
     module: { exports: Record<string, unknown> };
+    parseIndexList: typeof parseIndexList;
   } = {
     fs,
     path,
@@ -271,6 +284,8 @@ function loadCliFns(): {
       },
     },
     module: { exports: {} },
+    // v0.9.98：--apply-only / --restore 在 parseArgs 里调用 parseIndexList（顶层 import 被切片剥掉）
+    parseIndexList,
   };
   vm.runInNewContext(
     `${js}\n;module.exports = { parseArgs, collectInputFiles, baseUrlHasProxyPrefix };`,
@@ -468,6 +483,70 @@ describe("humanize-cli parseArgs", () => {
 
   it("--out-format 非法值：exit(1)，不静默当成 follow", () => {
     expect(() => parseArgs(base(["./in", "--out-format", "pdf"]))).toThrow("__CLI_EXIT__:1");
+  });
+
+  // v0.9.98 BUG-01/02：9 个带值选项此前漏在 VALUED_OPTS 之外——取值被第一遍位置参数扫描
+  // 当成输入路径：stdin 省略位置参数时报「读不到输入路径：1,3」，选项在路径之前时路径变「未知参数」。
+  it("v0.9.98：9 个带值选项不吞掉输入路径、取值不被当成位置参数（BUG-01/02）", () => {
+    const valued: [string, string][] = [
+      ["--answers", "answers.json"],
+      ["--apply-only", "1,3"],
+      ["--detector-key", "k"],
+      ["--detector-path", "data.score"],
+      ["--detector-scale", "0-1"],
+      ["--detector-url", "http://127.0.0.1:9/score"],
+      ["--notes", "notes.txt"],
+      ["--sentence-boundary", "preserve"],
+      ["--target", "10"],
+    ];
+    for (const [opt, val] of valued) {
+      // ① stdin 省略位置参数：选项值不能被当成输入文件
+      const stdinCase = parseArgs(base([opt, val]));
+      expect(stdinCase.stdin, `${opt} 不应把取值当成输入路径`).toBe(true);
+      expect(stdinCase.input, `${opt}`).toBe("-");
+      // ② 选项在前 + 输入路径在后：路径要被认成输入，而不是「未知参数」
+      const fileCase = parseArgs(base([opt, val, "./draft.txt"]));
+      expect(fileCase.input, `${opt}`).toBe("./draft.txt");
+      expect(fileCase.stdin, `${opt}`).toBe(false);
+    }
+  });
+
+  it("v0.9.98：带值选项在 stdin 前/后都能解析出参数值（--notes/--answers/--apply-only/--detector-*）", () => {
+    const a = parseArgs(base(["--notes", "notes.txt", "--answers", "ans.json", "--api"]));
+    expect(a.notes).toBe("notes.txt");
+    expect(a.answersFile).toBe("ans.json");
+    expect(a.stdin).toBe(true);
+    const b = parseArgs(base(["--apply-only", "1,3", "./draft.txt", "--out", "./out"]));
+    expect(b.input).toBe("./draft.txt");
+    expect(b.applyOnly).toEqual([1, 3]);
+    expect(b.out).toBe("./out");
+    const c = parseArgs(base(["./draft.txt", "--sentence-boundary", "preserve", "--target", "20"]));
+    expect(c.input).toBe("./draft.txt");
+    expect(c.sentenceBoundary).toBe("preserve");
+    expect(c.target).toBe(20);
+    const d = parseArgs(
+      base([
+        "--detector-url",
+        "http://127.0.0.1:9/a",
+        "--detector-key",
+        "k2",
+        "--detector-scale",
+        "0-1",
+        "--detector-path",
+        "data.p",
+      ]),
+    );
+    expect(d.stdin).toBe(true);
+    expect(d.detectorUrl).toBe("http://127.0.0.1:9/a");
+    expect(d.detectorKey).toBe("k2");
+    expect(d.detectorScale).toBe("0-1");
+    expect(d.detectorPath).toBe("data.p");
+  });
+
+  it("v0.9.98 BUG-05：--intensity 非数字回退 0.6，越界仍夹取 0~1", () => {
+    expect(parseArgs(base(["./in", "--intensity", "abc"])).intensity).toBe(0.6);
+    expect(parseArgs(base(["./in", "--intensity", "99"])).intensity).toBe(1);
+    expect(parseArgs(base(["./in", "--intensity", "-1"])).intensity).toBe(0);
   });
 });
 

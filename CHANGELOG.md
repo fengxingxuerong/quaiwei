@@ -4,6 +4,15 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-19 二轮修复（测试后未发版补丁，仍计入 v0.9.97）**：修复 CLI 管道链路 5 个黑盒缺陷 + 1 个文档不一致（均未改变默认出稿路径）：
+>
+> - **BUG-01/02**：`VALUED_OPTS` 补 9 个带值选项（`--answers` / `--apply-only` / `--detector-key` / `--detector-path` / `--detector-scale` / `--detector-url` / `--notes` / `--sentence-boundary` / `--target`）。此前取值会被第一遍位置参数扫描当成输入路径：`cat 稿 | ai-humanizer --apply-only 1,3` 报「读不到 1,3」、`--notes 笔记 --api` 的 stdin 草稿写法把草稿悄悄换成笔记文件、选项在路径之前时路径变「未知参数」。
+> - **BUG-03**：stdin 通道支持 `--apply-only`（之前 `runStdinMode` 不读 `args.applyOnly`，静默整篇改写）：只改点名句、其余逐字不动；编号全部越界退出码 1；纯本地、忽略 `--api`。
+> - **BUG-04**：stdin 通道支持 `--pin`（之前只在文件批量路径读取）：本地路径走私用区占位符、`--api` 路径走可读标记 + 低强度重试，任何一段没保住整篇回退原文，与文件模式同口径。
+> - **BUG-05**：`--intensity` 收到非数字时 stderr 给一句警告（仍按默认 0.6；越界夹取不变）。
+> - **顺带修复**：文件模式 `--apply-only` 与 `--pin` 同用时，此前 pin 还原会因产出里没有占位符被误判丢失 → 整篇回退原文；现与 USAGE「以本参数为准（不经过钉住层）」一致，钉住层不参与。
+> - **回归用例**：`scripts/scripts-logic.test.ts` +3 例（9 个带值选项的两种顺序 + intensity 非数字），`scripts/humanize-cli-stdin.test.ts` +5 例（stdin apply-only / 越界 / pin / 警告 / 选项在前 + apply-only+pin），`scripts/humanize-cli-agent.test.ts` +1 例（`--notes` stdin 草稿走 mock 网关）。
+
 承接第二轮竞品调研（[竞品-材料层与保真审计调研-2026-12-19.md](docs/竞品-材料层与保真审计调研-2026-12-19.md)）。四条独立路线（work-humanizer / renhua / tramstop / lieflat）指向同一件事：**改写器改不了「谁创作的」，人味主要在材料层**。本版据此补材料层能力，并把此前只有 CLI 报告的事实锁接进 MCP。三条新能力全部是**候选**：默认出稿、既有判据、九工具行为逐字不变。
 
 - **P0-2 双向事实锁（只作报告，不参与门禁）**：新增 `src/engine/fact-lock.ts`（纯函数、离线、确定性）。对照原文与改写稿双向抽取 number / date / qualifier（确定程度）/ commitment / caveat 五类，逐项标 `kept / dropped / strengthChanged / added` 并分 major / minor。修两个已知缺口：① 精确 token 门禁看不见「新增」；② 同义写法（尚未→还没、70%→七成、20:00→晚上8点）被误报为丢事实——归一后记 `kept + synonymNormalized`。强度分组 hedge / pending / certain，跨组才算 `strengthChanged`（计划→已经 = pending→certain）。CLI 只在显式 `--report` 时算 `factLock`，对照原文与 pin 还原后的最终稿，不回流 `localHardGate` / `processCandidate`。能力边界用测试锁死：新增叙述但不含五类标记（如「且优先级最高」）抓不到，`note` 明写「不在覆盖范围」，禁止当保真门禁用。17 例。
