@@ -312,6 +312,40 @@ describe("runHumanize 分发", () => {
     });
   });
 
+  describe("LLM 输出完整性守卫（控制符 / 重复残片）", () => {
+    it("单轮产出泄露 </think>：定向修复一次并交付干净稿", async () => {
+      const src = "人工智能正深刻地改变着生活方式，也带来了新的伦理挑战，值得认真思考。";
+      const bad = "结果。</think>人工智能正深刻改变生活方式，也带来新的伦理挑战，值得认真思考。";
+      const fixed = "人工智能正深刻改变生活方式，也带来新的伦理挑战，值得认真思考。";
+      const fetchSpy = stubRewriteSequence(bad, fixed);
+      const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+      const r = await runHumanize(src, 0.6, cfg);
+      expect(r.engine).toBe("llm");
+      expect(r.text).toBe(fixed);
+      expect(r.note).toContain("保真修复 1 次");
+      expect(r.note).toContain("control-token:</think>");
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+      const repairBody = JSON.parse(fetchSpy.mock.calls[1][1]?.body ?? "{}") as {
+        messages: { content: string }[];
+      };
+      expect(repairBody.messages[1].content).toContain("control-token");
+    });
+
+    it("单轮产出重复残片且修复仍失败：保留原文并如实记录 repeated-fragment", async () => {
+      const src =
+        "本院认为，用人单位招用劳动者后迟迟不订立书面合同，应当向劳动者每月支付足额报酬。";
+      const bad =
+        "本院认为，用人单位招用劳动者后迟迟不订立书面合同，应当向劳动者每月支付劳动合同的，应当向劳动者每月支付足额报酬。";
+      const fetchSpy = stubRewriteSequence(bad, bad);
+      const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+      const r = await runHumanize(src, 0.6, cfg);
+      expect(r.engine).toBe("passthrough");
+      expect(r.text).toBe(src);
+      expect(r.note).toContain("repeated-fragment:");
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it("客观保真修复返回空内容时保留原文并记录原因", async () => {
     stubRewriteSequence("");
     const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };

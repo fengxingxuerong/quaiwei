@@ -292,3 +292,76 @@ describe("重复句检测（lynote 负例分类）", () => {
     expect(llmOutputIssues(src, src)).toEqual([]);
   });
 });
+
+// 2026-12-19 三轮同稿 LLM 横比吸收：实测残片 = 泄露 </think>、乱码 ⟧、残片重复
+describe("LLM 输出完整性守卫（控制符 / 乱码 / 重复残片）", () => {
+  const base =
+    "人工智能正在深刻地改变着我们的生活方式，同时也带来了新的伦理挑战。我们需要认真思考这一问题。";
+
+  it("改写稿新增聊天模板控制标记必须拦截；原文已有标记或普通 HTML 不误报", () => {
+    expect(llmOutputIssues(base, "我爸爸是。</think>" + base)).toContain("control-token:</think>");
+    expect(llmOutputIssues(base, base.replace("。", "。<|im_end|>"))).toContain(
+      "control-token:<|im_end|>",
+    );
+    const doc = "示例文本包含 <|im_end|> 标记，用于说明协议格式。";
+    expect(llmOutputIssues(doc, doc)).toEqual([]);
+    expect(llmOutputIssues("普通段落。", "普通段落<br>继续。")).not.toContain("control-token:<br>");
+  });
+
+  it("改写稿新增乱码/异常符号必须拦截（实测 ⟧）；原文已有该符号或正常排版不误报", () => {
+    expect(
+      llmOutputIssues(
+        base,
+        "人工智能正在⟧改变着我们的生活方式，同时也带来了新的伦理挑战。我们需要认真思考这一问题。",
+      ),
+    ).toContain("garbled-symbol:U+27E7");
+    expect(llmOutputIssues(base, base.replace("生活方式", "生活\uFFFD方式"))).toContain(
+      "garbled-symbol:U+FFFD",
+    );
+    const math = "原文里的公式符号 ⟧ 必须保留。";
+    expect(llmOutputIssues(math, math)).toEqual([]);
+    expect(llmOutputIssues("温度是 25℃。", "温度是 25℃。")).toEqual([]);
+  });
+
+  it("新增重复残片必须拦截（实测法定条文句末重复、儿童短文重复开头）", () => {
+    const legalOrig =
+      "本院认为，根据《中华人民共和国劳动合同法》第十条、第八十二条之规定，用人单位自用工之日起超过一个月不满一年未与劳动者订立书面劳动合同的，应当向劳动者每月支付二倍的工资。";
+    const legalBad =
+      "本院认为，依据《中华人民共和国劳动合同法》第十条、第八十二条，用人单位自用工之日起超过一个月不满一年未与劳动者订立书面劳动合同的，应当向劳动者每月支付劳动合同的，应当向劳动者每月支付二倍的工资。";
+    expect(
+      llmOutputIssues(legalOrig, legalBad).some((x) => x.startsWith("repeated-fragment:")),
+    ).toBe(true);
+
+    const childOrig =
+      "我长大后想当一名医生，这样就能治好爸爸的腰疼。爸爸告诉我，不管做什么工作，只要认真，就能做好。";
+    const childBad =
+      "我长大后想当包裹淋湿。我长大后想当一名医生，这样就能治好爸爸的腰疼。爸爸告诉我，不管做什么工作，只要认真，就能做好。";
+    expect(llmOutputIssues(childOrig, childBad)).toContain("repeated-fragment:我长大后想当");
+  });
+
+  it("正常改写不误报：原文已有的重复、短词复现、隔得较远的复现都不拦", () => {
+    const repeatedInOriginal = "我们需要的是结果，我们需要的是过程，这两样都要抓。";
+    const rewritten = "我们需要的是结果，也需要过程，这两样都得抓。";
+    expect(
+      llmOutputIssues(repeatedInOriginal, rewritten).some((x) =>
+        x.startsWith("repeated-fragment:"),
+      ),
+    ).toBe(false);
+    expect(
+      llmOutputIssues(
+        "团队完成了三阶段工作，并整理了全部资料。",
+        "团队完成了三阶段工作，也整理了全部资料。",
+      ),
+    ).toEqual([]);
+    const filler =
+      "这是一段用于拉开距离的普通说明文字，内容只涉及日常安排和进度记录，没有任何特殊含义。".repeat(
+        2,
+      );
+    const far = "我们需要把结果做好。" + filler + "我们需要把结果做好。";
+    expect(
+      llmOutputIssues("我们需要把结果做好。" + filler, far).some((x) =>
+        x.startsWith("repeated-fragment:"),
+      ),
+    ).toBe(false);
+  });
+});

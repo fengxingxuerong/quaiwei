@@ -12,6 +12,14 @@
 > - **BUG-05**：`--intensity` 收到非数字时 stderr 给一句警告（仍按默认 0.6；越界夹取不变）。
 > - **顺带修复**：文件模式 `--apply-only` 与 `--pin` 同用时，此前 pin 还原会因产出里没有占位符被误判丢失 → 整篇回退原文；现与 USAGE「以本参数为准（不经过钉住层）」一致，钉住层不参与。
 > - **回归用例**：`scripts/scripts-logic.test.ts` +3 例（9 个带值选项的两种顺序 + intensity 非数字），`scripts/humanize-cli-stdin.test.ts` +5 例（stdin apply-only / 越界 / pin / 警告 / 选项在前 + apply-only+pin），`scripts/humanize-cli-agent.test.ts` +1 例（`--notes` stdin 草稿走 mock 网关）。
+>
+> **2026-12-19 三轮：LLM 输出完整性守卫（同稿横比残片实测后补，仍未发版，计入 v0.9.97）**：`llmOutputIssues` 新增三类只拦「改写稿新增」的硬伤：
+>
+> - `control-token:*`：泄露 `</think>`、`<|im_end|>`、`[INST]` 等聊天模板控制标记；原文已有的标记不判退化。
+> - `garbled-symbol:*`：新增控制字符 / 不可见字符 / 替换符 U+FFFD / 私用区 / 杂项数学符号（如实测残片 `⟧` = U+27E7）；原文已有的符号不判退化。
+> - `repeated-fragment:*`：新增 ≥6 字、非重叠且起点相距 ≤18 字（含中间残片）的相邻重复片段，并向右延伸报告更完整片段（如实测「本院于上诉。本院于…」「劳动合同的，应当向劳动者每月支付…」）；与既有 `repeated-sentence`（相邻完全同句 ≥8 字）互补。
+> - 命中后沿用既有定向修复（修复提示词补三类 issue 说明）；修复仍失败时默认保留原文并如实写 note，`strictFidelity` 下回退本地引擎。`draft-review` 择优阶段新增豁免 `repeated-fragment` 一票否决（与 `repeated-sentence` 同口径），`control-token` / `garbled-symbol` 仍直接否决。
+> - **验证**：`llm-output-guard.test.ts` +4 例（控制符、乱码 `⟧`/U+FFFD、真实法条与儿童短文残片、误伤负例），`llm.test.ts` +2 例（`</think>` 修复交付、重复残片修复失败保留原文）；用 2026-12-19 同稿横比落盘的 74 份输出回放：首轮 23 篇里 4 篇残片（C2/C6/C17/C19）全部命中，C17 二/三轮重跑仍命中，干净臂其余 22 篇与人味臂 23 篇 0 误报（干净臂 C17 仍保留首轮残片稿，被正确命中）。**边界**：只拦新增异常（原文自带会放行）；相距超过 18 字或少于 6 字的重复不拦。
 
 承接第二轮竞品调研（[竞品-材料层与保真审计调研-2026-12-19.md](docs/竞品-材料层与保真审计调研-2026-12-19.md)）。四条独立路线（work-humanizer / renhua / tramstop / lieflat）指向同一件事：**改写器改不了「谁创作的」，人味主要在材料层**。本版据此补材料层能力，并把此前只有 CLI 报告的事实锁接进 MCP。三条新能力全部是**候选**：默认出稿、既有判据、九工具行为逐字不变。
 

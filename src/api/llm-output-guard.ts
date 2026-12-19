@@ -71,6 +71,75 @@ const REPEATED_LATIN_RE = /\b[a-z][a-z-]{5,}\b/g;
 const CJK_RE = /[\u3400-\u9fff]/g;
 const LATIN_RE = /[A-Za-z]/g;
 
+// 2026-12-19 三轮：LLM 输出完整性守卫（竞品横比残片实测后补）。
+// 只拦改写稿**新增**的异常：原文本来就有的控制标记/符号/重复不判退化（可能是有意引用）。
+// 1) 聊天模板控制标记泄露（如 </think>、<|im_end|>、[INST]）
+const CONTROL_TOKEN_RE =
+  /<\/?(?:think|thinking|reasoning|answer|tool_call|tool_response|tool_result|analysis|final|im_start|im_end|im_sep|endoftext|begin_of_text|end_of_text|start_header_id|end_header_id|start_of_turn|end_of_turn|system|user|assistant|reflection|output|s|pad|unk|eos|bos|mask)\b[^>\n]*>|<\|[^|\n]{1,40}\|>|\[(?:INST|\/INST|SYSTEM|\/SYSTEM|ASSISTANT|\/ASSISTANT)\]|<<SYS>>|<\/SYS>>|<｜[^｜\n]{1,30}｜>/gi;
+// 2) 乱码/不可见字符：控制字符、零宽/双向控制、私用区、替换符 U+FFFD、杂项数学符号 A/B（实测残片 ⟧=U+27E7）
+const ABNORMAL_CHAR_RE =
+  // eslint-disable-next-line no-control-regex
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uE000-\uF8FF\uFFFD\u27C0-\u27EF\u2980-\u29FF]/g;
+// 3) 重复残片：6 字以上、非重叠且起点相距 ≤18 字的重复片段（实测 C17 末句重复 10 字、C19 重复 6 字）。
+// 与 repeated-sentence（相邻完全同句 ≥8 字）互补，专抓“同一段话被复制到相邻位置、后半句换了尾巴”。
+const REPEATED_FRAGMENT_LEN = 6;
+const REPEATED_FRAGMENT_MAX_GAP = 18;
+const compactForRepeat = (text: string) => text.replace(/\s+/g, "");
+const cjkCount = (text: string) => (text.match(CJK_RE) ?? []).length;
+function newControlTokens(original: string, rewritten: string): string[] {
+  const before = new Set(
+    (original.match(CONTROL_TOKEN_RE) ?? []).map((token) => token.toLowerCase()),
+  );
+  const found = new Set<string>();
+  for (const token of rewritten.match(CONTROL_TOKEN_RE) ?? []) {
+    if (!before.has(token.toLowerCase())) found.add(token);
+  }
+  return [...found].sort();
+}
+function newAbnormalSymbols(original: string, rewritten: string): string[] {
+  const allowed = new Set([...original]);
+  const labels = new Set<string>();
+  for (const ch of rewritten.match(ABNORMAL_CHAR_RE) ?? []) {
+    if (allowed.has(ch)) continue;
+    labels.add("U+" + (ch.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0"));
+  }
+  return [...labels].sort();
+}
+function newRepeatedFragments(original: string, rewritten: string): string[] {
+  const before = compactForRepeat(original);
+  const after = compactForRepeat(rewritten);
+  if (after.length < REPEATED_FRAGMENT_LEN * 2) return [];
+  const originalRepeated = new Set<string>();
+  const seenInOriginal = new Map<string, number>();
+  for (let i = 0; i + REPEATED_FRAGMENT_LEN <= before.length; i++) {
+    const gram = before.slice(i, i + REPEATED_FRAGMENT_LEN);
+    if (seenInOriginal.has(gram)) originalRepeated.add(gram);
+    else seenInOriginal.set(gram, i);
+  }
+  const lastAt = new Map<string, number>();
+  for (let i = 0; i + REPEATED_FRAGMENT_LEN <= after.length; i++) {
+    const gram = after.slice(i, i + REPEATED_FRAGMENT_LEN);
+    const prev = lastAt.get(gram);
+    lastAt.set(gram, i);
+    if (prev === undefined) continue;
+    const gap = i - prev;
+    if (
+      gap >= REPEATED_FRAGMENT_LEN &&
+      gap <= REPEATED_FRAGMENT_LEN + REPEATED_FRAGMENT_MAX_GAP &&
+      cjkCount(gram) >= 4 &&
+      !originalRepeated.has(gram)
+    ) {
+      // 向右尽量延伸，报告更完整的重复残片（如“劳动合同的，应当向劳动者每月支付”），方便模型定位。
+      let len = REPEATED_FRAGMENT_LEN;
+      while (prev + len < i && i + len < after.length && after[prev + len] === after[i + len]) {
+        len++;
+      }
+      return [after.slice(i, i + len)];
+    }
+  }
+  return [];
+}
+
 const uniqueSorted = (values: string[]) => [...new Set(values)].sort();
 const grab = (text: string, re: RegExp) =>
   (text.match(re) ?? [])
@@ -146,6 +215,15 @@ export function llmOutputIssues(
 ): string[] {
   const issues: string[] = [];
   if (!rewritten.trim()) return ["empty-output"];
+
+  // 输出完整性：先于语义/数字检查记录，便于报告直接看出“这稿混了模型残片”。
+  const controlTokens = newControlTokens(original, rewritten);
+  if (controlTokens.length) issues.push(`control-token:${controlTokens.join(",")}`);
+  const abnormalSymbols = newAbnormalSymbols(original, rewritten);
+  if (abnormalSymbols.length) issues.push(`garbled-symbol:${abnormalSymbols.join(",")}`);
+  for (const fragment of newRepeatedFragments(original, rewritten)) {
+    issues.push(`repeated-fragment:${fragment.slice(0, 24)}`);
+  }
 
   for (const risk of explicitConflicts(original, rewritten)) issues.push("fact-conflict:" + risk);
   const missing = missingNumericFacts(original, rewritten);

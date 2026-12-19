@@ -57,10 +57,10 @@ export function createDraftReviewer(source: string, sample?: string) {
     : [];
   return (draft: string, score: number | null) => {
     const issues = llmOutputIssues(source, draft).filter(
-      // 重复句在择优阶段只作减分线索、不作一票否决：交付守卫仍会拦它。
-      // 2026-12-19：llmOutputIssues 新增 repeated-sentence 后，多稿比较里
+      // 重复句/重复残片在择优阶段只作减分线索、不作一票否决：交付守卫仍会拦它。
+      // 2026-12-19：llmOutputIssues 新增 repeated-sentence / repeated-fragment 后，多稿比较里
       // 故意构造的重复稿被判 Infinity，破坏了"分数接近时择优"的测试语义。
-      (x) => !x.startsWith("repeated-sentence:"),
+      (x) => !x.startsWith("repeated-sentence:") && !x.startsWith("repeated-fragment:"),
     );
     for (const flag of review(draft)) {
       if (["操作顺序", "限值", "数字归属", "增减方向", "权限和条件", "因果方向"].includes(flag))
