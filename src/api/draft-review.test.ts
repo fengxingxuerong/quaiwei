@@ -63,4 +63,24 @@ describe("多稿比较", () => {
     expect(out.note).toContain("12、12");
     expect(out.roundScores).toEqual([12, 12]);
   });
+  it("择优阶段 repeated-fragment 只作减分线索，控制符与乱码仍一票否决", () => {
+    const source =
+      "本院认为，用人单位招用劳动者后迟迟不订立书面合同，应当向劳动者每月支付足额报酬。";
+    const repeated =
+      "本院认为，用人单位招用劳动者后迟迟不订立书面合同，应当向劳动者每月支付劳动合同的，应当向劳动者每月支付足额报酬。";
+    const controlled =
+      "本院认为，用人单位招用劳动者后迟迟不订立书面合同，</think>应当向劳动者每月支付足额报酬。";
+    const garbled =
+      "本院认为，用人单位招用劳动者后迟迟不订立书面合同，⟧应当向劳动者每月支付足额报酬。";
+    const review = createDraftReviewer(source);
+    const repeatedResult = review(repeated, 12);
+    expect(repeatedResult.issues.some((x) => x.startsWith("repeated-fragment:"))).toBe(false);
+    expect(Number.isFinite(repeatedResult.rank)).toBe(true);
+    const controlledResult = review(controlled, 10);
+    expect(controlledResult.issues).toContain("control-token:</think>");
+    expect(controlledResult.rank).toBe(Infinity);
+    const garbledResult = review(garbled, 10);
+    expect(garbledResult.issues.some((x) => x.startsWith("garbled-symbol:U+27E7"))).toBe(true);
+    expect(garbledResult.rank).toBe(Infinity);
+  });
 });
