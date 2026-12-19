@@ -43,6 +43,9 @@ import { shouldRewritePolicyTerms } from "../engine/long-targets";
 import { isLowYieldRisk } from "../engine/low-yield";
 import { runHumanize as runLlmHumanize } from "../api/llm";
 import { DEFAULT_API, type ApiConfig } from "../api/llm-config";
+import { buildFactLock } from "../engine/fact-lock";
+import { detectInterviewGaps } from "../engine/interview-gaps";
+import { composeFromNotes } from "../api/compose-from-notes";
 
 /* ------------------------------- 协议类型 ------------------------------- */
 
@@ -98,7 +101,10 @@ const INSTRUCTIONS = [
   "要真实刻度可给 detect_ai 传 detectorUrl 送外部检测器（不传 URL 就完全离线、不出网）。",
   "longform_check 是离线长文体检（模板标记/冒号并列/检测分 detectAI/语体指数 + 定向目标段），只读不改；",
   "review_sentences 逐句对齐原稿与改写稿并提示风险；condense_plain 只精简公文/说明文冗句；",
-  "humanize_with_llm 才会调用外部模型，必须显式提供 apiKey/baseUrl，会产生 API 费用；",
+  "interview_gaps 离线找「换个人也能照抄」的无锚点句并给出 ≤5 个具体问题；",
+  "fact_lock 离线做双向事实审计（含新增与确定程度变化），只作报告不参与门禁；",
+  "compose_from_notes 用作者笔记当骨架重组，AI 草稿只当要点清单，答不上留【待补】不编造；",
+  "humanize_with_llm 与 compose_from_notes 才会调用外部模型，必须显式提供 apiKey/baseUrl，会产生 API 费用；",
   "batch_humanize 最多 50 篇/总计 20 万字，批量更大请用 CLI（ai-humanizer batch）。",
   "超长文本（>20 万字）请用 CLI：npx ai-humanizer <目录> --out <目录>。",
 ].join("");
@@ -565,6 +571,104 @@ export const TOOLS: ToolDef[] = [
         },
       },
       ["count", "changed", "items"],
+    ),
+  },
+  {
+    name: "interview_gaps",
+    title: "访谈缺口探测（离线，只出问题）",
+    description:
+      "回答「换个人拿同一句提示词也能写出这篇吗」。离线找出无锚点的泛化句（无量化变化/空泛评价/套路开头/无主体判断/套路结尾），每句给一个能一句话答完的具体问题（≤5 条，引用待替换原句），并同时报 shouldInterview 与 shouldChange（后者直接复用低收益风险判据）。有数字、引号专名或明确主体的句子不报，宁可漏报不误伤。只提示「哪里缺材料」，不替作者回答、不改写、不改任何判定、不承诺更像人或能过检测器。",
+    inputSchema: {
+      type: "object",
+      properties: { text: TEXT_PROP },
+      required: ["text"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        shouldInterview: BOOL,
+        shouldChange: BOOL,
+        gaps: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              quote: STR,
+              kind: STR,
+              signal: STR,
+              question: STR,
+            },
+          },
+        },
+        reason: STR,
+        note: STR,
+      },
+      ["shouldInterview", "shouldChange", "gaps", "reason"],
+    ),
+  },
+  {
+    name: "fact_lock",
+    title: "双向事实锁（离线，只作报告）",
+    description:
+      "对照原文与改写稿做双向事实审计：数字/日期/确定程度/承诺/条件五类，逐项标 kept / dropped / strengthChanged / added，并区分 major/minor。修两个已知缺口：精确 token 门禁看不见「新增」，以及把同义写法（尚未→还没、70%→七成、20:00→晚上8点）误报为丢事实。纯字符串+固定词表，无语义推理；名词、引语、因果与「新增叙述但无上述标记」不在覆盖范围。major/minor 只是提示分级，不是否决建议；本工具不参与任何门禁、不改变判定。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        text: { ...TEXT_PROP, description: "原文" },
+        rewritten: { ...TEXT_PROP, description: "改写稿（与 text 对照）" },
+      },
+      required: ["text", "rewritten"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        items: { type: "array", items: { type: "object" } },
+        summary: { type: "object" },
+        note: STR,
+      },
+      ["items", "summary", "note"],
+    ),
+  },
+  {
+    name: "compose_from_notes",
+    title: "作者笔记重组（需显式 API 配置）",
+    description:
+      "材料层重组：作者自己的笔记/口述转写当骨架（主张顺序、因为/所以、例子尽量整句保留），AI 草稿只当要点清单、绝不借骨架与过渡。作者答不上来的问题在正文留【待补：...】，不编造细节。会产生 API 费用：apiKey 必须显式传参或设置 QUAIWEI_API_KEY，baseUrl 同理（参数或 QUAIWEI_BASE_URL，必须 http(s) 绝对地址）；没有 Key 直接报错，不静默改走本地或读其它 Key 文件。专治「换词改不了谁创作的」——不承诺过检测器。单次最多 3 万字。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        notes: { ...TEXT_PROP, description: "作者自己的笔记/口述转写/随手稿（主材料）" },
+        draft: {
+          type: "string",
+          description: "可选的 AI 草稿，只当要点清单，不借骨架",
+        },
+        answers: {
+          type: "array",
+          items: { type: "string", minLength: 1 },
+          description: "作者对访谈问题的回答，同样是主材料",
+        },
+        skippedQuestions: {
+          type: "array",
+          items: { type: "string", minLength: 1 },
+          description: "作者跳过的问题：对应位置写【待补：...】，不要编",
+        },
+        apiKey: { type: "string", description: "显式 API Key；不传则读 QUAIWEI_API_KEY" },
+        baseUrl: {
+          type: "string",
+          description: "OpenAI 兼容网关绝对地址；不传则读 QUAIWEI_BASE_URL",
+        },
+        model: { type: "string", description: "改写模型名，默认取项目配置" },
+      },
+      required: ["notes"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        text: STR,
+        pending: STR_ARR,
+        chars: NUM,
+      },
+      ["text", "pending", "chars"],
     ),
   },
 ];
@@ -1330,6 +1434,102 @@ function toolBatchHumanize(args: Record<string, unknown>): ToolResult {
   };
 }
 
+function toolInterviewGaps(args: Record<string, unknown>): ToolResult {
+  const text = asText(args);
+  const r = detectInterviewGaps(text);
+  const lines = [
+    `访谈建议：${r.shouldInterview ? "先补料" : "无需补料"}；${r.reason}`,
+    ...r.gaps.map((g, i) => `${i + 1}. [${g.kind}] ${g.question}\n   原句：${g.quote}`),
+    "",
+    r.note,
+  ];
+  return {
+    content: [{ type: "text", text: lines.join("\n") }],
+    structuredContent: r as unknown as Record<string, unknown>,
+  };
+}
+
+function toolFactLock(args: Record<string, unknown>): ToolResult {
+  const text = asText(args);
+  const rewritten = args.rewritten;
+  if (typeof rewritten !== "string" || !rewritten.trim()) {
+    throw new ToolError("rewritten 必须是非空字符串");
+  }
+  if (rewritten.length > MAX_TEXT_CHARS) {
+    throw new ToolError(`rewritten 过长（${rewritten.length} 字 > ${MAX_TEXT_CHARS}）`);
+  }
+  const r = buildFactLock(text, rewritten);
+  const notable = r.items.filter((i) => i.status !== "kept");
+  const lines = [
+    `事实锁：kept ${r.summary.kept} / dropped ${r.summary.dropped} / strengthChanged ${r.summary.strengthChanged} / added ${r.summary.added}（major ${r.summary.major} / minor ${r.summary.minor}）`,
+    ...notable.map(
+      (i) =>
+        `- [${i.status}/${i.severity}] ${i.kind} ${i.from ?? "—"} → ${i.to ?? "—"}：${i.detail}`,
+    ),
+    ...(notable.length ? [] : ["没有发现受覆盖的事实变化（注意：这不等于全篇保真）"]),
+    "",
+    r.note,
+  ];
+  return {
+    content: [{ type: "text", text: lines.join("\n") }],
+    structuredContent: r as unknown as Record<string, unknown>,
+  };
+}
+
+async function toolComposeFromNotes(args: Record<string, unknown>): Promise<ToolResult> {
+  const notes = args.notes;
+  if (typeof notes !== "string" || !notes.trim()) {
+    throw new ToolError("notes 必须是非空字符串（作者自己的笔记/口述转写）");
+  }
+  if (notes.length > LLM_MAX_TEXT_CHARS) {
+    throw new ToolError(
+      `notes 过长（${notes.length} 字 > ${LLM_MAX_TEXT_CHARS}）。更长的材料请用 CLI：ai-humanizer <文件> --notes <作者材料> --api`,
+    );
+  }
+  const apiKey = optStr(args, "apiKey") || (process.env.QUAIWEI_API_KEY ?? "").trim();
+  if (!apiKey) {
+    throw new ToolError(
+      "未提供 apiKey（也没有设置 QUAIWEI_API_KEY）。本工具会调用外部模型并产生 API 费用，不会悄悄改走本地或读其它 Key 文件；只想离线改写请用 humanize_text。",
+    );
+  }
+  const baseUrl = optStr(args, "baseUrl") || (process.env.QUAIWEI_BASE_URL ?? "").trim();
+  if (!baseUrl || !/^https?:\/\//i.test(baseUrl)) {
+    throw new ToolError(
+      `baseUrl 必须是 http(s) 绝对地址（参数或 QUAIWEI_BASE_URL），收到：${baseUrl || "空"}`,
+    );
+  }
+  const strArray = (key: string): string[] =>
+    Array.isArray(args[key])
+      ? (args[key] as unknown[]).filter((v): v is string => typeof v === "string" && v.length > 0)
+      : [];
+  const cfg: ApiConfig = {
+    ...DEFAULT_API,
+    enabled: true,
+    baseUrl: baseUrl.replace(/\/+$/, ""),
+    apiKey,
+    apiKeys: apiKey,
+    model: optStr(args, "model") || DEFAULT_API.model,
+  };
+  const r = await composeFromNotes(
+    {
+      notes,
+      draft: typeof args.draft === "string" ? args.draft : "",
+      answers: strArray("answers"),
+      skippedQuestions: strArray("skippedQuestions"),
+    },
+    cfg,
+  );
+  return {
+    content: [
+      {
+        type: "text",
+        text: `${r.text}${r.pending.length ? `\n\n【待补】${r.pending.length} 处：${r.pending.join("；")}` : ""}`,
+      },
+    ],
+    structuredContent: { text: r.text, pending: r.pending, chars: r.text.length },
+  };
+}
+
 const HANDLERS: Record<
   string,
   (args: Record<string, unknown>) => ToolResult | Promise<ToolResult>
@@ -1343,6 +1543,9 @@ const HANDLERS: Record<
   condense_plain: toolCondensePlain,
   humanize_with_llm: toolHumanizeWithLlm,
   batch_humanize: toolBatchHumanize,
+  interview_gaps: toolInterviewGaps,
+  fact_lock: toolFactLock,
+  compose_from_notes: toolComposeFromNotes,
 };
 
 /* ------------------------------- 协议分发 -------------------------------- */

@@ -1,4 +1,4 @@
-# MCP 服务端（v0.9.81；v0.9.95 起九个工具 + outputSchema；v0.9.96 起低收益风险对齐与两套分口径区分）
+# MCP 服务端（v0.9.81；v0.9.95 起九个工具 + outputSchema；v0.9.97 候选扩到十二个；v0.9.96 起低收益风险对齐与两套分口径区分）
 
 > 类型：当前口径。改了 `src/mcp/server.ts` 就同步改这份。
 > 一句话：把本仓的**本地引擎与可选 LLM 通道**做成 MCP 工具，让 Claude Code / Codex / Cursor / DSH 里
@@ -35,7 +35,7 @@ Claude Desktop / Claude Code / Cursor 里登记一个 stdio server 即可，命�
 不需要 Key、不联网。`initialize` 回给客户端的 `instructions` 里已经写明边界，
 agent 一接上就知道「本地分不是检测器官方分」。
 
-## 3. 九个工具（全部带 `outputSchema`）
+## 3. 十二个工具（全部带 `outputSchema`）
 
 | 工具 | 干什么 | 返回 |
 |---|---|---|
@@ -46,8 +46,11 @@ agent 一接上就知道「本地分不是检测器官方分」。
 | `longform_check` | 离线长文体检（**不改原文、不调模型**） | 模板标记/每千字密度/冒号并列数、本地**检测分（detectAI）**、语体指数、段落级目标段；给 `rewritten` 附 delta |
 | `review_sentences` | 逐句审阅：原稿 ↔ 改写稿按句对齐 | 每组的原句/改句/改动标记/风险提示；`restore` 指定保留原文的组，`composedText` 为组合稿 |
 | `condense_plain` | 精简书面表达（规则句式） | 精简后正文、字数变化、保真检查；不是 AI 改写，命中不了原样返回 |
-| `humanize_with_llm` | LLM 深度改写通道（**唯一会出网/花钱的工具**） | 改后正文、`engine`/`usedApi`/`degrade`/`note`、轮次分、前后**去味自评分（aiScore）**、保真检查 |
+| `humanize_with_llm` | LLM 深度改写通道（会出网/花钱） | 改后正文、`engine`/`usedApi`/`degrade`/`note`、轮次分、前后**去味自评分（aiScore）**、保真检查 |
 | `batch_humanize` | 本地引擎批量去味（1~50 篇，合计 ≤20 万字）；低收益稿逐篇默认原样退回 | 逐篇 `text`、前后**去味自评分（aiScore）**、字数、保真、数字提示与 `skippedLowRisk` |
+| `interview_gaps` | v0.9.97 候选：离线找「换个人也能写」的无锚点句 | `shouldInterview` / `shouldChange`（复用低收益判据）、≤5 个问题（引用待替换原句）、`reason` / `note`。不替作者回答、不改写 |
+| `fact_lock` | v0.9.97 候选：离线双向事实锁（**只作报告，不参与门禁**） | `items`（kept/dropped/strengthChanged/added + major/minor）、`summary`、`note`；同义写法归一，不误报「尚未→还没」 |
+| `compose_from_notes` | v0.9.97 候选：作者笔记当骨架重组（会出网/花钱，显式 Key） | `text`、未答上的 `pending`（【待补：…】）、`chars`；AI 草稿只当要点清单 |
 
 参数（共通选项之外的）：
 
@@ -116,12 +119,16 @@ agent 一接上就知道「本地分不是检测器官方分」。
   超限一律 `isError` 并指路 CLI（`ai-humanizer batch` 子命令 / `--api` 文件批量），不静默截断。
 - **模板标记为 0 不等于骨架消失**：`longform_check` 的检测分（detectAI）与引擎共用词表，语体指数量的是书面度；
   两者都只在同篇前后对比里有参考意义，不是任何检测器的官方分。
+- **三个新工具只暴露既有能力，不新增判定**：`interview_gaps` 是离线规则模板（不替作者回答），
+  `fact_lock` 的 major/minor 只是提示分级（不参与任何门禁、看不见无标记的新增叙述），
+  `compose_from_notes` 不承诺更像人或过检测器——作者材料当骨架改变的是 composition，
+  不是换词；答不上必须留【待补】，不编造。后两个付费工具的 Key 口径与 `humanize_with_llm` 完全一致。
 
 ## 6. 怎么验
 
 | 命令 | 验的是什么 |
 |---|---|
-| `npx vitest run src/mcp/server.test.ts` | 协议契约与工具语义（42 例：九个工具与 outputSchema、坏 JSON 不崩、通知不回包、seed 可复现、超长报错、variant 透传、低收益风险跳过与 forceLowRisk、学术判定、长文体检/逐句审阅/精简/LLM 无 Key 与 mock 网关/批量闸门） |
+| `npx vitest run src/mcp/server.test.ts` | 协议契约与工具语义（51 例：十二个工具与 outputSchema、坏 JSON 不崩、通知不回包、seed 可复现、超长报错、variant 透传、低收益风险跳过与 forceLowRisk、学术判定、长文体检/逐句审阅/精简/LLM 无 Key 与 mock 网关/批量闸门、访谈缺口/事实锁/材料重组三工具） |
 | `npm run smoke:mcp` | **打包产物**本身：shebang、esbuild 打进来还能不能跑、stdout 有没有被别的东西污染（含五个新工具冒烟） |
 | `npx tsc -b` / `npx eslint src/mcp` | 类型与 lint |
 

@@ -2,6 +2,17 @@
 
 > 完整版本历史，细节以对应 Git 提交为准。
 
+## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
+
+承接第二轮竞品调研（[竞品-材料层与保真审计调研-2026-12-19.md](docs/竞品-材料层与保真审计调研-2026-12-19.md)）。四条独立路线（work-humanizer / renhua / tramstop / lieflat）指向同一件事：**改写器改不了「谁创作的」，人味主要在材料层**。本版据此补材料层能力，并把此前只有 CLI 报告的事实锁接进 MCP。三条新能力全部是**候选**：默认出稿、既有判据、九工具行为逐字不变。
+
+- **P0-2 双向事实锁（只作报告，不参与门禁）**：新增 `src/engine/fact-lock.ts`（纯函数、离线、确定性）。对照原文与改写稿双向抽取 number / date / qualifier（确定程度）/ commitment / caveat 五类，逐项标 `kept / dropped / strengthChanged / added` 并分 major / minor。修两个已知缺口：① 精确 token 门禁看不见「新增」；② 同义写法（尚未→还没、70%→七成、20:00→晚上8点）被误报为丢事实——归一后记 `kept + synonymNormalized`。强度分组 hedge / pending / certain，跨组才算 `strengthChanged`（计划→已经 = pending→certain）。CLI 只在显式 `--report` 时算 `factLock`，对照原文与 pin 还原后的最终稿，不回流 `localHardGate` / `processCandidate`。能力边界用测试锁死：新增叙述但不含五类标记（如「且优先级最高」）抓不到，`note` 明写「不在覆盖范围」，禁止当保真门禁用。17 例。
+- **P0-1 材料层（先问再写）**：新增 `src/engine/interview-gaps.ts`——离线找「换个人拿同一句 prompt 也能写出」的无锚点句（无量化变化 / 空泛评价 / 套路开头 / 无主体判断 / 套路结尾），每句 1 问、≤5 问、引用待替换原句，`shouldChange` 直接复用 `isLowYieldRisk` 不新增阈值。有数字、引号专名、明确主体的句子不报（反转用例优先，防真人稿误伤）。新增 `src/api/compose-from-notes.ts` + `COMPOSE_FROM_NOTES_SYSTEM`：作者笔记/口述转写当骨架（主张顺序、因为/所以、例子尽量整句留），AI 草稿只当要点清单、绝不借骨架与过渡；答不上留【待补：…】，不编造；空材料直接抛错，绝不退化成「拿 AI 草稿自由改写」。16 + 9 例。
+- **CLI 新参数**：`--interview`（stdin / 文件 / 目录 → 问题清单 JSON，不落盘不调模型）；`--notes <作者材料文件> --api [--answers <answers.json>]`（可选位置参数或 stdin 当 AI 草稿，`answers.json` 为 `{answers:[...],skipped:[...]}`，输出成稿到 stdout 不落盘）。USAGE 与根 `SKILL.md` 已同步。
+- **MCP 扩到十二工具（全部带 `outputSchema`）**：新增 `interview_gaps`（离线）、`fact_lock`（离线）、`compose_from_notes`（付费，显式 Key 口径同 `humanize_with_llm`，无 Key 直接报错、不读其它 Key 文件）。前九个离线、不需要 Key、固定 seed 可复现。契约测试 51 例、`smoke:mcp` 17/17。
+- **口径与边界**：三条新能力不承诺过任何检测器；`fact_lock` 的 major/minor 只是提示分级不是否决建议；`interview_gaps` 是规则模板不是模型判断、不替作者回答；`compose_from_notes` 改变的是 composition 不是换词。付费通道的 Key 与文本上限口径与既有 LLM 工具一致。
+- **验证**：相关单测 147/147 全绿；eslint / prettier / check-version / check-regex / LF 行尾全过；`build:cli` 重建后 `smoke:mcp` 17/17。**未做**：`compose_from_notes` 真 API 端到端（网关未配）、`interview_gaps` 真人语料误报率、`fact_lock` 批量真实改写对读数、材料层方向的双席 A/B、全量 `check:release`——这些仍是本版之后要补的验证，不写成已完成。
+
 ## v0.9.96 更新（AI 调用面：MCP 九工具 + CLI 新通道；竞品机制吸收：多候选择优 / 优先级总纲 / 重复句质检；冒号并列残留、长文验收四指标、开源基准归因，2026-12-18~19）
 
 - **竞品机制吸收第二轮（2026-12-19）**：① **约束优先级总纲前置**（blader/op7418 做法）——新增 `--priority-preamble` 开关与 `ApiConfig.priorityPreamble`，开启后把「保真/受众/确定程度/作者声口 > 模式命中」写成系统提示词首段；**默认关**，须真实 API 双席 A/B 验证后再决定是否翻默认。② **重复句质检项**（lynote 负例分类）——`llmOutputIssues` 新增 `repeated-sentence:*`，只拦完全相同的相邻句子（≥8 字，铁证级重复），相似排比/主题复现不碰；欠改不拦（与 `--skip-low-risk` 默认跳过自洽）。`store.loadApi` 白名单同步补读，避免"设了刷新就丢"。

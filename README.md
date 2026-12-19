@@ -1,4 +1,4 @@
-# 趣AI味 · QuAiWei v0.9.96
+# 趣AI味 · QuAiWei v0.9.97
 
 [![CI](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml)
 
@@ -277,7 +277,7 @@ npm run dev          # 打开 http://localhost:5173
 文档里的参数表 ↔ `scripts/humanize-cli.ts` 的参数由 `scripts/skill-md.test.ts` **双向锁死**：
 改了 CLI 忘改文档、或文档凭空多写一个参数，测试直接红。
 
-### 作为 MCP 工具接进 agent（v0.9.81；v0.9.95 扩到九个工具；v0.9.96 低收益对齐与分口径区分）
+### 作为 MCP 工具接进 agent（v0.9.81；v0.9.95 扩到九个工具；v0.9.97 候选扩到十二个；v0.9.96 低收益对齐与分口径区分）
 
 Claude Code / Claude Desktop / Codex / Cursor 可以直接把本仓当 MCP 服务端用——
 agent 拿到的不是「请你自己改」的提示词，而是**改后正文**：
@@ -292,7 +292,10 @@ npm run smoke:mcp    # 冒烟：拿打包产物跑一遍真协议
 READY / NOT READY，可审外部改写稿）、`longform_check`（离线长文体检 + 目标段）、
 `review_sentences`（逐句审阅 + restore 组合稿）、`condense_plain`（规则精简书面表达）、
 `humanize_with_llm`（LLM 深度改写通道，必须显式给 Key/baseUrl，无 Key 直接报错）、
-`batch_humanize`（本地批量 1~50 篇）。前八个离线、不需要 Key、固定 seed 可复现；
+`batch_humanize`（本地批量 1~50 篇）；v0.9.97 候选再加三个：`interview_gaps`（离线访谈缺口探测，
+找出「换个人也能写」的无锚点句并给出 ≤5 个具体问题）、`fact_lock`（离线双向事实锁，
+只作报告不参与门禁）、`compose_from_notes`（作者笔记当骨架重组，AI 草稿只当要点清单，
+需显式 Key）。前九个离线、不需要 Key、固定 seed 可复现；
 CLI 侧同步补了 `--long-check` / `--sentence-review` / `--plain-writing`、stdin `--api`
 与 `ai-humanizer batch` JSON 子命令。配置示例、参数表、边界与已知没做的，见 [`docs/mcp-server.md`](docs/mcp-server.md)。
 
@@ -820,4 +823,4 @@ MIT（见 LICENSE）。
 
 ## 更新日志
 
-完整版本历史见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.9.96**（以 `package.json` 的 `version` 为准）。
+完整版本历史见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.9.97**（以 `package.json` 的 `version` 为准）。

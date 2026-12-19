@@ -243,7 +243,9 @@ async function precheck() {
 
   const info = JSON.parse(fs.readFileSync(BUILD_INFO, "utf-8"));
   head = await git(["rev-parse", "--short", "HEAD"]);
-  branch = await git(["rev-parse", "--abbrev-ref", "HEAD"]);
+  // 2026-12-19：本机在 feature 分支开发、远端只维护 master。允许显式指定推送分支，
+  // 未指定时维持原行为（当前分支）。例如 PUBLISH_BRANCH=master node scripts/_publish.cjs。
+  branch = process.env.PUBLISH_BRANCH || (await git(["rev-parse", "--abbrev-ref", "HEAD"]));
   const porcelain = await git(["status", "--porcelain"]);
 
   log(
@@ -318,8 +320,20 @@ async function main() {
   /* 本机 `git credential fill` 会经 selector 调 git-credential-manager.exe，
    * 而后者在本机必崩（0xC0000005）。同目录的 wincred 后端正常，直接问它要。
    * 凭据仍只在内存里流转：不打印、不落盘。 */
-  const CRED_HELPER =
-    "C:/Program Files/WorkBuddy/resources/vendor/PortableGit/mingw64/bin/git-credential-wincred.exe";
+  // helper 路径随 Git/WorkBuddy 安装位置变化：先试历史路径，不存在则回退到本机 Git 的 wincred。
+  // 2026-12-19：本机 WorkBuddy vendor 路径已失效（ENOENT），实际在 C:/Program Files/Git/...。
+  const HELPER_CANDIDATES = [
+    "C:/Program Files/WorkBuddy/resources/vendor/PortableGit/mingw64/bin/git-credential-wincred.exe",
+    "C:/Program Files/Git/mingw64/libexec/git-core/git-credential-wincred.exe",
+  ];
+  const CRED_HELPER = HELPER_CANDIDATES.find((p) => {
+    try {
+      return require("node:fs").existsSync(p);
+    } catch {
+      return false;
+    }
+  });
+  if (!CRED_HELPER) die("找不到 git-credential-wincred.exe，无法取凭据");
   const readToken = () =>
     new Promise((resolve, reject) => {
       const child = spawn(CRED_HELPER, ["get"], { stdio: ["pipe", "pipe", "pipe"] });

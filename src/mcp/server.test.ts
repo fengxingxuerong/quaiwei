@@ -66,7 +66,7 @@ describe("MCP 握手与工具列表", () => {
     expect(res.result.protocolVersion).toBe("2025-06-18");
   });
 
-  it("tools/list 给出九个工具，每个都带 inputSchema 与 outputSchema", async () => {
+  it("tools/list 给出十二个工具，每个都带 inputSchema 与 outputSchema", async () => {
     const res = (await handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" })) as any;
     const names = res.result.tools.map((t: any) => t.name);
     expect(names).toEqual([
@@ -79,6 +79,9 @@ describe("MCP 握手与工具列表", () => {
       "condense_plain",
       "humanize_with_llm",
       "batch_humanize",
+      "interview_gaps",
+      "fact_lock",
+      "compose_from_notes",
     ]);
     for (const t of res.result.tools) {
       expect(t.description.length).toBeGreaterThan(20);
@@ -88,9 +91,12 @@ describe("MCP 握手与工具列表", () => {
       if (t.name === "batch_humanize") expect(t.inputSchema.required).toContain("texts");
       else if (t.name === "review_sentences")
         expect(t.inputSchema.required).toEqual(["text", "draft"]);
+      else if (t.name === "fact_lock")
+        expect(t.inputSchema.required).toEqual(["text", "rewritten"]);
+      else if (t.name === "compose_from_notes") expect(t.inputSchema.required).toEqual(["notes"]);
       else expect(t.inputSchema.required).toContain("text");
     }
-    expect(TOOLS.length).toBe(9);
+    expect(TOOLS.length).toBe(12);
   });
 
   it("通知类消息不回包（回了会让严格客户端报错）", async () => {
@@ -394,7 +400,7 @@ describe("stdio 传输", () => {
     expect(got.length).toBe(3);
     expect(got[0].result.serverInfo.name).toBe("quaiwei");
     expect(got[1].error.code).toBe(-32700);
-    expect(got[2].result.tools.length).toBe(9);
+    expect(got[2].result.tools.length).toBe(12);
   });
 });
 
@@ -601,5 +607,107 @@ describe("batch_humanize（v0.9.95）", () => {
     ).result!;
     expect(tooMany.isError).toBe(true);
     expect(tooMany.content[0].text).toContain("50");
+  });
+});
+
+describe("interview_gaps（v0.9.97 候选）", () => {
+  it("AI 腔稿给出问题清单，structuredContent 与文本一致", async () => {
+    const r = (await call(1, "interview_gaps", { text: AI_ISH })).result!;
+    expect(r.isError).toBeFalsy();
+    const sc = r.structuredContent!;
+    expect(sc.shouldInterview).toBe(true);
+    expect((sc.gaps as unknown[]).length).toBeGreaterThan(0);
+    expect((sc.gaps as unknown[]).length).toBeLessThanOrEqual(5);
+    expect(typeof sc.shouldChange).toBe("boolean");
+    expect(String(sc.reason)).toContain("泛化句");
+    for (const g of sc.gaps as { quote: string; question: string; kind: string }[]) {
+      expect(g.quote.length).toBeGreaterThan(0);
+      expect(g.question.length).toBeGreaterThan(8);
+      expect(g.kind).toBeTruthy();
+    }
+    expect(r.content[0].text).toContain("原句：");
+  });
+
+  it("有具体锚点的真人稿不报缺口", async () => {
+    const r = (await call(2, "interview_gaps", { text: HUMAN_TEXT })).result!;
+    expect((r.structuredContent!.gaps as unknown[]).length).toBe(0);
+    expect(r.structuredContent!.shouldInterview).toBe(false);
+  });
+
+  it("空 text → isError", async () => {
+    const r = (await call(3, "interview_gaps", { text: "  " })).result!;
+    expect(r.isError).toBe(true);
+  });
+});
+
+describe("fact_lock（v0.9.97 候选）", () => {
+  it("双向审计：同义归一不报，新增与强度变化报出来", async () => {
+    const r = (
+      await call(1, "fact_lock", {
+        text: "尚未完成测试，可能缩减 15%。",
+        rewritten: "还没完成测试，一定会缩减 15%，但仅限内部。",
+      })
+    ).result!;
+    expect(r.isError).toBeFalsy();
+    const sc = r.structuredContent!;
+    const items = sc.items as { status: string; kind: string; severity: string }[];
+    expect(items.some((i) => i.status === "strengthChanged" && i.kind === "qualifier")).toBe(true);
+    expect(items.some((i) => i.status === "added" && i.kind === "caveat")).toBe(true);
+    expect(items.filter((i) => i.status === "dropped" && i.kind === "number")).toHaveLength(0);
+    expect((sc.summary as { synonymNormalized: number }).synonymNormalized).toBeGreaterThanOrEqual(
+      1,
+    );
+    expect(r.content[0].text).toContain("事实锁：");
+  });
+
+  it("缺 rewritten → isError", async () => {
+    const r = (await call(2, "fact_lock", { text: "原文 12 个字" })).result!;
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("rewritten");
+  });
+
+  it("没有变化时明说「不等于全篇保真」", async () => {
+    const r = (
+      await call(3, "fact_lock", { text: "系统 3 个模块。", rewritten: "系统 3 个模块。" })
+    ).result!;
+    expect(r.content[0].text).toContain("不等于全篇保真");
+  });
+});
+
+describe("compose_from_notes（v0.9.97 候选）", () => {
+  const KEY = process.env.QUAIWEI_API_KEY;
+  const BASE = process.env.QUAIWEI_BASE_URL;
+  beforeEach(() => {
+    delete process.env.QUAIWEI_API_KEY;
+    delete process.env.QUAIWEI_BASE_URL;
+  });
+  afterAll(() => {
+    if (KEY !== undefined) process.env.QUAIWEI_API_KEY = KEY;
+    if (BASE !== undefined) process.env.QUAIWEI_BASE_URL = BASE;
+  });
+
+  it("没有 Key 直接报错，不读其它 Key 文件也不走本地", async () => {
+    const r = (await call(1, "compose_from_notes", { notes: "我自己的笔记。" })).result!;
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("QUAIWEI_API_KEY");
+    expect(r.content[0].text).toContain("不会悄悄");
+  });
+
+  it("baseUrl 非绝对地址 → 报错", async () => {
+    const r = (
+      await call(2, "compose_from_notes", {
+        notes: "我自己的笔记。",
+        apiKey: "sk-test",
+        baseUrl: "/v1",
+      })
+    ).result!;
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("绝对地址");
+  });
+
+  it("空 notes → isError（不退化成拿草稿自由改写）", async () => {
+    const r = (await call(3, "compose_from_notes", { notes: "  ", apiKey: "sk-test" })).result!;
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("notes");
   });
 });

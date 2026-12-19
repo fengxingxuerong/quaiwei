@@ -18,7 +18,8 @@
  *       [--api [--base-url <url>] [--model <name>] [--api-key <key>] [--judge-model <name>]]
  *       [--alt-model <name>] [--no-deep] [--contest <n>] [--priority-preamble] [--max-calls <n>] [--max-wait <sec>]
  *       [--target <1-100>] [--strict] [--persona default|netgen|classic] [--report <file.json>]
- *       [--out-format follow|txt|docx] [--explain] [--detect-only]
+ *       [--out-format follow|txt|docx] [--explain] [--detect-only] [--interview]
+ *       [--notes <作者材料文件> --api [--answers <answers.json>]]
  *       [--detector-url <url> [--detector-key <key>] [--detector-path <json.path>]...  // 可重复，多档对比
  *        [--detector-scale 0-100|0-1]]
  *       [--recursive] [--jobs <n>] [--dry-run]
@@ -102,6 +103,10 @@ import {
 } from "../src/engine/longform-check.ts";
 import { sentenceReview } from "../src/engine/sentence-review.ts";
 import { condensePlain } from "../src/engine/plain-writing.ts";
+// v0.9.97 候选：事实锁只作 --report 观察层，不参与任何判定（详见 fact-lock.ts 头注）
+import { buildFactLock, type FactLockResult } from "../src/engine/fact-lock.ts";
+import { detectInterviewGaps } from "../src/engine/interview-gaps.ts";
+import { composeFromNotes } from "../src/api/compose-from-notes.ts";
 
 /** Buffer → 独立 ArrayBuffer（Buffer 可能是共享内存池上的视图，直接给 .buffer 会串） */
 function toArrayBuffer(b: Buffer): ArrayBuffer {
@@ -293,6 +298,12 @@ interface Args {
   restore?: number[];
   /** v0.9.95：精简书面表达（`--plain-writing`）。只跑 condensePlain 规则句式，轻量改写通道。 */
   plainWriting: boolean;
+  /** v0.9.97 候选：访谈缺口探测（`--interview`）。离线只读，输出该问作者的 ≤5 个问题（JSON）。 */
+  interview: boolean;
+  /** v0.9.97 候选：作者材料文件（`--notes <file>`），材料层重组的主材料，必须配 --api。 */
+  notes: string;
+  /** v0.9.97 候选：`--answers <file.json>`，访谈回答 {answers:[...], skipped:[...]}，配 --notes。 */
+  answersFile: string;
   /** v0.9.95：`batch` 子命令（首个位置参数为 batch）。JSON 进、JSON 出，供 AI/脚本批量调用。 */
   batchJson: boolean;
   /**
@@ -338,7 +349,7 @@ const USAGE =
   " [--audit-structure [--against <改后稿>]]" +
   " [--metrics [--against <对比稿>]]" +
   " [--long-check [--against <改写稿>]] [--sentence-review --against <改写稿> [--restore 1,3]]" +
-  " [--plain-writing]" +
+  " [--plain-writing] [--interview] [--notes <作者材料文件> --api [--answers <answers.json>]]" +
   " [--detector-url <url> [--detector-key <key>] [--detector-path <json.path>] [--detector-scale 0-100|0-1]]..." +
   " [--recursive] [--jobs <n>] [--dry-run] [--skip-low-risk] [--force-low-risk]\n" +
   "  输入参数给 - 或整个省略时走标准输入：cat 稿.txt | ai-humanizer --intensity 0.8（正文 stdout，诊断 stderr）\n" +
@@ -422,6 +433,12 @@ const USAGE =
   "\n  --plain-writing：精简书面表达（只跑规则句式：截至目前为止→截至目前、对…进行核查→核查…、" +
   "在…的过程中→…时、通过…来→… 等），不改结构、不调模型。stdin 模式直接吐精简稿；" +
   "文件/目录模式按 --out/--suffix 落盘，强度走 --intensity（<0.25 不生效）。" +
+  "\n  --interview：访谈缺口探测（**只读 JSON、不落盘、不调模型**）。找出「换个人也能照抄」的" +
+  "无锚点句子，每句给一个能一句话答完的具体问题（≤5 条，引用待替换原句）；" +
+  "同时报 shouldInterview / shouldChange 供决定先补料还是先改写。答不上就标【待补】，不要编。" +
+  "\n  --notes <作者材料文件> --api：材料层重组。笔记/口述当骨架，AI 草稿（位置参数或 stdin）" +
+  "只当要点清单。可选 --answers <answers.json>（{answers:[...],skipped:[...]}）把访谈回答喂回来；" +
+  "跳过的问题在正文留【待补：...】，绝不编造。走模型通道，默认路径不受影响。" +
   "\n  ai-humanizer batch [items.json]：批量 JSON 子命令（本地引擎）。从 items.json 或 stdin 读" +
   "「字符串数组 / {id,text} 数组 / {items:[...]}」，对每篇跑与 humanize_text 同语义的去味，" +
   "stdout 只输出一份 JSON（含每篇 text、去味自评分 aiScore 前后分、保真、lowYieldRisk/skippedLowRisk）；" +
@@ -449,6 +466,9 @@ function parseArgs(argv: string[]): Args {
     longCheck: false,
     sentenceReview: false,
     plainWriting: false,
+    interview: false,
+    notes: "",
+    answersFile: "",
     batchJson: false,
     against: "",
     styleExplicit: false,
@@ -607,6 +627,23 @@ function parseArgs(argv: string[]): Args {
         break;
       case "--plain-writing":
         args.plainWriting = true;
+        break;
+      case "--interview":
+        args.interview = true;
+        break;
+      case "--notes":
+        args.notes = a[++i] ?? "";
+        if (!args.notes) {
+          console.error("✗ --notes 需要一个作者材料文件路径");
+          process.exit(1);
+        }
+        break;
+      case "--answers":
+        args.answersFile = a[++i] ?? "";
+        if (!args.answersFile) {
+          console.error("✗ --answers 需要一个 JSON 文件路径");
+          process.exit(1);
+        }
         break;
       case "--restore": {
         const spec = a[++i] ?? "";
@@ -1006,6 +1043,8 @@ interface FileReport {
     picked: { index: number; qcPass: boolean; score: number | null };
     candidates: Array<{ index: number; qcPass: boolean; score: number | null }>;
   };
+  /** v0.9.97 候选：双向事实锁（纯报告，不参与任何门禁；只在 --report 落盘） */
+  factLock?: FactLockResult;
   /* 仅 --explain 模式有 */
   explain?: ExplainItem[];
   /* v0.9.66：外部检测器（--detector-url）前后分。失败只记原因，不让整篇失败 */
@@ -1539,6 +1578,119 @@ async function runSentenceReview(args: Args): Promise<void> {
  * v0.9.95：精简书面表达（`--plain-writing`）。只跑 condensePlain 规则句式，不走整套去味流水线。
  * stdin 模式吐精简稿到 stdout；文件/目录模式按 --out / --suffix / --out-format 落盘。
  */
+/**
+ * v0.9.97 候选：访谈缺口探测（`--interview`）。只读、不落盘、不调模型。
+ * 输出「该问作者什么」的清单；怎么重组是后续 compose_from_notes 的事，此处不碰。
+ */
+/**
+ * v0.9.97 候选：材料层重组（`--notes <file> --api`）。作者笔记是主材料，位置参数/stdin
+ * 的 AI 草稿只当要点清单。走模型通道，但不碰任何判据、不落盘、不改变默认改写路径。
+ */
+async function runComposeFromNotes(args: Args): Promise<void> {
+  if (!args.api) {
+    console.error("✗ --notes 需要配 --api：材料层重组走模型通道（作者材料必须是主材料）");
+    process.exitCode = 1;
+    return;
+  }
+
+  let notes: string;
+  try {
+    notes = await readInputText(args.notes);
+  } catch (e) {
+    console.error(`✗ 读作者材料失败：${(e as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+  if (!notes.trim()) {
+    console.error("✗ 作者材料为空：材料层重组必须以作者自己的笔记/口述为主材料");
+    process.exitCode = 1;
+    return;
+  }
+
+  // AI 草稿是可选的：stdin 优先，否则取位置参数的第一篇文件
+  let draft = "";
+  try {
+    if (args.stdin) draft = fs.readFileSync(0, "utf8");
+    else if (args.input && args.input !== "-") {
+      const collected = collectInputFiles(args.input, {
+        recursive: false,
+        skipSuffix: args.suffix,
+      });
+      if (collected.files.length) draft = await readInputText(collected.files[0]);
+    }
+  } catch (e) {
+    console.error(`✗ 读 AI 草稿失败：${(e as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  let answers: string[] = [];
+  let skipped: string[] = [];
+  if (args.answersFile) {
+    try {
+      const obj = JSON.parse(fs.readFileSync(path.resolve(args.answersFile), "utf8"));
+      const strings = (x: unknown): string[] =>
+        Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : [];
+      answers = strings(obj.answers);
+      skipped = strings(obj.skipped);
+    } catch (e) {
+      console.error(`✗ 读访谈回答失败：${(e as Error).message}`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+
+  try {
+    const cfg = buildApiConfig(args);
+    const r = await composeFromNotes({ notes, draft, answers, skippedQuestions: skipped }, cfg);
+    process.stdout.write(r.text.endsWith("\n") ? r.text : `${r.text}\n`);
+    console.error(
+      `材料层重组：作者材料 ${notes.length} 字 · AI 草稿 ${draft.length} 字 · 【待补】${r.pending.length} 处（只读，未落盘）`,
+    );
+  } catch (e) {
+    console.error(`✗ 材料层重组失败：${(e as Error).message}`);
+    process.exitCode = 1;
+  }
+}
+
+async function runInterview(args: Args): Promise<void> {
+  const targets: { label: string; text: string }[] = [];
+  try {
+    if (args.stdin) {
+      const raw = fs.readFileSync(0, "utf8");
+      if (!raw.trim()) {
+        console.error("✗ 标准输入为空（用法示例：cat 稿.txt | ai-humanizer --interview）");
+        process.exitCode = 1;
+        return;
+      }
+      targets.push({ label: "stdin", text: raw });
+    } else {
+      const collected = collectInputFiles(args.input, {
+        recursive: args.recursive,
+        skipSuffix: args.suffix,
+      });
+      if (!collected.files.length) {
+        console.error(`未找到可探测的文件（支持 ${INPUT_EXTS_LABEL}）: ${args.input}`);
+        process.exitCode = 1;
+        return;
+      }
+      for (const f of collected.files) {
+        targets.push({ label: path.basename(f), text: await readInputText(f) });
+      }
+    }
+  } catch (e) {
+    console.error(`✗ 读输入失败：${(e as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const rows = targets.map((t) => ({ file: t.label, ...detectInterviewGaps(t.text) }));
+  process.stdout.write(`${JSON.stringify(rows.length === 1 ? rows[0] : rows, null, 2)}\n`);
+  console.error(
+    `访谈缺口探测：${targets.length} 篇 · ${rows.reduce((s, r) => s + r.gaps.length, 0)} 个问题（只读，未落盘、未调模型）`,
+  );
+}
+
 async function runPlainWriting(args: Args): Promise<void> {
   if (args.stdin) {
     let raw: string;
@@ -1812,6 +1964,14 @@ async function main() {
   }
   if (args.plainWriting) {
     await runPlainWriting(args);
+    return;
+  }
+  if (args.interview) {
+    await runInterview(args);
+    return;
+  }
+  if (args.notes) {
+    await runComposeFromNotes(args);
     return;
   }
   if (args.batchJson) {
@@ -2209,6 +2369,10 @@ async function main() {
         }
       }
       rep.charsOut = out.length;
+      // v0.9.97：事实锁对照的是「原文 ↔ 最终交付稿」（pin 还原之后），不是中间态。
+      // 只读报告：不回流 localHardGate / processCandidate，退出码与出稿逐字不变。
+      // 只在显式 --report 时计算，无报告的默认路径连这点 CPU 也不花。
+      if (args.report) rep.factLock = buildFactLock(raw, out);
       rep.detectAfter = detectAI(out).probability;
       rep.templateMarkersAfter = templateMarkerStats(out, { rewritePolicyTerms }).total;
       rep.templateColonAfter = templateMarkerStats(out, { rewritePolicyTerms }).colonTopicClauses;

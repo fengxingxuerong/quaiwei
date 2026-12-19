@@ -102,7 +102,7 @@ try {
 
   const list = await rpc("tools/list", {});
   const names = (list.result?.tools ?? []).map((t) => t.name);
-  check("tools/list", names.length === 9, names.join(" / "));
+  check("tools/list", names.length === 12, names.join(" / "));
   const allOut = (list.result?.tools ?? []).every(
     (t) =>
       t.outputSchema?.type === "object" && Object.keys(t.outputSchema?.properties ?? {}).length > 0,
