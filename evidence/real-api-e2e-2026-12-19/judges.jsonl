@@ -1,0 +1,22 @@
+{"id":"AI-LONG-gov-600","kind":"ai","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"甲","afterIsAi":false,"clean":true,"raw":"{\"pick\":\"甲\"}"}
+{"id":"AI-LONG-mkt-600","kind":"ai","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"甲","afterIsAi":false,"clean":true,"raw":"{\"pick\":\"甲\"}"}
+{"id":"AI-LONG-wiki-600","kind":"ai","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"甲","afterIsAi":false,"clean":true,"raw":"{\"pick\":\"甲\"}"}
+{"id":"AI-LONG-gov-1200","kind":"ai","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"乙","afterIsAi":false,"clean":true,"raw":"{\"pick\":\"乙\"}"}
+{"id":"AI-LONG-mkt-1200","kind":"ai","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"乙","afterIsAi":false,"clean":true,"raw":"{\"pick\":\"乙\"}"}
+{"id":"AI-LONG-wiki-1200","kind":"ai","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"乙","afterIsAi":false,"clean":true,"raw":"{\"pick\":\"乙\"}"}
+{"id":"人物-现代作家-老舍","kind":"human","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"甲","afterIsAi":true,"clean":true,"raw":"{\"pick\":\"甲\"}"}
+{"id":"人物-科学家-屠呦呦","kind":"human","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"乙","afterIsAi":false,"clean":true,"raw":"{\"pick\":\"乙\"}"}
+{"id":"地理-山川-黄山","kind":"human","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"乙","afterIsAi":true,"clean":true,"raw":"{\"pick\":\"乙\"}"}
+{"id":"文学-现当代-骆驼祥子","kind":"human","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"甲","afterIsAi":true,"clean":true,"raw":"{\"pick\":\"甲\"}"}
+{"id":"科技-通信-5G","kind":"human","seat":"A","model":"deepseek-auto/bailu-2.8","pick":"甲","afterIsAi":true,"clean":true,"raw":"{\"pick\":\"甲\"}"}
+{"id":"AI-LONG-gov-600","kind":"ai","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":"乙","afterIsAi":false,"clean":true,"raw":"{\"pick\":\"乙\"}"}
+{"id":"AI-LONG-mkt-600","kind":"ai","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":null,"afterIsAi":null,"clean":false,"raw":"We need choose. Need infer stylistic AI. Compare. Both simil"}
+{"id":"AI-LONG-wiki-600","kind":"ai","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":"乙","afterIsAi":false,"clean":true,"raw":"{\"pick\":\"乙\"}"}
+{"id":"AI-LONG-gov-1200","kind":"ai","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":"乙","afterIsAi":true,"clean":true,"raw":"{\"pick\":\"乙\"}"}
+{"id":"AI-LONG-mkt-1200","kind":"ai","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":"乙","afterIsAi":true,"clean":true,"raw":"{\"pick\":\"乙\"}"}
+{"id":"AI-LONG-wiki-1200","kind":"ai","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":null,"afterIsAi":null,"clean":false,"raw":"We need judge. They are nearly same,乙 condensed/edited. Whic"}
+{"id":"人物-现代作家-老舍","kind":"human","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":null,"afterIsAi":null,"clean":false,"raw":"{\"pick"}
+{"id":"人物-科学家-屠呦呦","kind":"human","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":null,"afterIsAi":null,"clean":false,"raw":"We need answer classify. Need inspect differences. AI genera"}
+{"id":"地理-山川-黄山","kind":"human","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":null,"afterIsAi":null,"clean":false,"raw":"We need infer stylistic. Need only JSON. Which more AI-gener"}
+{"id":"文学-现当代-骆驼祥子","kind":"human","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":"乙","afterIsAi":true,"clean":true,"raw":"{\"pick\":\"乙\"}"}
+{"id":"科技-通信-5G","kind":"human","seat":"B","model":"minimax/MiniMax-M3.1-Flash","pick":"乙","afterIsAi":true,"clean":true,"raw":"{\"pick\":\"乙\"}"}

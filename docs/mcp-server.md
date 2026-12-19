@@ -1,8 +1,8 @@
-# MCP 服务端（v0.9.81）
+# MCP 服务端（v0.9.81；v0.9.95 起九个工具 + outputSchema；v0.9.96 起低收益风险对齐与两套分口径区分）
 
 > 类型：当前口径。改了 `src/mcp/server.ts` 就同步改这份。
-> 一句话：把本仓的**本地引擎**做成 MCP 工具，让 Claude Code / Codex / Cursor / DSH 里
-> 的 agent 直接调用「改后正文」，而不是拿到一段「请你自己改」的提示词。
+> 一句话：把本仓的**本地引擎与可选 LLM 通道**做成 MCP 工具，让 Claude Code / Codex / Cursor / DSH 里
+> 的 agent 直接调用「改后正文」与只读体检，而不是拿到一段「请你自己改」的提示词。
 
 ## 1. 为什么做这条入口
 
@@ -35,20 +35,25 @@ Claude Desktop / Claude Code / Cursor 里登记一个 stdio server 即可，命�
 不需要 Key、不联网。`initialize` 回给客户端的 `instructions` 里已经写明边界，
 agent 一接上就知道「本地分不是检测器官方分」。
 
-## 3. 四个工具
+## 3. 九个工具（全部带 `outputSchema`）
 
 | 工具 | 干什么 | 返回 |
 |---|---|---|
-| `humanize_text` | 去味，只换词/断句/删套话 | 第一块是改后正文（可直接用），有风险时追加一块说明 |
-| `detect_ai` | 只读自检，不动原文 | 代理分、档位、风险最高的句子与命中原因 |
-| `quality_report` | 去味 + 交稿前自检报告 | 前后分、逐条改动（含「是否推断」）、结构保真、数字保真、可读性小结 |
+| `humanize_text` | 去味，只换词/断句/删套话；低收益风险稿默认原样退回（`forceLowRisk:true` 才强改） | 第一块是改后正文（可直接用），有风险时追加一块说明；`skippedLowRisk`/`lowYieldRisk` 记账 |
+| `detect_ai` | 只读自检，不动原文 | 本地**检测分（detectAI）**、档位、风险最高的句子与命中原因 |
+| `quality_report` | 去味 + 交稿前自检报告；低收益风险稿同样默认退回 | 前后**去味自评分（aiScore）**、逐条改动（含「是否推断」）、结构保真、数字保真、可读性小结 |
 | `academic_report` | 论文场景硬出口：判 READY / NOT READY | 阻断项（数字/单位、引用键、结构）、提醒项（断言变重、残留套话）、这轮查了什么 |
+| `longform_check` | 离线长文体检（**不改原文、不调模型**） | 模板标记/每千字密度/冒号并列数、本地**检测分（detectAI）**、语体指数、段落级目标段；给 `rewritten` 附 delta |
+| `review_sentences` | 逐句审阅：原稿 ↔ 改写稿按句对齐 | 每组的原句/改句/改动标记/风险提示；`restore` 指定保留原文的组，`composedText` 为组合稿 |
+| `condense_plain` | 精简书面表达（规则句式） | 精简后正文、字数变化、保真检查；不是 AI 改写，命中不了原样返回 |
+| `humanize_with_llm` | LLM 深度改写通道（**唯一会出网/花钱的工具**） | 改后正文、`engine`/`usedApi`/`degrade`/`note`、轮次分、前后**去味自评分（aiScore）**、保真检查 |
+| `batch_humanize` | 本地引擎批量去味（1~50 篇，合计 ≤20 万字）；低收益稿逐篇默认原样退回 | 逐篇 `text`、前后**去味自评分（aiScore）**、字数、保真、数字提示与 `skippedLowRisk` |
 
-参数（三者共通的前三项之外的）：
+参数（共通选项之外的）：
 
 | 参数 | 取值 | 说明 |
 |---|---|---|
-| `text` | 字符串，必填 | 纯文本，≤20 万字；再大请走 CLI |
+| `text` | 字符串，必填 | 纯文本，≤20 万字；再大请走 CLI（`humanize_with_llm` 单次 ≤3 万字） |
 | `intensity` | 0~1，默认 0.6 | 0.9 会动更多句式；正式稿别超过 0.6 |
 | `style` | `plain`/`casual`/`academic`，默认 `plain` | 论文、公文用 plain 或 academic |
 | `seed` | 整数，默认 20260905 | 固定后同一段文本每次产出逐字相同 |
@@ -57,10 +62,25 @@ agent 一接上就知道「本地分不是检测器官方分」。
 | `structural` | 布尔，默认 false | 受限相邻句交换；`preserve` 下不生效 |
 | `variant` | `zh-TW`，默认不传 | 地区用词校正：软件→软体、信息→资讯，半角标点转全角。不做简繁转换（见 [`regional-zh.md`](regional-zh.md)） |
 | `top` | 1~8，默认 5 | 只给 `detect_ai`：列几条高风险句 |
-| `rewritten` | 字符串，可选 | 只给 `academic_report`：待检的改写稿。给了就审这一份（引擎不参与改写），不给就由引擎按 academic 跑一遍再审 |
+| `rewritten` | 字符串，可选 | 给 `academic_report` / `longform_check`：待检/待对比的改写稿。`academic_report` 给了就审这一份（引擎不参与改写），不给就由引擎按 academic 跑一遍再审 |
+| `draft` | 字符串，必填（`review_sentences`） | 改写稿，与 `text` 按句对齐 |
+| `restore` | 整数数组（1 起） | 只给 `review_sentences`：这些改动组保留原文，其余采用 `draft` |
+| `texts` | 字符串数组，1~50 篇 | 只给 `batch_humanize`：逐篇同参数去味，纯本地 |
+| `forceLowRisk` | 布尔，默认 false | 给 `humanize_text` / `quality_report` / `batch_humanize`：低收益风险稿（书面标记密度 ≤8/千字，同 CLI `--skip-low-risk`）默认原样退回不改写；传 true 才强制改写 |
+| `apiKey` / `baseUrl` / `model` | 字符串 | 只给 `humanize_with_llm`：必须显式给 `apiKey`/`baseUrl`，或由用户在 MCP 配置里显式设置 `QUAIWEI_API_KEY` / `QUAIWEI_BASE_URL`；`baseUrl` 必须是 http(s) 绝对地址 |
+| `deep` / `strict` / `longAggressive` / `target` / `maxCalls` / `maxWaitSeconds` / `requestTimeoutSec` | 见工具描述 | 只给 `humanize_with_llm`：默认单轮、最多 4 次调用、等待上限 120 秒；`deep=true` 走深度闭环（默认 12 次调用） |
+| `judgeModel` / `altModel` | 字符串，可选 | 只给 `humanize_with_llm`：交叉评判 / 备选改写模型 |
 
+每个工具都带 `outputSchema`（MCP 2025-06-18），`tools/list` 原样返回，`structuredContent` 按它给字段；
 `humanize_text` 的 `structuredContent` 里另有 `scoreBefore` / `scoreAfter` /
-`fidelityPass` / `numberWarning`，客户端支持结构化输出时可以直接读，不必解文本。
+`fidelityPass` / `numberWarning` / `lowYieldRisk` / `skippedLowRisk`，客户端支持结构化输出时可以直接读，不必解文本。
+
+**两套本地分不是一回事**（同一篇稿数值会不同，不要直接相减比较）：
+
+- **检测分（detectAI）**：`detect_ai` 的 `probability`、`longform_check` 的 `proxyScore`、CLI 文件汇总的 `detectBefore/detectAfter`；
+- **去味自评分（aiScore）**：`humanize_text` / `quality_report` / `batch_humanize` / `humanize_with_llm` 的 `scoreBefore/scoreAfter`，以及 CLI `batch` 子命令的 `scoreBefore/scoreAfter`。
+
+两者都只用于同体裁、同一篇稿的前后趋势参考，不是任何检测器的官方分。
 
 ## 4. 一次真实调用长什么样
 
@@ -75,24 +95,34 @@ agent 一接上就知道「本地分不是检测器官方分」。
     "structuredContent": { "scoreBefore": 32, "scoreAfter": 14, "changed": true, "fidelityPass": true } } }
 ```
 
-实际跑出来的数字见 `npm run smoke:mcp`：同一段 114 字的套话稿，本地代理分 32 → 14，
+实际跑出来的数字见 `npm run smoke:mcp`：同一段 114 字的套话稿，去味自评分（aiScore）32 → 14，
 `17`/`3` 两个数字原样保留。
 
 ## 5. 边界（别在工具描述里夸口，也别在外面替它夸）
 
 - **只做简体中文**。词表是简中的；英文、繁中、日韩不在本引擎的调优范围内。
-- **打分是代理指标**。`detect_ai` 与 `humanize_text` 共用一套词表，所以去味后分数必然好看；
-  这和「通过了检测」是两件事，README 顶部那段警告对它一字不减。
+- **两套本地分都是代理指标**。`detect_ai` / `longform_check` 用检测分（detectAI）；
+  `humanize_text` / `quality_report` / `batch_humanize` / `humanize_with_llm` 的 `scoreBefore/scoreAfter` 用去味自评分（aiScore）。
+  两套都与引擎共用词表，所以去味后分数必然好看；这和「通过了检测」是两件事，README 顶部那段警告对它一字不减。
+- **低收益风险稿默认不改**（v0.9.96）：书面标记密度 ≤8/千字（同 CLI `--skip-low-risk`）的稿子
+  `humanize_text` / `quality_report` / `batch_humanize` 默认原样退回、`skippedLowRisk:true`、`changed:false`，
+  避免把真人手写稿切碎、分数反而改高；确需强改传 `forceLowRisk:true`。`humanize_with_llm` 是显式付费通道，不做此跳过。
 - **不承诺通过任何检测器**，`initialize` 的 `instructions` 里明写。
-- **不做 LLM 调用**。MCP 这条路只接本地引擎；要用 LLM 深度模式走 CLI 的 `--api`。
-- 超长文本不静默截断：直接 `isError`，并告诉调用方改用 CLI。
+- **默认离线，唯一例外是 `humanize_with_llm`**。前八个工具只跑本地引擎/本地规则；`humanize_with_llm`
+  与 CLI `--api` 同一条 `runHumanize` 链路（单轮/深度闭环、长文定向去模板、严格保真、失败回退本地），
+  必须显式给 `apiKey`/`baseUrl` 或由用户在 MCP 配置里设置 `QUAIWEI_API_KEY`/`QUAIWEI_BASE_URL`；
+  **不读其它 Key 文件，没有 Key 直接报错**，避免「在编辑器里默默花钱」。单次上限 3 万字、默认单轮 4 次调用 / 120 秒等待上限。
+- **批量与超长都有闸**：`batch_humanize` 最多 50 篇且合计 ≤20 万字；`humanize_with_llm` 单次 ≤3 万字；
+  超限一律 `isError` 并指路 CLI（`ai-humanizer batch` 子命令 / `--api` 文件批量），不静默截断。
+- **模板标记为 0 不等于骨架消失**：`longform_check` 的检测分（detectAI）与引擎共用词表，语体指数量的是书面度；
+  两者都只在同篇前后对比里有参考意义，不是任何检测器的官方分。
 
 ## 6. 怎么验
 
 | 命令 | 验的是什么 |
 |---|---|
-| `npx vitest run src/mcp/server.test.ts` | 协议契约与工具语义（20 例，含坏 JSON 不崩、通知不回包、seed 可复现、超长报错、variant 透传、学术判定） |
-| `npm run smoke:mcp` | **打包产物**本身：shebang、esbuild 打进来还能不能跑、stdout 有没有被别的东西污染 |
+| `npx vitest run src/mcp/server.test.ts` | 协议契约与工具语义（42 例：九个工具与 outputSchema、坏 JSON 不崩、通知不回包、seed 可复现、超长报错、variant 透传、低收益风险跳过与 forceLowRisk、学术判定、长文体检/逐句审阅/精简/LLM 无 Key 与 mock 网关/批量闸门） |
+| `npm run smoke:mcp` | **打包产物**本身：shebang、esbuild 打进来还能不能跑、stdout 有没有被别的东西污染（含五个新工具冒烟） |
 | `npx tsc -b` / `npx eslint src/mcp` | 类型与 lint |
 
 改 `scripts/build-cli.mjs` 的入口列表后必须先跑 `smoke:mcp`——单元测试走的是源码 import，
@@ -100,10 +130,9 @@ agent 一接上就知道「本地分不是检测器官方分」。
 
 ## 7. 已知没做的
 
-- 没有 `outputSchema`：`structuredContent` 给了但客户端不会做 schema 校验（多数客户端也不做）。
-- 没有批量工具：一次一篇。批量走 CLI（`ai-humanizer <目录> --out <目录>`）。
-- 没有 `--api` 通道：MCP 里不读环境变量里的 Key，避免"在编辑器里默默花钱"。
-- 没接流式：单次调用要等整篇跑完（本地引擎，万字数级是秒内的事）。
+- 没有流式：单次调用要等整篇跑完（本地引擎，万字数级是秒内的事；LLM 通道更久）。
+- `batch_humanize` 只有本地引擎，不支持批量走 LLM（会放大费用与等待）；批量 LLM 用 CLI 文件模式 + `--api`。
+- `humanize_with_llm` 不读 UI 的 `scripts/.sensenova-keys` 等多 Key 池，只认显式 `apiKey` 或 `QUAIWEI_API_KEY`。
 - **还没发布到 npm**：`ai-humanizer` / `quaiwei` / `@fengxingxuerong/quaiwei` 三个名字
   在 registry 上都还是 404（2026-10-26 查）。本机没有 npm 凭证，这一步要本人跑。
 

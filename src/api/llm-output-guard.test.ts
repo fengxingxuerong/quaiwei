@@ -268,3 +268,27 @@ describe("LLM 客观保真门禁", () => {
     ).not.toContain("spacing-added");
   });
 });
+
+// lynote 负例分类吸收（2026-12-19）：重复/复读
+describe("重复句检测（lynote 负例分类）", () => {
+  const doc =
+    "这是一段关于城市更新的说明文字，内容涉及道路、管网与绿化。施工分三个阶段推进，每个阶段都有明确的时间安排。";
+  it("相邻完全相同的句子被拦（铁证级重复）", () => {
+    const dup =
+      "施工分三个阶段推进，每个阶段都有明确的时间安排。施工分三个阶段推进，每个阶段都有明确的时间安排。";
+    expect(llmOutputIssues(doc, dup).some((x) => x.startsWith("repeated-sentence:"))).toBe(true);
+  });
+  it("相似但不同的句子不拦（排比/主题复现是正常行文）", () => {
+    const ok =
+      "施工分三个阶段推进，每个阶段都有明确的时间安排。改造分三个层次展开，每个层次都有对应的验收标准。";
+    expect(llmOutputIssues(doc, ok)).not.toContain("repeated-sentence");
+  });
+  it("短句（<8字）重复不拦，避免误伤语气词/标题", () => {
+    expect(llmOutputIssues(doc, "好的。好的。" + doc)).toEqual([]);
+  });
+  it("原文已有的重复（长文反复段落）保留不算退化", () => {
+    const unit = "工作人员逐户走访并记录居民意见，整理形成问题清单。";
+    const src = unit + unit + unit;
+    expect(llmOutputIssues(src, src)).toEqual([]);
+  });
+});

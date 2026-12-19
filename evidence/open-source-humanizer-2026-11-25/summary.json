@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T17:05:53.668Z",
+  "generatedAt": "2026-12-19T07:12:19.909Z",
   "matrix": {
     "samples": 121,
     "seeds": [
@@ -156,9 +156,9 @@
       "email": {
         "runs": 360,
         "avgIn": 2.8,
-        "avgOut": 2.1,
-        "avgDelta": -0.8,
-        "improvedPct": 39.4
+        "avgOut": 1.7,
+        "avgDelta": -1.2,
+        "improvedPct": 44.4
       },
       "essay": {
         "runs": 360,
@@ -184,15 +184,15 @@
       "report": {
         "runs": 320,
         "avgIn": 16.1,
-        "avgOut": 7.8,
+        "avgOut": 7.9,
         "avgDelta": -8.2,
         "improvedPct": 84.4
       },
       "social": {
         "runs": 320,
         "avgIn": 8.5,
-        "avgOut": 4.9,
-        "avgDelta": -3.6,
+        "avgOut": 5.1,
+        "avgDelta": -3.4,
         "improvedPct": 49.4
       },
       "zhihu": {

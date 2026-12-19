@@ -64,7 +64,7 @@ function safeObject(object: string, preceding: string): boolean {
 export function condensePlain(text: string, intensity: number): string {
   if (
     intensity < 0.25 ||
-    !/进行|展开|过程|目前为止|目的|原因|为了|说明的是|通过|采用|看出|做好|存在着|之所以|提供了/.test(
+    !/结果显示|结果表明|进行|展开|过程|目前为止|目的|原因|为了|说明的是|通过|采用|看出|做好|存在着|之所以|提供了/.test(
       text,
     )
   )
@@ -106,7 +106,7 @@ export function condensePlain(text: string, intensity: number): string {
         },
       )
       .replace(
-        /采用了?(问卷调查|实地走访|抽样调查|现场访谈|电话访谈|线上访谈)的方式(?=(?:分析|统计|评估|调查|核查)了)/g,
+        /采用了?(问卷调查|实地走访|抽样调查|现场访谈|电话访谈|线上访谈|分组比较)的方式[，,]?(?=(?:分析|统计|评估|调查|核查)了)/g,
         "通过$1",
       )
       .replace(
@@ -126,6 +126,21 @@ export function condensePlain(text: string, intensity: number): string {
       )
       .replace(/(^|[。！？\n])之所以([^，。；！？\n]{2,18})[，,]是因为/g, "$1$2，是因为")
       .replace(/存在着(?=[\u4e00-\u9fff]{2,18}的问题[，,。；])/g, "存在");
+    // 只连接同一段中明确完成、且后句再次点名同一动作的陈述。
+    out = out.replace(
+      /(^|[。！？\n，])((?:我们|仓库|工作人员|值班人员|[\u4e00-\u9fff]{1,8}(?:组|团队|人员|中心|部门))(?:逐一|逐项|全面|仔细)?(检查|核查|调查|测试|复核|分析|检测|统计)了([^，。；！？、\n]{2,26}))。\3结果(?:显示|表明)[，,](?=[^，。；！？\s])/g,
+      (all, boundary, action, _verb, object, offset: number, source: string) => {
+        if (
+          /如果|假如|除非|只有|(?:没有|未|不|是否|可能|或许|建议|要求|需要|计划)|^(?:当|若|如|因|在|对|为|由|据|向|假设|即使|虽然)/.test(
+            action,
+          ) ||
+          /[：:“”]/.test(object)
+        )
+          return all;
+        const space = /[A-Za-z0-9]/.test(source.charAt(offset + all.length)) ? " " : "";
+        return boundary + action + "，发现" + space;
+      },
+    );
     if (intensity < 0.75) return out;
     return out
       .replace(/做好([\u4e00-\u9fff]{2,12})的日常维护工作(?=[，。；,;])/g, "做好$1的日常维护")

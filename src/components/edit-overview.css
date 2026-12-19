@@ -1,0 +1,102 @@
+.edit-overview {
+  margin-bottom: 14px;
+  padding: 15px var(--gutter);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.eo-head,
+.eo-pager,
+.eo-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+.eo-head h3 {
+  font-size: 16px;
+  color: var(--cyan);
+  margin: 0;
+}
+.eo-meta,
+.eo-pager,
+.eo-foot {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.eo-meta strong {
+  color: var(--text);
+  margin-left: 5px;
+}
+.eo-pager {
+  gap: 9px;
+  margin-left: auto;
+}
+.eo-pager button,
+.eo-warn {
+  background: var(--panel-raised);
+  border: 1px solid var(--border-strong);
+  font-size: 13px;
+}
+.eo-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.eo-pair > div {
+  background: var(--field);
+  border-radius: 9px;
+  padding: 12px 15px;
+}
+.eo-pair small {
+  display: block;
+  color: var(--magenta);
+  margin-bottom: 4px;
+}
+.eo-pair > div + div small {
+  color: var(--lime);
+}
+.eo-text {
+  line-height: 1.8;
+  font-size: 15px;
+  max-height: 11em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.eo-foot {
+  margin-top: 12px;
+  justify-content: space-between;
+  color: var(--muted);
+}
+.eo-warn {
+  color: var(--amber);
+}
+@media (max-width: 750px) {
+  .eo-head,
+  .eo-foot {
+    gap: 7px 14px;
+  }
+  .eo-head h3 {
+    width: 100%;
+  }
+  .eo-pager {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .eo-pager button {
+    min-height: 42px;
+  }
+  .eo-pair {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .eo-pair > div {
+    padding: 9px 12px;
+  }
+  .eo-foot {
+    font-size: 12px;
+  }
+}

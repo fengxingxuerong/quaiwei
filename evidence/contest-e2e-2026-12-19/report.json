@@ -1,0 +1,142 @@
+{
+  "ts": "2026-12-19T06:40:09.138Z",
+  "args": {
+    "input": "evidence/contest-e2e-2026-12-19/in",
+    "out": "evidence/contest-e2e-2026-12-19/out",
+    "intensity": 0.6,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "http://127.0.0.1:18326/v1",
+    "model": "loomy/deepseek-v4.1-flash-1214",
+    "apiKey": "***",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 3,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": true,
+    "structural": false,
+    "longAggressive": false,
+    "sentenceBoundary": "legacy",
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence/contest-e2e-2026-12-19/report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 2,
+    "ok": 2,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 1,
+    "skippedLowRisk": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 0,
+      "byReason": {}
+    },
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 1176,
+    "charsOut": 1181,
+    "msTotal": 374186
+  },
+  "reports": [
+    {
+      "file": "gov.txt",
+      "ms": 167589,
+      "charsIn": 660,
+      "charsOut": 665,
+      "detectBefore": 39,
+      "detectAfter": 30,
+      "templateMarkersBefore": 1,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：多候选全部未通过质检（3 稿），单轮改写出不来",
+      "degrade": [
+        "API 调用失败，整稿由本地引擎产出（非 LLM）"
+      ],
+      "templateMarkersAfter": 1,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\contest-e2e-2026-12-19\\out\\gov.humanized.txt"
+    },
+    {
+      "file": "mkt.txt",
+      "ms": 206597,
+      "charsIn": 516,
+      "charsOut": 516,
+      "detectBefore": 17,
+      "detectAfter": 16,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "local",
+      "usedApi": false,
+      "roundScores": [],
+      "note": "⚠️ 质检通道异常，严格模式拒绝交付：API 返回 429（网关限流，已轮换 Key 并退避重试仍失败，稍后再试或回退本地引擎）：{\"message\":\"loomy: 模型服务当前繁忙，请稍候\",\"type\":\"server_error\",\"code\":\"RATE_LIMIT\"}；整稿改由本地引擎产出（非 LLM）。质检通道异常，严格模式拒绝交付：API 返回 429（网关限流，已轮换 Key 并退避重试仍失败，稍后再试或回退本地引擎）：{\"message\":\"loomy: 模型服务当前繁忙，请稍候\",\"type\":\"server_error\",\"code\":\"RATE_LIMIT\"}，已回退本地引擎",
+      "degrade": [
+        "质检通道异常，严格模式拒绝交付：API 返回 429（网关限流，已轮换 Key 并退避重试仍失败，稍后再试或回退本地引擎）：{\"message\":\"loomy: 模型服务当前繁忙，请稍候\",\"type\":\"server_error\",\"code\":\"RATE_LIMIT\"}；整稿改由本地引擎产出（非 LLM）"
+      ],
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "outPath": "evidence\\contest-e2e-2026-12-19\\out\\mkt.humanized.txt"
+    }
+  ]
+}

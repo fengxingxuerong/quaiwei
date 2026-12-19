@@ -53,27 +53,27 @@
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=叙事文"
     },
     "D1": {
-      "score": 2.1,
+      "score": 1.3,
       "note": "seed=20260826, intensity=0.6, enhancement=false, genre=对话体"
     },
     "D2": {
-      "score": 0.4,
+      "score": 0,
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=对话体"
     },
     "H1": {
-      "score": 8,
+      "score": 0,
       "note": "seed=20260826, intensity=0.6, enhancement=false, genre=纯人写稿"
     },
     "H2": {
-      "score": 8,
+      "score": 0,
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=纯人写稿"
     },
     "O2": {
-      "score": 5,
+      "score": 8,
       "note": "seed=20260826, intensity=0.7, enhancement=false, genre=论说文"
     },
     "O3": {
-      "score": 3.9,
+      "score": 6.7,
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=论说文"
     }
   },
@@ -168,6 +168,18 @@
         "E/N1:4.8→6",
         "E/N2:4.4→4.8",
         "E/O3:4→3.9"
+      ]
+    },
+    {
+      "at": "2026-12-17",
+      "reason": "【接受恶化 O2/O3】v0.9.96 断句守卫修复：补 在…的过程中/以…为X/从…入手/通过+光杆宾语/围绕…主线/为…注入/打破…/累计… 等残句守卫并修 持续+趋势动词 等搭配后，论说文 E/O2、E/O3 少切了 3 处「最后，也是最重要的一点。」式病句残句，avgLen 32.8→38.4 / 30.8→35.5，aiScore 5→8 / 3.9→6.7；分升来自 avgLen 项，句级病句减少，非质量退化。",
+      "changes": [
+        "E/D1:2.1→1.3",
+        "E/D2:0.4→0",
+        "E/H1:8→0",
+        "E/H2:8→0",
+        "E/O2:5→8",
+        "E/O3:3.9→6.7"
       ]
     }
   ]

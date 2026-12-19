@@ -16,7 +16,7 @@
  *   npx tsx scripts/humanize-cli.ts <input-dir-or-file> [--out <dir>] [--intensity 0.6]
  *       [--enhancement] [--style casual|plain|academic] [--suffix .humanized] [--seed 20260905]
  *       [--api [--base-url <url>] [--model <name>] [--api-key <key>] [--judge-model <name>]]
- *       [--alt-model <name>] [--no-deep] [--contest <n>] [--max-calls <n>] [--max-wait <sec>]
+ *       [--alt-model <name>] [--no-deep] [--contest <n>] [--priority-preamble] [--max-calls <n>] [--max-wait <sec>]
  *       [--target <1-100>] [--strict] [--persona default|netgen|classic] [--report <file.json>]
  *       [--out-format follow|txt|docx] [--explain] [--detect-only]
  *       [--detector-url <url> [--detector-key <key>] [--detector-path <json.path>]...  // 可重复，多档对比
@@ -59,7 +59,8 @@ import fs from "fs";
 import path from "path";
 import { readPackageVersion } from "../src/pkg-version.ts";
 import { humanize, adviceFor } from "../src/engine/humanize";
-import { aiScore } from "../src/engine/humanize-metrics.ts";
+import { aiScore, checkFidelityLocal } from "../src/engine/humanize-metrics.ts";
+import { numericFidelityWarning } from "../src/engine/number-fidelity.ts";
 import { registerIndex, type RegisterReport } from "../src/engine/register-metrics.ts";
 import { isLowYieldRisk, LOW_YIELD_FORMAL_PER_1K } from "../src/engine/low-yield.ts";
 import { detectAI } from "../src/engine/detector";
@@ -94,6 +95,13 @@ import {
   type StructureMetrics,
   type MetricDelta,
 } from "../src/engine/structure-metrics";
+import {
+  compareLongform,
+  formatLongformMetrics,
+  longformMetrics,
+} from "../src/engine/longform-check.ts";
+import { sentenceReview } from "../src/engine/sentence-review.ts";
+import { condensePlain } from "../src/engine/plain-writing.ts";
 
 /** Buffer → 独立 ArrayBuffer（Buffer 可能是共享内存池上的视图，直接给 .buffer 会串） */
 function toArrayBuffer(b: Buffer): ArrayBuffer {
@@ -178,6 +186,8 @@ interface Args {
   altModel: string;
   deep: boolean;
   contest: number;
+  /** 约束优先级总纲前置（默认关，A/B 验证前不改默认行为） */
+  priorityPreamble: boolean;
   maxCalls: number;
   maxWait: number;
   /** 单次 LLM 请求超时（秒）。0 = 沿用默认 90 秒 */
@@ -275,6 +285,16 @@ interface Args {
   auditStructure: boolean;
   /** v0.9.85：结构指标（`--metrics`）。**不落盘、不改一个字**，只输出句法统计。 */
   metrics: boolean;
+  /** v0.9.95：长文体检（`--long-check`）。**不落盘、不改一个字**，只输出长文四项指标 + 目标段（JSON）。 */
+  longCheck: boolean;
+  /** v0.9.95：逐句审阅（`--sentence-review`，配 `--against <改写稿>`）。只对齐不改写，输出 JSON。 */
+  sentenceReview: boolean;
+  /** v0.9.95：`--restore 1,3,5`，配 `--sentence-review`：指定保留原句的改动组编号（1 起）。 */
+  restore?: number[];
+  /** v0.9.95：精简书面表达（`--plain-writing`）。只跑 condensePlain 规则句式，轻量改写通道。 */
+  plainWriting: boolean;
+  /** v0.9.95：`batch` 子命令（首个位置参数为 batch）。JSON 进、JSON 出，供 AI/脚本批量调用。 */
+  batchJson: boolean;
   /**
    * v0.9.81：`--against <文件>`。给学术自检用：拿这份**外部改写稿**去比原文，
    * 引擎不参与改写（审的是 LLM 深度模式产出 / 外部改写 / 合作者改的版本）。
@@ -308,7 +328,7 @@ const USAGE =
   "用法: ai-humanizer <input-dir-or-file> [--out <dir>] [--intensity 0.6]" +
   " [--enhancement] [--style casual|plain|academic] [--suffix .humanized] [--seed 20260905]" +
   " [--api [--base-url <url>] [--model <name>] [--api-key <key>] [--judge-model <name>]]" +
-  " [--alt-model <name>] [--no-deep] [--contest <n>] [--max-calls <n>] [--max-wait <sec>]" +
+  " [--alt-model <name>] [--no-deep] [--contest <n>] [--priority-preamble] [--max-calls <n>] [--max-wait <sec>]" +
   " [--llm-timeout <sec>] [--reasoning-effort low|medium|high|max|x-high]" +
   " [--reasoning-format nested|top-level] [--no-think]" +
   " [--voice-sample <本人写作样本.txt>] [--pin <逐字保留清单.txt>] [--docx-inplace]" +
@@ -317,6 +337,8 @@ const USAGE =
   " [--academic-check [--against <改后稿>]]" +
   " [--audit-structure [--against <改后稿>]]" +
   " [--metrics [--against <对比稿>]]" +
+  " [--long-check [--against <改写稿>]] [--sentence-review --against <改写稿> [--restore 1,3]]" +
+  " [--plain-writing]" +
   " [--detector-url <url> [--detector-key <key>] [--detector-path <json.path>] [--detector-scale 0-100|0-1]]..." +
   " [--recursive] [--jobs <n>] [--dry-run] [--skip-low-risk] [--force-low-risk]\n" +
   "  输入参数给 - 或整个省略时走标准输入：cat 稿.txt | ai-humanizer --intensity 0.8（正文 stdout，诊断 stderr）\n" +
@@ -387,10 +409,24 @@ const USAGE =
   "判据 AUC 0.683、短档体裁未分离（11-21 扩样结论）⇒ 默认跳过是保守取向，非能力承诺。" +
   "交叉复核 evidence/collateral-cross-2026-11-09/：15 篇短真人稿密度中位 4.6（长真人 6.4）、" +
   "同长度区间 AUC 0.683、长度分层 5.1~6.1 稳定 ⇒ 判据不随长度漂移；但体裁混淆未分离、长 AI 稿未实测，阈值仍属探索性。" +
-  "--report 记 lowYieldRisk / skippedLowRisk；引擎层（Web/MCP/API）行为不变。" +
+  "--report 记 lowYieldRisk / skippedLowRisk；v0.9.96 起 MCP 的 humanize_text / quality_report / batch_humanize 与 CLI batch 子命令也默认同样跳过（对应 forceLowRisk:true）；MCP humanize_with_llm 与 Web 引擎层不做此跳过。" +
   "\n  --against <文件>：配合 --academic-check 用。拿这份**外部改写稿**去比原文，" +
   "引擎不参与改写——审的是 LLM 深度模式产出、别人改的版本。这条路最容易真的丢数字/丢引用，" +
   "也是唯一能判出 NOT READY 的实战场。" +
+  "\n  --long-check：离线长文体检（**只读 JSON、不落盘**）：模板标记总数与每千字密度、" +
+  "句首「主题：说明」冒号并列数、本地 AI 味检测分（detectAI）、语体指数（书面度），外加段落级定向目标段清单；" +
+  "配 --against <改写稿> 给出改写前后五项 delta。与 MCP longform_check 同源。" +
+  "\n  --sentence-review：逐句审阅（**只读 JSON、不落盘**），必须配 --against <改写稿>。" +
+  "把原稿与改写稿按句对齐，逐组列出改动与风险提示（数值/单位、作者视角、推测语气、句序与指代、条件或用词）；" +
+  "加 --restore 1,3（1 起的组编号）指定这些组保留原文，其余采用改写稿，JSON 里的 composedText 就是拼好的组合稿。" +
+  "\n  --plain-writing：精简书面表达（只跑规则句式：截至目前为止→截至目前、对…进行核查→核查…、" +
+  "在…的过程中→…时、通过…来→… 等），不改结构、不调模型。stdin 模式直接吐精简稿；" +
+  "文件/目录模式按 --out/--suffix 落盘，强度走 --intensity（<0.25 不生效）。" +
+  "\n  ai-humanizer batch [items.json]：批量 JSON 子命令（本地引擎）。从 items.json 或 stdin 读" +
+  "「字符串数组 / {id,text} 数组 / {items:[...]}」，对每篇跑与 humanize_text 同语义的去味，" +
+  "stdout 只输出一份 JSON（含每篇 text、去味自评分 aiScore 前后分、保真、lowYieldRisk/skippedLowRisk）；" +
+  "低收益风险稿（书面标记密度≤8/千字）默认原样退回不改写（同文件批量；--force-low-risk 可强制改写）；" +
+  "上限 100 篇且合计 ≤20 万字，不接受 --api。" +
   "\n  --audit-structure：篇章结构审计。**不落盘、不改一个字**，只报骨架问题：" +
   "标题承诺没兑现（说三个方法只写了一个）、论点后置（结论落在 60% 之后）、首尾复述、" +
   "小标题过密、无人称解说腔、编号步骤化、段落长度过于均匀。判据全是可数特征，" +
@@ -410,6 +446,10 @@ function parseArgs(argv: string[]): Args {
     academicCheck: false,
     auditStructure: false,
     metrics: false,
+    longCheck: false,
+    sentenceReview: false,
+    plainWriting: false,
+    batchJson: false,
     against: "",
     styleExplicit: false,
     suffix: ".humanized",
@@ -422,6 +462,7 @@ function parseArgs(argv: string[]): Args {
     altModel: "",
     deep: true,
     contest: 1,
+    priorityPreamble: false,
     maxCalls: 0,
     maxWait: 0,
     llmTimeout: 0,
@@ -454,7 +495,11 @@ function parseArgs(argv: string[]): Args {
     detectorPath: "score",
     detectorScale: "0-100",
   };
-  const a = argv.slice(2);
+  const rawA = argv.slice(2);
+  // v0.9.95：首个位置参数为 batch 时切到批量子命令（JSON 进 / JSON 出），其余参数照常解析。
+  const isBatch = rawA[0] === "batch";
+  const a = isBatch ? rawA.slice(1) : rawA;
+  args.batchJson = isBatch;
   // v0.9.40：--help / -h 在最前面拦截。此前它落进 default 分支 →「未知参数」+ 退出码 1，
   // 而 --help 恰是命令行工具的第一个动作（也是 npm 分发后别人的第一印象）。
   // 这里只置位不做输出：parseArgs 是纯函数（scripts-logic.test.ts 的 vm 沙箱里没有
@@ -500,6 +545,7 @@ function parseArgs(argv: string[]): Args {
     "--pin",
     "--out-format",
     "--jobs",
+    "--restore",
   ]);
   let inputIdx = -1;
   for (let i = 0; i < a.length; i++) {
@@ -553,6 +599,28 @@ function parseArgs(argv: string[]): Args {
       case "--metrics":
         args.metrics = true;
         break;
+      case "--long-check":
+        args.longCheck = true;
+        break;
+      case "--sentence-review":
+        args.sentenceReview = true;
+        break;
+      case "--plain-writing":
+        args.plainWriting = true;
+        break;
+      case "--restore": {
+        const spec = a[++i] ?? "";
+        const parsed = parseIndexList(spec);
+        if (!parsed.indexes.length) {
+          console.error(`✗ --restore 需要改动组编号，例如 --restore 1,3,5 或 2-4；收到「${spec}」`);
+          process.exit(1);
+        }
+        if (parsed.invalid.length) {
+          console.error(`   ⚠ 忽略无法解析的片段：${parsed.invalid.join("、")}`);
+        }
+        args.restore = parsed.indexes;
+        break;
+      }
       case "--against":
         args.against = a[++i] ?? "";
         break;
@@ -641,6 +709,10 @@ function parseArgs(argv: string[]): Args {
         args.sentenceBoundary = value;
         break;
       }
+      case "--priority-preamble":
+        // 2026-12-19 竞品吸收：约束优先级总纲前置（默认关）
+        args.priorityPreamble = true;
+        break;
       case "--skip-low-risk":
         args.skipLowRisk = true;
         break;
@@ -770,6 +842,7 @@ function buildApiConfig(args: Args): ApiConfig {
     apiKeys: keys, // Key 池：429/401 自动切下一个（与 apiKey 合并去重）
     strictFidelity: args.strict,
     contestSamples: args.contest,
+    priorityPreamble: args.priorityPreamble,
     maxApiCalls: args.maxCalls,
     maxWaitSeconds: args.maxWait,
     style: args.style,
@@ -928,6 +1001,11 @@ interface FileReport {
   roundScores?: number[];
   note?: string;
   degrade?: string[];
+  /** --contest n≥2 的 --api 单轮：各候选质检/评分与选中序号 */
+  contest?: {
+    picked: { index: number; qcPass: boolean; score: number | null };
+    candidates: Array<{ index: number; qcPass: boolean; score: number | null }>;
+  };
   /* 仅 --explain 模式有 */
   explain?: ExplainItem[];
   /* v0.9.66：外部检测器（--detector-url）前后分。失败只记原因，不让整篇失败 */
@@ -991,18 +1069,14 @@ async function runPool<T>(
  * v0.9.38：stdin 管道模式主流程。
  *
  * 边界（诚实声明）：
- *  · **只走本地引擎**。LLM 通道（--api）的 cfg 构建与校验在 main 的批量路径里，
- *    不为一把管道把那段重构进这里——要深度模式请把内容落成文件。
+ *  · v0.9.95 起支持 LLM 通道（`--api`）：直接复用 runHumanize 同一条链路（单轮/深度、保真门禁、
+ *    失败自动回退本地），配置校验与文件批量路径同一口径；不给 Key / 给相对 baseUrl 会立即报错退出。
  *  · 编码：stdin 是 Node 已解码的 UTF-8 流，不走 readInputText 的
  *    BOM/UTF-16/GBK 探测（那是文件路径场景的能力）。
  *  · 输出分工：**正文一律 stdout、诊断一律 stderr**，`> 重定向` 不会把进度行混进产物。
  *  · --report/--suffix/--out-format 在 stdin 模式无意义（单篇不落盘），忽略。
  */
 async function runStdinMode(args: Args): Promise<void> {
-  if (args.api) {
-    console.error("✗ stdin 模式暂不支持 LLM 通道（--api）：请把内容落成文件再走文件输入");
-    process.exit(1);
-  }
   let raw: string;
   try {
     raw = fs.readFileSync(0, "utf8");
@@ -1015,6 +1089,44 @@ async function runStdinMode(args: Args): Promise<void> {
   if (!raw.trim()) {
     console.error("✗ 标准输入为空（用法示例：cat 稿.txt | ai-humanizer -）");
     process.exit(1);
+  }
+  if (args.api) {
+    const cfg = buildApiConfig(args);
+    if (/^\//.test(cfg.baseUrl)) {
+      console.error(
+        `✗ baseUrl "${cfg.baseUrl}" 是同源相对路径，CLI 无代理无法使用。\n` +
+          `  请填完整地址，例如 --base-url https://token.sensenova.cn/v1`,
+      );
+      process.exit(1);
+    }
+    if (baseUrlHasProxyPrefix(cfg.baseUrl)) {
+      console.error(
+        `✗ baseUrl "${cfg.baseUrl}" 带着同源代理前缀 /sensenova——CLI 直连没有代理，` +
+          `请去掉前缀，例如 --base-url https://token.sensenova.cn/v1`,
+      );
+      process.exit(1);
+    }
+    if (!cfg.apiKey.trim()) {
+      console.error(
+        "✗ 未拿到 API Key。可用方式：--api-key / 环境变量 QUAIWEI_API_KEY / OPENAI_API_KEY / " +
+          "SENSENOVA_KEYS / scripts/.sensenova-keys",
+      );
+      process.exit(1);
+    }
+    const t0 = Date.now();
+    const before = detectAI(raw).probability;
+    const r = await runHumanize(raw, args.intensity, cfg, undefined, args.enhancement);
+    const out = args.variant === "none" ? r.text : applyRegionalVariant(r.text, args.variant).text;
+    process.stdout.write(out.endsWith("\n") ? out : `${out}\n`);
+    const after = detectAI(out).probability;
+    console.error(
+      `✅ stdin LLM 通道：engine=${r.engine} usedApi=${r.usedApi} ｜ 检测分（detectAI）${before}→${after}` +
+        `（${Date.now() - t0}ms，${raw.length}→${out.length} 字）`,
+    );
+    if (r.note) console.error(`ⓘ ${r.note}`);
+    for (const d of r.degrade) console.error(`⚠ ${d}`);
+    if (r.roundScores.length) console.error(`ⓘ 轮次分：${r.roundScores.join(" → ")}`);
+    return;
   }
   // v0.9.52：审题模式优先。stdin 只要痕迹地图——不做改写、不消耗额度、不改一个字
   if (args.detectOnly) {
@@ -1277,6 +1389,358 @@ async function runMetrics(args: Args): Promise<void> {
   process.stdout.write(JSON.stringify({ targets: rows, against }, null, 2) + "\n");
 }
 
+/**
+ * v0.9.95：长文体检（`--long-check`）。**不落盘、不改一个字**，只输出长文四项指标 + 目标段（JSON）。
+ * 与 MCP `longform_check` 同一份计算（src/engine/longform-check.ts），`--against` 时附前后 delta。
+ */
+async function runLongCheck(args: Args): Promise<void> {
+  const targets: { label: string; text: string }[] = [];
+  try {
+    if (args.stdin) {
+      const raw = fs.readFileSync(0, "utf8");
+      if (!raw.trim()) {
+        console.error("✗ 标准输入为空（用法示例：cat 稿.txt | ai-humanizer --long-check）");
+        process.exitCode = 1;
+        return;
+      }
+      targets.push({ label: "stdin", text: raw });
+    } else {
+      const collected = collectInputFiles(args.input, {
+        recursive: args.recursive,
+        skipSuffix: args.suffix,
+      });
+      if (!collected.files.length) {
+        console.error(`未找到可体检的文件（支持 ${INPUT_EXTS_LABEL}）: ${args.input}`);
+        process.exitCode = 1;
+        return;
+      }
+      for (const f of collected.files) {
+        targets.push({ label: path.basename(f), text: await readInputText(f) });
+      }
+    }
+  } catch (e) {
+    console.error(`✗ 读输入失败：${(e as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const rows = targets.map((t) => {
+    const policy = shouldRewritePolicyTerms(args.style, t.text);
+    const metrics = longformMetrics(t.text, { style: args.style, rewritePolicyTerms: policy });
+    return { label: t.label, summary: formatLongformMetrics(metrics), metrics };
+  });
+
+  let against:
+    | {
+        label: string;
+        summary: string;
+        metrics: ReturnType<typeof longformMetrics>;
+        deltaVsFirst: ReturnType<typeof compareLongform>;
+      }
+    | undefined;
+  if (args.against) {
+    try {
+      const text = await readInputText(args.against);
+      // 改写稿沿用原文的政策固定语判定：前后必须同一把尺子
+      const policy = shouldRewritePolicyTerms(args.style, targets[0].text);
+      const m = longformMetrics(text, { style: args.style, rewritePolicyTerms: policy });
+      against = {
+        label: path.basename(args.against),
+        summary: formatLongformMetrics(m),
+        metrics: m,
+        deltaVsFirst: compareLongform(rows[0].metrics, m),
+      };
+    } catch (e) {
+      console.error(`✗ 读改写稿失败（--against）：${(e as Error).message}`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+
+  process.stdout.write(JSON.stringify({ targets: rows, against }, null, 2) + "\n");
+}
+
+/**
+ * v0.9.95：逐句审阅（`--sentence-review --against <改写稿>`）。只对齐、只提示风险，不改写。
+ * 输出 JSON（与 MCP `review_sentences` 同一份结构）；`--restore 1,3` 指定保留原文的组。
+ */
+async function runSentenceReview(args: Args): Promise<void> {
+  if (!args.against) {
+    console.error(
+      "✗ --sentence-review 必须配 --against <改写稿>：原稿走 stdin 或文件，改写稿走 --against",
+    );
+    process.exitCode = 1;
+    return;
+  }
+  let original: string;
+  try {
+    if (args.stdin) {
+      original = fs.readFileSync(0, "utf8");
+      if (!original.trim()) {
+        console.error(
+          "✗ 标准输入为空（用法示例：cat 稿.txt | ai-humanizer --sentence-review --against 改后.txt）",
+        );
+        process.exitCode = 1;
+        return;
+      }
+    } else {
+      if (!isSupportedInput(args.input)) {
+        console.error(
+          `✗ --sentence-review 需要单个原稿文件（${INPUT_EXTS_LABEL}）或 stdin，收到：${args.input}`,
+        );
+        process.exitCode = 1;
+        return;
+      }
+      original = await readInputText(args.input);
+      if (!original.trim()) {
+        console.error(`✗ 原稿为空：${args.input}`);
+        process.exitCode = 1;
+        return;
+      }
+    }
+  } catch (e) {
+    console.error(`✗ 读原稿失败：${(e as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+  let draft: string;
+  try {
+    draft = await readInputText(args.against);
+  } catch (e) {
+    console.error(`✗ 读改写稿失败（--against）：${(e as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+  if (!draft.trim()) {
+    console.error(`✗ 改写稿为空：${args.against}`);
+    process.exitCode = 1;
+    return;
+  }
+  try {
+    const r = sentenceReview(original, draft, args.restore ?? []);
+    process.stdout.write(
+      JSON.stringify(
+        {
+          label: args.stdin ? "stdin" : path.basename(args.input),
+          draft: path.basename(args.against),
+          ...r,
+        },
+        null,
+        2,
+      ) + "\n",
+    );
+  } catch (e) {
+    console.error(`✗ ${(e as Error).message}`);
+    process.exitCode = 1;
+  }
+}
+
+/**
+ * v0.9.95：精简书面表达（`--plain-writing`）。只跑 condensePlain 规则句式，不走整套去味流水线。
+ * stdin 模式吐精简稿到 stdout；文件/目录模式按 --out / --suffix / --out-format 落盘。
+ */
+async function runPlainWriting(args: Args): Promise<void> {
+  if (args.stdin) {
+    let raw: string;
+    try {
+      raw = fs.readFileSync(0, "utf8");
+    } catch (e) {
+      console.error(`✗ 读标准输入失败：${(e as Error).message}`);
+      process.exitCode = 1;
+      return;
+    }
+    if (!raw.trim()) {
+      console.error("✗ 标准输入为空（用法示例：cat 稿.txt | ai-humanizer --plain-writing）");
+      process.exitCode = 1;
+      return;
+    }
+    const out = condensePlain(raw, args.intensity);
+    process.stdout.write(out.endsWith("\n") ? out : `${out}\n`);
+    console.error(
+      `✂ 精简书面表达：${raw.length} → ${out.length} 字（强度 ${args.intensity}；${
+        out === raw ? "未命中可精简句式，原文未改" : "已改写"
+      }）`,
+    );
+    return;
+  }
+  let collected: { files: string[]; skipped: number };
+  try {
+    collected = collectInputFiles(args.input, {
+      recursive: args.recursive,
+      skipSuffix: args.suffix,
+    });
+  } catch (e) {
+    console.error(`✗ 读不到输入路径：${args.input}\n  ${(e as Error).message}`);
+    process.exit(1);
+  }
+  if (!collected.files.length) {
+    console.error(`未找到可精简的文件（支持 ${INPUT_EXTS_LABEL}）:`, args.input);
+    process.exit(1);
+  }
+  fs.mkdirSync(args.out, { recursive: true });
+  let changed = 0;
+  for (const f of collected.files) {
+    const raw = await readInputText(f);
+    const out = condensePlain(raw, args.intensity);
+    if (out !== raw) changed++;
+    const ext = outExtOf(f, args.outFormat);
+    const base = path.basename(f).replace(/\.[^.]+$/, "");
+    const dest = path.join(args.out, `${base}${args.suffix}${ext}`);
+    await writeOutput(dest, out, ext === ".docx");
+    console.log(
+      `  · ${path.basename(f)} → ${path.basename(dest)}（${raw.length} → ${out.length} 字${
+        out === raw ? "，未改" : ""
+      }）`,
+    );
+  }
+  console.log(
+    `精简书面表达完成：${collected.files.length} 个文件，命中 ${changed} 篇，输出目录 ${args.out}`,
+  );
+}
+
+const BATCH_JSON_MAX_ITEMS = 100;
+const BATCH_JSON_MAX_CHARS = 200_000;
+
+interface BatchJsonItem {
+  id: string | number | null;
+  text: string;
+}
+
+/** 解析 `batch` 子命令的输入：字符串数组 / [{id?, text}] / {items:[...]} / {texts:[...]} */
+function parseBatchJsonPayload(raw: string): BatchJsonItem[] {
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch (e) {
+    throw new Error(`不是合法 JSON：${(e as Error).message}`, { cause: e });
+  }
+  let list: unknown;
+  if (Array.isArray(data)) list = data;
+  else if (
+    data &&
+    typeof data === "object" &&
+    Array.isArray((data as Record<string, unknown>).items)
+  )
+    list = (data as Record<string, unknown>).items;
+  else if (
+    data &&
+    typeof data === "object" &&
+    Array.isArray((data as Record<string, unknown>).texts)
+  )
+    list = (data as Record<string, unknown>).texts;
+  else
+    throw new Error(
+      'JSON 结构必须是字符串数组、[{ "id"?, "text": "…" }] 数组，或 { "items": [...] } / { "texts": [...] }',
+    );
+  const arr = list as unknown[];
+  if (!arr.length) throw new Error("items 为空（至少 1 篇）");
+  if (arr.length > BATCH_JSON_MAX_ITEMS)
+    throw new Error(`items 最多 ${BATCH_JSON_MAX_ITEMS} 篇，收到 ${arr.length} 篇；请拆批`);
+  const items: BatchJsonItem[] = [];
+  let total = 0;
+  arr.forEach((it, i) => {
+    let text: string;
+    let id: string | number | null = null;
+    if (typeof it === "string") {
+      text = it;
+    } else if (
+      it &&
+      typeof it === "object" &&
+      typeof (it as Record<string, unknown>).text === "string"
+    ) {
+      text = (it as Record<string, unknown>).text as string;
+      const rawId = (it as Record<string, unknown>).id;
+      if (typeof rawId === "string" || typeof rawId === "number") id = rawId;
+    } else {
+      throw new Error(`items[${i}] 必须是字符串或 { id?, text } 对象`);
+    }
+    if (!text.trim()) throw new Error(`items[${i}] 的 text 为空`);
+    total += text.length;
+    items.push({ id, text });
+  });
+  if (total > BATCH_JSON_MAX_CHARS)
+    throw new Error(`items 总字数 ${total} 超过 ${BATCH_JSON_MAX_CHARS}，请拆批`);
+  return items;
+}
+
+/**
+ * v0.9.95：`batch` 子命令 —— JSON 进、JSON 出，只走本地引擎，供 AI/脚本批量调用。
+ * stdin 或 items.json 读入 → stdout 只输出一份 JSON（进度/错误一律 stderr）。
+ */
+async function runBatchJson(args: Args): Promise<void> {
+  if (args.api) {
+    console.error(
+      "✗ batch 子命令只走本地引擎（--api 请用文件批量：ai-humanizer <目录> --out <目录> --api）",
+    );
+    process.exitCode = 1;
+    return;
+  }
+  let raw: string;
+  try {
+    raw = args.stdin ? fs.readFileSync(0, "utf8") : fs.readFileSync(args.input, "utf8");
+  } catch (e) {
+    console.error(`✗ 读批量输入失败：${(e as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+  let items: BatchJsonItem[];
+  try {
+    items = parseBatchJsonPayload(raw);
+  } catch (e) {
+    console.error(`✗ ${(e as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+  const results = items.map((it, i) => {
+    const before = aiScore(it.text).score;
+    // v0.9.96：与文件/stdin 路径对齐——低收益风险稿默认原样退回（--force-low-risk 强制改写）
+    const lowYield = isLowYieldRisk(it.text);
+    const skip = lowYield && args.skipLowRisk;
+    const base = skip
+      ? it.text
+      : humanize(it.text, {
+          intensity: args.intensity,
+          seed: args.seed,
+          enhancementMode: args.enhancement,
+          style: args.style,
+          structural: args.structural,
+          sentenceBoundary: args.sentenceBoundary,
+        });
+    const out =
+      skip || args.variant === "none" ? base : applyRegionalVariant(base, args.variant).text;
+    const after = aiScore(out).score;
+    const fid = checkFidelityLocal(it.text, out);
+    return {
+      index: i + 1,
+      id: it.id,
+      text: out,
+      scoreBefore: before,
+      scoreAfter: after,
+      charsBefore: it.text.length,
+      charsAfter: out.length,
+      changed: out !== it.text,
+      fidelityPass: fid.pass,
+      fidelityProblems: fid.problems,
+      numberWarning: numericFidelityWarning(it.text, out),
+      lowYieldRisk: lowYield,
+      skippedLowRisk: skip,
+    };
+  });
+  process.stdout.write(
+    JSON.stringify(
+      {
+        engine: "local",
+        count: results.length,
+        changed: results.filter((r) => r.changed).length,
+        skippedLowRisk: results.filter((r) => r.skippedLowRisk).length,
+        results,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+}
+
 async function main() {
   const args = parseArgs(process.argv);
   // v0.9.40：--help / -h → 用法走 stdout + 退出 0（诊断才走 stderr，帮助不是错误）
@@ -1334,6 +1798,24 @@ async function main() {
   // v0.9.85：结构指标同理——不落盘、不改字，只出句法统计（支持 stdin / 文件 / 目录 / --against）
   if (args.metrics) {
     await runMetrics(args);
+    return;
+  }
+
+  // v0.9.95：长文体检 / 逐句审阅 / 精简书面表达 / batch 子命令（均不落盘，除 --plain-writing 文件模式）
+  if (args.longCheck) {
+    await runLongCheck(args);
+    return;
+  }
+  if (args.sentenceReview) {
+    await runSentenceReview(args);
+    return;
+  }
+  if (args.plainWriting) {
+    await runPlainWriting(args);
+    return;
+  }
+  if (args.batchJson) {
+    await runBatchJson(args);
     return;
   }
 
@@ -1432,7 +1914,7 @@ async function main() {
       const avg = Math.round(reps.reduce((s, r) => s + r.probability, 0) / reps.length);
       const total = reps.reduce((s, r) => s + r.marked, 0);
       console.log("─".repeat(64));
-      console.log(`汇总：${reps.length} 篇 · 平均代理分 ${avg} · 痕迹句合计 ${total}`);
+      console.log(`汇总：${reps.length} 篇 · 平均检测分（detectAI）${avg} · 痕迹句合计 ${total}`);
     }
     if (collected.skipped)
       console.log(`（另跳过 ${collected.skipped} 个带输出后缀「${args.suffix}」的产物）`);
@@ -1636,6 +2118,20 @@ async function main() {
         rep.note = r.note;
         rep.degrade = r.degrade;
         if (r.longSelective) rep.longSelective = r.longSelective;
+        if (r.contest) {
+          rep.contest = {
+            picked: {
+              index: r.contest.picked.index,
+              qcPass: r.contest.picked.qcPass,
+              score: r.contest.picked.score,
+            },
+            candidates: r.contest.candidates.map((c) => ({
+              index: c.index,
+              qcPass: c.qcPass,
+              score: c.score,
+            })),
+          };
+        }
       } else {
         out = humanize(rewriteInput, {
           intensity: args.intensity,
@@ -1818,7 +2314,8 @@ async function main() {
   console.log(
     `完成：${ok} 成功 / ${fail} 失败 → ${args.out}${extras.length ? ` ｜ ${extras.join(" · ")}` : ""}`,
   );
-  // v0.9.32：收尾汇总。detect 是**本地代理分**（与引擎同源词表），只作趋势参考——
+  // v0.9.32：收尾汇总。detect 是**本地检测分（detectAI）**（与引擎同源词表），只作趋势参考——
+  // 与 humanize_text/quality_report 的 scoreBefore/scoreAfter（去味自评分 aiScore）是两套口径。
   // SKILL.md 里"同源指标非外部真值"的边界同样适用于这行。
   const done = reps.filter((r) => r.ok);
   if (done.length) {
@@ -1831,7 +2328,7 @@ async function main() {
     console.log(
       `汇总：${done.length} 篇 | 引擎耗时 ${sum((r) => r.ms)}ms | ` +
         `字数 ${sum((r) => r.charsIn)}→${sum((r) => r.charsOut)} | ` +
-        `AI 味代理分（均值）${avg((r) => r.detectBefore)}→${avg((r) => r.detectAfter)}` +
+        `AI 味检测分（detectAI，均值）${avg((r) => r.detectBefore)}→${avg((r) => r.detectAfter)}` +
         (regPairs.length
           ? ` | 语体 ${regAvg((r) => r.registerBefore!.index)}→${regAvg((r) => r.registerAfter!.index)}（书面度，非 AI 味）`
           : ""),

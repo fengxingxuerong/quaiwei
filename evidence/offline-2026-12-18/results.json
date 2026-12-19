@@ -1,0 +1,5202 @@
+[
+  {
+    "id": "dev-2732",
+    "label": 0,
+    "band": 200,
+    "len": 343,
+    "inputHash": "dc77349d72696e7abda51845215b3486df8b3cfc76b9386af6ce92973e76b849",
+    "outputHash": "a8d28ed8de52be95b570d267b79c8ac683386bb1d2f1d7cce3a32aa572244e97",
+    "localBefore": 11,
+    "localAfter": 0,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.066855,
+      0.084775,
+      0.084775
+    ],
+    "yb": [
+      0.65492,
+      0.55381,
+      0.55381
+    ]
+  },
+  {
+    "id": "dev-900",
+    "label": 0,
+    "band": 200,
+    "len": 288,
+    "inputHash": "07a5c9f3d9a0b1ef853205b7555f2db843c5540acf3e90da5aa91a1db2c5890b",
+    "outputHash": "a01886c453fdbd29c630fc166a4344dd96b73d3324bc8f4fb51b32f70bcc4a4c",
+    "localBefore": 37,
+    "localAfter": 20,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.020554,
+      0.024544,
+      0.024544
+    ],
+    "yb": [
+      1.272142,
+      0.741795,
+      0.741795
+    ]
+  },
+  {
+    "id": "dev-1742",
+    "label": 0,
+    "band": 200,
+    "len": 384,
+    "inputHash": "9c5a70b6d5e47396339169028446c5256eb123af13fbca43983d4c599bed6f66",
+    "outputHash": "0ec8592f83ae05ec009c327f1f69f5ad150732f7b4cb42f1f82169884b0a8561",
+    "localBefore": 4,
+    "localAfter": 1,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      1.381657,
+      1.475903,
+      1.475903
+    ],
+    "yb": [
+      0.025683,
+      0.025506,
+      0.025506
+    ]
+  },
+  {
+    "id": "dev-2520",
+    "label": 0,
+    "band": 200,
+    "len": 310,
+    "inputHash": "0344445b165a56b43945268f0caa628db32029ff079d260ba9b8e38629408bf9",
+    "outputHash": "37789611608354abd38e8b99f83b2c7e623c550e9e61fcffdd1c2afef850aa06",
+    "localBefore": 8,
+    "localAfter": 0,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.590429,
+      1.502935,
+      1.502935
+    ],
+    "yb": [
+      0.389995,
+      0.392353,
+      0.392353
+    ]
+  },
+  {
+    "id": "dev-6",
+    "label": 0,
+    "band": 200,
+    "len": 346,
+    "inputHash": "4184c9fc036d3ed3f4d4d6430ef83c706dc969f1f79fe036ee6f1ff540635a75",
+    "outputHash": "f9b589b0d375437bc79a5f73e8e6903bd771fbbabd8f5748a9ec2f80aea85278",
+    "localBefore": 17,
+    "localAfter": 0,
+    "pct": 3.859,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      95.608515,
+      69.665527,
+      69.665527
+    ],
+    "yb": [
+      0.034943,
+      0.025055,
+      0.025055
+    ]
+  },
+  {
+    "id": "dev-2032",
+    "label": 0,
+    "band": 200,
+    "len": 398,
+    "inputHash": "b23bad315740730c51209b27c54017a69e8afedcf31b183293c960ea3170fcff",
+    "outputHash": "9ee140fd5e2063014e257e227ec68788f58ff5e416d949db80eb6e98675a36f7",
+    "localBefore": 12,
+    "localAfter": 20,
+    "pct": 0.292,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      96.914601,
+      60.937047,
+      60.937047
+    ],
+    "yb": [
+      0.535054,
+      0.386653,
+      0.386653
+    ]
+  },
+  {
+    "id": "dev-554",
+    "label": 0,
+    "band": 200,
+    "len": 283,
+    "inputHash": "2cd4ab0af56a105b9e4f3b733d7c9abc976aa536b9d5dca94224164f99ee29b2",
+    "outputHash": "7456b39a93982c74adf539df625c04bfb342501864fd7febc065ad997bf63cb6",
+    "localBefore": 25,
+    "localAfter": 19,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.04149,
+      0.032821,
+      0.032821
+    ],
+    "yb": [
+      0.631071,
+      0.965291,
+      0.965291
+    ]
+  },
+  {
+    "id": "dev-126",
+    "label": 0,
+    "band": 200,
+    "len": 247,
+    "inputHash": "4ba71e41a99d3c452075a5dc073e2368adbeeb7ce36330759b1357a3a1741149",
+    "outputHash": "bb7152de845efca6ce880335c0f30bae819cfae06ab68c413d8db2dc2710d01f",
+    "localBefore": 15,
+    "localAfter": 20,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.027259,
+      0.034341,
+      0.034341
+    ],
+    "yb": [
+      0.400827,
+      0.602851,
+      0.602851
+    ]
+  },
+  {
+    "id": "dev-2220",
+    "label": 0,
+    "band": 200,
+    "len": 316,
+    "inputHash": "6b047743570bcfa4dc20f967eebecbc959447ec2b73dab4640952102ae273c3a",
+    "outputHash": "fe74dcbbca4058cdb0fd0805bfbc0486b349b783c3f239dda97f1991142bbbf2",
+    "localBefore": 18,
+    "localAfter": 0,
+    "pct": 0.725,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.062545,
+      0.211238,
+      0.211238
+    ],
+    "yb": [
+      0.206871,
+      0.203073,
+      0.203073
+    ]
+  },
+  {
+    "id": "dev-2134",
+    "label": 0,
+    "band": 200,
+    "len": 230,
+    "inputHash": "bafda06e887b814ebf4717cc984c3ed97e59b57ad27d9e76519f2d9d4a0ff744",
+    "outputHash": "bafda06e887b814ebf4717cc984c3ed97e59b57ad27d9e76519f2d9d4a0ff744",
+    "localBefore": 0,
+    "localAfter": 0,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      59.731823,
+      59.731823,
+      59.731823
+    ],
+    "yb": [
+      0.610582,
+      0.610582,
+      0.610582
+    ]
+  },
+  {
+    "id": "dev-2092",
+    "label": 0,
+    "band": 200,
+    "len": 309,
+    "inputHash": "44d157bc3775b8c72a82380fdcf5a1b653a80012a29ee28892cd5939cb283ec5",
+    "outputHash": "8b588fccc7c7fbc17aa6102f644dc011a0afb6e5f2d68b88d48c658bb825e80f",
+    "localBefore": 8,
+    "localAfter": 0,
+    "pct": 0.355,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      90.433824,
+      89.133126,
+      89.133126
+    ],
+    "yb": [
+      0.440721,
+      0.344031,
+      0.344031
+    ]
+  },
+  {
+    "id": "dev-2090",
+    "label": 0,
+    "band": 200,
+    "len": 299,
+    "inputHash": "08907650dfe75800c9926c4eef98c851701b8d8bf3fee5a7bd8fa019aa97bd57",
+    "outputHash": "1717fabb36197eea6e909b73b0586f5454bf245dec7dad2c9ce2c27211c7c7c1",
+    "localBefore": 7,
+    "localAfter": 0,
+    "pct": 1.115,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      2.012352,
+      0.82989,
+      0.82989
+    ],
+    "yb": [
+      0.016715,
+      0.016665,
+      0.016665
+    ]
+  },
+  {
+    "id": "dev-2446",
+    "label": 0,
+    "band": 200,
+    "len": 391,
+    "inputHash": "7c0981ea3c32c58651e4a9d0e39d473d8d608797b8503770f6a5cd6f53feecd0",
+    "outputHash": "bd0f4b005632554c28a6ad70cbefe0df93d6fb6e16e192c3535a076f575d9abd",
+    "localBefore": 14,
+    "localAfter": 0,
+    "pct": 1.972,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      71.031785,
+      14.432089,
+      14.432089
+    ],
+    "yb": [
+      0.342096,
+      0.173357,
+      0.173357
+    ]
+  },
+  {
+    "id": "dev-162",
+    "label": 0,
+    "band": 200,
+    "len": 312,
+    "inputHash": "0d2d7566beb0560aec4ef7ec1dca2302404a6b6d282f4f443c52927a35d5b1c1",
+    "outputHash": "c3873f0c44953bc114d2b177caadfb782c768925509622f403db90de06c268d1",
+    "localBefore": 42,
+    "localAfter": 12,
+    "pct": 1.128,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.021398,
+      0.017751,
+      0.017751
+    ],
+    "yb": [
+      0.571977,
+      0.476329,
+      0.476329
+    ]
+  },
+  {
+    "id": "dev-68",
+    "label": 0,
+    "band": 200,
+    "len": 342,
+    "inputHash": "6a482ef9fee18b37b4290cad02e036fdff5929586d7bda0a92e62883f35549fa",
+    "outputHash": "c691e8ec5f5b741ea1e8f897691e64283fd756848db0fa97a0c6e579f0abfdb4",
+    "localBefore": 10,
+    "localAfter": 8,
+    "pct": 1.311,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      14.850955,
+      3.518905,
+      4.256037622690201
+    ],
+    "yb": [
+      0.131682,
+      0.089183,
+      0.09734407649375498
+    ]
+  },
+  {
+    "id": "dev-874",
+    "label": 0,
+    "band": 200,
+    "len": 294,
+    "inputHash": "063ce267fc53870ebdc93265f05ff92df0a6029dbe4b228f5e72fb697362e12e",
+    "outputHash": "65b600e0177be4f459178b05050988a319589ecc4ecc4f569904f15e84f9afaa",
+    "localBefore": 25,
+    "localAfter": 6,
+    "pct": 4.727,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      3.384303,
+      0.262937,
+      0.262937
+    ],
+    "yb": [
+      24.601685,
+      0.604732,
+      0.604732
+    ]
+  },
+  {
+    "id": "dev-1228",
+    "label": 0,
+    "band": 200,
+    "len": 349,
+    "inputHash": "154552af31c9e648b03ac7584d30d232f5beb70ff43d53d58098e8a2b859971e",
+    "outputHash": "91cd98117a2b0c3c2a48b6499f5d2686e5e065146eb7703b4b411035e47b7a67",
+    "localBefore": 11,
+    "localAfter": 2,
+    "pct": 0.315,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.121336,
+      0.094371,
+      0.094371
+    ],
+    "yb": [
+      0.113937,
+      0.111446,
+      0.111446
+    ]
+  },
+  {
+    "id": "dev-908",
+    "label": 0,
+    "band": 200,
+    "len": 311,
+    "inputHash": "18b373d4af4a242ca3b301c8bfac90f232219e6cbdcd5b19a74cfe47a58fff48",
+    "outputHash": "e4e7d30a2badfcede09461521c04dcb20740d9c0360a468dee442fec09ac3f8b",
+    "localBefore": 31,
+    "localAfter": 3,
+    "pct": 3.082,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      1.33718,
+      0.787408,
+      0.787408
+    ],
+    "yb": [
+      98.641545,
+      98.287255,
+      98.287255
+    ]
+  },
+  {
+    "id": "dev-2794",
+    "label": 0,
+    "band": 200,
+    "len": 238,
+    "inputHash": "61b2fb811d90944c804b819256cf04d824e7a9cdfb48d31af28658085708b013",
+    "outputHash": "61b2fb811d90944c804b819256cf04d824e7a9cdfb48d31af28658085708b013",
+    "localBefore": 8,
+    "localAfter": 8,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.024775,
+      0.024775,
+      0.024775
+    ],
+    "yb": [
+      0.037287,
+      0.037287,
+      0.037287
+    ]
+  },
+  {
+    "id": "dev-418",
+    "label": 0,
+    "band": 200,
+    "len": 381,
+    "inputHash": "2ced45ed35ed49ba99dedf9450169edd06053b1d80232fd8e8af25c7f08aa852",
+    "outputHash": "838160516ba7c2d363f88bc81b2fa2bcaec3f9dfae89405029b32bc9002a9e7c",
+    "localBefore": 10,
+    "localAfter": 10,
+    "pct": 2.326,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.197548,
+      0.135237,
+      0.135237
+    ],
+    "yb": [
+      0.391612,
+      0.251544,
+      0.251544
+    ]
+  },
+  {
+    "id": "dev-956",
+    "label": 0,
+    "band": 200,
+    "len": 299,
+    "inputHash": "2d1bbe95f4bc36c484ed3e48a4134870e4443f3ae20e9da60f1bda5bf314ecec",
+    "outputHash": "7caaf27b3fd12880901c00631813d17930b38226d6800b644b52e47562c87daa",
+    "localBefore": 31,
+    "localAfter": 1,
+    "pct": 3.226,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      4.358941,
+      0.352876,
+      0.352876
+    ],
+    "yb": [
+      97.139311,
+      0.068051,
+      0.068051
+    ]
+  },
+  {
+    "id": "dev-852",
+    "label": 0,
+    "band": 200,
+    "len": 285,
+    "inputHash": "43a7bb8885068f2b2b45eb9231d34a0fcc03e40d64d1bcabdb2cde1a2cc73f26",
+    "outputHash": "a9f430e0a79c6616de458752ca67fb71e61c1fbc61edc54dbec4f70e03d8ff24",
+    "localBefore": 43,
+    "localAfter": 0,
+    "pct": 4.167,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.358276,
+      0.023883,
+      0.023883
+    ],
+    "yb": [
+      12.038133,
+      1.345616,
+      1.345616
+    ]
+  },
+  {
+    "id": "dev-578",
+    "label": 0,
+    "band": 200,
+    "len": 319,
+    "inputHash": "7060f2402b1e715cec06740a255a776e98ca869e08de8331f2f8e78c411fb47c",
+    "outputHash": "66f2a7a73bc4197a23fdd33281319c306931f72312284d7dc7b633f5dd29ead6",
+    "localBefore": 25,
+    "localAfter": 25,
+    "pct": 0.69,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.035424,
+      0.033709,
+      0.033709
+    ],
+    "yb": [
+      0.071142,
+      0.061735,
+      0.061735
+    ]
+  },
+  {
+    "id": "dev-538",
+    "label": 0,
+    "band": 200,
+    "len": 311,
+    "inputHash": "5ec4a715e7ff0c75245efbf1f5c03ab184262f78cf9fedf25438f46632583857",
+    "outputHash": "a592ab488bab0891cd8ea6d2aa5f68e2a1e90fa1662b4346ce1e5a1e35239918",
+    "localBefore": 25,
+    "localAfter": 25,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.015687,
+      0.015193,
+      0.015193
+    ],
+    "yb": [
+      0.554883,
+      0.484315,
+      0.484315
+    ]
+  },
+  {
+    "id": "dev-112",
+    "label": 0,
+    "band": 200,
+    "len": 267,
+    "inputHash": "f07db32643b766d7a9ad6b97cebd9441f1d5bd5805c66feab7ed3bfc84dd4686",
+    "outputHash": "f38a195c95fbcca4f7574a1cb3c0ad4e43a2ff0706aabd30dad10500a7c857bd",
+    "localBefore": 8,
+    "localAfter": 0,
+    "pct": 0.403,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.026912,
+      0.038809,
+      0.038809
+    ],
+    "yb": [
+      0.23642,
+      0.18833,
+      0.18833
+    ]
+  },
+  {
+    "id": "dev-803",
+    "label": 1,
+    "band": 200,
+    "len": 312,
+    "inputHash": "92174c9c5ba8ee7cc21a5edec2f084480eb7351841fb87f356d876b0f45de84f",
+    "outputHash": "072188362af1ca8ae6caf02d0dfa1da75f39b5bfbca47721db7b2de2a78e0134",
+    "localBefore": 46,
+    "localAfter": 20,
+    "pct": 7.143,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993944,
+      99.978608,
+      99.978608
+    ],
+    "yb": [
+      99.81516,
+      94.896388,
+      94.896388
+    ]
+  },
+  {
+    "id": "dev-927",
+    "label": 1,
+    "band": 200,
+    "len": 293,
+    "inputHash": "900d986b62c5f3347047eb188a510872ae43c8bfeaecfaf360094c6b2686ec46",
+    "outputHash": "0117f8542692db659fa1487f34012ff03bdcef109d4813e0761a89f3dda1582e",
+    "localBefore": 32,
+    "localAfter": 0,
+    "pct": 2.909,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993789,
+      99.98908,
+      99.98908
+    ],
+    "yb": [
+      99.712521,
+      98.8204,
+      98.8204
+    ]
+  },
+  {
+    "id": "dev-905",
+    "label": 1,
+    "band": 200,
+    "len": 283,
+    "inputHash": "15dbbaf9d36d3a3a04a9ab15429e67534019e3130a0d4816d5375cd08a8fa7fd",
+    "outputHash": "6924ed1fa672a24446ce8d6de8a9111185b0ccf0fbf8edf02f104725fe2921a4",
+    "localBefore": 44,
+    "localAfter": 10,
+    "pct": 5.303,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993825,
+      99.987888,
+      99.987888
+    ],
+    "yb": [
+      99.918038,
+      99.709189,
+      99.709189
+    ]
+  },
+  {
+    "id": "dev-7",
+    "label": 1,
+    "band": 200,
+    "len": 339,
+    "inputHash": "b07627b537199a7c4682fce2ce3363d3ecc5222db0f139bf8f4c23aa62ff09d1",
+    "outputHash": "ea253a53b5f315b0e1bd3e87c1ee524d3af9ec42baf54ba54ecfdbfa154f6826",
+    "localBefore": 21,
+    "localAfter": 0,
+    "pct": 4.502,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.992537,
+      99.992192,
+      99.992192
+    ],
+    "yb": [
+      2.353619,
+      1.454765,
+      1.454765
+    ]
+  },
+  {
+    "id": "dev-183",
+    "label": 1,
+    "band": 200,
+    "len": 367,
+    "inputHash": "35859f046e7519fb69edd2490b13486d18af49a49bc21ad7c1cfc326c751d635",
+    "outputHash": "5ed6b738446f0040ebcd1efd0b0d926f16f96d2bf9e543066a7606b562ca2622",
+    "localBefore": 19,
+    "localAfter": 0,
+    "pct": 2.077,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993527,
+      99.993515,
+      99.99351501464844
+    ],
+    "yb": [
+      96.991974,
+      96.164608,
+      96.99119925498962
+    ]
+  },
+  {
+    "id": "dev-909",
+    "label": 1,
+    "band": 200,
+    "len": 298,
+    "inputHash": "50652c8cdf9e28ff2af8f7994c3c555c8c3f6f980cb8af2cd7cc6682021700de",
+    "outputHash": "15ad57d4b8e4ccec71445d04874a176cddd1c678ff3d7ca5c66a46c7c45347f7",
+    "localBefore": 34,
+    "localAfter": 10,
+    "pct": 5.376,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.994051,
+      99.99305,
+      99.99312162399292
+    ],
+    "yb": [
+      99.58331,
+      99.202615,
+      99.18318390846252
+    ]
+  },
+  {
+    "id": "dev-951",
+    "label": 1,
+    "band": 200,
+    "len": 321,
+    "inputHash": "931c7b4366e874d3fecf38f257a36e326f43a40c2b11dfaaa19ba7f1c2d8e2ea",
+    "outputHash": "bb11e3446955c60266c3b58aff1bab87ecb70f0836e3f3392ab94f27baa9e899",
+    "localBefore": 37,
+    "localAfter": 12,
+    "pct": 4.305,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99373,
+      99.993539,
+      99.993539
+    ],
+    "yb": [
+      99.927455,
+      99.911183,
+      99.911183
+    ]
+  },
+  {
+    "id": "dev-376",
+    "label": 1,
+    "band": 200,
+    "len": 265,
+    "inputHash": "378aa9f794aea3d85bd9ef405197e35b4dc8a58c96cb974488d9755485bff95e",
+    "outputHash": "1b271202031611e528259e1e9da6400c2a4273e92912a6ab803edd3f344a5c03",
+    "localBefore": 18,
+    "localAfter": 0,
+    "pct": 4.132,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993455,
+      99.993443,
+      99.993443
+    ],
+    "yb": [
+      97.483575,
+      98.022562,
+      98.022562
+    ]
+  },
+  {
+    "id": "dev-69",
+    "label": 1,
+    "band": 200,
+    "len": 273,
+    "inputHash": "897bc6ad766e04e965bddb647b875c6ca32da798234d82dad7641a399986a4b2",
+    "outputHash": "3e2d630557c1d70c9ebc7323de5dc9581a30730bc352eec88e94e035297e48f3",
+    "localBefore": 5,
+    "localAfter": 8,
+    "pct": 2.429,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993467,
+      99.993396,
+      99.993396
+    ],
+    "yb": [
+      97.181624,
+      1.340591,
+      1.340591
+    ]
+  },
+  {
+    "id": "dev-358",
+    "label": 1,
+    "band": 200,
+    "len": 297,
+    "inputHash": "9b59ccd1d4f110ede87a9f231f9165741ec85be22938de70a4d501b0c4c34387",
+    "outputHash": "0f2c6710cc64b176911d6ca19cae204189732de1054ce531a1bdd860e18cdec8",
+    "localBefore": 7,
+    "localAfter": 0,
+    "pct": 0.735,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993455,
+      99.993467,
+      99.993467
+    ],
+    "yb": [
+      97.444665,
+      98.533046,
+      98.533046
+    ]
+  },
+  {
+    "id": "dev-1285",
+    "label": 1,
+    "band": 200,
+    "len": 378,
+    "inputHash": "79fa9230f00c51159234575f1e128a0a4557f23b76e88f9a1cc3af467df8d0ab",
+    "outputHash": "b3623e9ec05fe585be7cf78cb421233e1d3aeddf26a776148a97264a157abb21",
+    "localBefore": 8,
+    "localAfter": 0,
+    "pct": 0.901,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.986517,
+      99.965823,
+      99.965823
+    ],
+    "yb": [
+      0.125729,
+      0.096388,
+      0.096388
+    ]
+  },
+  {
+    "id": "dev-853",
+    "label": 1,
+    "band": 200,
+    "len": 296,
+    "inputHash": "b2e73c833254a5ebd8744f69ebe0f5dd39d0836ea1d70627a951375fab5d0fbd",
+    "outputHash": "6129ec3981178b1ccfb80b43c294d6a563d03f77a5ae4b1aaa78e863bd9fe4a4",
+    "localBefore": 27,
+    "localAfter": 0,
+    "pct": 3.249,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993801,
+      99.993777,
+      99.993777
+    ],
+    "yb": [
+      99.925345,
+      99.916244,
+      99.916244
+    ]
+  },
+  {
+    "id": "dev-989",
+    "label": 1,
+    "band": 200,
+    "len": 306,
+    "inputHash": "699fd9a32e2677a98c5aba391c183c064a3d72fef9c755336735b1b28377ace2",
+    "outputHash": "c97ef836e6bc93a53574e56925b3194b787441e366f46159cb45e18b2eb35d4f",
+    "localBefore": 28,
+    "localAfter": 16,
+    "pct": 4.196,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993777,
+      80.297971,
+      80.297971
+    ],
+    "yb": [
+      59.56856,
+      0.033082,
+      0.033082
+    ]
+  },
+  {
+    "id": "dev-244",
+    "label": 1,
+    "band": 200,
+    "len": 379,
+    "inputHash": "7edc50be438558924e8e2ac53b7275005f898247ffeb736071bd9d5342863951",
+    "outputHash": "650fe6561f19e6cc029ceb3dd3a4e2d023e7f53dc1d84f76be153541962d9a32",
+    "localBefore": 19,
+    "localAfter": 0,
+    "pct": 0.87,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993181,
+      99.990869,
+      99.990869
+    ],
+    "yb": [
+      97.409749,
+      6.663375,
+      6.663375
+    ]
+  },
+  {
+    "id": "dev-855",
+    "label": 1,
+    "band": 200,
+    "len": 324,
+    "inputHash": "394cb03a851afe30914d412f95d64bd949e02b9b5324c73a8e4bbaca76159835",
+    "outputHash": "29995c6e3e2091a7f72d0d974682794942a53fc60bc6c626e3db623546099a1d",
+    "localBefore": 9,
+    "localAfter": 10,
+    "pct": 6.623,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99392,
+      99.992764,
+      99.992764
+    ],
+    "yb": [
+      99.927086,
+      99.916101,
+      99.916101
+    ]
+  },
+  {
+    "id": "dev-273",
+    "label": 1,
+    "band": 200,
+    "len": 388,
+    "inputHash": "27121ed775c547c63f0bd79d9df2e43f715621d9034f9b1f37d0b81792476135",
+    "outputHash": "ac726f1836340dfa835676d93e48ccfced2c59f08c11485456580131c43b4aff",
+    "localBefore": 13,
+    "localAfter": 0,
+    "pct": 3.714,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993217,
+      99.992955,
+      99.992955
+    ],
+    "yb": [
+      96.877688,
+      97.333074,
+      97.333074
+    ]
+  },
+  {
+    "id": "dev-59",
+    "label": 1,
+    "band": 200,
+    "len": 357,
+    "inputHash": "e43ae44632611ccd302fa0cf12ad1d2c889914a8f43e5458247315fbba0b30ce",
+    "outputHash": "52c0b0214d1e5335250a9e7aa0d751c5344bb8965f74eea7524d9f71ec6a2a4a",
+    "localBefore": 12,
+    "localAfter": 0,
+    "pct": 5.389,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993455,
+      99.993289,
+      99.993289
+    ],
+    "yb": [
+      98.447126,
+      99.636817,
+      99.636817
+    ]
+  },
+  {
+    "id": "dev-279",
+    "label": 1,
+    "band": 200,
+    "len": 330,
+    "inputHash": "a299ba5485b38436d2eb2d372c9b1dffc2b85d1c4389dd5832d8e1f1244d9a4d",
+    "outputHash": "8a8008e58668266a46603fb1b8102dbfd5eab992b494a60d13f3599b5b684bbf",
+    "localBefore": 9,
+    "localAfter": 0,
+    "pct": 3.436,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99311,
+      99.992645,
+      99.99269247055054
+    ],
+    "yb": [
+      96.681088,
+      5.93949,
+      71.66982293128967
+    ]
+  },
+  {
+    "id": "dev-231",
+    "label": 1,
+    "band": 200,
+    "len": 348,
+    "inputHash": "565fdb0c886645747fb317553a05726bbab626def1712d5bf1e3789fd5a9ab2c",
+    "outputHash": "9e29f30592658452e94e1bc8f1b0e8f6c75873ec137ada5b5518000be0b0325b",
+    "localBefore": 11,
+    "localAfter": 8,
+    "pct": 1.911,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993241,
+      99.99305,
+      99.99305
+    ],
+    "yb": [
+      96.914822,
+      96.128064,
+      96.128064
+    ]
+  },
+  {
+    "id": "dev-1149",
+    "label": 1,
+    "band": 200,
+    "len": 394,
+    "inputHash": "eae7788fb02cd7f7030c3ec34dea159e78dd3a22dad81f94c24bf5fbf2dcee18",
+    "outputHash": "46d471946fd4820be4d04706a6779e3c3c3f779d44e1cdf3acbfb5f479913449",
+    "localBefore": 37,
+    "localAfter": 14,
+    "pct": 2.156,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993777,
+      99.989092,
+      99.98883008956909
+    ],
+    "yb": [
+      99.927396,
+      99.907279,
+      99.91102814674377
+    ]
+  },
+  {
+    "id": "dev-957",
+    "label": 1,
+    "band": 200,
+    "len": 328,
+    "inputHash": "662485f70dbaa13dc78f7acf7c3dfafe6d985d761096c1f4d2a74efc4a3afc97",
+    "outputHash": "ddf5ef5d259688f34d8a0d0c99f1bef7516f35e02b56c7e9725de150161137c4",
+    "localBefore": 36,
+    "localAfter": 4,
+    "pct": 3.583,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993885,
+      99.992287,
+      99.992287
+    ],
+    "yb": [
+      99.901426,
+      98.453909,
+      98.453909
+    ]
+  },
+  {
+    "id": "dev-329",
+    "label": 1,
+    "band": 200,
+    "len": 357,
+    "inputHash": "1ee8af10f60e20086936e9972eeaa1b199703b642d313362de69ae96fc6fd72e",
+    "outputHash": "28fa48128c812b842bd4ec86c1bf5ff065b0005678369a8dcffe481165942e57",
+    "localBefore": 15,
+    "localAfter": 8,
+    "pct": 1.863,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99305,
+      99.993134,
+      99.993134
+    ],
+    "yb": [
+      98.993611,
+      82.384884,
+      82.384884
+    ]
+  },
+  {
+    "id": "dev-963",
+    "label": 1,
+    "band": 200,
+    "len": 371,
+    "inputHash": "7ad365ef544d3c074b5ffaac40eb3cd2264c4b9f1e85b1cb323c62229c5e90ff",
+    "outputHash": "0788c337ff3f3f91929088e320f9d83e8fa33ab9236c4039379cdcf9265871bf",
+    "localBefore": 25,
+    "localAfter": 1,
+    "pct": 5.46,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993932,
+      99.993742,
+      99.993742
+    ],
+    "yb": [
+      99.917251,
+      99.599349,
+      99.599349
+    ]
+  },
+  {
+    "id": "dev-935",
+    "label": 1,
+    "band": 200,
+    "len": 308,
+    "inputHash": "25c6c55b31c2308fd09cad1ba2275e73c41bbe0744b3ecdf777506ef39f8b251",
+    "outputHash": "ff6e2f1d8f01915c578da50c06d15e89415eb1079639bbba42492ec1c57fa163",
+    "localBefore": 42,
+    "localAfter": 8,
+    "pct": 5.3,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993348,
+      99.992812,
+      99.992812
+    ],
+    "yb": [
+      99.922013,
+      99.683678,
+      99.683678
+    ]
+  },
+  {
+    "id": "dev-819",
+    "label": 1,
+    "band": 200,
+    "len": 296,
+    "inputHash": "af02d54ded5401e01f05cb5715f4b27de1b7f7e730ca778ace067702ca2ebcaa",
+    "outputHash": "56364dcdf3a3adb61d6638208684c9953b86f3f19df736237a07b07d96e66942",
+    "localBefore": 36,
+    "localAfter": 4,
+    "pct": 4.428,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993682,
+      98.839629,
+      98.839629
+    ],
+    "yb": [
+      99.914145,
+      98.280382,
+      98.280382
+    ]
+  },
+  {
+    "id": "dev-24",
+    "label": 0,
+    "band": 400,
+    "len": 415,
+    "inputHash": "9229c6d2a7b3816ceece009d59205a97e91eabe0cf0e35b2dbe1bae17ec9d253",
+    "outputHash": "bfb78e3c9aea4a5f6520868e757d6ba3c9dbe227e0ea5b1ec183f427f7eba416",
+    "localBefore": 5,
+    "localAfter": 8,
+    "pct": 0.267,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.423815,
+      0.508503,
+      0.508503
+    ],
+    "yb": [
+      1.253376,
+      1.374339,
+      1.374339
+    ]
+  },
+  {
+    "id": "dev-1548",
+    "label": 0,
+    "band": 400,
+    "len": 580,
+    "inputHash": "5739136fcdfa738a47ca9458b9db878b66d06caeb8c52a0bdd021dc5a2c94e7d",
+    "outputHash": "ac96fafd8edb1f37b2caa143adc37b000f97c81ad2087aa0cb5dc1d741c904d6",
+    "localBefore": 22,
+    "localAfter": 0,
+    "pct": 2.5,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      55.091462,
+      23.225038,
+      23.225038
+    ],
+    "yb": [
+      0.10608,
+      0.061478,
+      0.061478
+    ]
+  },
+  {
+    "id": "dev-2700",
+    "label": 0,
+    "band": 400,
+    "len": 426,
+    "inputHash": "bf67a8d60fb4064df2f2c64d4f9a5a6e2a12e0754cc3fac4a36d9489ebdae735",
+    "outputHash": "0130438abff3ea5b51aea468b52d5ce9305d3278bdcb527e9bbee1b337c462d4",
+    "localBefore": 8,
+    "localAfter": 0,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      10.477511,
+      12.323763,
+      12.323763
+    ],
+    "yb": [
+      0.120685,
+      0.121997,
+      0.121997
+    ]
+  },
+  {
+    "id": "dev-44",
+    "label": 0,
+    "band": 400,
+    "len": 440,
+    "inputHash": "d88a75247107ddf8cd902f4bcc9d09fdaa0c2d44b315f81d51e237ac0c75f6c1",
+    "outputHash": "8406d02bb59397bf3597288fb8daab701e9d6571aa1211bb8fe40f36bdf2986a",
+    "localBefore": 19,
+    "localAfter": 1,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.232611,
+      0.144983,
+      0.144983
+    ],
+    "yb": [
+      0.111821,
+      0.096702,
+      0.096702
+    ]
+  },
+  {
+    "id": "dev-2176",
+    "label": 0,
+    "band": 400,
+    "len": 454,
+    "inputHash": "858dec3c7e27515d3fd49f632f3df1046b4b4083322f1d56cd6290b158af1e60",
+    "outputHash": "b20dee0c72b7e84b158073051e85b0ea425b2c3139b3497103fdbfe2fc4721f9",
+    "localBefore": 25,
+    "localAfter": 0,
+    "pct": 1.229,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.037486,
+      0.029403,
+      0.029403
+    ],
+    "yb": [
+      0.083396,
+      0.063182,
+      0.063182
+    ]
+  },
+  {
+    "id": "dev-2678",
+    "label": 0,
+    "band": 400,
+    "len": 514,
+    "inputHash": "e7fa4a914c72a48510bc2fd68bee668aa23dd7a2c0bf9aeba62ad393d80fae63",
+    "outputHash": "11ed6b3a60d6fc2901a15f213a52a1a24b3eccbd4548d62a30a04ff44c5e66bc",
+    "localBefore": 0,
+    "localAfter": 0,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.494537,
+      0.228115,
+      0.228115
+    ],
+    "yb": [
+      0.237027,
+      0.236543,
+      0.236543
+    ]
+  },
+  {
+    "id": "dev-2594",
+    "label": 0,
+    "band": 400,
+    "len": 406,
+    "inputHash": "d41ec5307e45580cee8b9ff3ab671447013fe7cf5ca696d9138c416148f961a6",
+    "outputHash": "a615c8402284b69996776ea267b9de0266f5d29c692dc4cf3d703dc2273e1e7e",
+    "localBefore": 11,
+    "localAfter": 9,
+    "pct": 0.567,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      69.969332,
+      26.839563,
+      26.839563
+    ],
+    "yb": [
+      0.084919,
+      0.077513,
+      0.077513
+    ]
+  },
+  {
+    "id": "dev-2746",
+    "label": 0,
+    "band": 400,
+    "len": 497,
+    "inputHash": "fae00e4e665ba4d26276bfdf941b599f75430466466b3c2d0e0a84593187c924",
+    "outputHash": "5a96b518f7d8735d48e7929f7079a73eab58fcf00bbb64962db0117d207932a6",
+    "localBefore": 8,
+    "localAfter": 0,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      82.784402,
+      82.42622,
+      82.42622
+    ],
+    "yb": [
+      0.202261,
+      0.184778,
+      0.184778
+    ]
+  },
+  {
+    "id": "dev-2156",
+    "label": 0,
+    "band": 400,
+    "len": 527,
+    "inputHash": "d1b01bc959b151807b0c2d2efe48d1660b233d46128344d688b279c1f74587b2",
+    "outputHash": "b428fe0275e3e679949c30975cda67d4215df2aca7ab88e3ee6c95a8535691e0",
+    "localBefore": 17,
+    "localAfter": 6,
+    "pct": 1.082,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      1.535573,
+      4.276334,
+      4.276334
+    ],
+    "yb": [
+      0.694639,
+      0.81335,
+      0.81335
+    ]
+  },
+  {
+    "id": "dev-1992",
+    "label": 0,
+    "band": 400,
+    "len": 520,
+    "inputHash": "148a67eeb0543449f9dcdb2ca803780e011ec99db588a3cb168843eb34360d5f",
+    "outputHash": "6227414be83a5b2143c58038e0a40d02cd4962e69fd81314a5afc7040a86c7da",
+    "localBefore": 23,
+    "localAfter": 20,
+    "pct": 0.864,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      56.38793,
+      58.772863,
+      58.772863
+    ],
+    "yb": [
+      0.783121,
+      0.666662,
+      0.666662
+    ]
+  },
+  {
+    "id": "dev-1292",
+    "label": 0,
+    "band": 400,
+    "len": 476,
+    "inputHash": "1aef646355c64755ef14fc6eaaa44a43674b818d944d4eb3b5e98e0c8e31bdd9",
+    "outputHash": "749980e86c083aa3d820ccde4680479a353351f781cbfde3251133ff58b6850d",
+    "localBefore": 2,
+    "localAfter": 0,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.063685,
+      0.054588,
+      0.054588
+    ],
+    "yb": [
+      0.027954,
+      0.025359,
+      0.025359
+    ]
+  },
+  {
+    "id": "dev-2750",
+    "label": 0,
+    "band": 400,
+    "len": 573,
+    "inputHash": "af336c39de34274437f64233b19794034808dfddddd4ec406baa09f2a37071ef",
+    "outputHash": "3b10661fca5dbabeb89152ebab5e62256574ce280eda568daab5b39e026d741b",
+    "localBefore": 4,
+    "localAfter": 0,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      7.54015,
+      8.026491,
+      8.026491
+    ],
+    "yb": [
+      0.599763,
+      0.541463,
+      0.541463
+    ]
+  },
+  {
+    "id": "dev-2512",
+    "label": 0,
+    "band": 400,
+    "len": 438,
+    "inputHash": "430021b2059922334e533559d49e6f9d003712c87061b42e634b474881d257e0",
+    "outputHash": "6d1d5aac6b7051d6b5e044753f18f6368404ae9bee0e619eccb46112f747cb14",
+    "localBefore": 7,
+    "localAfter": 0,
+    "pct": 0.501,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.971682,
+      99.882704,
+      99.882704
+    ],
+    "yb": [
+      0.323094,
+      0.213058,
+      0.213058
+    ]
+  },
+  {
+    "id": "dev-1458",
+    "label": 0,
+    "band": 400,
+    "len": 544,
+    "inputHash": "f46cc3a26683229ebfd4866f11f13568ddf3c8d5bace9e95bf6fd9f02291c241",
+    "outputHash": "21706131fdcde7a64a3791881967004bacd4364214947ceb03089461098d4100",
+    "localBefore": 5,
+    "localAfter": 8,
+    "pct": 0.206,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      1.815476,
+      1.365979,
+      1.365979
+    ],
+    "yb": [
+      0.975388,
+      1.168108,
+      1.168108
+    ]
+  },
+  {
+    "id": "dev-2790",
+    "label": 0,
+    "band": 400,
+    "len": 558,
+    "inputHash": "292fd93afbb8843f5d00eb92e2489434b1386dd3b600be4a7d070a4bcee1d4b6",
+    "outputHash": "d389b300767e9d59614039890e18fc30e650548b8014169c5aef8116875f97af",
+    "localBefore": 24,
+    "localAfter": 12,
+    "pct": 0.421,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.548498,
+      0.488965,
+      0.488965
+    ],
+    "yb": [
+      0.650061,
+      0.656921,
+      0.656921
+    ]
+  },
+  {
+    "id": "dev-1682",
+    "label": 0,
+    "band": 400,
+    "len": 445,
+    "inputHash": "ac3f17e927d9dd5fe39c3b9de6d319fd2f4d5a562f2b520f73a8196d89b1cff4",
+    "outputHash": "a25f97696b195fc3b5e4a2d464ee0e039b2007e5703a17a5786029850a3ee261",
+    "localBefore": 13,
+    "localAfter": 0,
+    "pct": 0.506,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.170264,
+      0.078814,
+      0.078814
+    ],
+    "yb": [
+      0.582534,
+      0.325013,
+      0.325013
+    ]
+  },
+  {
+    "id": "dev-1532",
+    "label": 0,
+    "band": 400,
+    "len": 483,
+    "inputHash": "03368c7cc6efdde9e27cf8aa21972a7911b02b8799f810983a1cd863b884b990",
+    "outputHash": "c8ef9f62e29203926e3acc174fade42164fa9457f63f6770a660679f3a19372f",
+    "localBefore": 17,
+    "localAfter": 8,
+    "pct": 1.382,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      12.916896,
+      2.243252,
+      2.243252
+    ],
+    "yb": [
+      0.061151,
+      0.059058,
+      0.059058
+    ]
+  },
+  {
+    "id": "dev-1712",
+    "label": 0,
+    "band": 400,
+    "len": 523,
+    "inputHash": "23e19656d94cd22182bc8332a4e14fc931ee2095c3fdc28e20be13298cb64750",
+    "outputHash": "dcb1581347f888579b38baee23b872a741e3dc5279b8b32725cbbc8e09b8016f",
+    "localBefore": 37,
+    "localAfter": 0,
+    "pct": 1.709,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.392091,
+      0.210372,
+      0.210372
+    ],
+    "yb": [
+      0.289595,
+      0.133577,
+      0.133577
+    ]
+  },
+  {
+    "id": "dev-942",
+    "label": 0,
+    "band": 400,
+    "len": 429,
+    "inputHash": "3c242742e026442e2f737f8fd7779d1fe80c9e9bbc0bc3d0bc4dbd59220d279a",
+    "outputHash": "6627306ab958da61581e5841426a7da2e52947d94e596f0ae26ba5fbb68cf693",
+    "localBefore": 25,
+    "localAfter": 9,
+    "pct": 0.488,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      1.417285,
+      2.02491,
+      2.02491
+    ],
+    "yb": [
+      0.236364,
+      0.204972,
+      0.204972
+    ]
+  },
+  {
+    "id": "dev-1958",
+    "label": 0,
+    "band": 400,
+    "len": 433,
+    "inputHash": "c80e057c36076edb9a01a1c04ad575ada892ec2db334b4ee6d3c885498d64bbe",
+    "outputHash": "735888c6d45f00f9a8df72c9aae98f06c8d2ca32d1fb400968170c3be2961b29",
+    "localBefore": 6,
+    "localAfter": 0,
+    "pct": 3.252,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.486823,
+      0.184254,
+      0.184254
+    ],
+    "yb": [
+      0.088853,
+      0.076571,
+      0.076571
+    ]
+  },
+  {
+    "id": "dev-510",
+    "label": 0,
+    "band": 400,
+    "len": 452,
+    "inputHash": "499e1afcf5fafe716db12b56ac5875875c02da37c3cf462c737ff6a97b27fd0b",
+    "outputHash": "413b83344edaefcdf321c1a06bca54b36d3b1a17557afda59ae141cd6db1ca34",
+    "localBefore": 12,
+    "localAfter": 12,
+    "pct": 0.245,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.043208,
+      0.042295,
+      0.042295
+    ],
+    "yb": [
+      0.030702,
+      0.031257,
+      0.031257
+    ]
+  },
+  {
+    "id": "dev-2560",
+    "label": 0,
+    "band": 400,
+    "len": 487,
+    "inputHash": "45cc680bea52f723bc7f5f5f27a32f7f30ac95e972e9b304f99d7206591a38b3",
+    "outputHash": "f760f38d692365b7e5d78277aac2a1824179aa7b7168b28a511dada1af394567",
+    "localBefore": 0,
+    "localAfter": 0,
+    "pct": 0.943,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      3.599845,
+      1.840185,
+      1.840185
+    ],
+    "yb": [
+      0.687416,
+      0.62752,
+      0.62752
+    ]
+  },
+  {
+    "id": "dev-176",
+    "label": 0,
+    "band": 400,
+    "len": 532,
+    "inputHash": "4e1ee2634e90e3e0ae0431f54d8e2a5d6f12eed7af71085afb9b8df4da65173f",
+    "outputHash": "4152d12481b003b145ff21aaaaea2c517967907128e1e1ba1fe6a381e5cf4e98",
+    "localBefore": 11,
+    "localAfter": 7,
+    "pct": 0.612,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.074923,
+      0.112101,
+      0.112101
+    ],
+    "yb": [
+      0.063935,
+      0.053734,
+      0.053734
+    ]
+  },
+  {
+    "id": "dev-1258",
+    "label": 0,
+    "band": 400,
+    "len": 537,
+    "inputHash": "b8f0d415b87faddce6596ec31d87bbbc408b8cbca5dfe65e7ebcbdbd87b30e49",
+    "outputHash": "b8f0d415b87faddce6596ec31d87bbbc408b8cbca5dfe65e7ebcbdbd87b30e49",
+    "localBefore": 5,
+    "localAfter": 5,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.039356,
+      0.039356,
+      0.039356
+    ],
+    "yb": [
+      0.023557,
+      0.023557,
+      0.023557
+    ]
+  },
+  {
+    "id": "dev-1588",
+    "label": 0,
+    "band": 400,
+    "len": 493,
+    "inputHash": "a5018904620d5c1c439d920e5c9f7a4b93e92e7ef5d74a5a0043aaccf34ac258",
+    "outputHash": "bc1ae8969711cc72b3a331e02b0ae91048c9a4f62edd754b4cc11a9c11e81907",
+    "localBefore": 3,
+    "localAfter": 0,
+    "pct": 0.926,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      94.320852,
+      43.908444,
+      43.908444
+    ],
+    "yb": [
+      0.234875,
+      0.085051,
+      0.085051
+    ]
+  },
+  {
+    "id": "dev-5",
+    "label": 1,
+    "band": 400,
+    "len": 554,
+    "inputHash": "b2312a76b232a39d2f3b9db766ce6f0b44d8bd241f166d1d512706daa0a94579",
+    "outputHash": "40132293b5901d318c542d906071877a04d067744ae4eb48973d67db681b5efc",
+    "localBefore": 8,
+    "localAfter": 1,
+    "pct": 0.601,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.983034,
+      99.973336,
+      99.973336
+    ],
+    "yb": [
+      49.881301,
+      51.218468,
+      51.218468
+    ]
+  },
+  {
+    "id": "dev-642",
+    "label": 1,
+    "band": 400,
+    "len": 533,
+    "inputHash": "a1fe5fa5a7a2e9b948bb13d71b02cdf55d6ad409bd10126202ce5a347bb2bf54",
+    "outputHash": "e95d3d2cb2bac093063d95bef79e57c54c79d0442e54daa90465f6bc0ed6f5bb",
+    "localBefore": 18,
+    "localAfter": 8,
+    "pct": 1.875,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.988955,
+      99.9856,
+      99.9856
+    ],
+    "yb": [
+      94.828913,
+      98.640364,
+      98.640364
+    ]
+  },
+  {
+    "id": "dev-123",
+    "label": 1,
+    "band": 400,
+    "len": 482,
+    "inputHash": "f305058690e74fd5b86ff2f39347d3542c4c2e6954c464676ddec94f515a7a28",
+    "outputHash": "29ba1951c43558b56db3223bc99ff2441a333c7ef53540c1817da0ed02574adf",
+    "localBefore": 19,
+    "localAfter": 0,
+    "pct": 0.911,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993455,
+      99.993515,
+      99.993515
+    ],
+    "yb": [
+      11.120064,
+      2.476116,
+      2.476116
+    ]
+  },
+  {
+    "id": "dev-1117",
+    "label": 1,
+    "band": 400,
+    "len": 530,
+    "inputHash": "926e3933a058f248f6ae58e5c8dbf44f18d554955d1a1f4e9e2d76050af570b7",
+    "outputHash": "08e0423facf984b3035214f6018b8e4f22a0ea0d1b0e8bb2a90d6302387b572c",
+    "localBefore": 59,
+    "localAfter": 30,
+    "pct": 3.006,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993169,
+      99.793738,
+      99.99240040779114
+    ],
+    "yb": [
+      99.322557,
+      59.081052,
+      97.73820638656616
+    ]
+  },
+  {
+    "id": "dev-1050",
+    "label": 1,
+    "band": 400,
+    "len": 509,
+    "inputHash": "b3d5290914396f053118cd82e6438a981341e30a27aac43e5c0577f36b61d54c",
+    "outputHash": "22246a9d31da53854291d34cb97efbc4eeca3fac6da5ffecbd967b3b71870288",
+    "localBefore": 46,
+    "localAfter": 22,
+    "pct": 4.583,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.978334,
+      77.681646,
+      77.681646
+    ],
+    "yb": [
+      99.741018,
+      49.599205,
+      49.599205
+    ]
+  },
+  {
+    "id": "dev-319",
+    "label": 1,
+    "band": 400,
+    "len": 496,
+    "inputHash": "729f52df09ffa05bd702a98dc01d82e4261efc5119bee1ae56338e11a02624c5",
+    "outputHash": "f6867224618e382c169cc9d63828f7388bf683001bcd2bde06724ceb839c3c9e",
+    "localBefore": 12,
+    "localAfter": 0,
+    "pct": 2.908,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.992883,
+      99.992859,
+      99.992859
+    ],
+    "yb": [
+      95.134798,
+      17.323935,
+      17.323935
+    ]
+  },
+  {
+    "id": "dev-1007",
+    "label": 1,
+    "band": 400,
+    "len": 445,
+    "inputHash": "49a7109e572155eb598c53942f9952c1bcae6d07872b91446432fa48ef0f698f",
+    "outputHash": "55f498faabceb93649ecce2e65b15271773773f46cecfb2e3f2547a530bb9446",
+    "localBefore": 27,
+    "localAfter": 5,
+    "pct": 2.148,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993849,
+      99.993825,
+      99.993825
+    ],
+    "yb": [
+      99.919385,
+      99.91284,
+      99.91284
+    ]
+  },
+  {
+    "id": "dev-495",
+    "label": 1,
+    "band": 400,
+    "len": 407,
+    "inputHash": "a4b93bbdb27c16a7b14a5b496559ec731c398e99dd820b492cab0902653b9011",
+    "outputHash": "98a2b938136f1e2addff24eafa84a4aa824d1fb8fb7f3e81e6bfbd913f3f2afc",
+    "localBefore": 9,
+    "localAfter": 8,
+    "pct": 4.558,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993765,
+      99.993396,
+      99.99337196350098
+    ],
+    "yb": [
+      99.482769,
+      98.521394,
+      96.66927456855774
+    ]
+  },
+  {
+    "id": "dev-2111",
+    "label": 1,
+    "band": 400,
+    "len": 582,
+    "inputHash": "2b73d5773c11df013e2ee2b387de97a43d8c7f66eaf455f667030cf92a9789be",
+    "outputHash": "94089ed3d91a41ef7c7311494d2d5a4f776b78e105dfc0643668f0078d34c00e",
+    "localBefore": 6,
+    "localAfter": 0,
+    "pct": 3.03,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993455,
+      99.992442,
+      99.992442
+    ],
+    "yb": [
+      26.692575,
+      1.171012,
+      1.171012
+    ]
+  },
+  {
+    "id": "dev-1649",
+    "label": 1,
+    "band": 400,
+    "len": 493,
+    "inputHash": "a694063e9ccd56330d0679782da0b9c7b198660ce4e99ed3c0fb696d5ec29d2c",
+    "outputHash": "cf588d8badd8026d6b1c6b32aed0b27b6f000feed5a9d8b68e4a9a566a74a060",
+    "localBefore": 9,
+    "localAfter": 0,
+    "pct": 1.806,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993008,
+      99.993491,
+      99.993491
+    ],
+    "yb": [
+      0.658614,
+      0.513666,
+      0.513666
+    ]
+  },
+  {
+    "id": "dev-1160",
+    "label": 1,
+    "band": 400,
+    "len": 463,
+    "inputHash": "191b6f3ef6c65f4e4170fa81ee8e4c02101887692e86c6dfd18dfbf78412e119",
+    "outputHash": "e71e65eab611176f9805982ac0af24ce0b4450dc12e8d666e454fb130872a8ee",
+    "localBefore": 49,
+    "localAfter": 20,
+    "pct": 6.961,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99392,
+      99.981076,
+      99.98151659965515
+    ],
+    "yb": [
+      99.875796,
+      82.912678,
+      89.02953863143921
+    ]
+  },
+  {
+    "id": "dev-1019",
+    "label": 1,
+    "band": 400,
+    "len": 446,
+    "inputHash": "9a5f6cbe4e42ada3a4059cc62935010e6c65aea75727498c8dad1a14d8670f4c",
+    "outputHash": "1e06878c01079cb88ae95eccd60d66300136ff0c3a8d15e3a36e58f56816f21b",
+    "localBefore": 53,
+    "localAfter": 19,
+    "pct": 3.563,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99373,
+      99.993694,
+      99.99372959136963
+    ],
+    "yb": [
+      99.898845,
+      99.090123,
+      99.1072952747345
+    ]
+  },
+  {
+    "id": "dev-1075",
+    "label": 1,
+    "band": 400,
+    "len": 471,
+    "inputHash": "2cb67962e007376332b6c965605f20a03506b9591f4bef871123785c2c8c4bf6",
+    "outputHash": "94186c094d8a048a5a83b696bf056bbf58e10993e5adb070e68df74b8ead300f",
+    "localBefore": 25,
+    "localAfter": 17,
+    "pct": 2.733,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993873,
+      99.98005,
+      99.98005
+    ],
+    "yb": [
+      98.501855,
+      1.908443,
+      1.908443
+    ]
+  },
+  {
+    "id": "dev-1139",
+    "label": 1,
+    "band": 400,
+    "len": 478,
+    "inputHash": "0094920c130ebde5fc278eebb2bffab630432c3977e5c6623260fc67607b62bf",
+    "outputHash": "e22c0c5ca517f563c923247e06b3bf72e5d69c2972e1e58f8b1eb58f5e32aa66",
+    "localBefore": 44,
+    "localAfter": 5,
+    "pct": 4.222,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993646,
+      99.993706,
+      99.993706
+    ],
+    "yb": [
+      99.914932,
+      99.633646,
+      99.633646
+    ]
+  },
+  {
+    "id": "dev-1178",
+    "label": 1,
+    "band": 400,
+    "len": 475,
+    "inputHash": "6908185884a26ce9b9e3e0415249f3141af2749f61fc580835f1c00b928794b7",
+    "outputHash": "0ec8bf89cda2f9a9aa0020da8d6b35cde57d1fa5f2a58b651793572ea394d1e9",
+    "localBefore": 50,
+    "localAfter": 9,
+    "pct": 4.911,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99367,
+      99.993861,
+      99.993861
+    ],
+    "yb": [
+      99.918216,
+      98.768103,
+      98.768103
+    ]
+  },
+  {
+    "id": "dev-1069",
+    "label": 1,
+    "band": 400,
+    "len": 516,
+    "inputHash": "a3896fd366af884c18527026619c2713bb6160665890bc1325bfc3ccf7e5c172",
+    "outputHash": "41e8d6709c2ba4d3f292d7da7d24de26b9868d7508fdc940d789ef0c17b13bc6",
+    "localBefore": 48,
+    "localAfter": 38,
+    "pct": 1.656,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.9897,
+      99.986032,
+      99.986032
+    ],
+    "yb": [
+      98.823985,
+      51.231544,
+      51.231544
+    ]
+  },
+  {
+    "id": "dev-547",
+    "label": 1,
+    "band": 400,
+    "len": 498,
+    "inputHash": "7fa4e9af7cd8c4d3bc9b74d42ff855e34094f4152a606a106048e3c932dfdf72",
+    "outputHash": "370aad11f199a3bc7198cb222945263815e9654130f4073553072ec7162595e9",
+    "localBefore": 28,
+    "localAfter": 0,
+    "pct": 4.857,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993277,
+      99.993622,
+      99.993622
+    ],
+    "yb": [
+      97.626001,
+      97.184408,
+      97.184408
+    ]
+  },
+  {
+    "id": "dev-1105",
+    "label": 1,
+    "band": 400,
+    "len": 597,
+    "inputHash": "0f71d7cf6b62b1c75ef098e2f1984a8fb91521d83522e09ada8b686a3454b91b",
+    "outputHash": "a4ca2ff91d19bc6fae85047c8f4da8c39e552351fb0049a968b0a63263d3d86c",
+    "localBefore": 63,
+    "localAfter": 16,
+    "pct": 3.02,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993795,
+      99.993795,
+      99.993795
+    ],
+    "yb": [
+      99.881399,
+      98.201007,
+      98.201007
+    ]
+  },
+  {
+    "id": "dev-616",
+    "label": 1,
+    "band": 400,
+    "len": 570,
+    "inputHash": "86e7fa3052ce38841f4a64525f5030d645061cd27ff84fed06dafdc4aa32d302",
+    "outputHash": "0468a58a5ad6b2f3d384aaa457261eedcd9e55bc914175dd7851f591a17ffb28",
+    "localBefore": 8,
+    "localAfter": 8,
+    "pct": 2.358,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.991339,
+      87.608933,
+      87.608933
+    ],
+    "yb": [
+      0.135342,
+      0.039403,
+      0.039403
+    ]
+  },
+  {
+    "id": "dev-1755",
+    "label": 1,
+    "band": 400,
+    "len": 585,
+    "inputHash": "f0b7edcff2c7e5b68ce0a3d9b83687e2a58c79971672ea7674a919c020cb58ff",
+    "outputHash": "f9d704e66fed58b565631710af943577a97d14458decec9647e668cfbd6c29bc",
+    "localBefore": 3,
+    "localAfter": 0,
+    "pct": 1.689,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993169,
+      99.990404,
+      99.990404
+    ],
+    "yb": [
+      98.299515,
+      3.688479,
+      3.688479
+    ]
+  },
+  {
+    "id": "dev-501",
+    "label": 1,
+    "band": 400,
+    "len": 498,
+    "inputHash": "f81bb59b97d14115a2deb664f2b85542eb2cb7effa88105d6ba88f6ba73f5a12",
+    "outputHash": "8a065e273f51167c02dbd678e61defea0a9947c137988cb07c7e54e2cff4196b",
+    "localBefore": 24,
+    "localAfter": 6,
+    "pct": 2.581,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.988216,
+      99.008051,
+      99.008051
+    ],
+    "yb": [
+      98.729527,
+      0.569885,
+      0.569885
+    ]
+  },
+  {
+    "id": "dev-2619",
+    "label": 1,
+    "band": 400,
+    "len": 591,
+    "inputHash": "3e2255a227a19d7e6f9c3aef709afbb59614d77f47fe04954a065337b88f5f9f",
+    "outputHash": "571099eff0a8b068aa118fb13a47eaea2f72450773507de815863bab4eb8be00",
+    "localBefore": 0,
+    "localAfter": 0,
+    "pct": 0.777,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.992949,
+      99.992764,
+      99.992764
+    ],
+    "yb": [
+      46.454306,
+      46.844506,
+      46.844506
+    ]
+  },
+  {
+    "id": "dev-633",
+    "label": 1,
+    "band": 400,
+    "len": 576,
+    "inputHash": "55acdddb4f90f33ba3cae1515bcc2093c3dc79d750cc87e4823c8cf8014739db",
+    "outputHash": "95eca773a060a860d09ad131112b9de353faf0dcd8084a0c0e6a438476bafc4b",
+    "localBefore": 36,
+    "localAfter": 12,
+    "pct": 4.255,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.992889,
+      91.741753,
+      91.74219965934753
+    ],
+    "yb": [
+      49.577312,
+      2.930024,
+      4.105335380882025
+    ]
+  },
+  {
+    "id": "dev-2193",
+    "label": 1,
+    "band": 400,
+    "len": 551,
+    "inputHash": "7989d9394a8a85965425c1607a9cd937d244a1dc4b5f80d56b3d2202f6a8a3b0",
+    "outputHash": "1e773d3931961b82c2a8dc6bc408292009881ca71940305815ab238a346722e0",
+    "localBefore": 14,
+    "localAfter": 20,
+    "pct": 3.245,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99305,
+      99.992687,
+      99.992687
+    ],
+    "yb": [
+      7.203449,
+      54.089795,
+      54.089795
+    ]
+  },
+  {
+    "id": "dev-728",
+    "label": 1,
+    "band": 400,
+    "len": 430,
+    "inputHash": "39f492ed989b6ec32dc0ae83ff4353b3e080a82d53cf6e7b7d8c04f421b30f08",
+    "outputHash": "459ae09f65f5f757ad488e8f49a990c5541f22b73c58365ef7245be1e10f8315",
+    "localBefore": 40,
+    "localAfter": 20,
+    "pct": 4.798,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99367,
+      99.971062,
+      99.97208714485168
+    ],
+    "yb": [
+      99.902749,
+      99.781042,
+      99.79975819587708
+    ]
+  },
+  {
+    "id": "dev-1394",
+    "label": 0,
+    "band": 600,
+    "len": 779,
+    "inputHash": "a90f8b7205076411e22b8e79640cba62bb58302289d49abea1d9c5f38037d39a",
+    "outputHash": "1cc1d91f486f6bd0fbd792c06dfe58a672f4132c2c9b3236bc7604833a3a6510",
+    "localBefore": 2,
+    "localAfter": 0,
+    "pct": 0.29,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      1.19075,
+      2.036689,
+      2.036689
+    ],
+    "yb": [
+      0.038143,
+      0.040273,
+      0.040273
+    ]
+  },
+  {
+    "id": "dev-2422",
+    "label": 0,
+    "band": 600,
+    "len": 604,
+    "inputHash": "859fafae40856ee2c804300754f04e362c43fe904a2564df9b471ed308dbec75",
+    "outputHash": "ff7a8b3832e075f9279629b83394eb68c8e4177536ed2aac1a3ab45beefba38b",
+    "localBefore": 6,
+    "localAfter": 0,
+    "pct": 1.296,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.102675,
+      0.082823,
+      0.082823
+    ],
+    "yb": [
+      0.745666,
+      0.852618,
+      0.852618
+    ]
+  },
+  {
+    "id": "dev-2168",
+    "label": 0,
+    "band": 600,
+    "len": 617,
+    "inputHash": "822e1ec2c41e59215722030156617de251aacdcd1b9b103da4ff82169fb3c82a",
+    "outputHash": "39570046980e3202bf30e2bbbf43787d4101bb02e38ebd9c09135624a8efbc46",
+    "localBefore": 9,
+    "localAfter": 8,
+    "pct": 0.713,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.202974,
+      0.201576,
+      0.201576
+    ],
+    "yb": [
+      0.042067,
+      0.038236,
+      0.038236
+    ]
+  },
+  {
+    "id": "dev-1828",
+    "label": 0,
+    "band": 600,
+    "len": 665,
+    "inputHash": "6bcef6ba495e146dd226d17b9e228d1a5a860246c3229fc4210cf3a0b31fe955",
+    "outputHash": "d7ad45b8dc7a999ef6c89d1764a1acca1029b015618d855d56722da696b5f822",
+    "localBefore": 1,
+    "localAfter": 0,
+    "pct": 0.172,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.657845,
+      0.656067,
+      0.656067
+    ],
+    "yb": [
+      0.040284,
+      0.039139,
+      0.039139
+    ]
+  },
+  {
+    "id": "dev-2556",
+    "label": 0,
+    "band": 600,
+    "len": 736,
+    "inputHash": "e1e5c43bc428268bb7007598bcaefb67c1757976f8108446a0ab58e058d4f81f",
+    "outputHash": "39689b9324478bb2e88f528e61e07994b3d74f029f543aef8fc50d5ab44acfe9",
+    "localBefore": 15,
+    "localAfter": 0,
+    "pct": 0.471,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      34.285584,
+      8.449956,
+      8.449956
+    ],
+    "yb": [
+      0.579605,
+      0.429851,
+      0.429851
+    ]
+  },
+  {
+    "id": "dev-2278",
+    "label": 0,
+    "band": 600,
+    "len": 604,
+    "inputHash": "ae31d055ff10c550fe34b1f8653c42d440686461b65494f9e37a1486490728cf",
+    "outputHash": "fa8deb5c10d3a2918c9babf6206c9e0aed02c58897fe8a2766dd240a8d19362b",
+    "localBefore": 7,
+    "localAfter": 8,
+    "pct": 1.28,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.741188,
+      0.347656,
+      0.347656
+    ],
+    "yb": [
+      0.340596,
+      0.172984,
+      0.172984
+    ]
+  },
+  {
+    "id": "dev-2628",
+    "label": 0,
+    "band": 600,
+    "len": 716,
+    "inputHash": "1a97b8bbd9ce489eb720b93b4455adc9d12c39ce961c4023c6ece8ce6bf2fba3",
+    "outputHash": "deb632f99db75e904e881bfb621c9750af4cdd30c71eec800d00dc17ba9f2c48",
+    "localBefore": 6,
+    "localAfter": 8,
+    "pct": 0.782,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      44.430935,
+      35.013455,
+      35.013455
+    ],
+    "yb": [
+      1.827449,
+      2.447463,
+      2.447463
+    ]
+  },
+  {
+    "id": "dev-2314",
+    "label": 0,
+    "band": 600,
+    "len": 781,
+    "inputHash": "dd1d3f9ffad1c7cefe466b89ce90fd2239ce2be0567e29a774c415f0acff0ad4",
+    "outputHash": "53e09e84a04f38f68e042596edd90613ae66829f6b6dd9125005103223c674f0",
+    "localBefore": 14,
+    "localAfter": 1,
+    "pct": 0.423,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      61.046392,
+      62.226434,
+      62.226434
+    ],
+    "yb": [
+      0.315462,
+      0.253299,
+      0.253299
+    ]
+  },
+  {
+    "id": "dev-1366",
+    "label": 0,
+    "band": 600,
+    "len": 739,
+    "inputHash": "75996e05338767cea182e36962198cdb9de8452a9bc282ed17adbf938801c4c6",
+    "outputHash": "1b5b4350f47d494c31b24c3d81fc1970d9b4e2c10e60a6ca4c0d93586b1caa02",
+    "localBefore": 2,
+    "localAfter": 0,
+    "pct": 0.316,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      25.877749,
+      14.169193,
+      14.169193
+    ],
+    "yb": [
+      0.769583,
+      0.415822,
+      0.415822
+    ]
+  },
+  {
+    "id": "dev-1342",
+    "label": 0,
+    "band": 600,
+    "len": 634,
+    "inputHash": "1e16abbefde1acc8c5bfcb33a957568a26d9f72695dcf6f008ccb1d1abe3b3b3",
+    "outputHash": "5bcb0cda99cca53e1c686cbbb93259853440f9cdb0e8d6e6ce1d50a2aa27cd45",
+    "localBefore": 23,
+    "localAfter": 16,
+    "pct": 1.576,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.276385,
+      0.381427,
+      0.381427
+    ],
+    "yb": [
+      0.974309,
+      0.925281,
+      0.925281
+    ]
+  },
+  {
+    "id": "dev-2554",
+    "label": 0,
+    "band": 600,
+    "len": 689,
+    "inputHash": "51032959357dd2608c60b43122a3cf8680c31a10ef4bd9ace38b0457f65eb1b9",
+    "outputHash": "51032959357dd2608c60b43122a3cf8680c31a10ef4bd9ace38b0457f65eb1b9",
+    "localBefore": 8,
+    "localAfter": 8,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      52.139287,
+      52.139287,
+      52.139287
+    ],
+    "yb": [
+      0.96388,
+      0.96388,
+      0.96388
+    ]
+  },
+  {
+    "id": "dev-2312",
+    "label": 0,
+    "band": 600,
+    "len": 711,
+    "inputHash": "6d437d6eb5a710659b34095a80fdaeb4efe0845ee07b3d8f93850b62afbc0fa0",
+    "outputHash": "6d437d6eb5a710659b34095a80fdaeb4efe0845ee07b3d8f93850b62afbc0fa0",
+    "localBefore": 6,
+    "localAfter": 6,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.479362,
+      0.479362,
+      0.479362
+    ],
+    "yb": [
+      0.09774,
+      0.09774,
+      0.09774
+    ]
+  },
+  {
+    "id": "dev-1658",
+    "label": 0,
+    "band": 600,
+    "len": 786,
+    "inputHash": "10f2711a6791147829e492b3e02a05bbd8c3b817d6b8bd63c9faa9da115fc7c1",
+    "outputHash": "92e661e4483798fdbe76b2a5ac19deded2febcaca84a363f5a8f1c91230bafbe",
+    "localBefore": 8,
+    "localAfter": 0,
+    "pct": 0.428,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      42.843879,
+      4.034477,
+      4.034477
+    ],
+    "yb": [
+      0.169821,
+      0.753725,
+      0.753725
+    ]
+  },
+  {
+    "id": "dev-1574",
+    "label": 0,
+    "band": 600,
+    "len": 618,
+    "inputHash": "bb972ee9e82343f8d2e788bd87785b6ab8e695404808a5ff06318aa0a23aab73",
+    "outputHash": "8f95d30f8ad588a7b1e6c036c39185d9711d1e06e8e0f9eb8f061d80ae22a071",
+    "localBefore": 0,
+    "localAfter": 0,
+    "pct": 0.575,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      33.306087,
+      25.571676,
+      25.571676
+    ],
+    "yb": [
+      0.071111,
+      0.055956,
+      0.055956
+    ]
+  },
+  {
+    "id": "dev-1436",
+    "label": 0,
+    "band": 600,
+    "len": 617,
+    "inputHash": "59537f45a3611c5900a397a184308587457d73196c023f6a9ba280bc5a0cd71c",
+    "outputHash": "433bd006ecd833d5ee725452ae15bf3b68a28d64844953163554b94ca2a787e9",
+    "localBefore": 22,
+    "localAfter": 8,
+    "pct": 1.465,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.464644,
+      7.471987,
+      7.471987
+    ],
+    "yb": [
+      0.403078,
+      0.811196,
+      0.811196
+    ]
+  },
+  {
+    "id": "dev-2458",
+    "label": 0,
+    "band": 600,
+    "len": 687,
+    "inputHash": "461051512746ab19277c13afb4fc9980362f647a7639339a14f0b2ae119bec38",
+    "outputHash": "1e5a36fb5ac18fc4c1e633a928b22175a1cda35774b3ad7b0b0fecae4ccd6f2d",
+    "localBefore": 14,
+    "localAfter": 10,
+    "pct": 0.489,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.088856,
+      0.047535,
+      0.047535
+    ],
+    "yb": [
+      0.024401,
+      0.021463,
+      0.021463
+    ]
+  },
+  {
+    "id": "dev-2070",
+    "label": 0,
+    "band": 600,
+    "len": 730,
+    "inputHash": "59bfe7f13d6bcbe28100bd812420f909f8fa6094eee34af104ae0c33893335a3",
+    "outputHash": "315d4af07bce0eb5614890356bc7e914fe8a0f01bd40b6c227d8134aeb3d9e6a",
+    "localBefore": 7,
+    "localAfter": 0,
+    "pct": 0.775,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      46.504207,
+      14.752476,
+      14.752476
+    ],
+    "yb": [
+      1.123848,
+      1.412063,
+      1.412063
+    ]
+  },
+  {
+    "id": "dev-2738",
+    "label": 0,
+    "band": 600,
+    "len": 748,
+    "inputHash": "ef65e6d92619612e67172ee794c8a0b2cfd6b8e9d3ccced411a403c53db766ef",
+    "outputHash": "ef65e6d92619612e67172ee794c8a0b2cfd6b8e9d3ccced411a403c53db766ef",
+    "localBefore": 3,
+    "localAfter": 3,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.349544,
+      0.349544,
+      0.349544
+    ],
+    "yb": [
+      0.042834,
+      0.042834,
+      0.042834
+    ]
+  },
+  {
+    "id": "dev-2290",
+    "label": 0,
+    "band": 600,
+    "len": 722,
+    "inputHash": "00fece6b934f9a8d76114d5a9deaa631a71966a4e9e53880843c868f7060c060",
+    "outputHash": "b8acac96ddd24e6d90f20dd87b62c7c402617a8c5eedd051a7287d1c19b634b5",
+    "localBefore": 0,
+    "localAfter": 8,
+    "pct": 0.628,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      15.436913,
+      10.468689,
+      10.468689
+    ],
+    "yb": [
+      1.152865,
+      1.295246,
+      1.295246
+    ]
+  },
+  {
+    "id": "dev-2602",
+    "label": 0,
+    "band": 600,
+    "len": 739,
+    "inputHash": "79cfac3519907c197fc24af65ca84738914c2a03a051608b53250a178a7fff59",
+    "outputHash": "0efebb735f35c3e6044ea75aa2b6dcb0b67000d430bc1341c638405ac90bb575",
+    "localBefore": 20,
+    "localAfter": 0,
+    "pct": 1.092,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      5.31239,
+      1.139759,
+      2.3307458963245153
+    ],
+    "yb": [
+      0.061791,
+      0.057936,
+      0.060360612405929714
+    ]
+  },
+  {
+    "id": "dev-574",
+    "label": 0,
+    "band": 600,
+    "len": 744,
+    "inputHash": "14fc9b02ba2cc978979b37fc30be38643de2192e25bb26bbae55b83fc6239734",
+    "outputHash": "2cba2add21f0f4aa0f4df4d439a2b51c39ab0d14b566f32842184c33c32c1a61",
+    "localBefore": 31,
+    "localAfter": 25,
+    "pct": 0.315,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.651138,
+      0.530187,
+      0.530187
+    ],
+    "yb": [
+      0.702256,
+      0.768849,
+      0.768849
+    ]
+  },
+  {
+    "id": "dev-2486",
+    "label": 0,
+    "band": 600,
+    "len": 710,
+    "inputHash": "3fc422316348f5ce5307f944fbcdfed9de5fbec6cffbf5cf8487c2212cde46d8",
+    "outputHash": "28bbb14e0f745538d9455ea9901be1f6b90cff3e22854b9bba6e8be3db706050",
+    "localBefore": 8,
+    "localAfter": 8,
+    "pct": 0.957,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.395522,
+      0.172077,
+      0.172077
+    ],
+    "yb": [
+      0.189836,
+      0.604722,
+      0.604722
+    ]
+  },
+  {
+    "id": "dev-2694",
+    "label": 0,
+    "band": 600,
+    "len": 607,
+    "inputHash": "14806a29777fff3049fdb38fa65c58c34188652d1c2892794295597e55c0e7a9",
+    "outputHash": "14806a29777fff3049fdb38fa65c58c34188652d1c2892794295597e55c0e7a9",
+    "localBefore": 20,
+    "localAfter": 20,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      2.70464,
+      2.70464,
+      2.70464
+    ],
+    "yb": [
+      0.033052,
+      0.033052,
+      0.033052
+    ]
+  },
+  {
+    "id": "dev-1602",
+    "label": 0,
+    "band": 600,
+    "len": 617,
+    "inputHash": "1a3fcd6dd28e1307ce4f8ae444d39b59250998595b1438295c4f8a04c235c0ac",
+    "outputHash": "2abc96b4ffe0c4b84bb1b173c18aab846bcd9af856107fc65ec1c66e65c43f6a",
+    "localBefore": 0,
+    "localAfter": 0,
+    "pct": 0.746,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      44.53079,
+      18.556257,
+      18.556257
+    ],
+    "yb": [
+      0.056814,
+      0.044494,
+      0.044494
+    ]
+  },
+  {
+    "id": "dev-1460",
+    "label": 0,
+    "band": 600,
+    "len": 726,
+    "inputHash": "2033fc136c62d6f1ffd123c79dff2d0172339cfba028629927f73bafcb6d38cf",
+    "outputHash": "d1e28a88bcd392ce78c73168de97534f3d5c2182c1209cec66b2293081466f32",
+    "localBefore": 6,
+    "localAfter": 2,
+    "pct": 1.049,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      5.993259,
+      2.499666,
+      2.571336959954351
+    ],
+    "yb": [
+      1.259573,
+      1.232191,
+      1.2953124940395355
+    ]
+  },
+  {
+    "id": "dev-789",
+    "label": 1,
+    "band": 600,
+    "len": 631,
+    "inputHash": "baf813613f3eb3645c162706101178ac4e5181055ec81aeba09bb5a082eca5d7",
+    "outputHash": "cfdcdc7ce17c40af978f029ba4afc551f052c77a6588a9394f6fb4de2ee3e344",
+    "localBefore": 49,
+    "localAfter": 6,
+    "pct": 6.218,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993604,
+      99.992698,
+      99.99315738677979
+    ],
+    "yb": [
+      98.615119,
+      77.0749,
+      98.24729263782501
+    ]
+  },
+  {
+    "id": "dev-768",
+    "label": 1,
+    "band": 600,
+    "len": 642,
+    "inputHash": "354548e8d229c5529b1f7315ab54685a465a54c1cf7c3cc331471e4168859d43",
+    "outputHash": "d157f93b6f485ddeebd73284672d7b3be3e38d5c1be9f61458c9218970d5f8c1",
+    "localBefore": 23,
+    "localAfter": 20,
+    "pct": 1.868,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993426,
+      99.99193,
+      99.99271631240845
+    ],
+    "yb": [
+      73.494178,
+      0.057978,
+      0.06559690809808671
+    ]
+  },
+  {
+    "id": "dev-265",
+    "label": 1,
+    "band": 600,
+    "len": 733,
+    "inputHash": "c837e8a19531f3c97e77d08477f7a920b7f7cfb588294e670ae1db5d1fff9b03",
+    "outputHash": "ba77ba1b28e99148476182c1704a960dce4ea5131c9e98da6a7d5020158254f9",
+    "localBefore": 20,
+    "localAfter": 8,
+    "pct": 3.303,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993265,
+      99.993175,
+      99.993175
+    ],
+    "yb": [
+      52.750537,
+      17.955728,
+      17.955728
+    ]
+  },
+  {
+    "id": "dev-266",
+    "label": 1,
+    "band": 600,
+    "len": 607,
+    "inputHash": "825afaf3c6601cc57123b5a3da51193082d2859a069a518ab134160748703901",
+    "outputHash": "d454aad169137d4e2d4c7a6544693ff52765f61930719ca5f81e128b264a65e0",
+    "localBefore": 39,
+    "localAfter": 12,
+    "pct": 3.108,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.992889,
+      99.990785,
+      99.990785
+    ],
+    "yb": [
+      95.977157,
+      49.263685,
+      49.263685
+    ]
+  },
+  {
+    "id": "dev-1753",
+    "label": 1,
+    "band": 600,
+    "len": 616,
+    "inputHash": "8149c70fec9979ee74f25c42ee6ba694806ac74e7f8914cddf18182fdb6f4536",
+    "outputHash": "efc655a5ba684c59caac2f8850f2381c09c4429cabe0d381f391e15d16112a00",
+    "localBefore": 6,
+    "localAfter": 0,
+    "pct": 0.911,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.991339,
+      99.990344,
+      99.990344
+    ],
+    "yb": [
+      0.984921,
+      0.57571,
+      0.57571
+    ]
+  },
+  {
+    "id": "dev-2183",
+    "label": 1,
+    "band": 600,
+    "len": 763,
+    "inputHash": "d0ba892e8f6a2867708c5cbbe6e1a2d21ae49b367f238624bd01940300c052dc",
+    "outputHash": "657edf830925574a76c2a0085a02e8e17469a753892b212290ab77049da9259d",
+    "localBefore": 0,
+    "localAfter": 8,
+    "pct": 1.502,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993491,
+      99.993503,
+      99.993503
+    ],
+    "yb": [
+      1.602928,
+      1.240127,
+      1.240127
+    ]
+  },
+  {
+    "id": "dev-2419",
+    "label": 1,
+    "band": 600,
+    "len": 703,
+    "inputHash": "c37c1aebc1f67cdfc383d66efa24628241eb778c06e64094b541cee1750e3803",
+    "outputHash": "d169ddd1d0b57aba46667a9e85470376f6ddf82927be1ce2e11e074dab3e9761",
+    "localBefore": 18,
+    "localAfter": 0,
+    "pct": 2.258,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993217,
+      99.993056,
+      99.993056
+    ],
+    "yb": [
+      7.020885,
+      5.600769,
+      5.600769
+    ]
+  },
+  {
+    "id": "dev-89",
+    "label": 1,
+    "band": 600,
+    "len": 668,
+    "inputHash": "237230af6f83c6b6d0fe2e6665a8a783b606ebafa25771553adc8a8feaa0e100",
+    "outputHash": "b1856457aec4fea611e47beade52be42ee3af082dbb177ae8b801436f8c9fb01",
+    "localBefore": 17,
+    "localAfter": 0,
+    "pct": 2.326,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993032,
+      99.992216,
+      99.992216
+    ],
+    "yb": [
+      54.692709,
+      48.95639,
+      48.95639
+    ]
+  },
+  {
+    "id": "dev-217",
+    "label": 1,
+    "band": 600,
+    "len": 683,
+    "inputHash": "ff1d0141bd13446f4ec2845b686c2d0e318371643d06500b931604499752bdb9",
+    "outputHash": "65c91fb2eef641c2f340687e400fd4c8fdeb7ea28d9c42f94e3008d30d689fe9",
+    "localBefore": 17,
+    "localAfter": 0,
+    "pct": 2.922,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993181,
+      99.992782,
+      99.992782
+    ],
+    "yb": [
+      95.992815,
+      97.508493,
+      97.508493
+    ]
+  },
+  {
+    "id": "dev-925",
+    "label": 1,
+    "band": 600,
+    "len": 605,
+    "inputHash": "b734b361ba0a357132b0aaa728eea377a9ca365af76aa19a56c61c273def55ac",
+    "outputHash": "2dc063924a2b3ab54cadf768f859e90fc73c42d3c1c7ca7d6effd60b6546730f",
+    "localBefore": 33,
+    "localAfter": 11,
+    "pct": 2.443,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993742,
+      99.993348,
+      99.993348
+    ],
+    "yb": [
+      99.675372,
+      99.279094,
+      99.279094
+    ]
+  },
+  {
+    "id": "dev-2441",
+    "label": 1,
+    "band": 600,
+    "len": 656,
+    "inputHash": "9ebbdd26d757a90273813bd1a6fdc32c6c0b0e2da84f1ce0bd7d0a90390e9dc4",
+    "outputHash": "b79b8aa54e87dd92e34d0ccc1375142036404b1812ac69a53e6e31a53632671f",
+    "localBefore": 15,
+    "localAfter": 12,
+    "pct": 2.185,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99184,
+      99.990427,
+      99.99064803123474
+    ],
+    "yb": [
+      98.187256,
+      97.723758,
+      97.70081043243408
+    ]
+  },
+  {
+    "id": "dev-1555",
+    "label": 1,
+    "band": 600,
+    "len": 656,
+    "inputHash": "45210c0a812efe45aa039f71becc5f6ba1169df4ba4156dc94a741c8990f9f27",
+    "outputHash": "822e1236caf0c9ae9295b671db60e5746f93b1dd6aff8831606e970134f0bfb2",
+    "localBefore": 17,
+    "localAfter": 0,
+    "pct": 1.675,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99333,
+      99.992979,
+      99.992979
+    ],
+    "yb": [
+      33.910465,
+      6.005695,
+      6.005695
+    ]
+  },
+  {
+    "id": "dev-2125",
+    "label": 1,
+    "band": 600,
+    "len": 732,
+    "inputHash": "2a4c15f43bfa60ff7fac3d0247171c083b03a95f8a939058f044890d1c539915",
+    "outputHash": "e83f5d36fc0da289058d46035cd61811970f4e699f6b15ff0c877659bff79cb6",
+    "localBefore": 24,
+    "localAfter": 24,
+    "pct": 0.473,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.935344,
+      99.165457,
+      99.165457
+    ],
+    "yb": [
+      0.938877,
+      0.951738,
+      0.951738
+    ]
+  },
+  {
+    "id": "dev-1269",
+    "label": 1,
+    "band": 600,
+    "len": 636,
+    "inputHash": "7d437aa82c206f41b3834a377c69477b323d88207000907ffdf9b9a8e9cae539",
+    "outputHash": "af1aafe91bdd1c1787dddc79fa716d63976647b50cc6fecb830b7c08391792ee",
+    "localBefore": 14,
+    "localAfter": 0,
+    "pct": 0.876,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993432,
+      99.992907,
+      99.992907
+    ],
+    "yb": [
+      0.993089,
+      6.819926,
+      6.819926
+    ]
+  },
+  {
+    "id": "dev-1789",
+    "label": 1,
+    "band": 600,
+    "len": 684,
+    "inputHash": "18d29fdd47075a19a5c653eef46eb802c71def96d758fd802720c8223dbddf1d",
+    "outputHash": "2ad51fd8f94f680f6fe1824abbd72bab0f00534f26caeaf944c8d4eb7831ca48",
+    "localBefore": 34,
+    "localAfter": 24,
+    "pct": 1.468,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993342,
+      99.993342,
+      99.99334812164307
+    ],
+    "yb": [
+      50.023034,
+      7.407754,
+      7.5378878973424435
+    ]
+  },
+  {
+    "id": "dev-2435",
+    "label": 1,
+    "band": 600,
+    "len": 730,
+    "inputHash": "2d8c7242777ad8321aa1e6e2880e3b2f61d5ad19c36f1cd0ae1751c76ac15a70",
+    "outputHash": "0bb3407bbaf9cfcceee27f80479bf96071b4c5615b27759a1fcae0b88433a09a",
+    "localBefore": 6,
+    "localAfter": 0,
+    "pct": 0.472,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.952242,
+      96.956149,
+      96.956149
+    ],
+    "yb": [
+      5.972947,
+      0.153896,
+      0.153896
+    ]
+  },
+  {
+    "id": "dev-2463",
+    "label": 1,
+    "band": 600,
+    "len": 735,
+    "inputHash": "23356e4e91a78838a76d80bb414b228a4e323d7dd618fadf6c0a1dbf5a6e888e",
+    "outputHash": "23356e4e91a78838a76d80bb414b228a4e323d7dd618fadf6c0a1dbf5a6e888e",
+    "localBefore": 26,
+    "localAfter": 26,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99299,
+      99.99299,
+      99.99299
+    ],
+    "yb": [
+      5.456401,
+      5.456401,
+      5.456401
+    ]
+  },
+  {
+    "id": "dev-1233",
+    "label": 1,
+    "band": 600,
+    "len": 672,
+    "inputHash": "382360abad1efc3beb95dd88958fb140bd92cadb3f678bd86f3e41d3e13fc3c5",
+    "outputHash": "10c969365ff2401f802ac4167188b4eb23c14f6c25e33717f7ec871617a47472",
+    "localBefore": 20,
+    "localAfter": 18,
+    "pct": 1.803,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993384,
+      99.993193,
+      99.993193
+    ],
+    "yb": [
+      12.340834,
+      53.682413,
+      53.682413
+    ]
+  },
+  {
+    "id": "dev-465",
+    "label": 1,
+    "band": 600,
+    "len": 605,
+    "inputHash": "f976d0c11491ee17ba16fa054db5c2071236a9e34b47d726d9d850eeb7533b89",
+    "outputHash": "da06d958434c15bc88b521f0bdd8aef02ed809695e580fd8e89dfa2ed48cc8a4",
+    "localBefore": 27,
+    "localAfter": 8,
+    "pct": 1.943,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993706,
+      99.993449,
+      99.993449
+    ],
+    "yb": [
+      96.977267,
+      97.17705,
+      97.17705
+    ]
+  },
+  {
+    "id": "dev-1207",
+    "label": 1,
+    "band": 600,
+    "len": 759,
+    "inputHash": "924764a9569bc3780da59bbd19a605496af1206e46a16ca210d38401a2ed10f7",
+    "outputHash": "d5fef79402fd05d64d3944aa8666c9e83508adac71124e90046218dac442383e",
+    "localBefore": 21,
+    "localAfter": 12,
+    "pct": 2.242,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993497,
+      99.993324,
+      99.99332427978516
+    ],
+    "yb": [
+      10.121298,
+      5.261855,
+      5.041674594394863
+    ]
+  },
+  {
+    "id": "dev-2667",
+    "label": 1,
+    "band": 600,
+    "len": 663,
+    "inputHash": "6cb419c901099f6e10352d7e33ccc878b5aa18ad716eb1e223d973187a3ed585",
+    "outputHash": "57db6209ecd2acf4e9ff7bdff45c43f4036e2667d981a565aaab39eed1405558",
+    "localBefore": 12,
+    "localAfter": 6,
+    "pct": 2.862,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993384,
+      99.993068,
+      99.993068
+    ],
+    "yb": [
+      54.694703,
+      4.730857,
+      4.730857
+    ]
+  },
+  {
+    "id": "dev-1739",
+    "label": 1,
+    "band": 600,
+    "len": 649,
+    "inputHash": "132a14bb64f7afb28222e255a4833dcc3b5b1d54dcf6a4e9dbc8e7b2188216ac",
+    "outputHash": "49055fd2affb3138721602fbd7c7df1c8d32aa5d2baca4f5a891bec4d3af9da8",
+    "localBefore": 16,
+    "localAfter": 8,
+    "pct": 1.887,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993312,
+      99.993235,
+      99.993235
+    ],
+    "yb": [
+      2.349234,
+      3.349397,
+      3.349397
+    ]
+  },
+  {
+    "id": "dev-2481",
+    "label": 1,
+    "band": 600,
+    "len": 651,
+    "inputHash": "5d41f22c59aa1528ade03e2ad28ec91f6b4a8b2ce11694b7d0223e434cd1d384",
+    "outputHash": "5da8f3bd812e475faad2819f00b74358e2b6b68faa4ecbcc4adf8c9e33e29c9e",
+    "localBefore": 14,
+    "localAfter": 6,
+    "pct": 2.906,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99342,
+      99.993169,
+      99.993169
+    ],
+    "yb": [
+      98.176953,
+      98.291457,
+      98.291457
+    ]
+  },
+  {
+    "id": "dev-821",
+    "label": 1,
+    "band": 600,
+    "len": 709,
+    "inputHash": "80456c3dea54622660281f15a0d442714d4665b09a016aa478b89edf16c5f867",
+    "outputHash": "4085465bd444c489f375d1d85a22a773bda94fc629a766e17d37076d302ee5cf",
+    "localBefore": 43,
+    "localAfter": 19,
+    "pct": 5.564,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993634,
+      99.993718,
+      99.993718
+    ],
+    "yb": [
+      99.919325,
+      99.733618,
+      99.733618
+    ]
+  },
+  {
+    "id": "dev-2181",
+    "label": 1,
+    "band": 600,
+    "len": 707,
+    "inputHash": "b4b17f8dc0c9beabaaaf7f5a97dadf16665f7039b63e1aa3657b86c941297adc",
+    "outputHash": "77ba6e175669734d15d778d59fa4a62917187dd1a905071c49553543f7d72f9e",
+    "localBefore": 0,
+    "localAfter": 8,
+    "pct": 0,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.991953,
+      99.98908,
+      99.98908
+    ],
+    "yb": [
+      0.155532,
+      0.115659,
+      0.115659
+    ]
+  },
+  {
+    "id": "dev-2494",
+    "label": 0,
+    "band": 800,
+    "len": 1077,
+    "inputHash": "3b6a319cca925fd224ea89e1c14c50c837c7ef671de6d010601477bcc0f3003a",
+    "outputHash": "5836fa5a993403d3ce9f1858497141fde2258644d54cbaf09a77a76f69d48f9c",
+    "localBefore": 1,
+    "localAfter": 0,
+    "pct": 0.205,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      1.207982,
+      1.409295,
+      1.409295
+    ],
+    "yb": [
+      1.766817,
+      1.559276,
+      1.559276
+    ]
+  },
+  {
+    "id": "dev-1760",
+    "label": 0,
+    "band": 800,
+    "len": 1081,
+    "inputHash": "424be77d05ed2fd042b7a3b6e72f44c0ff498bf888a604446234e99f425f4cd6",
+    "outputHash": "3e35c87795722e287fce27978298f3df1cc2e023afaf454187dba63a09692639",
+    "localBefore": 20,
+    "localAfter": 21,
+    "pct": 0.631,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      46.923125,
+      37.18332,
+      37.18332
+    ],
+    "yb": [
+      0.256062,
+      0.379777,
+      0.379777
+    ]
+  },
+  {
+    "id": "dev-1448",
+    "label": 0,
+    "band": 800,
+    "len": 890,
+    "inputHash": "132f84e6857642fd88e93ef4191a1754cb91f45df7de02287306e79cf41c8b3f",
+    "outputHash": "1439d79452815756b6d92c8704711512f8b9d37a73a4fbb0af1f4ec6ae6ef576",
+    "localBefore": 25,
+    "localAfter": 2,
+    "pct": 1.252,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      19.363353,
+      43.505862,
+      43.505862
+    ],
+    "yb": [
+      0.060467,
+      0.058153,
+      0.058153
+    ]
+  },
+  {
+    "id": "dev-2590",
+    "label": 0,
+    "band": 800,
+    "len": 845,
+    "inputHash": "32a5907cd9bb15b9c6228c094417684ff342f2388fe2ecb70f9e2a4a6a43dcb9",
+    "outputHash": "32a5907cd9bb15b9c6228c094417684ff342f2388fe2ecb70f9e2a4a6a43dcb9",
+    "localBefore": 12,
+    "localAfter": 12,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      9.037784,
+      9.037784,
+      9.037784
+    ],
+    "yb": [
+      0.123277,
+      0.123277,
+      0.123277
+    ]
+  },
+  {
+    "id": "dev-1912",
+    "label": 0,
+    "band": 800,
+    "len": 912,
+    "inputHash": "035c53a70e0c6568f6e2f1bcac7543c4bbabe2dc5126b1385502f34b28e565c1",
+    "outputHash": "d6d5455d78451eb8f08abe44b936baa25b5503f5a1239409f0cff99f405ab528",
+    "localBefore": 18,
+    "localAfter": 11,
+    "pct": 0.251,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      38.946952,
+      30.966142,
+      30.966142
+    ],
+    "yb": [
+      0.581927,
+      0.580444,
+      0.580444
+    ]
+  },
+  {
+    "id": "dev-2274",
+    "label": 0,
+    "band": 800,
+    "len": 828,
+    "inputHash": "1f5b192c4d361f05cd222441ff0eb0fc8f070b3afe0ae141bc4613231ba4c10b",
+    "outputHash": "960375d77f919df79e4ea454fe5b4a94b08e6cebf980dae0bd89ea19194978ab",
+    "localBefore": 0,
+    "localAfter": 8,
+    "pct": 0.413,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      2.526699,
+      1.107508,
+      1.107508
+    ],
+    "yb": [
+      0.123924,
+      0.128328,
+      0.128328
+    ]
+  },
+  {
+    "id": "dev-2600",
+    "label": 0,
+    "band": 800,
+    "len": 1012,
+    "inputHash": "dee0ecdb87d708fdb3f05dd227b070c05a5c96b5c92a97ee6f87c1a67db31a34",
+    "outputHash": "6470655b877a05fdb4537e915ee4ab55645d469258ba757851bafcb1e5293605",
+    "localBefore": 24,
+    "localAfter": 20,
+    "pct": 0.441,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      7.185374,
+      18.836592,
+      18.836592
+    ],
+    "yb": [
+      5.905411,
+      6.013749,
+      6.013749
+    ]
+  },
+  {
+    "id": "dev-1204",
+    "label": 0,
+    "band": 800,
+    "len": 926,
+    "inputHash": "ba5128f4a40b1493c2bf5c67b09cb453e957b7494252d0c1e6d2da3104519e3b",
+    "outputHash": "bf4428ff11b03b760218575ea40eb49e08af327bb6dc877bf1bd7bbce67c87e0",
+    "localBefore": 12,
+    "localAfter": 12,
+    "pct": 0.606,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      14.010092,
+      9.108663,
+      9.108663
+    ],
+    "yb": [
+      0.478765,
+      0.254192,
+      0.254192
+    ]
+  },
+  {
+    "id": "dev-1416",
+    "label": 0,
+    "band": 800,
+    "len": 869,
+    "inputHash": "0ac88c473e495c177b29f86d0c9f0a610ffc73c8f019e847c5cacabb2ace032f",
+    "outputHash": "0ac88c473e495c177b29f86d0c9f0a610ffc73c8f019e847c5cacabb2ace032f",
+    "localBefore": 14,
+    "localAfter": 14,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      11.053991,
+      11.053991,
+      11.053991
+    ],
+    "yb": [
+      0.982171,
+      0.982171,
+      0.982171
+    ]
+  },
+  {
+    "id": "dev-1978",
+    "label": 0,
+    "band": 800,
+    "len": 1039,
+    "inputHash": "bbd969611db8e06a894d9847e302cc9bbc2cf1d8011d8f586502311977eb71f1",
+    "outputHash": "7558d48c4efeded9dd65bea7e1cd1f5238104e0edef13178d6efd30fa3018c88",
+    "localBefore": 34,
+    "localAfter": 8,
+    "pct": 1.376,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      33.865596,
+      35.609024,
+      35.61250179385146
+    ],
+    "yb": [
+      0.251471,
+      0.338519,
+      0.33467799657955766
+    ]
+  },
+  {
+    "id": "dev-2792",
+    "label": 0,
+    "band": 800,
+    "len": 946,
+    "inputHash": "a08b44275e65ffabaee8feefccb35067640618ee74cef22dae5cd28bbef4ef10",
+    "outputHash": "65a50b8c17304a65c1722093b9fdfccc3e96106d20406fc22f50b3be92c1cd8f",
+    "localBefore": 0,
+    "localAfter": 0,
+    "pct": 0.129,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.634831,
+      0.370886,
+      0.370886
+    ],
+    "yb": [
+      0.02814,
+      0.02786,
+      0.02786
+    ]
+  },
+  {
+    "id": "dev-448",
+    "label": 0,
+    "band": 800,
+    "len": 974,
+    "inputHash": "bfafda08a695eeb5f41802a534fde04b89cb5c4800b44ebc0efb79322025fb43",
+    "outputHash": "7510cfd41ca23dc2328ef88458d99c36e326fd3db90bec6311b1d095d91bb44f",
+    "localBefore": 11,
+    "localAfter": 5,
+    "pct": 0.476,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      4.837302,
+      5.416865,
+      5.416865
+    ],
+    "yb": [
+      66.106652,
+      62.401731,
+      62.401731
+    ]
+  },
+  {
+    "id": "dev-2108",
+    "label": 0,
+    "band": 800,
+    "len": 1011,
+    "inputHash": "bf4a96d7126bb1749427ffb3446eb824d11ee93ff751f8e3beaa12628d32f2fa",
+    "outputHash": "ab16040c97595411699dbf884ef52cac0e0e6279030c26b72bf6e8131fce7ae9",
+    "localBefore": 24,
+    "localAfter": 32,
+    "pct": 0.341,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      9.287297,
+      5.837212,
+      5.837212
+    ],
+    "yb": [
+      0.403256,
+      1.265927,
+      1.265927
+    ]
+  },
+  {
+    "id": "dev-2672",
+    "label": 0,
+    "band": 800,
+    "len": 944,
+    "inputHash": "c01be0656cbeb2c5f2208d12968c7068db7162f7ba0755dfa22177f904f3d84d",
+    "outputHash": "c6934842ef90f5b5eea9da23ff5543e8ea9055099e9be906e5e78b5f882ac6c5",
+    "localBefore": 1,
+    "localAfter": 8,
+    "pct": 0.243,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      1.596275,
+      0.476499,
+      0.476499
+    ],
+    "yb": [
+      0.604023,
+      0.28075,
+      0.28075
+    ]
+  },
+  {
+    "id": "dev-2384",
+    "label": 0,
+    "band": 800,
+    "len": 883,
+    "inputHash": "4280065556355453a3d893701f25dc9da7cd25c24223469beb948f0ebe8031fd",
+    "outputHash": "cba1c6cc167d37dbeefb82aa68756fbcaf8971a263f3c046307d1963538e1d2f",
+    "localBefore": 41,
+    "localAfter": 10,
+    "pct": 1.266,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.151756,
+      0.098487,
+      0.057897767692338675
+    ],
+    "yb": [
+      0.275976,
+      0.187524,
+      0.18644799129106104
+    ]
+  },
+  {
+    "id": "dev-1380",
+    "label": 0,
+    "band": 800,
+    "len": 823,
+    "inputHash": "1cae418460c5afb8ff4f26ed175e681bc75e53003271f583c041f5c21a60c75f",
+    "outputHash": "7ebbcb0fc9a59516d4f7ddf2c71b91630c02ca2f15cc5b4c7b19d0c08b4c24c1",
+    "localBefore": 12,
+    "localAfter": 8,
+    "pct": 0.266,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.526701,
+      0.49914,
+      0.49914
+    ],
+    "yb": [
+      0.418688,
+      0.335277,
+      0.335277
+    ]
+  },
+  {
+    "id": "dev-1704",
+    "label": 0,
+    "band": 800,
+    "len": 827,
+    "inputHash": "de9eaa9851957e0133cff31e1fd77bfdba6ec87cb82d736aeda81572f576537a",
+    "outputHash": "beda35add7d8868769cfc7ab7fed92213a5a02a4d1b91e0d752208d3be531b0d",
+    "localBefore": 11,
+    "localAfter": 6,
+    "pct": 0.137,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.393708,
+      0.414951,
+      0.414951
+    ],
+    "yb": [
+      0.041104,
+      0.050366,
+      0.050366
+    ]
+  },
+  {
+    "id": "dev-2268",
+    "label": 0,
+    "band": 800,
+    "len": 958,
+    "inputHash": "d42d819b930cec05a82a443c5e36e4071ebf7d70b5e673337b754e39e0faaf13",
+    "outputHash": "a3f664c8cc9ef3e653859b2f2a3886857f54fdff78a93379881b93c42ba8c432",
+    "localBefore": 21,
+    "localAfter": 20,
+    "pct": 0.579,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.513537,
+      0.384182,
+      0.384182
+    ],
+    "yb": [
+      0.098988,
+      0.09477,
+      0.09477
+    ]
+  },
+  {
+    "id": "dev-1314",
+    "label": 0,
+    "band": 800,
+    "len": 1051,
+    "inputHash": "ba54d4282486a62b933e5bf7cc59d11ef66c9ce271b1929d6911dae23979865b",
+    "outputHash": "0459dfbb9b46b3b4ec86507cfb85e94e07f957c3afcd8a552ccf9d9e8399e6d1",
+    "localBefore": 11,
+    "localAfter": 8,
+    "pct": 0.532,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      67.991968,
+      60.82241,
+      60.82241
+    ],
+    "yb": [
+      1.415388,
+      9.411845,
+      9.411845
+    ]
+  },
+  {
+    "id": "dev-2606",
+    "label": 0,
+    "band": 800,
+    "len": 950,
+    "inputHash": "81ca0e46efe9918d085d580f9b3517168cbdacf3e4bb32f08055104ec1b9c575",
+    "outputHash": "81ca0e46efe9918d085d580f9b3517168cbdacf3e4bb32f08055104ec1b9c575",
+    "localBefore": 11,
+    "localAfter": 11,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      6.023247,
+      6.023247,
+      6.023247
+    ],
+    "yb": [
+      0.416332,
+      0.416332,
+      0.416332
+    ]
+  },
+  {
+    "id": "dev-2420",
+    "label": 0,
+    "band": 800,
+    "len": 954,
+    "inputHash": "c57ee889947b71876cb4cc922ce716a9c3a2a7a8249480107a20619cc2fb58b9",
+    "outputHash": "e71bbba2c171c7a3d4ac533581e3563ce9d20ed7a191cb793f0dd317e1aef02d",
+    "localBefore": 15,
+    "localAfter": 1,
+    "pct": 0.838,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      2.762985,
+      1.593717,
+      1.593717
+    ],
+    "yb": [
+      0.351373,
+      0.204841,
+      0.204841
+    ]
+  },
+  {
+    "id": "dev-2026",
+    "label": 0,
+    "band": 800,
+    "len": 909,
+    "inputHash": "0b9eb3695f09acd3cda556ecb8206fd41485fec7d40383a3cef557499d828cd2",
+    "outputHash": "344c20c69cc0368855c57cb940e8fb889922f0b38178a04501330866eb25cdbd",
+    "localBefore": 7,
+    "localAfter": 0,
+    "pct": 0.122,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      7.407195,
+      5.909054,
+      5.909054
+    ],
+    "yb": [
+      0.05874,
+      0.038803,
+      0.038803
+    ]
+  },
+  {
+    "id": "dev-2398",
+    "label": 0,
+    "band": 800,
+    "len": 970,
+    "inputHash": "efcd0dd58e9a7102d038bb7775e672a4dfc4bf03b23f2285b0eea5c0afd902aa",
+    "outputHash": "efcd0dd58e9a7102d038bb7775e672a4dfc4bf03b23f2285b0eea5c0afd902aa",
+    "localBefore": 22,
+    "localAfter": 22,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.976983,
+      0.976983,
+      0.976983
+    ],
+    "yb": [
+      0.797764,
+      0.797764,
+      0.797764
+    ]
+  },
+  {
+    "id": "dev-1214",
+    "label": 0,
+    "band": 800,
+    "len": 965,
+    "inputHash": "840fa5e06e111e50d00b3a58990dce6861149294687590dee68b35d2b1034803",
+    "outputHash": "f5089e9e5d02940a5d323d8a9219c1958b34456451c35b2a11c2da73d756e86a",
+    "localBefore": 27,
+    "localAfter": 1,
+    "pct": 1.865,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.030051,
+      0.018256,
+      0.018256
+    ],
+    "yb": [
+      0.067927,
+      0.061451,
+      0.061451
+    ]
+  },
+  {
+    "id": "dev-1374",
+    "label": 0,
+    "band": 800,
+    "len": 900,
+    "inputHash": "609f1505d3c1592eff580910072f0d8d604c72da91e8f40d54bf3d48e6b704f5",
+    "outputHash": "89725fa1255ae4bff268b96b8bd67bf3d2f7d3b6cf4a9bad0876b858123ebd35",
+    "localBefore": 1,
+    "localAfter": 0,
+    "pct": 0.639,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      0.234516,
+      0.12863,
+      0.12863
+    ],
+    "yb": [
+      0.55845,
+      0.41032,
+      0.41032
+    ]
+  },
+  {
+    "id": "dev-1265",
+    "label": 1,
+    "band": 800,
+    "len": 868,
+    "inputHash": "3d1a8a92cf393ef6c81a0011e9041cb92c8f0c26f73703674c589147538672d5",
+    "outputHash": "8a6663a985463f73a31d49f8d5f1b48c987e0efcca2dd126f0dce65cac5c2eda",
+    "localBefore": 6,
+    "localAfter": 6,
+    "pct": 0.927,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.992609,
+      99.991387,
+      99.991387
+    ],
+    "yb": [
+      0.581893,
+      0.618561,
+      0.618561
+    ]
+  },
+  {
+    "id": "dev-1453",
+    "label": 1,
+    "band": 800,
+    "len": 959,
+    "inputHash": "9a6a2b4ac8457f0c39ba471c3a384fb73fe671f9109e97cfb468802ae0e8a014",
+    "outputHash": "7042301c6fbfd06f15986ef6d0f0f8032ce13bb46d5f76528a60343a132999d2",
+    "localBefore": 7,
+    "localAfter": 6,
+    "pct": 1.261,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993352,
+      99.993074,
+      99.993074
+    ],
+    "yb": [
+      39.907932,
+      39.260332,
+      39.260332
+    ]
+  },
+  {
+    "id": "dev-1633",
+    "label": 1,
+    "band": 800,
+    "len": 1050,
+    "inputHash": "c8c7dfe8105a2bd6f1e8e38224e92fc56e6246bfe74e9203b6646e8d78a2065e",
+    "outputHash": "eda3355baf89ce1ced173e5d40ca286f3f3f3b6a70314de6b37983a299eb5361",
+    "localBefore": 6,
+    "localAfter": 8,
+    "pct": 1.32,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.990372,
+      99.986043,
+      99.986043
+    ],
+    "yb": [
+      1.642296,
+      1.816369,
+      1.816369
+    ]
+  },
+  {
+    "id": "dev-1225",
+    "label": 1,
+    "band": 800,
+    "len": 909,
+    "inputHash": "78f5d21959614af146d96e789298a832edb1abf65cfe8c6cc9c16087926ea095",
+    "outputHash": "54e58ec8fa2f2e9e97f3bf468ccdfd971edb3b6a352e6b56c04c9a5cb61eb93a",
+    "localBefore": 14,
+    "localAfter": 14,
+    "pct": 0.382,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.992879,
+      99.991786,
+      99.991786
+    ],
+    "yb": [
+      1.87815,
+      1.758086,
+      1.758086
+    ]
+  },
+  {
+    "id": "dev-2233",
+    "label": 1,
+    "band": 800,
+    "len": 1098,
+    "inputHash": "8232a54aba178a0e164534e4b836b3b89966484d6c57f315596eeac0bf10fc0a",
+    "outputHash": "96b15686c5ddc2aad281b9526c8bb72f4e1605f51f44243e788a04923287f708",
+    "localBefore": 0,
+    "localAfter": 8,
+    "pct": 0.632,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.982091,
+      99.95475,
+      99.95475
+    ],
+    "yb": [
+      35.102503,
+      66.599086,
+      66.599086
+    ]
+  },
+  {
+    "id": "dev-2561",
+    "label": 1,
+    "band": 800,
+    "len": 956,
+    "inputHash": "aca838ee91156ff61a1e7c7627e1f56a433cfb2b22a046e8906465d67634151f",
+    "outputHash": "d0350febc4fc41ec9bee9ddc05694d7a21618a02d5cfb69242c7016368ba74e8",
+    "localBefore": 8,
+    "localAfter": 14,
+    "pct": 0.364,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.980064,
+      99.943423,
+      99.943423
+    ],
+    "yb": [
+      0.627931,
+      0.346974,
+      0.346974
+    ]
+  },
+  {
+    "id": "dev-1231",
+    "label": 1,
+    "band": 800,
+    "len": 873,
+    "inputHash": "97057ca925a025be139c20166e7db3e54f73d43ce5f4b51717db3d83545b54c8",
+    "outputHash": "98b3cb5872a0aa67fba52e54d45741627b08c13bc76f1962939a2c83d637607f",
+    "localBefore": 35,
+    "localAfter": 24,
+    "pct": 2.138,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993408,
+      99.993134,
+      99.993134
+    ],
+    "yb": [
+      97.418761,
+      5.480634,
+      5.480634
+    ]
+  },
+  {
+    "id": "dev-2735",
+    "label": 1,
+    "band": 800,
+    "len": 813,
+    "inputHash": "e66491f6094f7fd21cbe5117b48f0699793451a21400e7e1f470d34b54adf314",
+    "outputHash": "8df5eec02b5c2df987d148c93789323bc45fe5a295b366bc96e42d7767709adb",
+    "localBefore": 8,
+    "localAfter": 8,
+    "pct": 0.282,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.989349,
+      99.974087,
+      99.974087
+    ],
+    "yb": [
+      1.464615,
+      1.194092,
+      1.194092
+    ]
+  },
+  {
+    "id": "dev-1553",
+    "label": 1,
+    "band": 800,
+    "len": 827,
+    "inputHash": "e567f7a21fd7fe0e0dd167b5958cfa6bd62424a97292b582cf89610ae0f3a934",
+    "outputHash": "b7ffd6b81f6f5826179442619d4f9d16da56d97d59d2e484400aa44ac7a39b79",
+    "localBefore": 0,
+    "localAfter": 8,
+    "pct": 0.964,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.99299,
+      99.99221,
+      99.99221
+    ],
+    "yb": [
+      2.984579,
+      6.239242,
+      6.239242
+    ]
+  },
+  {
+    "id": "dev-2529",
+    "label": 1,
+    "band": 800,
+    "len": 1087,
+    "inputHash": "4fa830be6aaeb0f04df467b2c2f7ff868ab09dd99d8256af0306e8809c165f0a",
+    "outputHash": "a356c3e7a702386f549d98be94a415dc2d266bda5a37ddbda041bbff35433a7f",
+    "localBefore": 0,
+    "localAfter": 8,
+    "pct": 0.738,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.990185,
+      99.98275,
+      99.98275
+    ],
+    "yb": [
+      6.3195,
+      0.883864,
+      0.883864
+    ]
+  },
+  {
+    "id": "dev-2245",
+    "label": 1,
+    "band": 800,
+    "len": 879,
+    "inputHash": "19ff2a188c7e8f453bebec0871d200742c49bca3c07982c6e4eb6959ab909eec",
+    "outputHash": "0a168e5c500cf0565b82c632998a9cf29b3f3a83fb1d28bd45d74a840ec9a5c0",
+    "localBefore": 0,
+    "localAfter": 0,
+    "pct": 1.163,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993342,
+      99.99308,
+      99.99314546585083
+    ],
+    "yb": [
+      49.575999,
+      49.536239,
+      49.4199353735894
+    ]
+  },
+  {
+    "id": "dev-1201",
+    "label": 1,
+    "band": 800,
+    "len": 998,
+    "inputHash": "fa512e538e10b87124432dd9b1c8ce774fcc3f95d8b5dfd7adfc625752364208",
+    "outputHash": "67dc7f389cd814b9346ba4635472bcd5cd879eb00a8ca5ef0c7353c37f737d58",
+    "localBefore": 8,
+    "localAfter": 0,
+    "pct": 0.452,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.97943,
+      99.480285,
+      99.480285
+    ],
+    "yb": [
+      1.236171,
+      0.723853,
+      0.723853
+    ]
+  },
+  {
+    "id": "dev-1673",
+    "label": 1,
+    "band": 800,
+    "len": 853,
+    "inputHash": "6539eebbe574bd22e8ee30ea3e8c1c68d3deaa38d9c9755f1e89f19525e21874",
+    "outputHash": "66f2ef9c2162db6bce1348a40c919e483aeedc1186181c43861f2284d79d968b",
+    "localBefore": 6,
+    "localAfter": 6,
+    "pct": 0.274,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.992561,
+      99.992287,
+      99.992287
+    ],
+    "yb": [
+      1.466159,
+      1.362527,
+      1.362527
+    ]
+  },
+  {
+    "id": "dev-1889",
+    "label": 1,
+    "band": 800,
+    "len": 906,
+    "inputHash": "8a1142fcc932eb721692d040d62b2b3ff25fae82aada4a544dca367e1ce01a3b",
+    "outputHash": "c51d1b4b4baacb4e16a71d7c8b7f8c685ce2f8939e2c3b594dd5efe7a9dd1923",
+    "localBefore": 0,
+    "localAfter": 0,
+    "pct": 2.096,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993193,
+      99.993213,
+      99.993213
+    ],
+    "yb": [
+      32.841506,
+      5.956497,
+      5.956497
+    ]
+  },
+  {
+    "id": "dev-2031",
+    "label": 1,
+    "band": 800,
+    "len": 909,
+    "inputHash": "6089ab847f0df040e30135702f72b5f3ddeb87ac10679a8269ac6b85cd548673",
+    "outputHash": "899daac942a65d14036630ac3c74534ea6b47f934c94d8fd224f07b0c8b422fa",
+    "localBefore": 18,
+    "localAfter": 18,
+    "pct": 1.115,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.991024,
+      99.979728,
+      99.979728
+    ],
+    "yb": [
+      1.238133,
+      0.801303,
+      0.801303
+    ]
+  },
+  {
+    "id": "dev-2399",
+    "label": 1,
+    "band": 800,
+    "len": 839,
+    "inputHash": "c133f8e44e12f756c3c996e9fc3b73c1fb61c18a7142c1277ee22874afb29e9c",
+    "outputHash": "739ec13a93d45af2218479f4a2d7196cd0f624f32bf13a909cbd80fed07bd2ed",
+    "localBefore": 1,
+    "localAfter": 8,
+    "pct": 1.075,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.992865,
+      99.97856,
+      99.97856020927429
+    ],
+    "yb": [
+      96.747097,
+      9.521141,
+      9.732217341661453
+    ]
+  },
+  {
+    "id": "dev-2337",
+    "label": 1,
+    "band": 800,
+    "len": 874,
+    "inputHash": "30d694b7ad62f5ddc844179efb3c3290ec15ab182524bca972f9b58d09387039",
+    "outputHash": "9d1a57e96c5108330eabd477cf5ce7807268ca293aacff4b3f9a5192c05c573e",
+    "localBefore": 6,
+    "localAfter": 0,
+    "pct": 0.535,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.987914,
+      99.987425,
+      99.987425
+    ],
+    "yb": [
+      1.659231,
+      1.252898,
+      1.252898
+    ]
+  },
+  {
+    "id": "dev-2605",
+    "label": 1,
+    "band": 800,
+    "len": 945,
+    "inputHash": "33f50937c9fcd7bf6900070faeb85b8712b23aa8c14417e379cb9e4fe5250103",
+    "outputHash": "419bd813be173d3f2cc7846d597033da989f97167e44b7cee5a3ac854dadce3b",
+    "localBefore": 0,
+    "localAfter": 0,
+    "pct": 0.603,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.912661,
+      99.762968,
+      99.762968
+    ],
+    "yb": [
+      16.124333,
+      2.836642,
+      2.836642
+    ]
+  },
+  {
+    "id": "dev-1311",
+    "label": 1,
+    "band": 800,
+    "len": 881,
+    "inputHash": "9d41f23db7661aacaa073aea499aa0b2e1873a86942e5feaecde0486a408341c",
+    "outputHash": "b55f9e1368adfb4ff7327a55095d09ab49cce5f4ee02866a00aace93d05a4e65",
+    "localBefore": 11,
+    "localAfter": 8,
+    "pct": 0.865,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993414,
+      99.992973,
+      99.99299645423889
+    ],
+    "yb": [
+      6.287035,
+      5.700233,
+      5.807623453438282
+    ]
+  },
+  {
+    "id": "dev-2649",
+    "label": 1,
+    "band": 800,
+    "len": 959,
+    "inputHash": "e7edf08f205fc0fed62e216d153507cde6e651ebeddb919e498f21d8e6335c08",
+    "outputHash": "66f4725a675acdd0d1f3f089ac54e007527c2ed45f8ecef227283aaaf82e3927",
+    "localBefore": 19,
+    "localAfter": 6,
+    "pct": 3.03,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993372,
+      99.992128,
+      99.992128
+    ],
+    "yb": [
+      97.375242,
+      94.996458,
+      94.996458
+    ]
+  },
+  {
+    "id": "dev-1469",
+    "label": 1,
+    "band": 800,
+    "len": 964,
+    "inputHash": "166a78b33185196fd54008df5959040491b8b6c3465d57cc25ce65bc733f2a13",
+    "outputHash": "dc24235bfc89ee57540468f3bf866b7ba9f8ef00cecd65e3a56408b227e500e1",
+    "localBefore": 14,
+    "localAfter": 14,
+    "pct": 0.817,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993455,
+      99.993078,
+      99.993078
+    ],
+    "yb": [
+      3.730991,
+      1.507582,
+      1.507582
+    ]
+  },
+  {
+    "id": "dev-2019",
+    "label": 1,
+    "band": 800,
+    "len": 1025,
+    "inputHash": "28b077863fa86128752ef89dc905a0ef57c67c872a14fdbe1ff64cb703cfb514",
+    "outputHash": "890a7a968cf225b99dffe8479c01eaa13370b6ceedc06628a2ac548cef7f92a9",
+    "localBefore": 30,
+    "localAfter": 20,
+    "pct": 2.026,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.9934,
+      99.993062,
+      99.993062
+    ],
+    "yb": [
+      43.70113,
+      67.765465,
+      67.765465
+    ]
+  },
+  {
+    "id": "dev-1761",
+    "label": 1,
+    "band": 800,
+    "len": 925,
+    "inputHash": "2e9e2792d199cebc26833fefe1618df33bafe8655c58251ad46c744d80aaf8f5",
+    "outputHash": "d2ff7c7c7fd3562ac5d0ddeecc46f06efd356095d72519c274b35b42c40be360",
+    "localBefore": 6,
+    "localAfter": 0,
+    "pct": 0.99,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.992899,
+      99.987698,
+      99.987698
+    ],
+    "yb": [
+      5.704311,
+      1.147004,
+      1.147004
+    ]
+  },
+  {
+    "id": "dev-2061",
+    "label": 1,
+    "band": 800,
+    "len": 1005,
+    "inputHash": "12dd731173dc5100b12a1718955db2ee38bae5ed835eb3c262d54b4018881a63",
+    "outputHash": "12dd731173dc5100b12a1718955db2ee38bae5ed835eb3c262d54b4018881a63",
+    "localBefore": 13,
+    "localAfter": 13,
+    "pct": 0,
+    "changed": false,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.836548,
+      99.836548,
+      99.836548
+    ],
+    "yb": [
+      3.860544,
+      3.860544,
+      3.860544
+    ]
+  },
+  {
+    "id": "dev-1641",
+    "label": 1,
+    "band": 800,
+    "len": 829,
+    "inputHash": "e4b659fcaeb3403a212b9b042f0f283572574956c6fa69a3521b2a223edde422",
+    "outputHash": "49371f5dac8e2eee94ecce873893051b8343c524f407e97acb55044885ad5fc5",
+    "localBefore": 10,
+    "localAfter": 0,
+    "pct": 1.21,
+    "changed": true,
+    "numberWarning": false,
+    "relationWarning": false,
+    "hardWarning": false,
+    "engine": "local",
+    "xy": [
+      99.993104,
+      99.992663,
+      99.992663
+    ],
+    "yb": [
+      50.121804,
+      50.739526,
+      50.739526
+    ]
+  }
+]

@@ -125,6 +125,9 @@ export function loadApi(): ApiConfig {
     // v0.9.55 竞品吸收（四）：回译洗稿开关透传（漏读会让用户"勾了、刷新就丢"，
     // 该漏读模式已让 apiKeys / contestSamples / strictFidelity 三次静默失配）
     backTranslation: bool(o, "backTranslation", DEFAULT_API.backTranslation ?? false),
+    // v0.9.94+ 竞品吸收：优先级总纲前置开关。白名单漏读会"设了刷新就丢"，
+    // 同类漏读已复发四次（apiKeys / contestSamples / strictFidelity / backTranslation）。
+    priorityPreamble: bool(o, "priorityPreamble", DEFAULT_API.priorityPreamble ?? false),
     // v0.9.62 深度模式达标线（不填 = 沿用 DEEP_TARGET_SCORE 默认 10）。
     // ⚠️ loadApi 是**白名单逐字段解析**，漏一个就是"面板里设了、刷新回默认"。
     // 这个坑已复发四次（apiKeys / contestSamples / strictFidelity / backTranslation），

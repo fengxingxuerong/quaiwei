@@ -1,5 +1,6 @@
 /** 只比较能在两稿中定位的短语。不推断未出现的主语或隐含因果。 */
 export type MeaningRisk =
+  | "否定状态"
   | "数字归属"
   | "增减方向"
   | "限值"
@@ -8,6 +9,7 @@ export type MeaningRisk =
   | "操作顺序"
   | "例外范围"
   | "时间顺序"
+  | "段落衔接"
   | "指代顺序";
 
 type Relations = Map<string, string[]>;
@@ -46,7 +48,7 @@ const bound =
   /(不得超过|不得高于|不得少于|不得低于|不高于|不低于|不少于|不超过|最多|至少|至多|上限为?|下限为?)$/;
 const lowerBound = /^(?:不得低于|不得少于|不低于|不少于|至少|下限为?)$/;
 
-function relations(text: string): Relations {
+function relations(text: string, explicitOnly = false): Relations {
   const map: Relations = new Map();
   function add(kind: MeaningRisk, anchor: string, value: string) {
     const key = kind + "|" + anchor;
@@ -54,9 +56,70 @@ function relations(text: string): Relations {
     if (values) values.push(value);
     else map.set(key, [value]);
   }
+  // 只在相邻段落有明确线索时建立绑定，不猜测人物身份。
+  if (text.includes("\n")) {
+    const blocks = text
+      .split(/\r?\n+/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    for (let i = 1; i < blocks.length; i++) {
+      const prev = blocks[i - 1]
+        .replace(/[。！？.!?]+$/, "")
+        .split(/[。！？.!?]/)
+        .pop()!
+        .replace(/\s/g, "");
+      const now = blocks[i].slice(0, 220).replace(/[ \t\u3000]/g, "");
+      const lead = now.match(
+        /^(因此|因而|所以|于是|然而|但是|不过|可是|但)[，,]?([^，,。！？；;]{4,60})(?=[，,。！？；;]|$)/,
+      );
+      if (lead && prev)
+        add(
+          "段落衔接",
+          prev.slice(-48) + "|" + lead[2],
+          /^(?:因此|因而|所以|于是)$/.test(lead[1]) ? "因果" : "转折",
+        );
+      const actor = now.match(/^([他她它]们?)([^，,。！？；;]{3,50})(?=[，,。！？；;]|$)/);
+      if (actor && prev) add("指代顺序", prev.slice(-48) + "|" + actor[2], actor[1]);
+      if (!/^(?:前者|后者)/.test(now)) continue;
+      const pair =
+        prev.match(
+          /(?:涉及|包括|分别为|分别是|分为|比较了|选择了)([^和与、，]{1,16})[和与、]([^和与、，]{1,16})$/,
+        ) ??
+        prev.match(
+          /^([^和与、，]{1,12})[和与、]([^和与、，]{1,12}?)(?:参加|到场|出席|参会|参与|提交|共同)/,
+        );
+      if (!pair || pair[1] === pair[2]) continue;
+      const key = [pair[1], pair[2]].sort().join("|");
+      for (const ref of now.matchAll(
+        /(?:^|[，,。；;])(前者|后者)([^，,。！？；;]{2,48})(?=[，,。！？；;]|$)/g,
+      )) {
+        add("指代顺序", key + "|" + ref[2], pair[ref[1] === "前者" ? 1 : 2]);
+      }
+    }
+  }
   for (const raw of text.split(clauses)) {
     const clause = raw.replace(/\s/g, "");
     if (!clause) continue;
+
+    // 「分别」绑定两个名词和同量纲的两个数字，整对调换时仍能按名词核对。
+    const pair = clause.match(
+      /^([^和与及、\d]{1,12})[和与及、]([^和与及、\d]{1,12})分别(收到|发出|存放|完成|提交|领取|售出|为|有|是|占|达到)了?(\d+(?:\.\d+)?)(份|人|次|件|箱|元|本|台|个|%|天|分钟)?[和与及、](\d+(?:\.\d+)?)(份|人|次|件|箱|元|本|台|个|%|天|分钟)$/,
+    );
+    if (pair && (!pair[5] || pair[5] === pair[7])) {
+      add("数字归属", pair[1] + "|" + pair[3] + pair[7], pair[4]);
+      add("数字归属", pair[2] + "|" + pair[3] + pair[7], pair[6]);
+    }
+    const state = clause.match(
+      /^(.{1,22}?)(尚未|还没有|并未|仍未|未曾|没有|未|已经|已)(收到|提交|完成|发出|支付|退回|通过|批准|签署|取消|确认|开放|启动|删除)了?(.{0,24})$/,
+    );
+    if (state && !/是否|如果|若|并非|并不|没有|未|不|假如|一旦|除非/.test(state[1])) {
+      add(
+        "否定状态",
+        state[1] + "|" + state[3] + "|" + state[4],
+        state[2].startsWith("已") ? "已" : "未",
+      );
+    }
+    if (explicitOnly) continue;
 
     // 两项完整搬动仍合法。仅当相同对象绑定了不同数值时拦截。
     for (const m of clause.matchAll(/\d+(?:\.\d+)?[%％]?/g)) {
@@ -99,6 +162,19 @@ function relations(text: string): Relations {
     if (/除外|例外|除.{1,24}外/.test(clause)) add("例外范围", "例外", "限定");
   }
   return map;
+}
+
+export function explicitConflicts(source: string, output: string): MeaningRisk[] {
+  const a = relations(source, true);
+  if (!a.size) return [];
+  const b = relations(output, true);
+  const risks = new Set<MeaningRisk>();
+  for (const [key, v] of a) {
+    const w = b.get(key);
+    if (w && v.length === w.length && v.sort().join(",") !== w.sort().join(","))
+      risks.add(key.split("|")[0] as MeaningRisk);
+  }
+  return [...risks];
 }
 
 /** 只比较两边仍明确出现的同一对象，避免把普通改词当成含义颠倒。 */

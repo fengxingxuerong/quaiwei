@@ -2,8 +2,43 @@
 
 > 完整版本历史，细节以对应 Git 提交为准。
 
-## 未发布（冒号并列残留、长文验收四指标、开源基准归因，2026-12-18）
+## v0.9.96 更新（AI 调用面：MCP 九工具 + CLI 新通道；竞品机制吸收：多候选择优 / 优先级总纲 / 重复句质检；冒号并列残留、长文验收四指标、开源基准归因，2026-12-18~19）
 
+- **竞品机制吸收第二轮（2026-12-19）**：① **约束优先级总纲前置**（blader/op7418 做法）——新增 `--priority-preamble` 开关与 `ApiConfig.priorityPreamble`，开启后把「保真/受众/确定程度/作者声口 > 模式命中」写成系统提示词首段；**默认关**，须真实 API 双席 A/B 验证后再决定是否翻默认。② **重复句质检项**（lynote 负例分类）——`llmOutputIssues` 新增 `repeated-sentence:*`，只拦完全相同的相邻句子（≥8 字，铁证级重复），相似排比/主题复现不碰；欠改不拦（与 `--skip-low-risk` 默认跳过自洽）。`store.loadApi` 白名单同步补读，避免"设了刷新就丢"。
+- **`--api` 单轮多候选采样择优（竞品吸收，2026-12-19）**：复用 `--contest <n>` / `contestSamples`，n≥2 时单轮（`--no-deep`）也并发采 n 稿（上限 3，与 Key 池对齐），每稿走 `processCandidate`（质检 + 数字/编造复核 + 交叉评判），取质检通过且 judge 分最低者；全数不合格抛错回退本地引擎，绝不交付未过质检稿。默认 n=1 逐字走原单稿路径、行为不变；长文分块路径不接（避免历史赛马超时）。`--report` 的 `contest` 段记每稿质检/评分与选中序号；`RunResult.contest` 供 UI/MCP 读取。依据：本仓自认同温度改写质量 20~88 横跳、瓶颈是采样运气（sgaofen 8 采样 + 事实裁判、harshaneel best-of-N 同源）；单测 83/83、`tsc --noEmit` 0 错误。见 `docs/竞品-LLM去AI机制调研-2026-12-19.md`。
+
+- **MCP 扩到九个工具（全带 `outputSchema`）**：新增 `longform_check`（离线长文体检：模板标记/冒号并列/
+  代理分/语体指数 + 目标段，可带 rewritten 对比）、`review_sentences`（原稿↔改写稿逐句对齐 + `restore`
+  组合稿）、`condense_plain`（规则精简书面表达）、`humanize_with_llm`（LLM 深度改写通道：必须显式给
+  apiKey/baseUrl 或配置 QUAIWEI_API_KEY/QUAIWEI_BASE_URL，无 Key 直接报错、不读其它 Key 文件；单次 ≤3 万字，
+  默认单轮 4 次调用 / 120 秒上限）、`batch_humanize`（本地批量 1~50 篇，合计 ≤20 万字）。前八个工具保持离线。
+- **CLI 同步**：新增 `--long-check [--against]`（JSON）、`--sentence-review --against [--restore 1,3]`（JSON）、
+  `--plain-writing`（精简表达：stdin 吐正文 / 文件按 --out 落盘）；stdin 管道支持 `--api`；
+  新增 `ai-humanizer batch [items.json]` 子命令（JSON 进 / JSON 出，本地引擎，≤100 篇且 ≤20 万字）。
+  新增共享引擎模块 `src/engine/longform-check.ts`、`src/engine/sentence-review.ts`。
+- `src/mcp/server.test.ts` 扩到 38 例（新增五工具与 outputSchema 契约）；新增 `scripts/humanize-cli-agent.test.ts`（11 例，LLM 通道走 127.0.0.1 mock 网关）。
+- **实测问题修复（v0.9.96，MCP/CLI 四类样本实跑暴露）**：
+  - **断句病句**：`humanize-primitives.ts` / `humanize-vocab.ts` 补守卫——复合状语尾「…的过程中/过程里」、
+    光杆连接词（再者/与此同时/除此之外/换句话说/由此可见/相反/更重要的是 等）、「以…为X」「从/以/围绕…入手/出发/做起」、
+    「围绕/紧扣/聚焦…主线/主题/核心…」「通过/经过/针对/围绕…+光杆宾语」「为…注入/增添/夯实/筑牢/赋能…」、
+    「打破/破除/消除/跨越/突破…」「累计/总计…服务/完成/…」「保证+指标」等；实测 sample_a 不再出现
+    「在团队协作的过程中。」「从精细化运营入手。不停助力…」「再者。」「打破部门之间的信息壁垒。」等残句，
+    aiScore 68→21（修前 68→26）。
+  - **生硬替换搭配**：`humanize-guard.ts` / `humanize-replace.ts` / `humanize-vocab.ts` 修「持续完善→连续完善」
+    （书面体「持续+趋势动词」保留）、「促进→助」（改带动）、「稳步达成→一步步达成」（书面体保留）、
+    「产品矩阵→产品阵型/组合」（按前缀统一「组合」）、「全链路数据闭环→完整回路」（不再拆）、
+    「不断+赋能/助力/推动」护栏；`skills/humanizer-rules/rules/vocab.md` 同步重新生成。
+  - **低收益风险跳过对齐**：MCP `humanize_text` / `quality_report` / `batch_humanize` 与 CLI `batch` 子命令默认对
+    `isLowYieldRisk` 稿（`formalPer1k≤8/千字`，同 CLI `--skip-low-risk`）原样退回、不跑 regional；新增
+    `forceLowRisk` 参数（CLI `--force-low-risk`）强改；`structuredContent` 增 `lowYieldRisk` / `skippedLowRisk`，
+    batch 顶层增 `skippedLowRisk` 计数；`humanize_with_llm` 显式付费通道不跳过。实测真人日记 sample_b 不再 4→8 且不被切病句。
+  - **两套分口径分开命名**：`detect_ai`（`probability`）/ `longform_check`（`proxyScore`）/ CLI 汇总称「检测分（detectAI）」；
+    `humanize_text` / `quality_report` / `batch_humanize` / `humanize_with_llm` 的 `scoreBefore/scoreAfter` 称
+    「去味自评分（aiScore）」；工具描述、INSTRUCTIONS、CLI 文案与文档注明两者不可直接相减。
+  - 测试：新增 `src/engine/sentence-defects-v096.test.ts`（9 例）、`server.test.ts` 低收益 4 例、
+    `humanize-cli-agent.test.ts` batch 跳过 1 例；`regression-12samples.lock.json` 走
+    `--rebaseline --accept-worse "O2,O3"` 记账（O2 5→8、O3 3.9→6.7，因少切 3 处病句残句致 avgLen 上升；
+    D1/D2/H1/H2 收紧 2.1→1.3、0.4→0、8→0、8→0）。
 - **结构性残留**：新增「主题：说明」冒号并列检测（原段有 ≥2 个枚举词且改写稿有 ≥2 处句首主题冒号才算），
   进入返修清单；三段长文去模板提示词同步禁止用冒号并列顶替「一是/二是」。实测 04-long 冒号并列
   4→1、05-long2000 2→1，保真与标题均通过。剩 1 处不再返修（阈值 ≥2），避免误伤正常冒号。
@@ -14,8 +49,8 @@
 - **开源基准**：12-17 重新生成后的多项 improvedPct 回退逐行归因完成（246 行变差中 127 行是
   aiScore 句长标准差 ±8 弱信号翻带，26 行是词表纠错后更自然用词重新命中 VOCAB），
   见 [REGRESSION-NOTE.md](evidence/open-source-humanizer-2026-11-25/REGRESSION-NOTE.md)。不改已标定的 aiScore。
-- 全量 **2677 用例 / 147 文件** 全绿；`tsc -b`、lint、prettier 通过；
-  `check:release` 全链通过（含 `test:open-source`、`sweep:format`、`smoke:pack` 7/7）。
+- 全量 **2722 用例 / 151 文件** 全绿；`tsc -b`、lint、prettier、`test:cov`（Stmt 94.6% / Branch 91.4% /
+  Func 96.8% / Lines 95.6%）通过；`build:cli` + `smoke:mcp` 17/17、`smoke:pack` 7/7 通过。
 
 ## v0.9.94 更新（长文段落级定向去模板、多模型预置、界面改版与逐句审阅，2026-12-03~17）
 

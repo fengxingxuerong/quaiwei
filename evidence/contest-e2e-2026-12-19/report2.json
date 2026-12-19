@@ -1,0 +1,134 @@
+{
+  "ts": "2026-12-19T06:47:28.783Z",
+  "args": {
+    "input": "evidence/real-api-e2e-2026-12-19/AI-LONG-mkt-600.before.txt",
+    "out": "evidence/contest-e2e-2026-12-19/out2",
+    "intensity": 0.6,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "http://127.0.0.1:18326/v1",
+    "model": "loomy/deepseek-v4.1-flash-1214",
+    "apiKey": "***",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 3,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": false,
+    "structural": false,
+    "longAggressive": false,
+    "sentenceBoundary": "legacy",
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence/contest-e2e-2026-12-19/report2.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 1,
+    "ok": 1,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 1,
+    "skippedLowRisk": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 0,
+      "byReason": {}
+    },
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 516,
+    "charsOut": 458,
+    "msTotal": 425610
+  },
+  "reports": [
+    {
+      "file": "AI-LONG-mkt-600.before.txt",
+      "ms": 425610,
+      "charsIn": 516,
+      "charsOut": 458,
+      "detectBefore": 17,
+      "detectAfter": 29,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 78,
+        "label": "偏书面"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "单轮多候选择优：3 稿，选中第 2 稿（质检通过，judge 62） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "contest": {
+        "picked": {
+          "index": 1,
+          "qcPass": true,
+          "score": 62
+        },
+        "candidates": [
+          {
+            "index": 0,
+            "qcPass": true,
+            "score": 65
+          },
+          {
+            "index": 1,
+            "qcPass": true,
+            "score": 62
+          },
+          {
+            "index": 2,
+            "qcPass": true,
+            "score": 65
+          }
+        ]
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 81,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\contest-e2e-2026-12-19\\out2\\AI-LONG-mkt-600.before.humanized.txt"
+    }
+  ]
+}

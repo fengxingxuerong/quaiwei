@@ -254,3 +254,9 @@ body:has(.sentence-review[open]) {
     width: auto;
   }
 }
+.review-context {
+  display: block;
+  color: var(--amber);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

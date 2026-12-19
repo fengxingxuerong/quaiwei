@@ -1,0 +1,279 @@
+[
+  {
+    "group": "initial",
+    "id": "amd-paper",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "initial",
+    "id": "bailu-paper",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "initial",
+    "id": "amd-notice",
+    "issues": [
+      "headings-changed",
+      "step-markers-changed"
+    ],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "initial",
+    "id": "bailu-notice",
+    "issues": [
+      "step-markers-changed"
+    ],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "initial",
+    "id": "amd-report",
+    "issues": [
+      "planned-action-lost"
+    ],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "initial",
+    "id": "bailu-report",
+    "issues": [
+      "planned-action-lost"
+    ],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "initial",
+    "id": "amd-long",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "initial",
+    "id": "bailu-long",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "initial",
+    "id": "amd-report-deep",
+    "issues": [
+      "planned-action-lost"
+    ],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "initial",
+    "id": "bailu-report-deep",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "current",
+    "id": "bailu-paper",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "current",
+    "id": "amd-paper",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "current",
+    "id": "bailu-notice",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "current",
+    "id": "amd-notice",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "current",
+    "id": "bailu-report",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "interim",
+    "id": "bailu-long",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "current",
+    "id": "amd-report",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "interim",
+    "id": "amd-long",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "current",
+    "id": "bailu-report-deep",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "current",
+    "id": "amd-report-deep",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "current",
+    "id": "bailu-long",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "current",
+    "id": "amd-long",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "outputs",
+    "id": "parcel",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "outputs",
+    "id": "learning",
+    "issues": [],
+    "defects": 0,
+    "unchanged": true
+  },
+  {
+    "group": "outputs",
+    "id": "water",
+    "issues": [],
+    "defects": 0,
+    "unchanged": true
+  },
+  {
+    "group": "outputs",
+    "id": "support",
+    "issues": [],
+    "defects": 0,
+    "unchanged": true
+  },
+  {
+    "group": "outputs",
+    "id": "museum",
+    "issues": [],
+    "defects": 0,
+    "unchanged": true
+  },
+  {
+    "group": "outputs",
+    "id": "journal",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "outputs",
+    "id": "catalog",
+    "issues": [],
+    "defects": 0,
+    "unchanged": true
+  },
+  {
+    "group": "outputs",
+    "id": "reading",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "short-retest",
+    "id": "parcel",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "short-retest",
+    "id": "learning",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "short-retest",
+    "id": "water",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "short-retest",
+    "id": "support",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "short-retest",
+    "id": "museum",
+    "issues": [],
+    "defects": 0,
+    "unchanged": true
+  },
+  {
+    "group": "short-retest",
+    "id": "journal",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "short-retest",
+    "id": "catalog",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  },
+  {
+    "group": "short-retest",
+    "id": "reading",
+    "issues": [],
+    "defects": 0,
+    "unchanged": false
+  }
+]

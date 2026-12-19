@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-2",
+    "arm": "original",
+    "score": 99.02303814888,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-2",
+    "arm": "before",
+    "score": 99.08327460289001,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-2",
+    "arm": "after",
+    "score": 99.8677909374237,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-17",
+    "arm": "original",
+    "score": 99.02303814888,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-17",
+    "arm": "before",
+    "score": 99.08327460289001,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-17",
+    "arm": "after",
+    "score": 99.8677909374237,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-31",
+    "arm": "original",
+    "score": 99.02303814888,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-31",
+    "arm": "before",
+    "score": 99.08327460289001,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-31",
+    "arm": "after",
+    "score": 99.8677909374237,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-71",
+    "arm": "original",
+    "score": 99.02303814888,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-71",
+    "arm": "before",
+    "score": 99.08327460289001,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-71",
+    "arm": "after",
+    "score": 99.8677909374237,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-109",
+    "arm": "original",
+    "score": 99.02303814888,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-109",
+    "arm": "before",
+    "score": 99.08327460289001,
+    "windows": 1
+  },
+  {
+    "id": "\u9000\u4ef6\u8bb0\u5f55-109",
+    "arm": "after",
+    "score": 99.8677909374237,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-2",
+    "arm": "original",
+    "score": 1.7443891614675522,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-2",
+    "arm": "before",
+    "score": 7.449115067720413,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-2",
+    "arm": "after",
+    "score": 0.4967093002051115,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-17",
+    "arm": "original",
+    "score": 1.7443891614675522,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-17",
+    "arm": "before",
+    "score": 7.449115067720413,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-17",
+    "arm": "after",
+    "score": 0.4967093002051115,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-31",
+    "arm": "original",
+    "score": 1.7443891614675522,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-31",
+    "arm": "before",
+    "score": 7.449115067720413,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-31",
+    "arm": "after",
+    "score": 0.4967093002051115,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-71",
+    "arm": "original",
+    "score": 1.7443891614675522,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-71",
+    "arm": "before",
+    "score": 7.449115067720413,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-71",
+    "arm": "after",
+    "score": 0.4967093002051115,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-109",
+    "arm": "original",
+    "score": 1.7443891614675522,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-109",
+    "arm": "before",
+    "score": 7.449115067720413,
+    "windows": 1
+  },
+  {
+    "id": "\u7528\u6c34\u8c03\u67e5-109",
+    "arm": "after",
+    "score": 0.4967093002051115,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-2",
+    "arm": "original",
+    "score": 10.140123963356018,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-2",
+    "arm": "before",
+    "score": 15.213164687156677,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-2",
+    "arm": "after",
+    "score": 10.781536996364594,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-17",
+    "arm": "original",
+    "score": 10.140123963356018,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-17",
+    "arm": "before",
+    "score": 15.213164687156677,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-17",
+    "arm": "after",
+    "score": 10.781536996364594,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-31",
+    "arm": "original",
+    "score": 10.140123963356018,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-31",
+    "arm": "before",
+    "score": 15.213164687156677,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-31",
+    "arm": "after",
+    "score": 10.781536996364594,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-71",
+    "arm": "original",
+    "score": 10.140123963356018,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-71",
+    "arm": "before",
+    "score": 15.213164687156677,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-71",
+    "arm": "after",
+    "score": 10.781536996364594,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-109",
+    "arm": "original",
+    "score": 10.140123963356018,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-109",
+    "arm": "before",
+    "score": 15.213164687156677,
+    "windows": 1
+  },
+  {
+    "id": "\u5b9e\u9a8c\u8bb0\u5f55-109",
+    "arm": "after",
+    "score": 10.781536996364594,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-2",
+    "arm": "original",
+    "score": 99.42796230316162,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-2",
+    "arm": "before",
+    "score": 99.35571551322937,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-2",
+    "arm": "after",
+    "score": 97.36412763595581,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-17",
+    "arm": "original",
+    "score": 99.42796230316162,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-17",
+    "arm": "before",
+    "score": 99.35571551322937,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-17",
+    "arm": "after",
+    "score": 97.36412763595581,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-31",
+    "arm": "original",
+    "score": 99.42796230316162,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-31",
+    "arm": "before",
+    "score": 99.35571551322937,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-31",
+    "arm": "after",
+    "score": 97.36412763595581,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-71",
+    "arm": "original",
+    "score": 99.42796230316162,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-71",
+    "arm": "before",
+    "score": 99.35571551322937,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-71",
+    "arm": "after",
+    "score": 97.36412763595581,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-109",
+    "arm": "original",
+    "score": 99.42796230316162,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-109",
+    "arm": "before",
+    "score": 99.35571551322937,
+    "windows": 1
+  },
+  {
+    "id": "\u8d44\u6599\u590d\u6838-109",
+    "arm": "after",
+    "score": 97.36412763595581,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-2",
+    "arm": "original",
+    "score": 4.225589707493782,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-2",
+    "arm": "before",
+    "score": 96.2195634841919,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-2",
+    "arm": "after",
+    "score": 98.41728210449219,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-17",
+    "arm": "original",
+    "score": 4.225589707493782,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-17",
+    "arm": "before",
+    "score": 96.2195634841919,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-17",
+    "arm": "after",
+    "score": 98.41728210449219,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-31",
+    "arm": "original",
+    "score": 4.225589707493782,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-31",
+    "arm": "before",
+    "score": 96.2195634841919,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-31",
+    "arm": "after",
+    "score": 98.41728210449219,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-71",
+    "arm": "original",
+    "score": 4.225589707493782,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-71",
+    "arm": "before",
+    "score": 96.2195634841919,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-71",
+    "arm": "after",
+    "score": 98.41728210449219,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-109",
+    "arm": "original",
+    "score": 4.225589707493782,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-109",
+    "arm": "before",
+    "score": 96.2195634841919,
+    "windows": 1
+  },
+  {
+    "id": "\u8bbe\u5907\u4fdd\u517b-109",
+    "arm": "after",
+    "score": 98.41728210449219,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-2",
+    "arm": "original",
+    "score": 98.70246648788452,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-2",
+    "arm": "before",
+    "score": 99.49253797531128,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-2",
+    "arm": "after",
+    "score": 99.63263869285583,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-17",
+    "arm": "original",
+    "score": 98.70246648788452,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-17",
+    "arm": "before",
+    "score": 99.49253797531128,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-17",
+    "arm": "after",
+    "score": 99.63263869285583,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-31",
+    "arm": "original",
+    "score": 98.70246648788452,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-31",
+    "arm": "before",
+    "score": 99.49253797531128,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-31",
+    "arm": "after",
+    "score": 99.63263869285583,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-71",
+    "arm": "original",
+    "score": 98.70246648788452,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-71",
+    "arm": "before",
+    "score": 99.49253797531128,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-71",
+    "arm": "after",
+    "score": 99.63263869285583,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-109",
+    "arm": "original",
+    "score": 98.70246648788452,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-109",
+    "arm": "before",
+    "score": 99.49253797531128,
+    "windows": 1
+  },
+  {
+    "id": "\u8fd0\u8425\u62a5\u544a-109",
+    "arm": "after",
+    "score": 99.63263869285583,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-2",
+    "arm": "original",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-2",
+    "arm": "before",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-2",
+    "arm": "after",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-17",
+    "arm": "original",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-17",
+    "arm": "before",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-17",
+    "arm": "after",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-31",
+    "arm": "original",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-31",
+    "arm": "before",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-31",
+    "arm": "after",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-71",
+    "arm": "original",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-71",
+    "arm": "before",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-71",
+    "arm": "after",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-109",
+    "arm": "original",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-109",
+    "arm": "before",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u53d6\u8d27\u901a\u77e5-109",
+    "arm": "after",
+    "score": 0.09009903878904879,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-2",
+    "arm": "original",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-2",
+    "arm": "before",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-2",
+    "arm": "after",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-17",
+    "arm": "original",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-17",
+    "arm": "before",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-17",
+    "arm": "after",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-31",
+    "arm": "original",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-31",
+    "arm": "before",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-31",
+    "arm": "after",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-71",
+    "arm": "original",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-71",
+    "arm": "before",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-71",
+    "arm": "after",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-109",
+    "arm": "original",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-109",
+    "arm": "before",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u665a\u73ed\u8bb0\u5f55-109",
+    "arm": "after",
+    "score": 0.07411748520098627,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-2",
+    "arm": "original",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-2",
+    "arm": "before",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-2",
+    "arm": "after",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-17",
+    "arm": "original",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-17",
+    "arm": "before",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-17",
+    "arm": "after",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-31",
+    "arm": "original",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-31",
+    "arm": "before",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-31",
+    "arm": "after",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-71",
+    "arm": "original",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-71",
+    "arm": "before",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-71",
+    "arm": "after",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-109",
+    "arm": "original",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-109",
+    "arm": "before",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u968f\u7b14-109",
+    "arm": "after",
+    "score": 2.3188237100839615,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-2",
+    "arm": "original",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-2",
+    "arm": "before",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-2",
+    "arm": "after",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-17",
+    "arm": "original",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-17",
+    "arm": "before",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-17",
+    "arm": "after",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-31",
+    "arm": "original",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-31",
+    "arm": "before",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-31",
+    "arm": "after",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-71",
+    "arm": "original",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-71",
+    "arm": "before",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-71",
+    "arm": "after",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-109",
+    "arm": "original",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-109",
+    "arm": "before",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u5426\u5b9a-109",
+    "arm": "after",
+    "score": 0.08693939307704568,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-2",
+    "arm": "original",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-2",
+    "arm": "before",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-2",
+    "arm": "after",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-17",
+    "arm": "original",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-17",
+    "arm": "before",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-17",
+    "arm": "after",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-31",
+    "arm": "original",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-31",
+    "arm": "before",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-31",
+    "arm": "after",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-71",
+    "arm": "original",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-71",
+    "arm": "before",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-71",
+    "arm": "after",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-109",
+    "arm": "original",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-109",
+    "arm": "before",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u8de8\u6bb5-109",
+    "arm": "after",
+    "score": 98.851877450943,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-2",
+    "arm": "original",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-2",
+    "arm": "before",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-2",
+    "arm": "after",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-17",
+    "arm": "original",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-17",
+    "arm": "before",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-17",
+    "arm": "after",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-31",
+    "arm": "original",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-31",
+    "arm": "before",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-31",
+    "arm": "after",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-71",
+    "arm": "original",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-71",
+    "arm": "before",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-71",
+    "arm": "after",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-109",
+    "arm": "original",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-109",
+    "arm": "before",
+    "score": 21.587450802326202,
+    "windows": 1
+  },
+  {
+    "id": "\u5f15\u6587-109",
+    "arm": "after",
+    "score": 21.587450802326202,
+    "windows": 1
+  }
+]

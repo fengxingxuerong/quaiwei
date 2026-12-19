@@ -71,6 +71,9 @@ async function runCli(argv: string[], input: string): Promise<RunResult> {
         NODE_BIN: process.execPath,
         TSX_BIN: TSX,
         CLI_BIN: CLI,
+        // Git Bash(MSYS) 会把以 / 开头的参数当路径改写（/sensenova/v1 → C:/Program Files/Git/...），
+        // 测试要验的正是 CLI 对同源相对路径的拦截，必须关掉路径转换
+        MSYS_NO_PATHCONV: "1",
       },
       cwd: ROOT,
       timeout: 90_000,
@@ -127,10 +130,13 @@ describe("humanize-cli stdin 模式", () => {
     expect(r.stderr).toContain("标准输入为空");
   }, 60_000);
 
-  it("stdin + --api → 拒绝并提示落成文件（诚实边界，不重构批量路径）", async () => {
-    const r = await runCli(["-", "--api"], AI_TEXT);
+  it("v0.9.95：stdin + --api 已支持 LLM 通道；baseUrl 给同源相对路径会立即报错退出", async () => {
+    const r = await runCli(
+      ["-", "--api", "--base-url", "/sensenova/v1", "--api-key", "sk-test"],
+      AI_TEXT,
+    );
     expect(r.code).toBe(1);
-    expect(r.stderr).toContain("stdin 模式暂不支持 LLM 通道");
+    expect(r.stderr).toContain("同源相对路径");
   }, 60_000);
 
   it("stdin + --explain → 「为什么这么改」清单进 stderr", async () => {

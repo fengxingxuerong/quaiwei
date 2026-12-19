@@ -232,6 +232,13 @@ describe("loadApi / saveApi（逐字段清洗）", () => {
 
 // v0.9：loadApi 是逐字段白名单解析，新增字段漏读会导致刷新后配置静默丢失
 //（v0.8.7 的 apiKeys 就踩过这个坑）
+it("priorityPreamble 持久化（竞品吸收开关，漏读会刷新回默认）", () => {
+  saveApi({ ...DEFAULT_API, priorityPreamble: true });
+  expect(loadApi().priorityPreamble).toBe(true);
+  saveApi({ ...DEFAULT_API, priorityPreamble: false });
+  expect(loadApi().priorityPreamble).toBe(false);
+});
+
 it("contestSamples 持久化并做范围收敛", () => {
   saveApi({ ...DEFAULT_API, contestSamples: 3 });
   expect(loadApi().contestSamples).toBe(3);

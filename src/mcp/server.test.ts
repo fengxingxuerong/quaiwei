@@ -6,8 +6,9 @@
  * protect 与外部送检这些可选参数语义是否如文档所说。
  * 不测内部函数调用次数，也不 mock 引擎——引擎跑真的，只有传输层用内存流。
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { PassThrough } from "node:stream";
+import http from "node:http";
 import { attachStdio, handleMessage, TOOLS } from "./server";
 
 const AI_ISH = [
@@ -15,6 +16,10 @@ const AI_ISH = [
   "值得注意的是，本季度共发布了 3 个版本，修复了 17 个线上问题，进一步赋能了组织协同。",
   "综上所述，这一系列举措不仅提升了交付效率，更标志着研发体系迈入了新的阶段。",
 ].join("");
+
+/** 真人手写稿（129 字口语日记）：formalPer1k≤8，判低收益风险；改写会切病句且 aiScore 4→8 */
+const HUMAN_TEXT =
+  "昨天下午去修了那台用了快六年的老笔记本。店里师傅拆开后盖，吹了半天灰，说风扇轴承有点响，换一个要180，我想了想还是换了。回来路上顺便买了杯美式，18块钱，味道一般，不过好歹没有踩雷。晚上把系统重装了一下，开机从原来的一分多钟缩到二十来秒，感觉这钱花得还行。";
 
 /** handleMessage 自 v0.9.84 起是 async（detect_ai 的外部送检要等网络） */
 async function call(id: number, name: string, args: Record<string, unknown>) {
@@ -61,15 +66,31 @@ describe("MCP 握手与工具列表", () => {
     expect(res.result.protocolVersion).toBe("2025-06-18");
   });
 
-  it("tools/list 给出四个工具，每个都要求 text 参数", async () => {
+  it("tools/list 给出九个工具，每个都带 inputSchema 与 outputSchema", async () => {
     const res = (await handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" })) as any;
     const names = res.result.tools.map((t: any) => t.name);
-    expect(names).toEqual(["humanize_text", "detect_ai", "quality_report", "academic_report"]);
+    expect(names).toEqual([
+      "humanize_text",
+      "detect_ai",
+      "quality_report",
+      "academic_report",
+      "longform_check",
+      "review_sentences",
+      "condense_plain",
+      "humanize_with_llm",
+      "batch_humanize",
+    ]);
     for (const t of res.result.tools) {
-      expect(t.inputSchema.required).toContain("text");
       expect(t.description.length).toBeGreaterThan(20);
+      expect(t.inputSchema.type).toBe("object");
+      expect(t.outputSchema.type).toBe("object");
+      expect(Object.keys(t.outputSchema.properties).length).toBeGreaterThan(0);
+      if (t.name === "batch_humanize") expect(t.inputSchema.required).toContain("texts");
+      else if (t.name === "review_sentences")
+        expect(t.inputSchema.required).toEqual(["text", "draft"]);
+      else expect(t.inputSchema.required).toContain("text");
     }
-    expect(TOOLS.length).toBe(4);
+    expect(TOOLS.length).toBe(9);
   });
 
   it("通知类消息不回包（回了会让严格客户端报错）", async () => {
@@ -155,6 +176,7 @@ describe("humanize_text", () => {
       await call(5, "humanize_text", {
         text: "打开软件，在设置里登录账号。",
         variant: "zh-TW",
+        forceLowRisk: true, // 短真人文本默认被低收益风险保护跳过；这里测 variant 映射本身
       })
     ).result!;
     const out = r.content[0].text;
@@ -179,6 +201,48 @@ describe("humanize_text", () => {
     const r = (await call(7, "humanize_text", { text: "打开软件。", variant: "zh-HK" })).result!;
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toContain("zh-TW");
+  });
+});
+
+describe("低收益风险默认跳过（v0.9.96，与 CLI --skip-low-risk 对齐）", () => {
+  it("真人日记：humanize_text 原样退回，skippedLowRisk=true，文本逐字不变", async () => {
+    const r = (await call(1, "humanize_text", { text: HUMAN_TEXT })).result!;
+    const sc = r.structuredContent!;
+    expect(sc.lowYieldRisk).toBe(true);
+    expect(sc.skippedLowRisk).toBe(true);
+    expect(sc.text).toBe(HUMAN_TEXT);
+    expect(sc.changed).toBe(false);
+    expect(sc.scoreBefore).toBe(sc.scoreAfter);
+    expect(r.content[0].text).toBe(HUMAN_TEXT);
+    expect(r.content[1]?.text).toContain("低收益风险");
+  });
+
+  it("forceLowRisk=true 才强制改写，并在说明里写明", async () => {
+    const r = (await call(2, "humanize_text", { text: HUMAN_TEXT, forceLowRisk: true })).result!;
+    const sc = r.structuredContent!;
+    expect(sc.skippedLowRisk).toBe(false);
+    expect(sc.changed).toBe(true);
+    expect(r.content.map((c) => c.text).join("\n")).toContain("forceLowRisk=true 已强制改写");
+  });
+
+  it("quality_report 同样原样退回，changes=0", async () => {
+    const r = (await call(3, "quality_report", { text: HUMAN_TEXT })).result!;
+    const sc = r.structuredContent!;
+    expect(sc.skippedLowRisk).toBe(true);
+    expect(sc.text).toBe(HUMAN_TEXT);
+    expect(sc.changes).toBe(0);
+  });
+
+  it("batch_humanize 逐篇跳过真人稿并计数", async () => {
+    const r = (await call(4, "batch_humanize", { texts: [AI_ISH, HUMAN_TEXT] })).result!;
+    const sc = r.structuredContent!;
+    expect(sc.skippedLowRisk).toBe(1);
+    const items = sc.items as any[];
+    expect(items[0].skippedLowRisk).toBe(false);
+    expect(items[0].changed).toBe(true);
+    expect(items[1].skippedLowRisk).toBe(true);
+    expect(items[1].text).toBe(HUMAN_TEXT);
+    expect(sc.changed).toBe(1);
   });
 });
 
@@ -221,7 +285,7 @@ describe("detect_ai", () => {
   it("给分数、档位与高风险句，并明说是代理分", async () => {
     const r = (await call(1, "detect_ai", { text: AI_ISH })).result!;
     const text = r.content[0].text;
-    expect(text).toContain("代理分");
+    expect(text).toContain("检测分");
     expect(text).toContain("不是任何检测器的官方分");
     const score = r.structuredContent!.probability as number;
     expect(score).toBeGreaterThanOrEqual(0);
@@ -330,6 +394,212 @@ describe("stdio 传输", () => {
     expect(got.length).toBe(3);
     expect(got[0].result.serverInfo.name).toBe("quaiwei");
     expect(got[1].error.code).toBe(-32700);
-    expect(got[2].result.tools.length).toBe(4);
+    expect(got[2].result.tools.length).toBe(9);
+  });
+});
+
+describe("longform_check（v0.9.95）", () => {
+  const LONG = [
+    "一、总体情况",
+    "本季度，公司围绕重点任务，坚持高位推动，一是强化顶层设计，持续完善工作机制，二是聚焦关键环节，不断完善制度体系，三是压实工作责任，确保各项部署落地见效。",
+    "同时，在快速迭代的行业背景下，团队通过系统性的实践，进一步赋能了组织协同。",
+    "综上所述，这一系列举措不仅提升了交付效率，更标志着研发体系迈入了新的阶段。",
+  ].join("\n\n");
+
+  it("离线给出四项指标与目标段，不改原文、不调模型", async () => {
+    const r = (await call(1, "longform_check", { text: LONG })).result!;
+    const sc = r.structuredContent!;
+    const before = sc.before as Record<string, any>;
+    expect(before.templateMarkers).toBeGreaterThan(0);
+    expect(before.colonTopicClauses).toBe(0);
+    expect(typeof before.proxyScore).toBe("number");
+    expect(typeof before.registerIndex).toBe("number");
+    expect(Array.isArray(before.targets)).toBe(true);
+    expect(r.content[0].text).toContain("长文体检");
+    expect(r.content[0].text).toContain("检测分");
+    expect(sc.after).toBeUndefined();
+  });
+
+  it("给 rewritten 时输出前后对比与四项 delta", async () => {
+    const r = (
+      await call(2, "longform_check", {
+        text: LONG,
+        rewritten: "二、总体情况\n\n本季度公司抓了几件重点工作，设计、机制和责任的安排都落了地。",
+      })
+    ).result!;
+    const sc = r.structuredContent!;
+    const delta = sc.delta as { metric: string; before: number; after: number; delta: number }[];
+    expect(delta.map((d) => d.metric)).toEqual([
+      "templateMarkers",
+      "colonTopicClauses",
+      "proxyScore",
+      "registerIndex",
+      "visibleChars",
+    ]);
+    const tm = delta.find((d) => d.metric === "templateMarkers")!;
+    expect(tm.delta).toBe(tm.after - tm.before);
+    expect(r.content[0].text).toContain("四项验收对比");
+  });
+
+  it("style 非法值报参数错，而不是静默当 plain", async () => {
+    const r = (await call(3, "longform_check", { text: LONG, style: "weird" })).result!;
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("style");
+  });
+});
+
+describe("review_sentences（v0.9.95）", () => {
+  const ORIG = "第一句保持不变。团队完成了验收工作。";
+  const DRAFT = "第一句保持不变。团队完成了全面验收工作。";
+
+  it("逐句对齐原稿与改写稿，标出改动的组", async () => {
+    const r = (await call(1, "review_sentences", { text: ORIG, draft: DRAFT })).result!;
+    const sc = r.structuredContent!;
+    const groups = sc.groups as { index: number; changed: boolean; proposed: string }[];
+    expect(groups.length).toBeGreaterThanOrEqual(1);
+    expect(groups[0].index).toBe(1);
+    expect(sc.changed as number).toBeGreaterThanOrEqual(1);
+    expect(sc.composedText).toBe(DRAFT);
+    expect(r.content[0].text).toContain("逐句审阅");
+  });
+
+  it("restore 指定组保留原文，能拼出混合稿；越界报错", async () => {
+    const total = (await call(1, "review_sentences", { text: ORIG, draft: DRAFT })).result!
+      .structuredContent!.total as number;
+    const allRestore = Array.from({ length: total }, (_, i) => i + 1);
+    const restored = (
+      await call(2, "review_sentences", { text: ORIG, draft: DRAFT, restore: allRestore })
+    ).result!;
+    expect(restored.structuredContent!.composedText).toBe(ORIG);
+    expect(restored.structuredContent!.restored).toEqual(allRestore);
+
+    const bad = (await call(3, "review_sentences", { text: ORIG, draft: DRAFT, restore: [999] }))
+      .result!;
+    expect(bad.isError).toBe(true);
+    expect(bad.content[0].text).toContain("越界");
+  });
+});
+
+describe("condense_plain（v0.9.95）", () => {
+  it("把「对…进行了检查」精简成「检查了…」，保留原意", async () => {
+    const r = (await call(1, "condense_plain", { text: "我们对仓库进行了检查。" })).result!;
+    expect(r.structuredContent!.text).toBe("我们检查了仓库。");
+    expect(r.structuredContent!.changed).toBe(true);
+    expect(r.structuredContent!.fidelityPass).toBe(true);
+  });
+
+  it("intensity 0 原样返回并说明未改", async () => {
+    const r = (await call(2, "condense_plain", { text: "我们对仓库进行了检查。", intensity: 0 }))
+      .result!;
+    expect(r.structuredContent!.changed).toBe(false);
+    expect(r.content[0].text).toBe("我们对仓库进行了检查。");
+    expect(r.content[1].text).toContain("原文未改");
+  });
+});
+
+describe("humanize_with_llm（v0.9.95）", () => {
+  const KEY = process.env.QUAIWEI_API_KEY;
+  const BASE = process.env.QUAIWEI_BASE_URL;
+  beforeEach(() => {
+    delete process.env.QUAIWEI_API_KEY;
+    delete process.env.QUAIWEI_BASE_URL;
+  });
+  afterAll(() => {
+    if (KEY !== undefined) process.env.QUAIWEI_API_KEY = KEY;
+    if (BASE !== undefined) process.env.QUAIWEI_BASE_URL = BASE;
+  });
+
+  it("没有 Key 直接报错，并说明不会悄悄花钱", async () => {
+    const r = (await call(1, "humanize_with_llm", { text: "这是一段测试文本。" })).result!;
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("QUAIWEI_API_KEY");
+    expect(r.content[0].text).toContain("不会悄悄");
+  });
+
+  it("baseUrl 给相对路径 → 报错要求绝对地址", async () => {
+    const r = (
+      await call(2, "humanize_with_llm", {
+        text: "这是一段测试文本。",
+        apiKey: "sk-test",
+        baseUrl: "/sensenova/v1",
+      })
+    ).result!;
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("绝对地址");
+  });
+
+  it("连本地 mock 网关走单轮改写：返回改后正文与 engine=llm", async () => {
+    let hits = 0;
+    const server = http.createServer((req, res) => {
+      hits++;
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: "行业变化很快，团队围绕提质增效做了不少实际工作，协同也更顺了。",
+                },
+              },
+            ],
+          }),
+        );
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const port = (server.address() as { port: number }).port;
+    try {
+      const r = (
+        await call(3, "humanize_with_llm", {
+          text: "在当前快速迭代的行业背景下，团队围绕提质增效开展了系统性的实践。值得注意的是，这项工作进一步赋能了组织协同。",
+          apiKey: "sk-test",
+          baseUrl: `http://127.0.0.1:${port}/v1`,
+          model: "mock-model",
+        })
+      ).result!;
+      expect(r.isError).toBeUndefined();
+      const sc = r.structuredContent!;
+      expect(sc.engine).toBe("llm");
+      expect(sc.usedApi).toBe(true);
+      expect(sc.text).toContain("协同");
+      expect(hits).toBe(1);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+});
+
+describe("batch_humanize（v0.9.95）", () => {
+  it("批量返回逐篇结果，篇数、序号、保真都对", async () => {
+    const r = (
+      await call(1, "batch_humanize", {
+        texts: [AI_ISH, "打开软件，在设置里登录账号。"],
+      })
+    ).result!;
+    const sc = r.structuredContent!;
+    const items = sc.items as { index: number; text: string; fidelityPass: boolean }[];
+    expect(sc.count).toBe(2);
+    expect(items).toHaveLength(2);
+    expect(items[0].index).toBe(1);
+    expect(items[1].index).toBe(2);
+    expect(items[0].text).not.toBe(AI_ISH);
+    expect(items.every((it) => it.fidelityPass)).toBe(true);
+    expect(sc.changed).toBe(1);
+    expect((items[0] as any).changed).toBe(true);
+    expect((items[1] as any).changed).toBe(false);
+    expect(r.content[0].text).toContain("批量去味完成：2 篇");
+  });
+
+  it("空数组或超过 50 篇 → isError", async () => {
+    const empty = (await call(1, "batch_humanize", { texts: [] })).result!;
+    expect(empty.isError).toBe(true);
+    const tooMany = (
+      await call(2, "batch_humanize", { texts: Array.from({ length: 51 }, () => "一句话。") })
+    ).result!;
+    expect(tooMany.isError).toBe(true);
+    expect(tooMany.content[0].text).toContain("50");
   });
 });

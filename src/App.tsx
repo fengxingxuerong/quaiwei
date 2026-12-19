@@ -63,6 +63,7 @@ import { ScoreBadge } from "./components/ScoreBadge";
 import { Icon } from "./components/Icon";
 import { startLocalJob, type LocalJob } from "./local-job";
 import { TextPane } from "./components/TextPane";
+import { EditOverview } from "./components/EditOverview";
 import { DiffView } from "./components/DiffView";
 import { SentenceReview, type ReviewSelection } from "./components/SentenceReview";
 import { HistoryPanel } from "./components/HistoryPanel";
@@ -1086,6 +1087,14 @@ export default function App({
         </div>
       )}
 
+      {inputHasText && outputHasText && !loading && (
+        <EditOverview
+          input={input}
+          output={output}
+          style={api.style}
+          onReview={() => setReviewOpen(true)}
+        />
+      )}
       {/* 结果条：简洁档的「交稿动作」集中在这里。
           分数给结论（不只是数字），按钮给下一步（复制 / 导出）。 */}
       {simple && outputHasText && (

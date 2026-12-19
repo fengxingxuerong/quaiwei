@@ -1,4 +1,4 @@
-# 趣AI味 · QuAiWei v0.9.94
+# 趣AI味 · QuAiWei v0.9.96
 
 [![CI](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml)
 
@@ -277,20 +277,29 @@ npm run dev          # 打开 http://localhost:5173
 文档里的参数表 ↔ `scripts/humanize-cli.ts` 的参数由 `scripts/skill-md.test.ts` **双向锁死**：
 改了 CLI 忘改文档、或文档凭空多写一个参数，测试直接红。
 
-### 作为 MCP 工具接进 agent（v0.9.81）
+### 作为 MCP 工具接进 agent（v0.9.81；v0.9.95 扩到九个工具；v0.9.96 低收益对齐与分口径区分）
 
 Claude Code / Claude Desktop / Codex / Cursor 可以直接把本仓当 MCP 服务端用——
 agent 拿到的不是「请你自己改」的提示词，而是**改后正文**：
 
 ```bash
 npm run build:cli    # 产出 dist-cli/quaiwei-mcp.mjs
-npm run smoke:mcp    # 冒烟：拿打包产物跑一遍真协议（7 项）
+npm run smoke:mcp    # 冒烟：拿打包产物跑一遍真协议
 ```
 
-四个工具：`humanize_text`（去味，回改后正文）、`detect_ai`（只读自检）、
+九个工具（全部带 `outputSchema`）：`humanize_text`（去味，回改后正文）、`detect_ai`（只读自检）、
 `quality_report`（去味 + 逐条改动 + 结构/数字保真检查）、`academic_report`（论文硬出口：
-READY / NOT READY，可审外部改写稿）。离线、不需要 Key、固定 seed 可复现。
-配置示例、参数表、边界与已知没做的，见 [`docs/mcp-server.md`](docs/mcp-server.md)。
+READY / NOT READY，可审外部改写稿）、`longform_check`（离线长文体检 + 目标段）、
+`review_sentences`（逐句审阅 + restore 组合稿）、`condense_plain`（规则精简书面表达）、
+`humanize_with_llm`（LLM 深度改写通道，必须显式给 Key/baseUrl，无 Key 直接报错）、
+`batch_humanize`（本地批量 1~50 篇）。前八个离线、不需要 Key、固定 seed 可复现；
+CLI 侧同步补了 `--long-check` / `--sentence-review` / `--plain-writing`、stdin `--api`
+与 `ai-humanizer batch` JSON 子命令。配置示例、参数表、边界与已知没做的，见 [`docs/mcp-server.md`](docs/mcp-server.md)。
+
+v0.9.96 起：`humanize_text` / `quality_report` / `batch_humanize` 与 CLI `batch` 一样，对低收益风险稿
+（书面标记密度 ≤8/千字）默认原样退回（`skippedLowRisk:true`，传 `forceLowRisk:true` / `--force-low-risk` 才强改）；
+分口径也拆开命名——`detect_ai` / `longform_check` 返回**检测分（detectAI）**，
+`humanize_text` 等的 `scoreBefore/scoreAfter` 是**去味自评分（aiScore）**，同一篇数值不同，不可直接相减。
 
 ### 去 AI 味规则 skill（零安装，v0.9.51）
 
@@ -811,4 +820,4 @@ MIT（见 LICENSE）。
 
 ## 更新日志
 
-完整版本历史见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.9.94**（以 `package.json` 的 `version` 为准）。
+完整版本历史见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.9.96**（以 `package.json` 的 `version` 为准）。

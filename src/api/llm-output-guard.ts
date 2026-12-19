@@ -1,3 +1,4 @@
+import { explicitConflicts } from "../engine/meaning";
 import { addedNumericFacts, changedUnits, missingNumericFacts } from "../engine/number-fidelity.ts";
 import {
   fencedCodeSpans,
@@ -146,6 +147,7 @@ export function llmOutputIssues(
   const issues: string[] = [];
   if (!rewritten.trim()) return ["empty-output"];
 
+  for (const risk of explicitConflicts(original, rewritten)) issues.push("fact-conflict:" + risk);
   const missing = missingNumericFacts(original, rewritten);
   if (missing.length) issues.push(`missing-numbers:${missing.join(",")}`);
   const added = addedNumericFacts(original, rewritten);
@@ -242,6 +244,27 @@ export function llmOutputIssues(
     rewrittenLength - originalLength > 60
   ) {
     issues.push("inflation");
+  }
+  // lynote 负例分类（2026-12-19）：重复/复读。只拦**改写稿新增**的相邻完全重复句（≥8 字）；
+  // 原文本来就有的重复（如长文里反复出现的同一段落款/说明）必须保留，属于保真，不能判退化。
+  // 排比、引用、主题词复现等"相似但不同"也不碰；欠改不拦（skip-low-risk 默认跳过自洽）。
+  const repeatedPairs = (text: string) => {
+    const sents = text
+      .split(/[。！？!?\n；;]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 8);
+    const out = new Set<string>();
+    for (let i = 1; i < sents.length; i++) {
+      if (sents[i] === sents[i - 1]) out.add(sents[i]);
+    }
+    return out;
+  };
+  const originalRepeats = repeatedPairs(original);
+  for (const s of repeatedPairs(rewritten)) {
+    if (!originalRepeats.has(s)) {
+      issues.push(`repeated-sentence:${s.slice(0, 20)}`);
+      break; // 同类只报一条，避免刷屏
+    }
   }
   return issues;
 }

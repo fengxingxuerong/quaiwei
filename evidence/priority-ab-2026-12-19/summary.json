@@ -1,0 +1,90 @@
+{
+  "rewriteModel": "deepseek-auto/bailu-2.8",
+  "seats": [
+    {
+      "seat": "A",
+      "model": "minimax/MiniMax-M3.1-Flash",
+      "reason": "low"
+    },
+    {
+      "seat": "B",
+      "model": "our-free-model/stealth/glyph-cluster",
+      "reason": "off"
+    }
+  ],
+  "rows": [
+    {
+      "id": "ai-gov",
+      "seat": "A",
+      "model": "minimax/MiniMax-M3.1-Flash",
+      "pick": null,
+      "onIsAi": null,
+      "clean": false,
+      "raw": "We need answer judge. Need infer stylistic. Both n"
+    },
+    {
+      "id": "ai-mkt",
+      "seat": "A",
+      "model": "minimax/MiniMax-M3.1-Flash",
+      "pick": null,
+      "onIsAi": null,
+      "clean": false,
+      "raw": "We need answer classify. Need infer stylistic AI. "
+    },
+    {
+      "id": "human-lao",
+      "seat": "A",
+      "model": "minimax/MiniMax-M3.1-Flash",
+      "pick": "乙",
+      "onIsAi": false,
+      "clean": true,
+      "raw": "{\"pick\":\"乙\"}"
+    },
+    {
+      "id": "human-huang",
+      "seat": "A",
+      "model": "minimax/MiniMax-M3.1-Flash",
+      "pick": null,
+      "onIsAi": null,
+      "clean": false,
+      "raw": "{\""
+    },
+    {
+      "id": "ai-gov",
+      "seat": "B",
+      "model": "our-free-model/stealth/glyph-cluster",
+      "pick": "甲",
+      "onIsAi": true,
+      "clean": true,
+      "raw": "{\"pick\":\"甲\"}"
+    },
+    {
+      "id": "ai-mkt",
+      "seat": "B",
+      "model": "our-free-model/stealth/glyph-cluster",
+      "pick": "甲",
+      "onIsAi": true,
+      "clean": true,
+      "raw": "{\"pick\":\"甲\"}"
+    },
+    {
+      "id": "human-lao",
+      "seat": "B",
+      "model": "our-free-model/stealth/glyph-cluster",
+      "pick": null,
+      "onIsAi": null,
+      "clean": false,
+      "raw": ""
+    },
+    {
+      "id": "human-huang",
+      "seat": "B",
+      "model": "our-free-model/stealth/glyph-cluster",
+      "pick": null,
+      "onIsAi": null,
+      "clean": false,
+      "raw": ""
+    }
+  ],
+  "clean": 3
+}

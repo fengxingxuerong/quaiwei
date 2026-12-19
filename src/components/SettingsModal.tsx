@@ -465,6 +465,14 @@ export function SettingsModal({
             靠拢——样本里的破折号密度会覆盖默认的"整篇最多一次"限制。
           </p>
         )}
+        {voiceProfile && (
+          <p className="modal-tip">
+            样本节选会随改写请求发送给所选模型，请先去掉个人信息。
+            {voiceProfile.sentences < 3
+              ? "样本不足三句，暂不参与候选节奏比较。"
+              : "首轮多稿时，会比较有足够句子的候选与样本的节奏。"}
+          </p>
+        )}
         <label className="row">
           <span>深度模式</span>
           <input
@@ -475,7 +483,7 @@ export function SettingsModal({
         </label>
         <p className="modal-tip" style={{ marginTop: -6 }}>
           深度模式：改写 → LLM 评分 → 未达标带分数反馈自动再改写，最多 {DEEP_MAX_ROUNDS}{" "}
-          轮。评判员首轮打分偏高（严评）时自动按首轮分锚定放宽达标线。单次更慢但去味更彻底。
+          轮。评判员首轮打分偏高（严评）时自动按首轮分锚定放宽达标线。所需时间和调用量会增加，效果需逐稿核对。
         </p>
         {draftApi.deepMode && (
           <>
@@ -550,14 +558,13 @@ export function SettingsModal({
           >
             <option value={1}>1（关闭，最快）</option>
             <option value={2}>2（推荐）</option>
-            <option value={3}>3（最稳，首轮调用数 ×3）</option>
+            <option value={3}>3（精简、重组、原声）</option>
           </select>
         </label>
         <p className="modal-tip" style={{ marginTop: -6 }}>
-          首轮多候选竞争：未填「备选改写」时生效，同一模型采样 N 稿后取评价最好的一版当底稿。
-          实测同一模型的改写稿质量在 20~88 分之间横跳（极差 89），而评判持尺极稳
-          （同一文本重复评判极差仅 2）——20 分还是 88 分基本看采样运气。
-          多采几稿能把"运气差"的下限直接抹掉；代价是首轮调用数按倍数增长。
+          深度模式下，2 稿分别尝试精简和重组，3 稿再加一份保留作者语气的版本。
+          先检查事实和格式，再参考评分、重复和断句。有效样本还会用于比较句长节奏。
+          多稿会增加调用量。配置不同的备选模型时两家各出一稿，长稿自动跳过竞争。
         </p>
         <p className="modal-tip" style={{ marginTop: -6 }}>
           调用上限参考：每轮约消耗 5~6 次调用（改写 + 质检 + 评判 + 交叉评判），跑满{" "}

@@ -7,6 +7,7 @@ import {
   emptyContentError,
   prepareAutoPins,
   restoreAutoPins,
+  pickBestContest,
 } from "./llm-humanize.ts";
 import { DEFAULT_API } from "./llm-config.ts";
 import { buildRevisionPrompt } from "./llm-prompts.ts";
@@ -1756,5 +1757,101 @@ describe("pinDirectiveBlock（v0.9.89 事实钉住 LLM 指令）", () => {
     expect(s).toContain("2 个");
     expect(s).toContain("⟦逐字保留0⟧");
     expect(s).toContain("不得改写");
+  });
+});
+
+describe("--api 单轮多候选采样择优（2026-12-19）", () => {
+  const cfg = {
+    ...DEFAULT_API,
+    enabled: true,
+    apiKey: "test-key",
+    maxApiCalls: 0,
+    strictFidelity: false,
+    deepMode: false,
+  };
+  const text = "值得注意的是，人工智能很重要。";
+  // 改写稿保留原文全部实词（过本地硬门槛），只删套话引导词；无数字/专名避免触发逐字保留标记。
+  const GOOD = "时间往前倒几年，这类工具还没几个人用，现在情况已经完全不一样了，值得慢慢琢磨。";
+  const contestFetch = () => {
+    let n = 0;
+    const f = vi.fn(async (_url: string, init?: { body?: string }) => {
+      n++;
+      const body = JSON.parse(init?.body ?? "{}") as {
+        messages: { role: string; content: string }[];
+      };
+      const sys = body.messages?.[0]?.content ?? "";
+      const j = (content: string) => okJson({ choices: [{ message: { content } }] });
+      if (sys.includes("质检员")) return j("PASS");
+      if (sys.includes("改写专家") || sys.includes("书面") || sys.includes("去味")) return j(GOOD);
+      return j("句长过于均匀\n35");
+    });
+    return { fetch: f, count: () => n };
+  };
+
+  it("pickBestContest：只认质检通过且有分的稿，取最低分；全不合格返回 null", () => {
+    const c = (index: number, qcPass: boolean, score: number | null) => ({
+      index,
+      text: `稿${index}`,
+      qcPass,
+      score,
+    });
+    expect(pickBestContest([c(0, true, 35), c(1, true, 12), c(2, false, 5)])?.index).toBe(1);
+    // 未过质检的稿分数再低也不能赢（5 分那稿 qcPass=false）
+    expect(pickBestContest([c(0, false, 5), c(1, true, 40)])?.index).toBe(1);
+    expect(pickBestContest([c(0, false, 5), c(1, true, null)])).toBeNull();
+    expect(pickBestContest([c(0, true, 30), c(1, true, 30)])?.index).toBe(0); // 同分取靠前，可复现
+    expect(pickBestContest([])).toBeNull();
+  });
+
+  it("contestSamples=1 走旧路径：runHumanize 不产出 contest 字段、不调多候选", async () => {
+    const { fetch, count } = contestFetch();
+    vi.stubGlobal("fetch", fetch);
+    const r = await runHumanize(text, 0.6, { ...cfg, contestSamples: 1 });
+    expect(r.contest).toBeUndefined();
+    expect(r.engine).toBe("llm");
+    expect(count()).toBeGreaterThan(0);
+  });
+
+  it("contestSamples=3：产出 contest 字段，选中稿质检通过、note 标记选中序号", async () => {
+    const { fetch } = contestFetch();
+    vi.stubGlobal("fetch", fetch);
+    const r = await runHumanize(text, 0.6, { ...cfg, contestSamples: 3 });
+    expect(r.contest).toBeDefined();
+    expect(r.contest!.candidates.length).toBe(3);
+    expect(r.contest!.picked.qcPass).toBe(true);
+    expect(r.contest!.picked.score).not.toBeNull();
+    expect(r.note).toContain("单轮多候选择优");
+    expect(r.note).toContain("3 稿");
+    expect(r.engine).toBe("llm");
+  });
+
+  it("多候选调用数 > 单候选（同 mock，N 路各自改写+质检+评分）", async () => {
+    const a = contestFetch();
+    vi.stubGlobal("fetch", a.fetch);
+    await runHumanize(text, 0.6, { ...cfg, contestSamples: 1 });
+    const n1 = a.count();
+    vi.unstubAllGlobals();
+    const b = contestFetch();
+    vi.stubGlobal("fetch", b.fetch);
+    await runHumanize(text, 0.6, { ...cfg, contestSamples: 3 });
+    const n3 = b.count();
+    expect(n3).toBeGreaterThan(n1);
+  });
+});
+
+describe("约束优先级总纲（2026-12-19，blader/op7418 竞品吸收）", () => {
+  const src = "这是关于延长开放时间的通知，请各部门按计划执行。";
+  it("默认关：系统提示词不含总纲，行为不变", () => {
+    const p = buildSystemPrompt(DEFAULT_API, 0.6, src);
+    expect(p).not.toContain("改写约束的优先级");
+    expect(p).not.toContain("低优先级不得覆盖高优先级");
+  });
+  it("开启：总纲置于 base 之后、具体战术之前，且声明保真最高优先级", () => {
+    const p = buildSystemPrompt({ ...DEFAULT_API, priorityPreamble: true }, 0.6, src);
+    expect(p).toContain("改写约束的优先级");
+    expect(p).toContain("低优先级不得覆盖高优先级");
+    expect(p).toContain("可能/尚未确认/计划");
+    // 总纲必须在具体战术（styleDirective 的内容）之前
+    expect(p.indexOf("改写约束的优先级")).toBeLessThan(p.indexOf("文风要求（平实书面）"));
   });
 });

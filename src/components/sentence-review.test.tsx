@@ -89,3 +89,18 @@ it("无变化时不误报修改", () => {
   expect(ui.getByText(/两稿内容一致/)).toBeTruthy();
   expect((ui.getByText("应用到结果") as HTMLButtonElement).disabled).toBe(true);
 });
+it("按当前逐句选择实时核对跨段转折，恢复后撤销提醒", () => {
+  const ui = render(
+    <SentenceReview
+      input={"今天下雨了。\n\n因此，活动延期举行。"}
+      draft={"今天下雨了。\n\n然而，活动延期举行。"}
+      onClose={() => {}}
+      onApply={() => {}}
+    />,
+  );
+  expect(ui.getByText(/合并后需核对 · 段落衔接/)).toBeTruthy();
+  fireEvent.click(ui.getByText("全部原文"));
+  expect(ui.queryByText(/合并后需核对/)).toBeNull();
+  fireEvent.click(ui.getByText("全部改写"));
+  expect(ui.getByText(/合并后需核对 · 段落衔接/)).toBeTruthy();
+});

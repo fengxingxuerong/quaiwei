@@ -385,7 +385,7 @@ function judgeGuardBlocks(from: string, context: string, before: string): boolea
   // 被替换为「频频提高居民的获得感与幸福感」；现在趋势动词前直接保留「不断」。
   if (
     from === "不断" &&
-    /^(?:提高|提升|改善|增强|完善|优化|发展|壮大|丰富|满足|推进|加强|深化|创新|突破|扩大|增长|增加|减少|降低|拓展|延伸|夯实|健全|规范|巩固|强化|升级|融合|积累|释放|激发|培育|转变|调整)/.test(
+    /^(?:提高|提升|改善|增强|完善|优化|发展|壮大|丰富|满足|推进|加强|深化|创新|突破|扩大|增长|增加|减少|降低|拓展|延伸|夯实|健全|规范|巩固|强化|升级|融合|积累|释放|激发|培育|转变|调整|赋能|助力|推动)/.test(
       context,
     )
   )
@@ -436,7 +436,8 @@ function judgeGuardBlocks(from: string, context: string, before: string): boolea
   // 业务中的闭环要求能反馈和处理，不能笼统改成电路或只保留反馈。
   if (
     from === "闭环" &&
-    (/(?:反馈|控制)$/.test(before) || /^的(?:运营|管理|工作)机制/.test(context))
+    (/(?:反馈|控制|数据|业务|服务|管理|运营|全链路)$/.test(before) ||
+      /^的(?:运营|管理|工作)机制/.test(context))
   )
     return true;
   if (from === "打造" && /^(?:全链|全流程|闭环)/.test(context)) return true;

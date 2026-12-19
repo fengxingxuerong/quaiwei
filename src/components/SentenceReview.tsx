@@ -6,6 +6,7 @@ import {
   revisionWarnings,
   type Revision,
 } from "../engine/revision";
+import { explicitConflicts } from "../engine/meaning";
 import { Icon } from "./Icon";
 import "./sentence-review.css";
 
@@ -97,6 +98,10 @@ export function SentenceReview({ input, draft, previous, onClose, onApply }: Pro
   const [page, setPage] = useState(0);
   const pages = Math.ceil(changes.length / pageSize);
   const result = useMemo(() => composeRevision(groups, restored), [groups, restored]);
+  const conflicts = useMemo(
+    () => (input === result ? [] : explicitConflicts(input, result)),
+    [input, result],
+  );
   useEffect(() => {
     const d = dialog.current!;
     d.showModal();
@@ -140,6 +145,9 @@ export function SentenceReview({ input, draft, previous, onClose, onApply }: Pro
           <div className="review-controls">
             <p aria-live="polite">
               共 {changes.length} 处改动，保留原文 {restored.size} 处
+              {conflicts.length > 0 && (
+                <span className="review-context">合并后需核对 · {conflicts.join("、")}</span>
+              )}
             </p>
             <div>
               <button onClick={() => setRestored(new Set(changes.map((x) => x.i)))}>

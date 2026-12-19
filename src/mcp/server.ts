@@ -8,7 +8,7 @@
  *
  * 边界（与 README 的诚实声明一致，工具描述里不许夸口）：
  *  · 只做简体中文；英文 / 繁中 / 日韩不在本引擎的调优范围内（词表是简中的）。
- *  · 本地代理分与任何检测器官方分都没有标定关系，只用于同一篇稿的前后对比。
+ *  · 本地两套分（检测分 detectAI / 去味自评分 aiScore）与任何检测器官方分都没有标定关系，只用于同一篇稿的前后对比。
  *  · **不承诺通过任何检测器**；默认离线、不联网、不需要 Key。
  *
  * 协议：JSON-RPC 2.0，按行分隔（MCP stdio 传输的规定），一个消息一行。
@@ -31,6 +31,18 @@ import { reviewRelations } from "../engine/meaning";
 import { setProtectedTerms } from "../engine/term-protect";
 import { scoreViaDetector, type DetectorConfig } from "../api/detector";
 import type { HumanizeOptions, RewriteStyle } from "../engine/humanize-primitives";
+import {
+  compareLongform,
+  formatLongformDelta,
+  formatLongformMetrics,
+  longformMetrics,
+} from "../engine/longform-check";
+import { formatSentenceReview, sentenceReview } from "../engine/sentence-review";
+import { condensePlain } from "../engine/plain-writing";
+import { shouldRewritePolicyTerms } from "../engine/long-targets";
+import { isLowYieldRisk } from "../engine/low-yield";
+import { runHumanize as runLlmHumanize } from "../api/llm";
+import { DEFAULT_API, type ApiConfig } from "../api/llm-config";
 
 /* ------------------------------- 协议类型 ------------------------------- */
 
@@ -53,6 +65,12 @@ export interface ToolResult {
 /** 单次调用允许的最大字符数：再大应该走 CLI 批量，而不是把一整本书塞进一次工具调用 */
 const MAX_TEXT_CHARS = 200_000;
 
+/** LLM 通道单次调用的文本上限：更深的长文请走 CLI --api，避免一次工具调用产生失控账单 */
+const LLM_MAX_TEXT_CHARS = 30_000;
+
+/** 批量工具单次最多几篇（再多请走 CLI 批量） */
+const BATCH_MAX_ITEMS = 50;
+
 /** 与 CLI `--seed` 一致的默认种子。引擎不传 seed 会退回 Date.now()，那样跨进程不可复现 */
 const DEFAULT_SEED = 20260905;
 
@@ -74,8 +92,14 @@ const INSTRUCTIONS = [
   "academic_report 是论文场景的硬出口：判 READY / NOT READY，查数字、引用键与结构，",
   "但它不判论证对不对——READY 不等于审稿人会收。",
   "detect_ai 与 humanize_text 共用一套词表，所以「去味后分数变好看」是共用词表的必然结果，",
-  "不等于通过了任何检测器；本工具不承诺通过任何检测。",
+  "不等于通过了任何检测器；本工具不承诺通过任何检测。注意两套分不是一回事：",
+  "detect_ai / longform_check 用检测分 detectAI；humanize_text / quality_report / batch_humanize / humanize_with_llm",
+  "返回的 scoreBefore/scoreAfter 是去味自评分 aiScore，同一篇稿数值会不同，不要直接相减比较。",
   "要真实刻度可给 detect_ai 传 detectorUrl 送外部检测器（不传 URL 就完全离线、不出网）。",
+  "longform_check 是离线长文体检（模板标记/冒号并列/检测分 detectAI/语体指数 + 定向目标段），只读不改；",
+  "review_sentences 逐句对齐原稿与改写稿并提示风险；condense_plain 只精简公文/说明文冗句；",
+  "humanize_with_llm 才会调用外部模型，必须显式提供 apiKey/baseUrl，会产生 API 费用；",
+  "batch_humanize 最多 50 篇/总计 20 万字，批量更大请用 CLI（ai-humanizer batch）。",
   "超长文本（>20 万字）请用 CLI：npx ai-humanizer <目录> --out <目录>。",
 ].join("");
 
@@ -86,6 +110,27 @@ export interface ToolDef {
   title: string;
   description: string;
   inputSchema: Record<string, unknown>;
+  /** MCP 2025-06-18 outputSchema：描述 structuredContent 的形状（type: "object"） */
+  outputSchema: Record<string, unknown>;
+}
+
+const STR = { type: "string" } as const;
+const NUM = { type: "number" } as const;
+const BOOL = { type: "boolean" } as const;
+const STR_ARR = { type: "array", items: STR } as const;
+const NUM_ARR = { type: "array", items: NUM } as const;
+const NULLABLE_STR = { type: ["string", "null"] } as const;
+
+function outSchema(
+  properties: Record<string, unknown>,
+  required: string[] = [],
+): Record<string, unknown> {
+  return {
+    type: "object",
+    properties,
+    ...(required.length ? { required } : {}),
+    additionalProperties: true,
+  };
 }
 
 const TEXT_PROP = {
@@ -138,6 +183,11 @@ const OPTION_PROPS = {
     description:
       "自定义保护术语（论文题目/人名/产品名，每项 ≥2 字）。这些词的保护优先于替换词表，一字不动；不传只用内置 58 项。只作用于本次调用",
   },
+  forceLowRisk: {
+    type: "boolean",
+    description:
+      "低收益风险稿（书面标记密度≤8/千字，判据同 CLI --skip-low-risk）默认原样退回、不改写；传 true 才强制改写。默认 false——实测这类稿改写后可能反而更像 AI",
+  },
 };
 
 export const TOOLS: ToolDef[] = [
@@ -145,19 +195,38 @@ export const TOOLS: ToolDef[] = [
     name: "humanize_text",
     title: "中文去 AI 味（本地引擎）",
     description:
-      "把简体中文里 AI 写的腔调改掉：套话、公式化句式、句首连接词、书面腔词表，只换词和断句，不编事实。默认离线、不需要 Key、固定 seed 可复现。返回改后正文；本地代理分只用于同一篇稿的前后对比，不是任何检测器的官方分，也不承诺通过检测。只想看哪里像 AI 而不动原文，用 detect_ai；要一份带逐条改动与保真检查的报告，用 quality_report。",
+      "把简体中文里 AI 写的腔调改掉：套话、公式化句式、句首连接词、书面腔词表，只换词和断句，不编事实。默认离线、不需要 Key、固定 seed 可复现。低收益风险稿（书面标记密度≤8/千字，同 CLI 的 --skip-low-risk）默认原样退回不改写（skippedLowRisk=true）；确需强改传 forceLowRisk:true。返回改后正文；scoreBefore/scoreAfter 是去味自评分（aiScore），不是 detect_ai 的检测分（detectAI），也不是任何检测器的官方分，不承诺通过检测。只想看哪里像 AI 而不动原文，用 detect_ai；要一份带逐条改动与保真检查的报告，用 quality_report。",
     inputSchema: {
       type: "object",
       properties: { text: TEXT_PROP, ...OPTION_PROPS },
       required: ["text"],
       additionalProperties: false,
     },
+    outputSchema: outSchema(
+      {
+        text: STR,
+        scoreBefore: NUM,
+        scoreAfter: NUM,
+        charsBefore: NUM,
+        charsAfter: NUM,
+        changed: BOOL,
+        fidelityPass: BOOL,
+        fidelityProblems: STR_ARR,
+        adviceCode: STR,
+        advice: STR,
+        numberWarning: NULLABLE_STR,
+        regional: { type: "object" },
+        lowYieldRisk: BOOL,
+        skippedLowRisk: BOOL,
+      },
+      ["text", "scoreBefore", "scoreAfter", "changed", "fidelityPass"],
+    ),
   },
   {
     name: "detect_ai",
     title: "本地 AI 味自检（不改原文）",
     description:
-      "只读检查：给一段简体中文打本地 AI 味代理分（0~100，越高越像 AI 写的），列出风险最高的句子与命中原因。它测的是词表命中的套话与公式化表达，不是「像不像人写」的抽象判断——真人写的长文也能到 90 分左右，所以分数只能在同体裁、同一篇稿的前后对比里看。不是任何检测器的官方分。",
+      "只读检查：给一段简体中文打本地 AI 味检测分（detectAI，0~100，越高越像 AI 写的），列出风险最高的句子与命中原因。注意：这里的 probability 是检测分（detectAI），与 humanize_text / quality_report / batch_humanize 里的 scoreBefore/scoreAfter（去味自评分 aiScore）是两套口径，同一篇稿数值不同，不要直接相减比较。它测的是词表命中的套话与公式化表达，不是「像不像人写」的抽象判断——真人写的长文也能到 90 分左右，所以分数只能在同体裁、同一篇稿的前后对比里看。不是任何检测器的官方分。",
     inputSchema: {
       type: "object",
       properties: {
@@ -185,18 +254,51 @@ export const TOOLS: ToolDef[] = [
       required: ["text"],
       additionalProperties: false,
     },
+    outputSchema: outSchema(
+      {
+        probability: NUM,
+        level: STR,
+        levelText: STR,
+        stats: { type: "object" },
+        registerIndex: NUM,
+        registerLabel: STR,
+        topSegments: { type: "array", items: { type: "object" } },
+        warnings: STR_ARR,
+        detector: { type: "object" },
+      },
+      ["probability", "levelText", "stats"],
+    ),
   },
   {
     name: "quality_report",
     title: "去味 + 自检报告",
     description:
-      "跑一遍去味，然后给一份交稿前自检报告：前后代理分、逐条改动（改了什么、凭什么、是不是推断）、结构保真问题（代码块/表格/标题/引用是否被破坏）、数字保真问题（原文的数字或单位有没有被改掉）、以及可读性小结。要「改完这段给我看看有没有改坏」时用这个。",
+      "跑一遍去味，然后给一份交稿前自检报告：前后去味自评分（aiScore，非 detect_ai 的检测分）、逐条改动（改了什么、凭什么、是不是推断）、结构保真问题（代码块/表格/标题/引用是否被破坏）、数字保真问题（原文的数字或单位有没有被改掉）、以及可读性小结。低收益风险稿默认原样退回不改写（同 humanize_text），确需强改传 forceLowRisk:true。要「改完这段给我看看有没有改坏」时用这个。",
     inputSchema: {
       type: "object",
       properties: { text: TEXT_PROP, ...OPTION_PROPS },
       required: ["text"],
       additionalProperties: false,
     },
+    outputSchema: outSchema(
+      {
+        text: STR,
+        scoreBefore: NUM,
+        scoreAfter: NUM,
+        changes: NUM,
+        changesCertain: NUM,
+        protectedTerms: { type: "array", items: { type: "object" } },
+        relationWarnings: STR_ARR,
+        formatIssues: { type: "array", items: { type: "object" } },
+        numberWarning: NULLABLE_STR,
+        fidelityPass: BOOL,
+        review: { type: "object" },
+        adviceCode: STR,
+        lowYieldRisk: BOOL,
+        skippedLowRisk: BOOL,
+      },
+      ["text", "scoreBefore", "scoreAfter", "changes", "fidelityPass"],
+    ),
   },
   {
     name: "academic_report",
@@ -218,6 +320,252 @@ export const TOOLS: ToolDef[] = [
       required: ["text"],
       additionalProperties: false,
     },
+    outputSchema: outSchema(
+      {
+        verdict: STR,
+        blockers: STR_ARR,
+        warnings: STR_ARR,
+        checked: STR_ARR,
+        stats: { type: "object" },
+        rewritten: STR,
+      },
+      ["verdict", "blockers", "warnings", "rewritten"],
+    ),
+  },
+  {
+    name: "longform_check",
+    title: "长文体检（离线，不改原文）",
+    description:
+      "只读长文体检：统计模板标记（一是/二是、首先/其次、综上所述等 29 项词表）与每千字密度、句首「主题：说明」冒号并列数、本地 AI 味检测分（detectAI，不是 humanize_text 的 aiScore）、语体指数（量书面度，不是 AI 味），并列出段落级定向去模板的目标段（得分/所属小节/建议动作）。给了 rewritten 就并列输出前后对比与四项 delta。纯离线、不改原文、不调模型；模板标记为 0 不等于骨架消失，检测分与语体指数都不能单独当独立结论。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        text: TEXT_PROP,
+        rewritten: {
+          type: "string",
+          description:
+            "可选：待对照的改写稿。给了就输出改写前后的四项指标对比（delta = 改写后 − 改写前）",
+        },
+        style: {
+          type: "string",
+          enum: ["plain", "casual", "academic"],
+          description:
+            "文风，默认 plain。academic 或学术文档不算政策固定语（以人民为中心/高质量发展）",
+        },
+      },
+      required: ["text"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        before: { type: "object" },
+        after: { type: "object" },
+        delta: { type: "array", items: { type: "object" } },
+        summary: STR,
+      },
+      ["before", "summary"],
+    ),
+  },
+  {
+    name: "review_sentences",
+    title: "逐句审阅（原稿 ↔ 改写稿对齐）",
+    description:
+      "把原稿 text 与改写稿 draft 按句对齐，逐组列出改动与风险提示（数值或单位、作者视角、推测语气、句序与指代、条件或用词）。可用 restore（1 起的组编号数组）指定哪些组保留原文，其余采用改写稿，拼出组合稿 composedText。只对齐不改写、不调模型、离线；重复句或大改找不到锚点会整组保留并给出句序与指代提示，需人工复看。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        text: TEXT_PROP,
+        draft: {
+          type: "string",
+          minLength: 1,
+          description: "改写后的稿子（与 text 对照）",
+        },
+        restore: {
+          type: "array",
+          items: { type: "integer", minimum: 1 },
+          description:
+            "可选：要保留原文的组编号（1 起，对应 groups[].index）。其余组用 draft 的写法",
+        },
+      },
+      required: ["text", "draft"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        total: NUM,
+        changed: NUM,
+        warningsTotal: NUM,
+        groups: { type: "array", items: { type: "object" } },
+        restored: NUM_ARR,
+        composedText: STR,
+      },
+      ["total", "changed", "warningsTotal", "groups", "restored", "composedText"],
+    ),
+  },
+  {
+    name: "condense_plain",
+    title: "精简书面表达（规则句式）",
+    description:
+      "用规则把公文/说明文里的冗句式改短（如「截至目前为止→截至目前」「对…进行核查→核查…」「在…的过程中→…时」「通过…来→…」等），只作用平实/学术文风的有限句式，不调模型、不联网、不改代码/引号/书名号等保护区内容。不是 AI 改写，命中不了就原样返回；intensity <0.25 不生效，0.25~0.75 逐档放开更多句式。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        text: TEXT_PROP,
+        intensity: {
+          type: "number",
+          minimum: 0,
+          maximum: 1,
+          description: "精简强度 0~1，默认 0.6；<0.25 不改，越大放开越多句式（≥0.75 含最激进一档）",
+        },
+      },
+      required: ["text"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        text: STR,
+        changed: BOOL,
+        charsBefore: NUM,
+        charsAfter: NUM,
+        intensity: NUM,
+        fidelityPass: BOOL,
+        fidelityProblems: STR_ARR,
+        numberWarning: NULLABLE_STR,
+      },
+      ["text", "changed", "charsBefore", "charsAfter", "intensity", "fidelityPass"],
+    ),
+  },
+  {
+    name: "humanize_with_llm",
+    title: "LLM 深度改写（需显式 API 配置）",
+    description:
+      "调用外部 OpenAI 兼容网关做 LLM 改写（与 CLI --api 同一条 runHumanize 链路：单轮或深度闭环、严格保真、长文定向去模板、保真门禁与失败回退本地）。会产生 API 费用：apiKey 必须显式传参或由用户设置环境变量 QUAIWEI_API_KEY；baseUrl 同理（参数或 QUAIWEI_BASE_URL，必须是 http(s) 绝对地址）。没有 Key 直接报错，绝不静默改走本地或读其它 Key 文件。默认单轮 + 最多 4 次调用 + 120 秒等待上限；deep=true 走深度闭环（默认 12 次调用）。单次最多 3 万字，更长用 CLI。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        text: { ...TEXT_PROP, description: "待改写的简体中文纯文本（单次 ≤3 万字）" },
+        apiKey: { type: "string", description: "LLM 网关 Key；不传则读环境变量 QUAIWEI_API_KEY" },
+        baseUrl: {
+          type: "string",
+          description:
+            "OpenAI 兼容网关绝对地址（如 https://token.sensenova.cn/v1）；不传则读 QUAIWEI_BASE_URL",
+        },
+        model: { type: "string", description: "主改写模型；不传则读 QUAIWEI_MODEL 或默认模型" },
+        judgeModel: { type: "string", description: "可选：交叉评判模型（深度模式用）" },
+        altModel: { type: "string", description: "可选：备选改写模型" },
+        deep: {
+          type: "boolean",
+          description: "是否走深度闭环（多轮改写→评分→再改写）。默认 false 单轮，更省钱",
+        },
+        strict: {
+          type: "boolean",
+          description: "严格保真：语义新增复核，不过则回退本地引擎稿；默认 false",
+        },
+        intensity: OPTION_PROPS.intensity,
+        style: OPTION_PROPS.style,
+        enhancement: OPTION_PROPS.enhancement,
+        longAggressive: {
+          type: "boolean",
+          description: "长文高强度实验开关（配合单轮、强度≥0.75 且可见字>1600）；默认 false",
+        },
+        target: {
+          type: "integer",
+          minimum: 1,
+          maximum: 100,
+          description: "深度模式达标线（LLM 评分 ≤ 此分即收手）；默认 10",
+        },
+        maxCalls: {
+          type: "integer",
+          minimum: 1,
+          maximum: 100,
+          description: "整篇调用硬上限；默认单轮 4、深度 12",
+        },
+        maxWaitSeconds: {
+          type: "integer",
+          minimum: 5,
+          maximum: 600,
+          description: "整篇等待上限（秒）；默认 120",
+        },
+        requestTimeoutSec: {
+          type: "integer",
+          minimum: 5,
+          maximum: 600,
+          description: "单次请求超时（秒）；默认 90",
+        },
+      },
+      required: ["text"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        text: STR,
+        engine: STR,
+        usedApi: BOOL,
+        degrade: STR_ARR,
+        note: STR,
+        roundScores: NUM_ARR,
+        scoreBefore: NUM,
+        scoreAfter: NUM,
+        charsBefore: NUM,
+        charsAfter: NUM,
+        changed: BOOL,
+        fidelityPass: BOOL,
+        fidelityProblems: STR_ARR,
+        numberWarning: NULLABLE_STR,
+        adviceCode: STR,
+        longSelective: { type: "object" },
+      },
+      ["text", "engine", "usedApi", "scoreBefore", "scoreAfter", "fidelityPass"],
+    ),
+  },
+  {
+    name: "batch_humanize",
+    title: "批量去 AI 味（本地引擎）",
+    description:
+      "一次处理多篇文本（1~50 篇，合计 ≤20 万字）：对 texts 里每篇依次跑本地引擎去味（与 humanize_text 同参数同语义，固定 seed 可复现），逐篇返回改后正文、前后去味自评分（aiScore）与保真检查。低收益风险稿（书面标记密度≤8/千字）默认原样退回不改写（skippedLowRisk=true）；确需强改传 forceLowRisk:true。纯离线、不需要 Key；超过 50 篇或更长请用 CLI（ai-humanizer batch 读 JSON，或目录批量）。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        texts: {
+          type: "array",
+          minItems: 1,
+          maxItems: BATCH_MAX_ITEMS,
+          items: { type: "string", minLength: 1 },
+          description: "待处理的文本数组（1~50 篇，合计 ≤20 万字）",
+        },
+        ...OPTION_PROPS,
+      },
+      required: ["texts"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        count: NUM,
+        changed: NUM,
+        skippedLowRisk: NUM,
+        items: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              index: NUM,
+              text: STR,
+              scoreBefore: NUM,
+              scoreAfter: NUM,
+              charsBefore: NUM,
+              charsAfter: NUM,
+              changed: BOOL,
+              fidelityPass: BOOL,
+              fidelityProblems: STR_ARR,
+              numberWarning: NULLABLE_STR,
+              lowYieldRisk: BOOL,
+              skippedLowRisk: BOOL,
+            },
+          },
+        },
+      },
+      ["count", "changed", "items"],
+    ),
   },
 ];
 
@@ -316,7 +664,7 @@ function toolHumanize(args: Record<string, unknown>): ToolResult {
   const protect = asProtect(args);
   if (protect) setProtectedTerms(protect);
   try {
-    return runHumanize(text, opts, variant);
+    return runHumanize(text, opts, variant, args.forceLowRisk === true);
   } finally {
     if (protect) setProtectedTerms([]); // 进程级状态用完即清，不许泄漏到下一次调用
   }
@@ -326,18 +674,35 @@ function runHumanize(
   text: string,
   opts: HumanizeOptions,
   variant: "zh-TW" | undefined,
+  forceLowRisk = false,
 ): ToolResult {
   const before = aiScore(text).score;
-  const base = humanize(text, opts);
+  // v0.9.96：低收益风险稿默认原样退回（与 CLI --skip-low-risk 同判据同行为）。
+  // 之前只有 CLI 文件/stdin 路径生效，MCP 会把真人稿切碎并把 4 分改到 8 分。
+  const lowYield = isLowYieldRisk(text);
+  const skip = lowYield && !forceLowRisk;
+  const base = skip ? text : humanize(text, opts);
   // v0.9.81：地区校正排在引擎之后——它是后处理，不进去味管线，也不动标定
-  const regional = applyRegionalVariant(base, variant);
-  const out = regional.text;
+  // v0.9.96：跳过改写时连地区校正也不跑，保证返回正文与输入逐字一致（同 CLI stdin）
+  const regional = skip ? undefined : applyRegionalVariant(base, variant);
+  const out = regional ? regional.text : base;
   const after = aiScore(out).score;
   const advice = adviceFor(text, before);
   const notes: string[] = [];
 
-  if (variant) notes.push(`地区校正（${variant}）：${formatRegionalSummary(regional)}`);
-  if (advice.code !== "ok" && advice.message) notes.push(advice.message);
+  if (regional && variant) notes.push(`地区校正（${variant}）：${formatRegionalSummary(regional)}`);
+  if (skip) {
+    notes.push(
+      "低收益风险（书面标记密度≤8/千字）：已原样退回、未改写；确需强改请传 forceLowRisk: true",
+    );
+  } else if (advice.code !== "ok" && advice.message) {
+    notes.push(advice.message);
+  }
+  if (lowYield && forceLowRisk) {
+    notes.push(
+      "低收益风险（forceLowRisk=true 已强制改写）：这类稿改写后可能反而更像 AI，建议与原文对比",
+    );
+  }
   const numWarn = numericFidelityWarning(text, out);
   if (numWarn) notes.push(numWarn);
   const fid = checkFidelityLocal(text, out);
@@ -347,7 +712,7 @@ function runHumanize(
   if (notes.length) {
     blocks.push({
       type: "text",
-      text: `---\n本地代理分 ${before} → ${after}（同篇前后对比才有意义，不是检测器官方分）\n${notes.join("\n")}`,
+      text: `---\n去味自评分（aiScore）${before} → ${after}（同篇前后对比才有意义；不是 detect_ai 的检测分，也不是检测器官方分）\n${notes.join("\n")}`,
     });
   }
   return {
@@ -364,9 +729,12 @@ function runHumanize(
       fidelityPass: fid.pass,
       fidelityProblems: fid.problems,
       numberWarning: numWarn,
-      regional: variant
-        ? { variant, terms: regional.terms, punctuation: regional.punctuation }
-        : undefined,
+      regional:
+        variant && regional
+          ? { variant, terms: regional.terms, punctuation: regional.punctuation }
+          : undefined,
+      lowYieldRisk: lowYield,
+      skippedLowRisk: skip,
     },
   };
 }
@@ -393,7 +761,9 @@ async function toolDetect(args: Record<string, unknown>): Promise<ToolResult> {
   }
 
   const lines: string[] = [];
-  lines.push(`本地 AI 味代理分 ${r.probability} / 100（${r.levelText}）· 置信度 ${r.confidence}`);
+  lines.push(
+    `本地 AI 味检测分（detectAI）${r.probability} / 100（${r.levelText}）· 置信度 ${r.confidence}`,
+  );
   lines.push(
     `共 ${r.stats.sentences} 句 / ${r.stats.chars} 字 / 句长变异系数 ${r.stats.sentenceCV.toFixed(2)}`,
   );
@@ -412,7 +782,7 @@ async function toolDetect(args: Record<string, unknown>): Promise<ToolResult> {
     lines.push("");
     if (detectorScore !== null) {
       lines.push(
-        `外部检测器 ${detectorScore} / 100（${detector.url}）——真实通道刻度，与本地代理分不是同一把尺子，不要互相换算`,
+        `外部检测器 ${detectorScore} / 100（${detector.url}）——真实通道刻度，与本地检测分不是同一把尺子，不要互相换算`,
       );
     } else {
       lines.push(`外部检测器送检失败：${detectorError}`);
@@ -452,7 +822,7 @@ function toolReport(args: Record<string, unknown>): ToolResult {
   const protect = asProtect(args);
   if (protect) setProtectedTerms(protect);
   try {
-    return runReport(text, opts, variant, protect ?? []);
+    return runReport(text, opts, variant, protect ?? [], args.forceLowRisk === true);
   } finally {
     if (protect) setProtectedTerms([]);
   }
@@ -463,11 +833,14 @@ function runReport(
   opts: HumanizeOptions,
   variant: "zh-TW" | undefined,
   protect: string[],
+  forceLowRisk = false,
 ): ToolResult {
   const before = aiScore(text).score;
-  const base = humanize(text, opts);
-  const regional = applyRegionalVariant(base, variant);
-  const out = regional.text;
+  const lowYield = isLowYieldRisk(text);
+  const skip = lowYield && !forceLowRisk;
+  const base = skip ? text : humanize(text, opts);
+  const regional = skip ? undefined : applyRegionalVariant(base, variant);
+  const out = regional ? regional.text : base;
   const after = aiScore(out).score;
   const items: ExplainItem[] = explainChanges(text, out);
   const issues = formatIssues(text, out);
@@ -479,12 +852,20 @@ function runReport(
   const lines: string[] = [];
   lines.push("# 去味自检报告（本地引擎）");
   lines.push("");
-  lines.push(`原文 ${text.length} 字 → 产出 ${out.length} 字 · 本地代理分 ${before} → ${after}`);
-  lines.push("代理分只用于同篇前后对比，与检测器官方分无标定关系。");
+  lines.push(
+    `原文 ${text.length} 字 → 产出 ${out.length} 字 · 去味自评分（aiScore）${before} → ${after}`,
+  );
+  lines.push(
+    "去味自评分（aiScore）只用于同篇前后对比，与 detect_ai 的检测分（detectAI）是两套口径，也都与检测器官方分无标定关系。",
+  );
 
   lines.push("");
   lines.push("## 改了什么");
-  if (!items.length) {
+  if (skip) {
+    lines.push(
+      "低收益风险（书面标记密度≤8/千字）：默认原样退回、未改写（确需强改请传 forceLowRisk:true）。",
+    );
+  } else if (!items.length) {
     lines.push("引擎没有改动这段文本（可能已落在人写带，或句式不在词表里）。");
   } else {
     const certain = items.filter((i) => i.certain).length;
@@ -501,7 +882,7 @@ function runReport(
       lines.push(`- …另有 ${items.length - 12} 处未列出，需要完整清单请用 CLI --explain`);
   }
 
-  if (variant) {
+  if (variant && regional) {
     lines.push("");
     lines.push("## 地区校正");
     lines.push(`${variant}：${formatRegionalSummary(regional)}`);
@@ -531,9 +912,9 @@ function runReport(
   }
 
   lines.push("");
-  lines.push("## 产出读起来怎么样（本地代理分，非官方）");
+  lines.push("## 产出读起来怎么样（本地检测分 detectAI，非官方）");
   lines.push(
-    `代理分 ${review.probability} / 100（${review.levelText}）· 共 ${review.total} 句，其中 ${review.marked} 句达到痕迹门槛 · AI 参与比例估计 ${review.editedRatio}% · 样本置信度：${review.confidence.text}`,
+    `检测分 ${review.probability} / 100（${review.levelText}）· 共 ${review.total} 句，其中 ${review.marked} 句达到痕迹门槛 · AI 参与比例估计 ${review.editedRatio}% · 样本置信度：${review.confidence.text}`,
   );
   if (review.summary.length)
     lines.push("残留痕迹：" + review.summary.map(([k, v]) => `${k}×${v}`).join("、"));
@@ -541,9 +922,11 @@ function runReport(
   lines.push("");
   lines.push("## 建议");
   lines.push(
-    advice.code === "ok"
-      ? "请对照原文复核数字、因果和指代，再决定是否采用改写稿。"
-      : advice.message,
+    skip
+      ? "低收益风险稿默认原样退回、不改写；确需改写请显式传 forceLowRisk:true，并对照原文复核。"
+      : advice.code === "ok"
+        ? "请对照原文复核数字、因果和指代，再决定是否采用改写稿。"
+        : advice.message,
   );
 
   return {
@@ -566,10 +949,13 @@ function runReport(
         total: review.total,
         editedRatio: review.editedRatio,
       },
-      regional: variant
-        ? { variant, terms: regional.terms, punctuation: regional.punctuation }
-        : undefined,
+      regional:
+        variant && regional
+          ? { variant, terms: regional.terms, punctuation: regional.punctuation }
+          : undefined,
       adviceCode: advice.code,
+      lowYieldRisk: lowYield,
+      skippedLowRisk: skip,
     },
   };
 }
@@ -611,6 +997,339 @@ function toolAcademic(args: Record<string, unknown>): ToolResult {
   };
 }
 
+/* ------------------------- 新增：长文体检 / 逐句审阅 / 精简 / LLM / 批量 ------------------------- */
+
+function asStyleArg(args: Record<string, unknown>, fallback: RewriteStyle = "plain"): RewriteStyle {
+  const s = args.style;
+  if (s === undefined || s === null) return fallback;
+  if (s === "plain" || s === "casual" || s === "academic") return s;
+  throw new ToolError(`style 只认 "plain" | "casual" | "academic"，收到：${String(s)}`);
+}
+
+function optStr(args: Record<string, unknown>, key: string): string {
+  const v = args[key];
+  return typeof v === "string" ? v.trim() : "";
+}
+
+function optInt(
+  args: Record<string, unknown>,
+  key: string,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  const v = args[key];
+  if (v === undefined || v === null) return fallback;
+  if (typeof v !== "number" || !Number.isFinite(v)) throw new ToolError(`${key} 必须是数字`);
+  return Math.min(max, Math.max(min, Math.round(v)));
+}
+
+/** 长文体检：只读；给了 rewritten 就并列输出前后对比 */
+function toolLongformCheck(args: Record<string, unknown>): ToolResult {
+  const text = asText(args);
+  const style = asStyleArg(args);
+  const policy = shouldRewritePolicyTerms(style, text);
+  const before = longformMetrics(text, { style, rewritePolicyTerms: policy });
+  let after: ReturnType<typeof longformMetrics> | undefined;
+  let delta: ReturnType<typeof compareLongform> | undefined;
+  if (args.rewritten !== undefined) {
+    if (typeof args.rewritten !== "string" || !args.rewritten.trim())
+      throw new ToolError("rewritten 必须是非空字符串（待对照的改写稿）");
+    if (args.rewritten.length > MAX_TEXT_CHARS)
+      throw new ToolError(
+        `rewritten 过长（${args.rewritten.length} 字 > ${MAX_TEXT_CHARS}），请用 CLI --long-check --against`,
+      );
+    // 改写稿沿用原文的 rewritePolicyTerms 判定，保证前后是同一把尺子
+    after = longformMetrics(args.rewritten, { style, rewritePolicyTerms: policy });
+    delta = compareLongform(before, after);
+  }
+  const lines: string[] = ["# 长文体检（离线 · 不改原文）", "", formatLongformMetrics(before)];
+  if (after && delta) {
+    lines.push("", "# 改写稿体检", "", formatLongformMetrics(after));
+    lines.push("", "## 四项验收对比（delta = 改写后 − 改写前）", formatLongformDelta(delta));
+  }
+  lines.push(
+    "",
+    "边界：模板标记与冒号并列是确定性计数，降到 0 不等于骨架消失；检测分（detectAI）与引擎共用词表，语体指数量的是书面度——两者都只在同篇前后对比里有参考意义，不是任何检测器的官方分。",
+  );
+  const summary = delta
+    ? formatLongformDelta(delta)
+    : `模板标记 ${before.templateMarkers} · 冒号并列 ${before.colonTopicClauses} · 目标段 ${before.targetCount}/${before.candidateCount}`;
+  return {
+    content: [{ type: "text", text: lines.join("\n") }],
+    structuredContent: {
+      before,
+      ...(after ? { after } : {}),
+      ...(delta ? { delta } : {}),
+      summary,
+    },
+  };
+}
+
+/** 逐句审阅：原稿 ↔ 改写稿对齐，可指定 restore 编号保留原文 */
+function toolReviewSentences(args: Record<string, unknown>): ToolResult {
+  const text = asText(args);
+  const draft = args.draft;
+  if (typeof draft !== "string" || !draft.trim())
+    throw new ToolError("draft 必须是非空字符串（改写稿）");
+  if (draft.length > MAX_TEXT_CHARS)
+    throw new ToolError(
+      `draft 过长（${draft.length} 字 > ${MAX_TEXT_CHARS}），请用 CLI --sentence-review --against`,
+    );
+  let restore: number[] = [];
+  if (args.restore !== undefined) {
+    if (
+      !Array.isArray(args.restore) ||
+      args.restore.some((n) => typeof n !== "number" || !Number.isInteger(n))
+    )
+      throw new ToolError("restore 必须是整数数组（1 起的改动组编号）");
+    restore = args.restore as number[];
+  }
+  let r: ReturnType<typeof sentenceReview>;
+  try {
+    r = sentenceReview(text, draft, restore);
+  } catch (e) {
+    throw new ToolError(e instanceof Error ? e.message : String(e));
+  }
+  return {
+    content: [{ type: "text", text: formatSentenceReview(r) }],
+    structuredContent: {
+      total: r.total,
+      changed: r.changed,
+      warningsTotal: r.warningsTotal,
+      groups: r.groups,
+      restored: r.restored,
+      composedText: r.composedText,
+    },
+  };
+}
+
+/** 精简书面表达：condensePlain 的只读出口 */
+function toolCondensePlain(args: Record<string, unknown>): ToolResult {
+  const text = asText(args);
+  const raw = args.intensity;
+  if (raw !== undefined && (typeof raw !== "number" || !Number.isFinite(raw)))
+    throw new ToolError("intensity 必须是 0~1 的数字");
+  const intensity = typeof raw === "number" ? Math.min(1, Math.max(0, raw)) : 0.6;
+  const out = condensePlain(text, intensity);
+  const fid = checkFidelityLocal(text, out);
+  const numWarn = numericFidelityWarning(text, out);
+  const blocks: ToolResult["content"] = [{ type: "text", text: out }];
+  blocks.push({
+    type: "text",
+    text:
+      out === text
+        ? `---\n没有命中可精简的句式（强度 ${intensity}；<0.25 不生效，或文本不含对应冗句）；原文未改。`
+        : `---\n精简书面表达：${text.length} → ${out.length} 字（强度 ${intensity}）· 保真${fid.pass ? "通过" : "有提示"}` +
+          (numWarn ? `\n${numWarn}` : ""),
+  });
+  return {
+    content: blocks,
+    structuredContent: {
+      text: out,
+      changed: out !== text,
+      charsBefore: text.length,
+      charsAfter: out.length,
+      intensity,
+      fidelityPass: fid.pass,
+      fidelityProblems: fid.problems,
+      numberWarning: numWarn,
+    },
+  };
+}
+
+/** LLM 深度改写通道：显式 API 配置才出网，无 Key 直接报错，绝不静默花钱 */
+async function toolHumanizeWithLlm(args: Record<string, unknown>): Promise<ToolResult> {
+  const text = asText(args);
+  if (text.length > LLM_MAX_TEXT_CHARS) {
+    throw new ToolError(
+      `text 过长（${text.length} 字 > ${LLM_MAX_TEXT_CHARS}）。更长的稿子请用 CLI：ai-humanizer <文件> --out <目录> --api --base-url <url>`,
+    );
+  }
+  const apiKey = optStr(args, "apiKey") || (process.env.QUAIWEI_API_KEY ?? "").trim();
+  if (!apiKey) {
+    throw new ToolError(
+      "未提供 apiKey（也没有设置环境变量 QUAIWEI_API_KEY）。本工具会调用外部模型并产生 API 费用，不会悄悄改走本地或读其它 Key 文件；不想花钱请用离线的 humanize_text。",
+    );
+  }
+  const baseUrl = optStr(args, "baseUrl") || (process.env.QUAIWEI_BASE_URL ?? "").trim();
+  if (!baseUrl) {
+    throw new ToolError(
+      "缺少 baseUrl：请传 OpenAI 兼容网关的绝对地址（如 https://token.sensenova.cn/v1），或设置环境变量 QUAIWEI_BASE_URL。",
+    );
+  }
+  if (!/^https?:\/\//i.test(baseUrl)) {
+    throw new ToolError(
+      `baseUrl 必须是 http(s) 绝对地址，收到：${baseUrl}（CLI/UI 里的 /sensenova/v1 相对路径在 MCP 里没有同源代理，不可用）`,
+    );
+  }
+  const model =
+    optStr(args, "model") || (process.env.QUAIWEI_MODEL ?? "").trim() || DEFAULT_API.model;
+  const style = asStyleArg(args, "plain");
+  const intensity =
+    typeof args.intensity === "number" && Number.isFinite(args.intensity)
+      ? Math.min(1, Math.max(0, args.intensity))
+      : 0.6;
+  const deep = args.deep === true;
+  const maxCalls = optInt(args, "maxCalls", 1, 100, deep ? 12 : 4);
+  const maxWaitSeconds = optInt(args, "maxWaitSeconds", 5, 600, 120);
+  const requestTimeoutSec = optInt(args, "requestTimeoutSec", 5, 600, 90);
+  const target = args.target === undefined ? 0 : optInt(args, "target", 1, 100, 10);
+  const cfg: ApiConfig = {
+    ...DEFAULT_API,
+    enabled: true,
+    baseUrl: baseUrl.replace(/\/+$/, ""),
+    apiKey,
+    apiKeys: apiKey,
+    model,
+    deepMode: deep,
+    strictFidelity: args.strict === true,
+    style,
+    judgeModel: optStr(args, "judgeModel"),
+    altModel: optStr(args, "altModel"),
+    aggressiveLongRewrite: args.longAggressive === true,
+    maxApiCalls: maxCalls,
+    maxWaitSeconds,
+    requestTimeoutMs: requestTimeoutSec * 1000,
+    ...(target > 0 ? { deepTargetScore: target } : {}),
+  };
+  const r = await runLlmHumanize(
+    text,
+    intensity,
+    cfg,
+    undefined,
+    args.enhancement === true ? true : undefined,
+  );
+  const out = r.text;
+  const before = aiScore(text).score;
+  const after = aiScore(out).score;
+  const fid = checkFidelityLocal(text, out);
+  const numWarn = numericFidelityWarning(text, out);
+  const advice = adviceFor(text, before);
+  const notes: string[] = [];
+  notes.push(
+    `LLM 通道：engine=${r.engine} ｜ usedApi=${r.usedApi} ｜ 模型 ${model} ｜ ${deep ? "深度闭环" : "单轮"}`,
+  );
+  notes.push(
+    `本地去味自评分（aiScore）${before} → ${after}（与引擎共用词表，只作同篇参考，不是 detect_ai 的检测分或检测器官方分）`,
+  );
+  if (r.roundScores.length) notes.push(`轮次分：${r.roundScores.join(" → ")}`);
+  if (r.note) notes.push(`说明：${r.note}`);
+  if (r.degrade.length) notes.push(`降级：${r.degrade.join("；")}`);
+  if (numWarn) notes.push(numWarn);
+  if (!fid.pass && fid.problems.length) notes.push("保真：" + fid.problems.slice(0, 4).join("；"));
+  if (advice.code !== "ok" && advice.message) notes.push(advice.message);
+  return {
+    content: [
+      { type: "text", text: out },
+      { type: "text", text: `---\n${notes.join("\n")}` },
+    ],
+    structuredContent: {
+      text: out,
+      engine: r.engine,
+      usedApi: r.usedApi,
+      degrade: r.degrade,
+      note: r.note,
+      roundScores: r.roundScores,
+      scoreBefore: before,
+      scoreAfter: after,
+      charsBefore: text.length,
+      charsAfter: out.length,
+      changed: out !== text,
+      fidelityPass: fid.pass,
+      fidelityProblems: fid.problems,
+      numberWarning: numWarn,
+      adviceCode: advice.code,
+      longSelective: r.longSelective,
+    },
+  };
+}
+
+/** 批量去味：本地引擎顺序处理 1~50 篇，参数与 humanize_text 同语义 */
+function toolBatchHumanize(args: Record<string, unknown>): ToolResult {
+  const raw = args.texts;
+  if (!Array.isArray(raw) || raw.length === 0)
+    throw new ToolError("texts 必须是非空字符串数组（1~50 篇）");
+  if (raw.length > BATCH_MAX_ITEMS)
+    throw new ToolError(
+      `texts 最多 ${BATCH_MAX_ITEMS} 篇，收到 ${raw.length} 篇；更多请用 CLI batch`,
+    );
+  const texts: string[] = [];
+  let totalChars = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const t = raw[i];
+    if (typeof t !== "string" || !t.trim()) throw new ToolError(`texts[${i}] 必须是非空字符串`);
+    totalChars += t.length;
+    texts.push(t);
+  }
+  if (totalChars > MAX_TEXT_CHARS)
+    throw new ToolError(
+      `texts 总字数 ${totalChars} 超过 ${MAX_TEXT_CHARS}，请分批调用或用 CLI：ai-humanizer batch`,
+    );
+  const opts = asOptions(args);
+  const variant = asVariant(args);
+  const protect = asProtect(args);
+  const forceLowRisk = args.forceLowRisk === true;
+  if (protect) setProtectedTerms(protect);
+  let items: {
+    index: number;
+    text: string;
+    scoreBefore: number;
+    scoreAfter: number;
+    charsBefore: number;
+    charsAfter: number;
+    changed: boolean;
+    fidelityPass: boolean;
+    fidelityProblems: string[];
+    numberWarning: string | null;
+    lowYieldRisk: boolean;
+    skippedLowRisk: boolean;
+  }[];
+  try {
+    items = texts.map((t, i) => {
+      const before = aiScore(t).score;
+      const lowYield = isLowYieldRisk(t);
+      const skip = lowYield && !forceLowRisk;
+      const base = skip ? t : humanize(t, opts);
+      const out = skip ? t : applyRegionalVariant(base, variant).text;
+      const after = aiScore(out).score;
+      const fid = checkFidelityLocal(t, out);
+      return {
+        index: i + 1,
+        text: out,
+        scoreBefore: before,
+        scoreAfter: after,
+        charsBefore: t.length,
+        charsAfter: out.length,
+        changed: out !== t,
+        fidelityPass: fid.pass,
+        fidelityProblems: fid.problems,
+        numberWarning: numericFidelityWarning(t, out),
+        lowYieldRisk: lowYield,
+        skippedLowRisk: skip,
+      };
+    });
+  } finally {
+    if (protect) setProtectedTerms([]);
+  }
+  const changed = items.filter((it) => it.changed).length;
+  const skippedLow = items.filter((it) => it.skippedLowRisk).length;
+  const lines: string[] = [
+    `批量去味完成：${items.length} 篇，改动 ${changed} 篇${skippedLow ? `，低收益风险原样退回 ${skippedLow} 篇` : ""}（本地引擎，同 seed 可复现）`,
+  ];
+  for (const it of items) {
+    lines.push(
+      "",
+      `## ${it.index}（去味自评分 aiScore ${it.scoreBefore}→${it.scoreAfter}${it.skippedLowRisk ? "，低收益风险原样退回" : ""}，保真${it.fidelityPass ? "✓" : "✗"}）`,
+    );
+    lines.push(it.text);
+  }
+  return {
+    content: [{ type: "text", text: lines.join("\n") }],
+    structuredContent: { count: items.length, changed, skippedLowRisk: skippedLow, items },
+  };
+}
+
 const HANDLERS: Record<
   string,
   (args: Record<string, unknown>) => ToolResult | Promise<ToolResult>
@@ -619,6 +1338,11 @@ const HANDLERS: Record<
   detect_ai: toolDetect,
   quality_report: toolReport,
   academic_report: toolAcademic,
+  longform_check: toolLongformCheck,
+  review_sentences: toolReviewSentences,
+  condense_plain: toolCondensePlain,
+  humanize_with_llm: toolHumanizeWithLlm,
+  batch_humanize: toolBatchHumanize,
 };
 
 /* ------------------------------- 协议分发 -------------------------------- */
@@ -675,6 +1399,7 @@ export async function handleMessage(msg: unknown): Promise<JsonRpcResponse | nul
           title: t.title,
           description: t.description,
           inputSchema: t.inputSchema,
+          outputSchema: t.outputSchema,
         })),
       },
     };

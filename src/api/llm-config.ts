@@ -150,6 +150,12 @@ export interface ApiConfig {
    * 多花约 2 次调用；回译轮不参与评分（不改变 roundScores 语义）。
    */
   backTranslation?: boolean;
+  /**
+   * v0.9.94+ 竞品吸收（2026-12-19）：约束优先级总纲前置（blader/op7418 做法）。
+   * 把"保真/受众/确定程度/作者声口 > 模式命中"写成系统提示词首段总纲，默认关——
+   * 提示词改动会改变所有改写稿，须双席 A/B 后再决定是否翻默认。
+   */
+  priorityPreamble?: boolean;
 }
 
 /* ---------------------- SenseNova 常驻预置 ----------------------
@@ -335,6 +341,8 @@ export const DEFAULT_API: ApiConfig = {
   // v0.9.55 竞品吸收（四）：回译洗稿默认关（多花 2 次调用，且引入新的改写面；
   // 不做默认行为变更——默认用户的产出与升级前逐字一致）
   backTranslation: false,
+  // v0.9.94+：优先级总纲默认关（A/B 验证前不改默认行为）
+  priorityPreamble: false,
   // v0.9.62：深度模式达标线默认值 = DEEP_TARGET_SCORE（此前是硬编码，用户改不了）。
   // 必须给默认值而不是留空：store.loadApi 的反向守卫会检查
   // 「DEFAULT_API 的每个键都要被读回」，留空等于这个字段永远不在检查范围里。

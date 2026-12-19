@@ -30,9 +30,11 @@ import {
 import { CHUNK_THRESHOLD, splitIntoSectionChunks } from "./llm-chunk";
 import {
   humanizeViaApi,
+  humanizeViaApiWithContest,
   humanizeViaApiDeep,
   humanizeLongSelective,
   type LongSelectiveOutcome,
+  type ContestOutcome,
   buildSystemPrompt,
   FabricationVetoError,
 } from "./llm-humanize";
@@ -70,6 +72,8 @@ export interface RunResult {
   roundScores: number[];
   /** 多候选择优信息（仅本地引擎路径有） */
   bestOf?: Pick<BestOfResult, "tried" | "rejected" | "seed" | "keptOriginal">;
+  /** --api 单轮多候选采样择优（contestSamples≥2 时才有）：选中第几稿、各稿质检与评分 */
+  contest?: Pick<ContestOutcome, "picked" | "candidates">;
   /** v0.9.4 P2 压缩率（去空白产出/原文，仅 API 路径）：UI 知情用 */
   shrinkRatio?: number;
   /** v0.9.94 长文段落级定向去模板：命中/改写段数（仅长文单轮路径有） */
@@ -198,7 +202,7 @@ export async function enforceLlmOutputGuard(
               `下面这版改写未通过客观保真门禁，请只修复列出的问题，尽量保留其余改写。\n` +
               `问题清单：\n${initialIssues.map((issue) => `- ${issue}`).join("\n")}\n\n` +
               `数字缺失、新增或单位变化必须按原文恢复；语言漂移必须改回原文语言；引语、代码、标题、链接、表格和步骤必须保住原文内容与结构；大写缩写与技术标识符（如 API、QPS、user_id、torch.compile、Wi-Fi）不得丢失或改写；严重缩水或增殖必须恢复到合理篇幅；excessive-shrink 表示压缩过多，须对照原文补回被删的细节，但不得新增事实，也不得把已删掉的「首先/其次/最后」等排比骨架或空泛套话重新写回，补回时用自然句式表达；spacing-added 表示原文没有中英/中数空格排版，改写稿不得自行新增空格。\n` +
-              `如有 planned-action-lost，按原文恢复计划或拟议状态，不能改成已决定或已经发生。原文首行独立成行的标题（含通知、简报、报告等）须逐字保留，各条编号及顺序与原文一致。\n` +
+              `如有 fact-conflict，逐项恢复原文中的数字归属、完成状态、前后指代及段落间的因果和转折关系。如有 planned-action-lost，按原文恢复计划或拟议状态，不能改成已决定或已经发生。原文首行独立成行的标题（含通知、简报、报告等）须逐字保留，各条编号及顺序与原文一致。\n` +
               `若因 headings-changed / step-markers-changed 需要恢复标题或编号，只恢复标题/编号文字本身，保留已经改写好的正文，不得因此把全文回退成原文，也不得恢复已删掉的「首先/其次/最后/一是/二是」等排比与套话。\n` +
               `不要新增事实、例子、数据或观点，只输出修复后的全文。\n\n` +
               `【原文】\n${original}\n\n【待修复改写】\n${candidate}`,
@@ -371,6 +375,7 @@ export async function runHumanize(
   let bestOf: RunResult["bestOf"];
   let shrinkRatio: number | undefined;
   let trace: PipelineTrace | undefined;
+  let contestOutcome: ContestOutcome | undefined;
 
   if (cfg.enabled && effectiveKeys(cfg).length > 0) {
     try {
@@ -552,12 +557,13 @@ export async function runHumanize(
         roundScores = deep.roundScores;
         usedApi = true;
         engine = "llm";
-        const shown = deep.roundScores.map((s) => (s < 0 ? "失败" : s)).join(" → ");
+        const shown = deep.roundScores
+          .map((s) => (s < 0 ? "失败" : s))
+          .join(deep.firstChoice ? "、" : " → ");
         const qcOk = deep.qcPassed.filter(Boolean).length;
-        // v0.9.5：qcIssues 现在只记录"最后一轮被弃用候选"的问题——交付稿必然
-        // 通过全部检查（质检+硬门槛+编造复核），文案同步修正避免误导
+        // 并行生成的首轮候选不是多次修订。问题清单按最终稿归属。
         const qcSummary = deep.qcPassed.length
-          ? ` · 质检 ${qcOk}/${deep.qcPassed.length} 轮通过${deep.qcIssues.length ? "（最后一轮候选被弃用：" + deep.qcIssues[0] + "…，交付稿为通过全部检查的最优稿）" : ""}`
+          ? ` · 质检 ${qcOk}/${deep.qcPassed.length} 稿通过${deep.qcIssues.length ? "（交付稿提示：" + deep.qcIssues[0] + "）" : ""}`
           : "";
         note =
           (deep.hitTarget
@@ -565,10 +571,19 @@ export async function runHumanize(
             : deep.note
               ? `${deep.note}：AI 味评分（越低越好）${shown}`
               : `深度去味完成（未压到 ${deep.targetUsed} 以下）：AI 味评分（越低越好）${shown}`) +
-          qcSummary;
+          qcSummary +
+          (deep.firstChoice ? " · 首轮选中 " + deep.firstChoice : "");
         shrinkRatio = deep.shrinkRatio;
       } else {
-        outText = await humanizeViaApi(text, cfg, intensity);
+        if ((cfg.contestSamples ?? 1) >= 2) {
+          // 2026-12-19：--api 单轮多候选采样择优（复用 --contest）。默认 N=1 走 else 旧路径。
+          const c = await humanizeViaApiWithContest(text, cfg, intensity);
+          outText = c.text;
+          contestOutcome = c.outcome;
+          note = `单轮多候选择优：${c.outcome.candidates.length} 稿，选中第 ${c.outcome.picked.index + 1} 稿（质检通过，judge ${c.outcome.picked.score}）`;
+        } else {
+          outText = await humanizeViaApi(text, cfg, intensity);
+        }
         // 单轮 LLM 输出同样过反指纹清理（垫词去重/破折号限额/套话清除/空格清理），
         // 与深度模式的机械扰动层对齐反指纹下限
         outText = crossChunkCleanup(outText);
@@ -670,15 +685,18 @@ export async function runHumanize(
       const veto = e instanceof FabricationVetoError;
       const message = errMsg(e);
       const strictReviewFailure = message.startsWith("质检通道异常，严格模式拒绝交付");
+      // v0.9.94+：多候选全数未过质检是"我们主动拒收"，不是 API 通路故障。
+      const contestReject = message.includes("多候选全部未通过质检");
+      const rejected = veto || strictReviewFailure || contestReject;
       degrade.push(
-        veto || strictReviewFailure
+        rejected
           ? `${message}；整稿改由本地引擎产出（非 LLM）`
           : "API 调用失败，整稿由本地引擎产出（非 LLM）",
       );
       note =
         veto && message.startsWith("编造复核否决")
           ? `编造否决，已回退本地引擎：${message}`
-          : veto || strictReviewFailure
+          : rejected
             ? `${message}，已回退本地引擎`
             : `API 调用失败，已回退本地引擎：${message}`;
     }
@@ -723,6 +741,7 @@ export async function runHumanize(
     roundScores,
     bestOf,
     shrinkRatio,
+    ...(contestOutcome === undefined ? {} : { contest: contestOutcome }),
     ...(trace === undefined ? {} : { trace }),
   };
 }

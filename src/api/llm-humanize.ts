@@ -21,6 +21,7 @@ import {
   POLICY_TERM_REWRITE_RULE,
   LONG_AGGRESSIVE_REWRITE_RULE,
   PARAGRAPH_DETEMPLATE_FOCUS,
+  PRIORITY_PREAMBLE,
   shouldDetemplate,
   paragraphGuidance,
   pickExemplarBlock,
@@ -46,6 +47,7 @@ import { fingerprintCheck } from "../engine/humanize.ts";
 import { checkFidelityLocal } from "../engine/humanize-metrics";
 import { voiceDirectiveBlock } from "../engine/voice-profile";
 import { numericFidelityWarning } from "../engine/number-fidelity";
+import { approachName, contestInstruction, createDraftReviewer } from "./draft-review";
 import { errMsg } from "./llm-judge";
 import {
   buildLongEditPlan,
@@ -273,6 +275,7 @@ export function buildSystemPrompt(
       isAggressiveLongEligible(sourceText ?? ""));
   return (
     base +
+    (cfg.priorityPreamble ? `\n\n${PRIORITY_PREAMBLE}` : "") +
     styleDirective(cfg.style) +
     (written && sourceText && AUTHOR_LABEL.test(sourceText)
       ? "\n保留原有第一人称及行动主体。不能猜测作者的机构身份，也不能把作者的活动或判断归到文中其他人或机构名下。"
@@ -431,6 +434,87 @@ export async function humanizeViaApi(
   }
   // v0.8.9：回填被 LLM 压掉的中英/中数空格（提示词管不住，改确定性后处理）
   return restoreMixedSpacing(text, retried.text);
+}
+
+/**
+ * --api 单轮主路的多候选采样择优（2026-12-19，复用 contestSamples / --contest）。
+ *
+ * 为什么单开函数、不改 humanizeViaApi：默认 N=1 必须逐字走原路径（历史多次"默认行为
+ * 悄悄变了"的教训）；只有显式 contestSamples≥2 才进这里。依据与深度模式竞争段同源——
+ * 同一 temperature=0.9 改写质量在 20~88 横跳、评判尺子极稳，瓶颈是采样运气。
+ *
+ * 与深度竞争段的差别：这里不做多轮修订，只各采一稿、质检评分后取最优；全数不合格
+ * 则抛错让上层回退本地引擎（与单轮失败同口径），绝不把没过质检的稿交出去。
+ *
+ * 复用：contestInstruction 做候选侧重差异、processCandidate 做质检+编造复核+评分、
+ * mapLimited 限并发（≤3，与 Key 池对齐）。择优纯函数 pickBestContest 单独可测。
+ */
+export interface ContestCandidate {
+  index: number;
+  text: string;
+  qcPass: boolean;
+  score: number | null;
+}
+export interface ContestOutcome {
+  picked: ContestCandidate;
+  candidates: ContestCandidate[];
+}
+/** 择优：只认 qc.pass 的稿；分数低者胜（judge 分越低越像人）；同分取靠前候选（可复现）。 */
+export function pickBestContest(cands: ContestCandidate[]): ContestCandidate | null {
+  const qualified = cands.filter((c) => c.qcPass && c.score !== null);
+  if (!qualified.length) return null;
+  return qualified.reduce((best, c) => (c.score! < best.score! ? c : best), qualified[0]);
+}
+export async function humanizeViaApiWithContest(
+  text: string,
+  cfgInput: ApiConfig,
+  intensity = 0.6,
+): Promise<{ text: string; outcome: ContestOutcome }> {
+  const cfg = withApiBudget(cfgInput);
+  const n = Math.max(2, Math.min(5, Math.floor(cfg.contestSamples ?? 1)));
+  const auto = prepareAutoPins(text, cfg.style !== "casual");
+  const baseSystem = buildSystemPrompt(cfg, intensity, text, false) + autoPinDirective(auto.pins);
+  const results: ContestCandidate[] = new Array(n).fill(null);
+
+  await mapLimited(
+    Array.from({ length: n }, (_, i) => i),
+    CONTEST_MAX_PARALLEL,
+    async (i) => {
+      const r = await chatNonEmpty(
+        cfg,
+        [
+          { role: "system", content: baseSystem + contestInstruction(i, intensity) },
+          { role: "user", content: auto.text },
+        ],
+        { temperature: cfg.temperature, maxTokens: 16000 },
+        "", // 本段已是多候选竞争，不再嵌套"换模型"档，避免调用数不可控
+        () => false,
+      );
+      if (!r.content) {
+        results[i] = { index: i, text: "", qcPass: false, score: null };
+        return;
+      }
+      const restored = restoreAutoPins(r.content, auto.pins);
+      if (restored.missing.length || restored.duplicate.length) {
+        results[i] = { index: i, text: "", qcPass: false, score: null };
+        return;
+      }
+      const draft = restoreMixedSpacing(text, restored.text);
+      const cand = await processCandidate(text, draft, cfg, intensity);
+      results[i] = {
+        index: i,
+        text: cand.shuffled,
+        qcPass: cand.qc.pass,
+        score: cand.score,
+      };
+    },
+  );
+
+  const best = pickBestContest(results);
+  if (!best) {
+    throw new Error(`多候选全部未通过质检（${n} 稿），单轮改写出不来`);
+  }
+  return { text: best.text, outcome: { picked: best, candidates: results } };
 }
 
 export interface LongSelectiveOutcome {
@@ -738,6 +822,8 @@ function shrinkRatioOf(original: string, output: string): number {
 
 export interface DeepResult {
   text: string;
+  /** 首轮竞争时选中的底稿，仅供展示。 */
+  firstChoice?: string;
   /** 每轮改写后的 LLM 评分（中位数），如 [45, 18, 7] */
   roundScores: number[];
   /** v0.8.8：本次闭环实际使用的达标分（评判锚点放宽后可能高于绝对目标） */
@@ -789,6 +875,7 @@ export async function humanizeViaApiDeep(
   const qcPassed: boolean[] = [];
   let bestText = "";
   let bestScore = Infinity;
+  let firstChoice = "";
   let hitTarget = false;
   let lastCritique: string[] = [];
   /**
@@ -904,6 +991,7 @@ export async function humanizeViaApiDeep(
     }
     return {
       text: bestText,
+      ...(firstChoice ? { firstChoice } : {}),
       roundScores,
       hitTarget: hit,
       note: finalNote,
@@ -934,13 +1022,21 @@ export async function humanizeViaApiDeep(
     contestants.push(cfg.model);
   }
   const multiContest = contestants.length > 1;
+  // 后续修订和竞争全部失败后的重写也必须经过同一条保真检查。
+  const reviewDraft =
+    multiContest || cfg.voiceSample?.trim()
+      ? createDraftReviewer(text, cfg.voiceSample)
+      : undefined;
   // v0.9.5：长文单候选路径的可见化说明（竞争段块内不会执行，在此预置 note，
   // 后续主循环的锚点/预算 note 均为追加式，不会被覆盖丢失）
   if (!multiContest && longText) {
     note = `长文自适应（>${ADAPTIVE_CONTEST_CHARS} 字）：跳过多模型赛马，仅主力模型改写`;
   }
-  if (multiContest) {
+  if (multiContest && reviewDraft) {
     const contestInfo: string[] = [];
+
+    let bestRank = Infinity;
+
     // v0.9.13 候选并发。此前逐个 await：本网关实测单次调用 30~40s、每候选约 5~7 次调用，
     // 3 候选串行 ≈9 分钟，直接撞满 maxWaitSeconds——s4 实测 16 次调用 / 521 秒 / 只跑完
     // 1 轮（目标 ≤15 分，拿到 42 分收场），"多轮迭代"在真实延迟下结构性不可能发生。
@@ -974,7 +1070,12 @@ export async function humanizeViaApiDeep(
         const r = await chatNonEmpty(
           cfg,
           [
-            { role: "system", content: buildSystemPrompt(cfg, intensity, text, budgetShared) },
+            {
+              role: "system",
+              content:
+                buildSystemPrompt(cfg, intensity, text, budgetShared) +
+                contestInstruction(ci, intensity),
+            },
             { role: "user", content: text },
           ],
           { temperature: cfg.temperature, maxTokens: 8000, model: m },
@@ -1009,6 +1110,12 @@ export async function humanizeViaApiDeep(
         continue;
       }
       if (res.kind !== "cand") continue;
+      const assessment = reviewDraft(res.text, res.score);
+      if (res.qcPass && assessment.issues.length) {
+        qcPassed.push(false);
+        contestInfo.push(tag + ":保真未过");
+        continue;
+      }
       qcPassed.push(res.qcPass);
       qcIssuesByDraft.set(res.text, res.issues);
       if (!res.qcPass) {
@@ -1016,13 +1123,13 @@ export async function humanizeViaApiDeep(
         continue;
       }
       roundScores.push(res.score ?? -1);
-      // 定锚交给循环结束后的 bestScore（= 各有效分里的最低分）：此前这里按候选序号
-      // 抢先锚定"首个过检分"，与下方 v0.8.9 注释写明的意图相反。打桩实测两份合格稿
-      // 判 46 与 15：抢先锚到 46 → 目标 round(46×0.35)=16 → 15 分稿反而"不达标" → 再白开一轮
-      // 修订（正是本版要省掉的那种轮次）。单行回退该行即红 expected 16 to be 15。
+      // 用入选稿的原始评判分定锚，选稿偏好不改变 UI 分数和达标线。
       contestInfo.push(`${tag}:${res.score ?? "?"}`);
       const sc = res.score ?? 999;
-      if (sc < bestScore) {
+      if (assessment.rank < bestRank) {
+        bestRank = assessment.rank;
+        firstChoice =
+          tag + " · " + approachName(ci) + (assessment.distance === null ? "" : "（参考声线样本）");
         bestScore = sc;
         bestText = res.text;
         lastCritique = res.critique;
@@ -1030,8 +1137,8 @@ export async function humanizeViaApiDeep(
       }
       onProgress?.(1, res.score, `竞争 ${tag} `);
     }
-    note = `双模型竞争（${contestInfo.join("，")}）`;
-    // v0.8.9：竞争段有多个有效分时，锚点取<b>最优（最低）</b>分而非首个——首个分只是
+    note = (alt && alt !== cfg.model ? "双模型竞争" : "多稿竞争") + `（${contestInfo.join("，")}）`;
+    // 评判锚点跟随入选的稿件，不能简单地使用第一份分数。首个分只是
     // "第一次采样的运气"，用它标定宽严会把达标线抬松。实测三候选 85/70/70，
     // 用首个分定锚 → 达标线 ≤30；用最优分 70 定锚 → ≤24，才反映真实可达水平。
     if (anchorScore === null && bestScore < 999) anchorScore = bestScore;
@@ -1069,7 +1176,14 @@ export async function humanizeViaApiDeep(
       const r = await chatNonEmpty(
         cfg,
         [
-          { role: "system", content: buildSystemPrompt(cfg, intensity, text, budgetShared) },
+          {
+            role: "system",
+            content:
+              buildSystemPrompt(cfg, intensity, text, budgetShared) +
+              (!bestText && cfg.style !== "casual" && intensity >= 0.35
+                ? contestInstruction(1, intensity)
+                : ""),
+          },
           { role: "user", content: userMsg },
         ],
         // v0.9.5 能力优化：修订温度递减。旧实现逐轮升温（+0.05）——设计意图是
@@ -1134,6 +1248,19 @@ export async function humanizeViaApiDeep(
     }
 
     const cand = await processCandidate(text, content, cfg, intensity);
+    if (cand.qc.pass && reviewDraft) {
+      const risks = reviewDraft(cand.shuffled, cand.score).issues;
+      if (risks.length) {
+        qcPassed.push(false);
+        if (bestText) {
+          note = appendNote(note, "修订稿未通过保真检查，保留已有底稿（" + risks[0] + "）");
+          break;
+        }
+        lastCritique = risks;
+        if (round === maxRounds) throw new Error("保真检查未通过：" + risks[0]);
+        continue;
+      }
+    }
     qcPassed.push(cand.qc.pass);
     // 按稿归属：这一稿自己的质检结论，只有它真被交付时才对外报
     qcIssuesByDraft.set(cand.shuffled, cand.qc.issues);

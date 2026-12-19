@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ai-gov",
+    "seat": "C-bailu",
+    "pick": "乙",
+    "onIsAi": true,
+    "clean": true,
+    "raw": "{\"pick\":\"乙\"}"
+  },
+  {
+    "id": "ai-mkt",
+    "seat": "C-bailu",
+    "pick": "甲",
+    "onIsAi": false,
+    "clean": true,
+    "raw": "{\"pick\":\"甲\"}"
+  },
+  {
+    "id": "human-lao",
+    "seat": "C-bailu",
+    "pick": "乙",
+    "onIsAi": false,
+    "clean": true,
+    "raw": "{\"pick\":\"乙\"}"
+  },
+  {
+    "id": "human-huang",
+    "seat": "C-bailu",
+    "pick": "乙",
+    "onIsAi": true,
+    "clean": true,
+    "raw": "{\"pick\":\"乙\"}"
+  }
+]

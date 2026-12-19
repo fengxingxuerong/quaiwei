@@ -21,7 +21,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bundle = process.env.QUAIWEI_MCP_BIN || join(root, "dist-cli", "quaiwei-mcp.mjs");
 
 if (!existsSync(bundle)) {
-  console.error(`✗ 找不到产物：${bundle}\n  先跑 npm run build:cli，或用 QUAIWEI_MCP_BIN 指到实际文件`);
+  console.error(
+    `✗ 找不到产物：${bundle}\n  先跑 npm run build:cli，或用 QUAIWEI_MCP_BIN 指到实际文件`,
+  );
   process.exit(2);
 }
 
@@ -30,7 +32,12 @@ const AI_ISH =
   "值得注意的是，本季度共发布了 3 个版本，修复了 17 个线上问题，进一步赋能了组织协同。" +
   "综上所述，这一系列举措不仅提升了交付效率，更标志着研发体系迈入了新的阶段。";
 
-const child = spawn(process.execPath, [bundle], { stdio: ["pipe", "pipe", "pipe"] });
+// 冒烟不测真实 LLM 调用：把 Key 从子进程环境里摘掉，保证 humanize_with_llm 只走「无 Key 报错」路径、不花钱
+const childEnv = { ...process.env };
+delete childEnv.QUAIWEI_API_KEY;
+delete childEnv.QUAIWEI_BASE_URL;
+delete childEnv.QUAIWEI_MODEL;
+const child = spawn(process.execPath, [bundle], { stdio: ["pipe", "pipe", "pipe"], env: childEnv });
 
 let buffered = "";
 const pending = new Map();
@@ -85,17 +92,30 @@ try {
     capabilities: {},
     clientInfo: { name: "smoke-mcp", version: "0" },
   });
-  check("initialize", init.result?.serverInfo?.name === "quaiwei", `协议 ${init.result?.protocolVersion} · 版本 ${init.result?.serverInfo?.version}`);
+  check(
+    "initialize",
+    init.result?.serverInfo?.name === "quaiwei",
+    `协议 ${init.result?.protocolVersion} · 版本 ${init.result?.serverInfo?.version}`,
+  );
 
   child.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
 
   const list = await rpc("tools/list", {});
   const names = (list.result?.tools ?? []).map((t) => t.name);
-  check("tools/list", names.length === 4, names.join(" / "));
+  check("tools/list", names.length === 9, names.join(" / "));
+  const allOut = (list.result?.tools ?? []).every(
+    (t) =>
+      t.outputSchema?.type === "object" && Object.keys(t.outputSchema?.properties ?? {}).length > 0,
+  );
+  check("tools/list 全部带 outputSchema", allOut);
 
   const hum = await rpc("tools/call", { name: "humanize_text", arguments: { text: AI_ISH } });
   const out = hum.result?.content?.[0]?.text ?? "";
-  check("humanize_text 有产出", out.length > 0 && out !== AI_ISH, `${AI_ISH.length} 字 → ${out.length} 字`);
+  check(
+    "humanize_text 有产出",
+    out.length > 0 && out !== AI_ISH,
+    `${AI_ISH.length} 字 → ${out.length} 字`,
+  );
   check("humanize_text 没吃掉数字", out.includes("17") && out.includes("3"));
   check(
     "humanize_text 前后分",
@@ -110,9 +130,20 @@ try {
     `分 ${det.result?.structuredContent?.probability}`,
   );
 
-  const tw = await rpc("tools/call", { name: "humanize_text", arguments: { text: "打开软件，改一下默认设置。", variant: "zh-TW" } });
+  const tw = await rpc("tools/call", {
+    name: "humanize_text",
+    arguments: {
+      text: "打开软件，改一下默认设置。",
+      variant: "zh-TW",
+      forceLowRisk: true,
+    },
+  });
   const twText = tw.result?.content?.[0]?.text ?? "";
-  check("variant=zh-TW 换词生效", twText.includes("软体") && twText.includes("预设"), twText.slice(0, 40));
+  check(
+    "variant=zh-TW 换词生效",
+    twText.includes("软体") && twText.includes("预设"),
+    twText.slice(0, 40),
+  );
 
   const rep = await rpc("tools/call", { name: "quality_report", arguments: { text: AI_ISH } });
   const report = rep.result?.content?.[0]?.text ?? "";
@@ -153,6 +184,64 @@ try {
     typeof detSc.probability === "number" && !!detSc.detector?.error,
     `本地分 ${detSc.probability}`,
   );
+
+  // v0.9.95：AI 调用面新增 5 个工具（长文体检 / 逐句审阅 / 精简表达 / LLM 通道 / 批量）
+  const longText = [
+    "一、总体情况",
+    "本季度，公司围绕重点任务，坚持高位推动，一是强化顶层设计，持续完善工作机制，二是聚焦关键环节，不断完善制度体系，三是压实工作责任，确保各项部署落地见效。",
+    "综上所述，这一系列举措不仅提升了交付效率，更标志着研发体系迈入了新的阶段。",
+  ].join("\n\n");
+  const lf = await rpc("tools/call", { name: "longform_check", arguments: { text: longText } });
+  check(
+    "longform_check 离线指标",
+    typeof lf.result?.structuredContent?.before?.templateMarkers === "number" &&
+      lf.result.structuredContent.before.templateMarkers > 0,
+    `模板标记 ${lf.result?.structuredContent?.before?.templateMarkers}`,
+  );
+
+  const rv = await rpc("tools/call", {
+    name: "review_sentences",
+    arguments: {
+      text: "第一句保持不变。团队完成了验收工作。",
+      draft: "第一句保持不变。团队完成了全面验收工作。",
+    },
+  });
+  check(
+    "review_sentences 逐句对齐",
+    rv.result?.structuredContent?.total >= 1 && rv.result?.structuredContent?.changed >= 1,
+    `共 ${rv.result?.structuredContent?.total} 组`,
+  );
+
+  const cp = await rpc("tools/call", {
+    name: "condense_plain",
+    arguments: { text: "我们对仓库进行了检查。" },
+  });
+  check(
+    "condense_plain 规则精简",
+    cp.result?.structuredContent?.text === "我们检查了仓库。",
+    cp.result?.structuredContent?.text,
+  );
+
+  const llmNoKey = await rpc("tools/call", {
+    name: "humanize_with_llm",
+    arguments: { text: "这是一段测试文本。" },
+  });
+  check(
+    "humanize_with_llm 无 Key 直接报错",
+    llmNoKey.result?.isError === true &&
+      (llmNoKey.result?.content?.[0]?.text ?? "").includes("QUAIWEI_API_KEY"),
+  );
+
+  const bh = await rpc("tools/call", {
+    name: "batch_humanize",
+    arguments: { texts: [AI_ISH, "打开软件，在设置里登录账号。"] },
+  });
+  check(
+    "batch_humanize 批量 2 篇",
+    bh.result?.structuredContent?.count === 2 &&
+      bh.result?.structuredContent?.items?.[0]?.text !== AI_ISH,
+    `改动 ${bh.result?.structuredContent?.changed} 篇`,
+  );
 } catch (e) {
   console.error(`✗ ${e.message}`);
   process.exitCode = 1;
@@ -167,5 +256,7 @@ if (stderr.length) {
 }
 
 const failed = results.filter((r) => !r.ok);
-console.log(`\n${failed.length ? "✗" : "✓"} 冒烟 ${results.length - failed.length}/${results.length} 通过`);
+console.log(
+  `\n${failed.length ? "✗" : "✓"} 冒烟 ${results.length - failed.length}/${results.length} 通过`,
+);
 process.exit(failed.length ? 1 : 0);
