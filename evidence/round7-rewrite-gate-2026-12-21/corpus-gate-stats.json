@@ -1,0 +1,302 @@
+{
+  "date": "2026-12-21",
+  "seed": 20261220,
+  "style": "plain",
+  "rows": [
+    {
+      "set": "artifacts/human-corpus",
+      "docs": 21,
+      "intensity": 0.3,
+      "actions": {
+        "pass": 21,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 1,
+        "max": 1
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/human-corpus",
+      "docs": 21,
+      "intensity": 0.6,
+      "actions": {
+        "pass": 21,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 1,
+        "max": 2
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/human-corpus",
+      "docs": 21,
+      "intensity": 0.9,
+      "actions": {
+        "pass": 21,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 1,
+        "max": 2
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/ai-corpus-long",
+      "docs": 32,
+      "intensity": 0.3,
+      "actions": {
+        "pass": 32,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 2,
+        "max": 5
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/ai-corpus-long",
+      "docs": 32,
+      "intensity": 0.6,
+      "actions": {
+        "pass": 32,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 3,
+        "max": 5
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/ai-corpus-long",
+      "docs": 32,
+      "intensity": 0.9,
+      "actions": {
+        "pass": 32,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 3,
+        "max": 6
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/peer-corpus",
+      "docs": 7,
+      "intensity": 0.3,
+      "actions": {
+        "pass": 7,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 12,
+        "max": 23
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/peer-corpus",
+      "docs": 7,
+      "intensity": 0.6,
+      "actions": {
+        "pass": 7,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 12,
+        "max": 24
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/peer-corpus",
+      "docs": 7,
+      "intensity": 0.9,
+      "actions": {
+        "pass": 7,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 15,
+        "max": 29
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/realcase",
+      "docs": 10,
+      "intensity": 0.3,
+      "actions": {
+        "pass": 10,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 5,
+        "max": 26
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/realcase",
+      "docs": 10,
+      "intensity": 0.6,
+      "actions": {
+        "pass": 10,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 6,
+        "max": 26
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "artifacts/realcase",
+      "docs": 10,
+      "intensity": 0.9,
+      "actions": {
+        "pass": 10,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 6,
+        "max": 26
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "peer-probe",
+      "docs": 1,
+      "intensity": 0.3,
+      "actions": {
+        "pass": 1,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 11,
+        "max": 11
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "peer-probe",
+      "docs": 1,
+      "intensity": 0.6,
+      "actions": {
+        "pass": 1,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 14,
+        "max": 14
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "peer-probe",
+      "docs": 1,
+      "intensity": 0.9,
+      "actions": {
+        "pass": 1,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 15,
+        "max": 15
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "peer-probe",
+      "docs": 1,
+      "intensity": 0.3,
+      "actions": {
+        "pass": 1,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 6,
+        "max": 6
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "peer-probe",
+      "docs": 1,
+      "intensity": 0.6,
+      "actions": {
+        "pass": 1,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 6,
+        "max": 6
+      },
+      "degenerationCodes": {}
+    },
+    {
+      "set": "peer-probe",
+      "docs": 1,
+      "intensity": 0.9,
+      "actions": {
+        "pass": 1,
+        "review": 0,
+        "rollback": 0
+      },
+      "gatedDiff": 0,
+      "rate": {
+        "median": 6,
+        "max": 6
+      },
+      "degenerationCodes": {}
+    }
+  ],
+  "totals": {
+    "runs": 216,
+    "pass": 216,
+    "review": 0,
+    "rollback": 0,
+    "gatedDiff": 0
+  }
+}

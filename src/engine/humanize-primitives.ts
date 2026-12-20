@@ -5,6 +5,7 @@
 import { fragmentCanStand } from "./humanize-vocab";
 import { splitSentences } from "./humanize-text";
 import type { BoundaryLedger } from "./sentence-boundary";
+import type { RewriteGateReport } from "./rewrite-gate";
 
 /* ----------------------------- 共享引擎原语 ----------------------------- */
 // 由 humanize.ts（核心替换）、humanize-metrics.ts（评分/指纹）、humanize-shuffle.ts（机械扰动）
@@ -124,6 +125,17 @@ export interface HumanizeOptions {
    * `evidence/structure-convergence-2026-11-08/`。
    */
   convergence?: boolean;
+  /**
+   * v0.9.99 改写后质量门禁（默认开）：按改动率预算与退化检查决定是否回退原文。
+   * 传 false 供 bestOf 逐候选评审、或实验需要观察未拦截产出时关闭。
+   * 见 rewrite-gate.ts。
+   */
+  rewriteGate?: boolean;
+  /**
+   * v0.9.99：门禁评完回调一次（只读，不改变产出）。bestOf 会先关闭候选内部
+   * 门禁、逐候选评估后再在最终选中稿上回调一次，避免回调重复/失真。
+   */
+  onRewriteGate?: (report: RewriteGateReport) => void;
 }
 
 /**

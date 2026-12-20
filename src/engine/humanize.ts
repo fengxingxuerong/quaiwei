@@ -96,6 +96,8 @@ import {
 import { classifyGenre, AutoGenre, suppressSelfQA, hasWrittenHeader } from "./classify-genre.ts";
 // v0.9.82：受限句序重排（--structural，默认关；守卫与设计缘由见模块头注释）
 import { structuralSentenceShuffle } from "./structural-shuffle.ts";
+// v0.9.99：改写后质量门禁（改动率预算 + 退化检查），默认在最终返回前生效
+import { rewriteGate } from "./rewrite-gate.ts";
 // v0.9.53 拆分阶段 1b：表达增强 + 本地引擎单遍主体搬到 humanize-enhancement-apply.ts
 import {
   applyExpressionFeatures,
@@ -1147,7 +1149,15 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     }
     return text;
   }
-  return normalizeOutputLineEndings(result);
+  const normalized = normalizeOutputLineEndings(result);
+  // v0.9.99：改写后质量门禁。退化项（拒答/元话语、粗体残留、复读、截断、语言漂移）
+  // 或改动率超过回退线时，整篇回退原文——宁可不改，也不交付比原文更差的稿。
+  if (opts.rewriteGate !== false) {
+    const gate = rewriteGate(text, normalized);
+    opts.onRewriteGate?.(gate);
+    if (gate.action === "rollback") return normalizeOutputLineEndings(text);
+  }
+  return normalized;
 }
 
 /* ----------------------------- 一键去味+评分 ----------------------------- */

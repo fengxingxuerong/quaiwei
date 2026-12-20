@@ -105,6 +105,7 @@ import { sentenceReview } from "../src/engine/sentence-review.ts";
 import { condensePlain } from "../src/engine/plain-writing.ts";
 // v0.9.97 候选：事实锁只作 --report 观察层，不参与任何判定（详见 fact-lock.ts 头注）
 import { buildFactLock, type FactLockResult } from "../src/engine/fact-lock.ts";
+import { formatRewriteGate, type RewriteGateReport } from "../src/engine/rewrite-gate.ts";
 import { detectInterviewGaps } from "../src/engine/interview-gaps.ts";
 import { composeFromNotes } from "../src/api/compose-from-notes.ts";
 
@@ -1073,6 +1074,8 @@ interface FileReport {
   };
   /** v0.9.97 候选：双向事实锁（纯报告，不参与任何门禁；只在 --report 落盘） */
   factLock?: FactLockResult;
+  /** v0.9.99：改写后质量门禁（改动率预算 + 退化检查；回退时正文=原文） */
+  rewriteGate?: RewriteGateReport;
   /* 仅 --explain 模式有 */
   explain?: ExplainItem[];
   /* v0.9.66：外部检测器（--detector-url）前后分。失败只记原因，不让整篇失败 */
@@ -1322,6 +1325,7 @@ async function runStdinMode(args: Args): Promise<void> {
     !stdinSkip && pinLines.length
       ? preparePins(raw, pinLines, false)
       : { text: raw, pins: [] as string[], unmatched: [] as string[] };
+  let stdinGate: RewriteGateReport | undefined;
   const out0 = stdinSkip
     ? raw
     : humanize(prep.text, {
@@ -1331,6 +1335,9 @@ async function runStdinMode(args: Args): Promise<void> {
         style: args.style,
         structural: args.structural,
         sentenceBoundary: args.sentenceBoundary,
+        onRewriteGate: (g) => {
+          stdinGate = g;
+        },
       });
   // v0.9.81：地区校正只在这条分支显式给了 --variant 才跑，默认路径逐字不变
   // v0.9.84：跳过改写时连地区校正也不跑，保证 stdout 与输入逐字一致
@@ -1354,6 +1361,11 @@ async function runStdinMode(args: Args): Promise<void> {
   console.error(
     `✅ stdin：${before}→${after}（${Date.now() - t0}ms，${raw.length}→${out.length} 字）`,
   );
+  if (stdinGate && (stdinGate.action === "rollback" || stdinGate.action === "review")) {
+    console.error(
+      `质量门禁：${formatRewriteGate(stdinGate)} · ${stdinGate.reasons.join("；") || stdinGate.change.reason}`,
+    );
+  }
   if (stdinSkip) {
     console.error(`⏭ 低收益风险：原样输出，未改写（默认保护；--force-low-risk 可强制改写）`);
   } else {
@@ -2451,6 +2463,7 @@ async function main() {
           };
         }
       } else {
+        let localGate: RewriteGateReport | undefined;
         out = humanize(rewriteInput, {
           intensity: args.intensity,
           seed: args.seed,
@@ -2462,7 +2475,17 @@ async function main() {
           onStructuralApplied: (applied) => {
             rep.structuralApplied = applied;
           },
+          onRewriteGate: (g) => {
+            localGate = g;
+          },
         });
+        if (localGate) {
+          rep.rewriteGate = localGate;
+          if (localGate.action === "rollback" || localGate.action === "review")
+            console.log(
+              `${step}   ${formatRewriteGate(localGate)} · ${localGate.reasons.join("；") || localGate.change.reason}`,
+            );
+        }
       }
       rep.ms = Date.now() - t0;
       if (boundaryLedger && !didSkip && !args.applyOnly?.length) {
@@ -2682,6 +2705,8 @@ async function main() {
             skippedSuffix: collected.skipped,
             lowYieldRisk: reps.filter((r) => r.lowYieldRisk).length,
             skippedLowRisk: reps.filter((r) => r.skippedLowRisk).length,
+            rewriteGateRollback: reps.filter((r) => r.rewriteGate?.action === "rollback").length,
+            rewriteGateReview: reps.filter((r) => r.rewriteGate?.action === "review").length,
             structuralApplied: reps.filter((r) => r.structuralApplied).length,
             boundaryCuts: reps.reduce(
               (acc, r) => {

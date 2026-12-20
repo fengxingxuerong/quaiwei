@@ -23,6 +23,7 @@ import { candidateReview } from "./candidate-quality";
 import { collapsePivotClauses } from "./pivot-collapse";
 import type { HumanizeOptions } from "./humanize-primitives";
 import { createBoundaryLedger, type BoundaryLedger } from "./sentence-boundary";
+import { rewriteGate, type RewriteGateReport } from "./rewrite-gate";
 
 export interface BestOfOptions extends HumanizeOptions {
   /** 候选稿数量（不传则按文本长度自动定 4~10） */
@@ -45,6 +46,8 @@ export interface BestOfResult {
   seed: number;
   /** 中选稿的指纹体检 */
   fingerprint: FingerprintReport;
+  /** v0.9.99：中选稿的改写后质量门禁报告（改动率 + 退化检查） */
+  gate: RewriteGateReport;
 }
 
 export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfResult {
@@ -66,6 +69,7 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
     seed: number;
     fp: FingerprintReport;
     fragmented: boolean;
+    gate: RewriteGateReport;
   };
   let best: Cand | null = null;
   let rejected = 0;
@@ -76,15 +80,23 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
     // 质数步长，保证各候选的种子在 mulberry32 空间里足够分散
     const seed = (base + i * 7919) & 0xffffffff;
     const candidateLedger = opts.boundaryLedger ? createBoundaryLedger() : undefined;
-    const out = humanize(text, { ...opts, seed, boundaryLedger: candidateLedger });
+    // 候选内部先关掉门禁：由 bestOf 统一评估后淘汰，避免把回退成原文的候选误当有效改写
+    const out = humanize(text, {
+      ...opts,
+      seed,
+      boundaryLedger: candidateLedger,
+      rewriteGate: false,
+    });
     if (!out.trim()) continue;
 
     const ratio = out.replace(/\s/g, "").length / srcLen;
     const verdict = review(out);
+    const gate = rewriteGate(text, out);
     if (
       verdict === "reject" ||
       ratio < minRatio ||
       ratio > 1.4 ||
+      gate.action === "rollback" ||
       !checkFidelityLocal(text, out).pass ||
       collapseIssues(text, out).length
     ) {
@@ -104,7 +116,7 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
           ? fp.issues.length < best.fp.issues.length
           : after.score < best.after.score)
     ) {
-      best = { text: out, after, seed, fp, fragmented };
+      best = { text: out, after, seed, fp, fragmented, gate };
       selectedLedger = candidateLedger;
     }
   }
@@ -112,6 +124,8 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
   if (!best) {
     // 同一种子重跑会再生成已经淘汰的首稿。保留原文与空白输入的既有约定。
     const out = text.trim() ? text : "";
+    const gate = rewriteGate(text, out);
+    opts.onRewriteGate?.(gate);
     return {
       text: out,
       keptOriginal: true,
@@ -121,11 +135,13 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
       rejected,
       seed: base,
       fingerprint: fingerprintCheck(out),
+      gate,
     };
   }
   if (opts.boundaryLedger && selectedLedger) {
     opts.boundaryLedger.cuts.push(...selectedLedger.cuts);
   }
+  opts.onRewriteGate?.(best.gate);
   return {
     text: best.text,
     before,
@@ -134,5 +150,6 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
     rejected,
     seed: best.seed,
     fingerprint: best.fp,
+    gate: best.gate,
   };
 }
