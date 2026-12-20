@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-21",
+  "cases": [
+    {
+      "id": "mdSections",
+      "input": "## 项目周报\n\n值得注意的是，团队本周完成了核心模块联调，并且优化了接口文档。\n\n## 测试进展\n\n综上所述，测试团队补充了异常场景用例，覆盖登录和支付流程。",
+      "round9Output": "## 项目周报\n\n值得注意的是，团队本周完成了核心模块联调，并且优化了接口文档。\n\n## 测试进展\n\n综上所述，测试团队补充了异常场景用例，覆盖登录和支付流程。",
+      "round10Output": "## 项目周报\n\n顺带一提，团队本周完成了核心模块联调，并且调好了接口文档。\n\n## 测试进展\n\n总的来看，测试团队补充了异常场景用例，覆盖登录和支付流程。",
+      "round9Changed": false,
+      "round10Changed": true,
+      "parasBefore": 4,
+      "round9Paras": 4,
+      "round10Paras": 4,
+      "boundariesKept": true
+    },
+    {
+      "id": "hardWrap",
+      "input": "值得注意的是，团队本周完成了核心模块联调，\n并且优化了接口文档和测试记录。\n\n综上所述，后续计划在下周安排回归测试。",
+      "round9Output": "值得注意的是，团队本周完成了核心模块联调，\n并且优化了接口文档和测试记录。\n\n总的来看，后续计划在下周安排回归测试。",
+      "round10Output": "值得注意的是，团队本周完成了核心模块联调，\n并且优化了接口文档和测试记录。\n\n总的来看，后续计划在下周安排回归测试。",
+      "round9Changed": true,
+      "round10Changed": true,
+      "parasBefore": 2,
+      "round9Paras": 2,
+      "round10Paras": 2,
+      "boundariesKept": true
+    },
+    {
+      "id": "listDoc",
+      "input": "- 值得注意的是，这一项需要持续推进并跟踪结果。\n- 综上所述，团队将在月底前完成复核。\n\n| 项目 | 值 |\n|---|---|\n| 预算 | 1,200 |",
+      "round9Output": "- 说起来，这一项需要持续推进并跟踪结果。\n- 团队将在月底前完成复核。\n\n| 项目 | 值 |\n|---|---|\n| 预算 | 1,200 |",
+      "round10Output": "- 说起来，这一项需要持续推进并跟踪结果。\n- 团队将在月底前完成复核。\n\n| 项目 | 值 |\n|---|---|\n| 预算 | 1,200 |",
+      "round9Changed": true,
+      "round10Changed": true,
+      "parasBefore": 2,
+      "round9Paras": 2,
+      "round10Paras": 2,
+      "boundariesKept": true
+    },
+    {
+      "id": "mixedHeading",
+      "input": "版本说明：\n\n- 第一项：值得注意的是，接口文档需要同步更新。\n- 第二项：综上所述，测试范围需要进一步扩大。",
+      "round9Output": "版本说明：\n\n- 第一项：值得注意的是，接口文档需要同步更新。\n- 第二项：总的来看，测试范围需要进一步扩大。",
+      "round10Output": "版本说明：\n\n- 第一项：顺带一提，接口文档需要同步更新。\n- 第二项：总的来看，测试范围需要进一步扩大。",
+      "round9Changed": true,
+      "round10Changed": true,
+      "parasBefore": 2,
+      "round9Paras": 2,
+      "round10Paras": 2,
+      "boundariesKept": true
+    },
+    {
+      "id": "crlfDoc",
+      "input": "## 周报\r\n\r\n值得注意的是，团队本周完成了核心模块联调，并且优化了接口文档。\r\n\r\n收尾。",
+      "round9Output": "## 周报\r\n\r\n值得注意的是，团队本周完成了核心模块联调，并且优化了接口文档。\r\n\r\n收尾。",
+      "round10Output": "## 周报\r\n\r\n顺带一提，团队本周完成了核心模块联调，并且调好了接口文档。\r\n\r\n收尾。",
+      "round9Changed": false,
+      "round10Changed": true,
+      "parasBefore": 1,
+      "round9Paras": 1,
+      "round10Paras": 1,
+      "boundariesKept": true
+    }
+  ]
+}

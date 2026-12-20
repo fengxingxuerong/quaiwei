@@ -62,7 +62,7 @@ agent 一接上就知道「本地分不是检测器官方分」。
 | `seed` | 整数，默认 20260905 | 固定后同一段文本每次产出逐字相同 |
 | `enhancement` | 布尔，默认 false | 表达增强特征（方言/插入语/句式碎片） |
 | `sentenceBoundary` | `legacy`（默认）/ `preserve` | `preserve` 按原文句子区间逐句润色，保留句间空白，不增删句界；跳过结构重排、表达增强、切句/并句和语气整句删除。代码、frontmatter、表格等保护区不改。`variant` 是独立后处理，可能另行调整标点 |
-| `editScope` | `structural`（默认）/ `bounded` / `in-place` | v0.9.97 第九轮 编辑范围契约：`bounded` 段落数不变、不删整句、不并句、不重排（允许拆长句）；`in-place` 只在句内改，另要求句界数量与末尾状态不变。越界自动兜底逐句保边界稿，仍越界回退原文；`bounded`/`in-place` 下 `structural` 不生效 |
+| `editScope` | `structural`（默认）/ `bounded` / `in-place` | v0.9.97 第九轮 编辑范围契约：`bounded` 段落数不变、不删整句、不并句、不重排（允许拆长句）；`in-place` 只在句内改，另要求句界数量与末尾状态不变。越界自动兜底逐句保边界稿，仍越界回退原文；`bounded`/`in-place` 下 `structural` 不生效。第十轮补充 `paragraph-reordered` 段级重排检测与跨行 preserve 按行安全改写（保留换行与 Markdown 前缀） |
 | `structural` | 布尔，默认 false | 受限相邻句交换；`preserve` 下不生效 |
 | `variant` | `zh-TW`，默认不传 | 地区用词校正：软件→软体、信息→资讯，半角标点转全角。不做简繁转换（见 [`regional-zh.md`](regional-zh.md)） |
 | `top` | 1~8，默认 5 | 只给 `detect_ai`：列几条高风险句 |

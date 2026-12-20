@@ -29,6 +29,7 @@ export type EditScope = "structural" | "bounded" | "in-place";
 
 export type ScopeViolationCode =
   | "paragraph-count-changed"
+  | "paragraph-reordered"
   | "sentence-boundary-changed"
   | "sentence-deleted"
   | "sentence-merged"
@@ -55,6 +56,9 @@ const MATCH_COVERAGE = 0.35;
 const MISS_COVERAGE = 0.25;
 const MIN_ANCHOR_GRAMS = 5;
 const DUPLICATE_SOURCE_OVERLAP = 0.5;
+/** 段落级重排锚点：段落短于 6 字时句子锚点会跳过，但仍需抓住整段互换 */
+const PARA_MIN_ANCHOR_GRAMS = 3;
+const PARA_MATCH_COVERAGE = 0.5;
 
 function contentBigrams(text: string): Set<string> {
   const chars = text.replace(/[\s\p{P}\p{S}]/gu, "");
@@ -76,6 +80,64 @@ function sentenceRefs(text: string): SentenceRef[] {
   return splitSentenceSpans(text)
     .map((sp) => ({ text: sp.text.trim(), grams: contentBigrams(sp.text) }))
     .filter((s) => s.grams.size > 0);
+}
+
+function paragraphRefs(text: string): SentenceRef[] {
+  return splitParasOutsideFences(text)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0)
+    .map((p) => ({ text: p, grams: contentBigrams(p) }));
+}
+
+/**
+ * 段落级顺序核验（只比内容顺序，不检查改写质量）：
+ * 段落数相同时，用内容 bigram 把原段落按顺序锚到输出段落；若高置信匹配只能落到
+ * 已匹配过的更早段落之前，判 paragraph-reordered。专抓「整段互换/整块前移」，
+ * 与句子锚点互补（极短段落没有足够句子锚点时也能抓住）。
+ */
+function paragraphReorderViolation(
+  srcParas: SentenceRef[],
+  outParas: SentenceRef[],
+): ScopeViolation | null {
+  if (srcParas.length !== outParas.length || outParas.length < 2) return null;
+  let prev = -1;
+  let prevRef: SentenceRef | null = null;
+  for (const p of srcParas) {
+    if (p.grams.size < PARA_MIN_ANCHOR_GRAMS) continue;
+    let bestAfter = -1;
+    let bestAfterCov = 0;
+    let best = -1;
+    let bestCov = 0;
+    for (let j = 0; j < outParas.length; j++) {
+      const cov = coverage(p.grams, outParas[j].grams);
+      if (cov > bestCov) {
+        bestCov = cov;
+        best = j;
+      }
+      if (j > prev && cov > bestAfterCov) {
+        bestAfterCov = cov;
+        bestAfter = j;
+      }
+    }
+    const idx =
+      bestAfterCov >= PARA_MATCH_COVERAGE ? bestAfter : bestCov >= PARA_MATCH_COVERAGE ? best : -1;
+    if (idx < 0) continue;
+    if (idx < prev) {
+      const duplicateSource = prevRef
+        ? coverage(p.grams, prevRef.grams) >= DUPLICATE_SOURCE_OVERLAP
+        : false;
+      if (!duplicateSource) {
+        return {
+          code: "paragraph-reordered",
+          message: "段落顺序变化：原段落高置信匹配落到了更早位置，疑似整段重排",
+          evidence: clip(p.text),
+        };
+      }
+    }
+    prev = idx;
+    prevRef = p;
+  }
+  return null;
 }
 
 function coverage(needle: Set<string>, hay: Set<string>): number {
@@ -108,6 +170,11 @@ export function editScopeViolations(
       message: `段落数变化：${srcParas.length} → ${outParas.length}`,
       evidence: clip(outParas[0] ?? ""),
     });
+  } else {
+    const paraRefs = paragraphRefs(source);
+    const outParaRefs = paragraphRefs(output);
+    const reordered = paragraphReorderViolation(paraRefs, outParaRefs);
+    if (reordered) violations.push(reordered);
   }
 
   if (scope === "in-place" && !sameSentenceBoundaries(source, output)) {

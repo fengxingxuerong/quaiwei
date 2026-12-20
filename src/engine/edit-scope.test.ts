@@ -70,6 +70,17 @@ describe("编辑范围契约 editScopeViolations（对标 shuorenhua）", () => 
     expect(editScopeViolations(dup, edited, "in-place")).toEqual([]);
   });
 
+  it("段落整段互换：极短段落没有句子锚点也能抓住 paragraph-reordered", () => {
+    const src = "第一段很短。\n\n第二段也短。\n\n第三段更短。";
+    const swapped = "第三段更短。\n\n第二段也短。\n\n第一段很短。";
+    const v = editScopeViolations(src, swapped, "bounded");
+    expect(v.some((x) => x.code === "paragraph-reordered")).toBe(true);
+    const edited = "第一段挺短。\n\n第二段也短。\n\n第三段更短。";
+    expect(
+      editScopeViolations(src, edited, "bounded").some((x) => x.code === "paragraph-reordered"),
+    ).toBe(false);
+  });
+
   it("极短句不作锚点，不误报删除", () => {
     expect(editScopeViolations("好的。收到。", "好的。", "bounded")).toEqual([]);
   });

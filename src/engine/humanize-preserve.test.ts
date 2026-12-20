@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { humanize } from "./humanize";
+import { humanizePreserve } from "./humanize-preserve";
 import { createBoundaryLedger, sameSentenceBoundaries } from "./sentence-boundary";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -79,6 +80,55 @@ describe("humanize · sentenceBoundary=preserve", () => {
     });
     expect(explicit).toBe(legacy);
     expect(sameSentenceBoundaries(text, legacy)).toBe(false);
+  });
+
+  it("Markdown 标题+首段跨行 span：保留标题与空行，同时改写首段套话", () => {
+    const text =
+      "## 项目周报\n\n值得注意的是，团队本周完成了核心模块联调，并且优化了接口文档。\n\n" +
+      "## 测试进展\n\n综上所述，测试团队补充了异常场景用例，覆盖登录和支付流程。";
+    const out = RUN(text, 0.9, { sentenceBoundary: "preserve" });
+    expect(out).not.toBe(text);
+    expect(out).toContain("## 项目周报\n\n");
+    expect(out).toContain("\n\n## 测试进展\n\n");
+    expect(out).not.toContain("值得注意的是");
+    expect(out).not.toContain("综上所述");
+    expect(out.match(/\n\n/g)?.length).toBe(text.match(/\n\n/g)?.length);
+    expect(sameSentenceBoundaries(text, out)).toBe(true);
+  });
+
+  it("CRLF 跨行文档保留原始换行序列与段落数", () => {
+    const text =
+      "## 周报\r\n\r\n值得注意的是，团队本周完成了核心模块联调，并且优化了接口文档。\r\n\r\n收尾。";
+    // 底层 preserve 原样保留 CRLF；humanize() 出口按全局口径统一归一化为 LF
+    const raw = humanizePreserve(text, { intensity: 0.9, seed: 20260905, style: "plain" });
+    expect(raw).not.toBe(text);
+    expect(raw.match(/\r\n/g)?.length).toBe(text.match(/\r\n/g)?.length);
+    expect(raw).not.toMatch(/[^\r]\n/);
+    expect(raw.match(/\r\n\r\n/g)?.length).toBe(2);
+
+    const out = RUN(text, 0.9, { sentenceBoundary: "preserve" });
+    expect(out).not.toBe(text);
+    expect(out).not.toMatch(/\r/);
+    expect(out.match(/\n\n/g)?.length).toBe(2);
+  });
+
+  it("跨行块引用与编号列表：保留行首标记与换行，同时改写句内套话", () => {
+    const text =
+      "> 值得注意的是，团队需要持续跟踪接口文档和测试记录。\n> 综上所述，后续计划在下周安排回归测试。\n\n" +
+      "1. 值得注意的是，开发人员需要核对异常场景。\n2. 综上所述，负责人需要同步评审结果。";
+    const out = RUN(text, 0.9, { sentenceBoundary: "preserve", seed: 42 });
+    expect(out).not.toBe(text);
+    expect(out).not.toContain("综上所述");
+    expect(out.match(/^> /gm)?.length).toBe(2);
+    expect(out.match(/^\d+\. /gm)?.length).toBe(2);
+    expect(out.match(/\n/g)?.length).toBe(text.match(/\n/g)?.length);
+    expect(sameSentenceBoundaries(text, out)).toBe(true);
+  });
+
+  it("硬换行句子内部不拆开改写，换行与原句逐字保留", () => {
+    const text = "值得注意的是，团队本周完成了核心模块联调，\n并且优化了接口文档和测试记录。";
+    const out = RUN(text, 0.9, { sentenceBoundary: "preserve" });
+    expect(out).toBe(text);
   });
 
   it("21 篇真人语料 × 3 档：句界签名全部保持", () => {

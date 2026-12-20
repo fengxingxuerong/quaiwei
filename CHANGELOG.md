@@ -4,6 +4,13 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-21 第十轮（未发版，计入 v0.9.97）：跨行 preserve 按行安全改写 + 段级重排检测**：
+>
+> - 修复第九轮跨行 preserve 的覆盖回退：`humanizePreserve` 对跨行 span 不再整段跳过，改为按行拆分并保留原始换行/空白；只改写独立成句的安全行，硬换行句片段整组原样保留，Markdown 标题/列表/块引用前缀与 CRLF 换行逐字保留。真实语料 70 篇 × 2 档 = 140 次文档运行，段落数异常 0、句界异常 0；与第九轮整段跳过版输出有 55/140 次差异；Markdown 标题+首段/CRLF 对照从「整段跳过」变为可改写且不并段。
+> - `editScopeViolations` 新增 `paragraph-reordered` 段级重排检测：用段落内容 bigram 单调锚点捕获整段互换，极短段落没有句子锚点时也能抓住（新增单测覆盖）；真实语料 70 篇 × 2 档 bounded 运行未出现段级重排误报，最终越界 0。
+> - 范围契约对抗 11 例：QuAiWei `bounded` 8/8、`in-place` 9/9、对照误报 0；新增短段互换用例仅 QuAiWei 段级检测抓到，im-not-ai 仅整篇大改触发 1/11，oh-story 0/11。证据 `evidence/round10-preserve-lines-and-paragraph-order-2026-12-21/`。
+> - 全量 168 文件 / 3022 测试通过。
+>
 > **2026-12-21 第九轮（未发版，计入 v0.9.97）：编辑范围契约 + 保边界路径门禁修复**：
 >
 > - 新增 `editScope`（`structural` / `bounded` / `in-place`，默认 `structural`）与确定性事后核验 `src/engine/edit-scope.ts`：`bounded` 段落数不变、不删整句、不并句、不重排；`in-place` 另要求句界数量与末尾状态不变；越界自动兜底逐句保边界稿，仍越界回退原文。CLI 新增 `--edit-scope`，MCP 新增 `editScope`，`--report` 增 `editScope` 记录。
