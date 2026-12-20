@@ -163,6 +163,9 @@ export function relaxDunhao(text: string, rng: () => number, p: number): string 
 }
 
 export function relaxColon(text: string, rng: () => number, p: number): string {
+  // 2026-12-20 全类型语料实测：书名号内冒号是作品名的一部分（《蠶絲：錢學森傳》），
+  // 被改成逗号等于篡改标题字面。与 relaxEmDash 同口径：照常消耗 rng，只丢弃替换结果。
+  const inTitle = text.includes("《") ? spanGuard(citedTitleSpans(text)) : () => false;
   let out = text.replace(
     /([\u4e00-\u9fa5])：(?=[\u4e00-\u9fa5])/g,
     (_m: string, pre: string, offset: number) => {
@@ -176,11 +179,18 @@ export function relaxColon(text: string, rng: () => number, p: number): string {
       if (next === '"' || next === "\u201c" || next === "\u201d") return _m;
       if ((pre === "问" || pre === "答") && (offset === 0 || /[\n。！？]/.test(text[offset - 1])))
         return _m;
-      return rng() < p ? pre + pick(rng, ["，", "，", "："]) : _m;
+      const rep = rng() < p ? pre + pick(rng, ["，", "，", "："]) : _m;
+      if (inTitle(offset)) return _m;
+      return rep;
     },
   );
-  out = out.replace(/([\u4e00-\u9fa5]):(?=[\u4e00-\u9fa5])/g, (_m: string, pre: string) =>
-    rng() < p ? pre + "，" : _m,
+  out = out.replace(
+    /([\u4e00-\u9fa5]):(?=[\u4e00-\u9fa5])/g,
+    (_m: string, pre: string, offset: number) => {
+      const rep = rng() < p ? pre + "，" : _m;
+      if (inTitle(offset)) return _m;
+      return rep;
+    },
   );
   return out;
 }

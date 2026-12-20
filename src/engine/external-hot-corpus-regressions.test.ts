@@ -1019,4 +1019,22 @@ describe("竞品 18 例二次扫描：并计划不落句首、三项顿号不破
       expect(cOut, `${tag}: ${cOut}`).toContain("$5 and $10");
     }
   });
+
+  it("书名号内的冒号（全角/半角）不被 relaxColon 改写（2026-12-20 真人语料实测）", () => {
+    const title = "《蠶絲：錢學森傳》";
+    const halfTitle = "《甲:乙》";
+    const s = `张纯如在${title}中表明，经查阅档案，相关记录保存在第3卷第12页，另有${halfTitle}可供参考。`;
+    const cfgs = [
+      { intensity: 0.6, style: "plain" as const, seed: 20261220 },
+      { intensity: 0.9, style: "plain" as const, seed: 20261220, enhancementMode: true },
+      { intensity: 0.9, style: "academic" as const, seed: 0 },
+    ];
+    for (const cfg of cfgs) {
+      for (let seed = 1; seed <= 8; seed++) {
+        const out = humanize(s, { ...cfg, seed });
+        expect(out, `${cfg.style}/${cfg.intensity}/seed=${seed}: ${out}`).toContain(title);
+        expect(out, `${cfg.style}/${cfg.intensity}/seed=${seed}: ${out}`).toContain(halfTitle);
+      }
+    }
+  });
 });

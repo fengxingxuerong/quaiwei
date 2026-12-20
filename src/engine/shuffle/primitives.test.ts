@@ -108,6 +108,15 @@ describe("relaxColon（冒号放松）", () => {
   it("引号紧跟冒号的场景由前瞻兜住（源码 41-42 死分支的可观测面）", () => {
     expect(relaxColon("他说：“开始吧”", rng0, 1)).toBe("他说：“开始吧”");
   });
+
+  it("书名号内的全角/半角冒号原样保留，书名号外照常松弛（2026-12-20 语料实测）", () => {
+    const t = "张纯如在《蠶絲：錢學森傳》中表明，另有《甲:乙》一书。";
+    const out = relaxColon(t, rng0, 1);
+    expect(out).toContain("《蠶絲：錢學森傳》");
+    expect(out).toContain("《甲:乙》");
+    expect(relaxColon("他说：继续吧《甲：乙》", rng0, 1)).toBe("他说，继续吧《甲：乙》");
+    expect(relaxColon("他说:继续吧《甲:乙》", rng0, 1)).toBe("他说，继续吧《甲:乙》");
+  });
 });
 
 describe("relaxQuotes（引号放松）", () => {
