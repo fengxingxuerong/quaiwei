@@ -127,3 +127,13 @@
 2. 用真实 LLM（`--api`）输出做范围契约回放，验证 LLM 大改被 bounded/in-place 拦截后的实际收益；本轮只验证了本地引擎与离线对抗样例。
 3. 评估 preserve 对含换行 span 的保护是否会降低硬换行文档的改写覆盖率，必要时按行拆分改写而不是整段跳过。
 4. 把 `bounded` / `in-place` 暴露到 Electron 桌面设置（本轮只接入引擎、CLI、MCP，桌面端下一轮同步后再验证）。
+
+---
+
+## 六、桌面端重打与启动验证（2026-12-21）
+
+- 源码提交：`268b00f feat(engine): 新增编辑范围契约并修复保边界路径门禁绕过`。
+- 构建：`npm run build:electron` 通过；`node electron-app/rebuild-app.cjs --dist "D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64"` 完成（随包文档已刷新）；`prune-dist.cjs` 释放 2.7 MB（总体积 510.4 MB）；`verify-pruned.cjs` 依赖链实测全部通过（transformers 加载成功、导出符号 968 个、Tensor 实例化正常）。
+- 产物指纹（`electron-app/build-info.json`，ignored）：`head=268b00f`、`dirty=false`、`version=0.9.97`、`fingerprintFiles=263`、`combined=e20cc560c37425964453606b6f86312a191351f4da354fd24559210841320497`、`builtAt=2026-12-20T18:20:45.081Z`。
+- 冒烟：`npm run smoke:desktop` 通过（启动后存活 ≥5s，主进程未立即崩溃；`--version` 无可识别版本号输出属既有提示，继续按启动存活判据）。
+- 人工启动验证：启动前 `QuAiWei` 进程 0；`Start-Process QuAiWei.exe` 后 8 秒进程 4 个，主窗口标题 `趣AI味 · QuAiWei`、`Responding=True`；`CloseMainWindow()` 后 5 秒残留进程 0。
