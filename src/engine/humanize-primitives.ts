@@ -614,6 +614,23 @@ export function fragmentFrontCanStand(front: string): boolean {
     )
   )
     return false;
+  // 2026-12-20（竞品测试集 conditional_launch）：多条件从句「如果 A，并且 B，主句」被从
+  // 第二个逗号切开——front「如果 A，并且 B」虽含逗号，但逗号在**从句内部**（「并且」并列
+  // 第二个条件），主句还没出现。上面的"含逗号即闭合"判据在这里失效。
+  // 只拦「最后逗号分句以并列连词开头」的窄形态，避免误伤「如果 A，就要 B」（主句以"就要"起）。
+  if (SUBORDINATE_LEAD_RE.test(front)) {
+    const lastClause = front.split(/[，,]/).slice(-1)[0].trim();
+    if (/^(?:并且|而且|以及|同时|加上|加上了|还有|或|或者)/.test(lastClause)) return false;
+  }
+  // 2026-12-20（竞品测试集 attributed_claim）：引述范围跨逗号——
+  // 「一些未具名的专家认为，这一设计可能减少误操作，充分体现了其重大价值」
+  // 被从第二个逗号切开，后半「充分体现了…」从"专家认为"的内容变成作者断言（归因漂移）。
+  // 窄判据：front 首个逗号前以引述动词收尾（引述标记），且 front 中无引号闭合/句号/分号
+  // ⇒ 引述内容尚未结束，切点不能在引述内部。只拦"引述标记开头"，不碰普通主谓句。
+  if (front.includes("，") || front.includes(",")) {
+    const firstClause = front.split(/[，,]/)[0].trim();
+    if (REPORTING_TAIL_RE.test(firstClause) && !/[。！？!?；;""''「」]/.test(front)) return false;
+  }
   // v0.9.36：引述动词收尾（引述内容缺失）⇒ 残句；否定式"表态"义由正则内 lookbehind 放行
   if (REPORTING_TAIL_RE.test(front)) return false;
   if (/(?:提到|想起来|想起|意识到|回忆起|解释说|补充说|接着说|又说|回应说|提醒说)$/.test(front))

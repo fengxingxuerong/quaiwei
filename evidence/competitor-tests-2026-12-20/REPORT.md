@@ -1,0 +1,117 @@
+# 拿竞品测试集验证本仓引擎（2026-12-20）
+
+## 测了什么
+
+竞品：[op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh)（25,268★，中文去 AI 味 skill，本仓长期对标对象）。
+测试资产：`tests/fixtures/cases.json`（18 条中文语义 case）+ `tests/fixtures/structure.md`（结构保真 fixture）+ `tests/check_structure.py`（八类 protected parts 逐字比对）。
+原始文件已下载到本目录（`op7418-cases.json`、`op7418-structure.md`）。
+
+本仓被测：`humanize()` 本地引擎，intensity 0.9 / seed 20261220（走产品默认本地路径，未走 API）。
+脚本：`scripts/_competitor-check.ts`（gitignore，不入库）。
+
+## 结果
+
+### 1. 机器判据（确定性）
+
+| 项 | 结果 |
+|---|---|
+| 语义 cases | 18 条，**0 条**触发 `checkFidelityLocal` / `llmOutputIssues` / `explicitConflicts` |
+| 实际改动 | 10/18 改动，8/18 未改（含 `already_clear` 等本就不该改的，符合预期） |
+| 结构保真 | 竞品八类 protected parts **8/8 PASS**：frontmatter / 围栏代码 / 行内代码 / 标题 / 链接目标 / 表格行 / 有序步骤 / 显式 id |
+
+### 2. 人读审阅（竞品测试集的真正目的）
+
+抽查 10 条改动的产出，发现 **2 条语义走样**（机器判据全部漏判）：
+
+| case | 原文 | 本仓产出 | 问题 |
+|---|---|---|---|
+| `attributed_claim` | 一些未具名的专家认为，这一设计可能减少误操作，**充分体现了其重大价值**。 | 一些未具名的专家认为，这一设计可能减少误操作。**充分体现了其重大意义**。现有材料没有给出测试结果。 | 归因范围断裂：后半"充分体现"从"专家认为"的从句里被句号切出，变成作者断言。 |
+| `conditional_launch` | 如果旧链接验证通过，并且周四前收到编辑确认，**站点最早可以在周五切换**；任一条件不满足就继续使用旧站。 | 如果旧链接验证通过，并且周四前收到编辑确认。**站点最早可以在周五切换**；任一条件不满足就继续使用旧站。 | 条件从句被句号截断，`如果…确认` 的条件失去主句，逻辑断裂。 |
+
+另有一条轻微：`three_features` 把「导出、搜索和批量重命名」的顿号改成逗号（并列项仍清晰，可接受）。
+
+### 3. 与既有结论的关系
+
+- 12-20 外部语料实测已发现"连接词被吞、分句错位"——本轮在竞品测试集上**复现同类问题**（条件从句截断），证明它不是特定语料偶然。
+- 机器判据（数字/单位/URL/专名保真）继续零失败，但**语义/逻辑层抓不到**——与"aiScore 和本地保真都不等于人味"的既有口径一致。
+- 本仓严格语义保真门禁（`enforceLlmOutputGuard`）只作用于 LLM 路径；本轮走本地引擎，未触发该门禁。
+
+## 结论
+
+- **结构保真：本仓通过竞品的验收口径（8/8）**——这是确定性结论，竞品的 `check_structure.py` 判据逐字复刻。
+- **语义保真：本仓 2/10 条改动稿有人读可见走样**，机器判据零报警。这与 12-20 的"连接词/分句"缺口同向，属断句层，历史 90 票判退化、须单独立项 + 双席 A/B——当前 relay 仅 minimax 一家，双席不可得，本轮不修。
+- 竞品测试集只给 input/request、不给 expected（人读审阅用），所以"通过"不等于"比竞品好"——本轮只验证本仓自身，不做横向能力排名。
+
+## 复现
+
+```bash
+# 下载竞品测试集（API，base64 解码）
+curl -s https://api.github.com/repos/op7418/Humanizer-zh/contents/tests/fixtures/cases.json | \
+  node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>require('fs').writeFileSync('evidence/competitor-tests-2026-12-20/op7418-cases.json',Buffer.from(JSON.parse(s).content,'base64')))"
+npx tsx scripts/_competitor-check.ts
+```
+
+输出：`semantic-rows.json`（18 条前后 + 三类判据）、`structure.after.md`、`structure-result.json`。
+
+
+## 追加（2026-12-20 19:25）：conditional_launch 走样修复与双席 A/B
+
+**根因**：`findSplitPoint` 的 `SUBORDINATE_LEAD_RE` 守卫只在 front 不含逗号时否决从句切点；
+多条件从句「如果 A，并且 B」的 front 含逗号，被误判为"从句已闭合"放行，主句还没出现就被切开。
+
+**修法**（`src/engine/humanize-primitives.ts` 的 `fragmentFrontCanStand`）：从属连词开头时，
+若最后一个逗号分句以并列连词（并且/而且/以及/同时/还有/或…）开头 → 从句未闭合，否决切点。
+窄形态，不误伤「如果 A，就要 B」（主句以"就要"起，仍放行）。
+
+**验证**：
+- 单测 34/34（新增 3 例：两条多条件从句否决 + 主句放行）；断句相关 5 文件 112/112。
+- 竞品 18 cases 复跑：`conditional_launch` 产出条件句完好（`确认，站点最早…` 不再被切断），结构八类仍 8/8。
+- 真红门禁：test:improve 4/4、test:quality ✅、realcase matrix 硬缺陷 0、regress12 D10/10+E8/8+刻度守卫 ✅；tsc/eslint/prettier 全过。
+- 双席 A/B（bailu + minimax，正反序 4 票全干净）：改后稿 **0 票**被判更像 AI（4/4 判旧稿更像 AI）。
+  但两臂仅 1 篇有差异（conditional_launch），4 票是同一对的正反序——**不当能力百分比**，只作方向确认。
+- 附带：regress12 提示 3 条基线可收紧（E/N1 6→0.8、E/N2 4.8→0.6、E/O3 6.7→6.3），未擅自 rebaseline。
+
+**仍未修**：`attributed_claim` 的归因漂移（"专家认为…充分体现了其重大价值" → 后半被句号切出变作者断言），
+以及「审阅完成不代表迁移已经完成」→「…完成了」的语气词注入——均属不同规则，本轮不动。
+
+
+## 追加 2（2026-12-20 19:27）：attributed_claim 归因漂移修复
+
+**问题**：「一些未具名的专家认为，这一设计可能减少误操作，充分体现了其重大价值」
+在 0.6+ 被从第二个逗号切成两句，后半「充分体现了…」从"专家认为"的内容变成作者断言。
+
+**根因**：`fragmentFrontCanStand` 的 `REPORTING_TAIL_RE` 只拦"front 以引述动词**收尾**"
+（如"记者了解到。"），不覆盖"引述标记在 front 开头、引述内容跨逗号延续"的形态。
+
+**修法**：front 首个逗号前以引述动词收尾（引述标记），且 front 内无引号闭合/句号/分号
+⇒ 引述内容尚未结束，否决切点。窄形态，不碰普通主谓句。
+
+**验证**：
+- 单测 34/34（+2 例：引述跨逗号否决 + 引述已闭合放行）；断句相关 6 文件 173/173。
+- 竞品 18 cases 复跑：`attributed_claim` 归因保住（0.6/0.9 不再切出"充分体现"），结构 8/8。
+- 真红门禁：improve 4/4、quality ✅、realcase 硬缺陷 0；tsc/eslint/prettier 全过。
+- A/B 影响面：竞品 18 cases 中仅 `attributed_claim` 一篇有差异（窄）。
+- 🔴 双席 A/B **未取得有效结果**：bailu+minimax 两轮尝试干净票分别 1/4、0/4（网关 ERR/空响应）。
+  按项目纪律**不声称 A/B 通过**；本次保留的依据是"归因被切成作者断言是确定性正确性错误"
+  （非风格偏好）+ 单测/门禁全过 + 影响面仅 1 篇。待网关恢复后补双席 A/B。
+
+**仍未修**：`conditional_launch` 的「审阅完成不代表迁移已经完成」→「…已经完成了」
+语气词注入（`relaxLe` 的完成态补「了」）——"已经完成了"语法可接受，属轻微语感变化，
+不动（避免为轻微问题扩大守卫面、误伤正常完成态）。
+
+**0.3 档残留**：`attributed_claim` 在 0.3 档仍有"价值→意义"词表替换（语义弱化但归因正确、不编造），属可接受范围。
+
+
+## 追加 3（2026-12-20 19:41）：换 AMD API 补双席 A/B
+
+relay 18326 挂了后，按用户提供的 `D:/DeskBox/应用与快捷方式/llm api.txt` 接入 **AMD Radeon Cloud Token Factory**
+（`https://developer.amd.com.cn/radeon/api/v1`，rc- key，16 模型）。四家实测：
+- ✅ AMD：DeepSeek-V4.1-Flash / GLM-5.3-Flash / Qwen3.8-27B 均可出正文（GLM 需 max_tokens≥512，128 会烧在 reasoning）
+- ⚠️ discovery：key1 quota exceeded、key2 时通时限流；bailu：gateway_unavailable；SenseNova：tpm exhausted
+
+用 AMD 两个异源模型家族做配对盲评（A=DeepSeek-V4.1-Flash、B=GLM-5.3-Flash，正反序各 1 票）：
+**干净票 4/4，但双席分裂**——A 席 2 票判改后稿"不更像 AI"，B 席 2 票判"更像 AI"。
+按项目口径（跨席位不可比、样本仅 1 篇差异）**不构成有效 A/B 结论**；归因守卫的保留依据仍是
+"确定性归因正确性错误 + 单测/门禁全过 + 影响面仅 1 篇"，非双席偏好。
+
+评委原始：`ab2-amd-judge.json`。key 从用户文件读取、只在内存使用、未落盘、未回显。

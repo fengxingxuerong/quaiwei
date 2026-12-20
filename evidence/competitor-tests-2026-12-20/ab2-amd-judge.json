@@ -1,0 +1,38 @@
+{
+  "old": "一些未具名的专家认为，这一设计可能减少误操作。充分体现了其重大意义。现有材料没有给出测试结果。",
+  "new": "一些未具名的专家认为，这一设计可能减少误操作，充分体现了其重大意义。现有材料没有给出测试结果。",
+  "rows": [
+    {
+      "seat": "A",
+      "model": "DeepSeek-V4.1-Flash",
+      "flip": false,
+      "pick": "甲",
+      "newIsAi": false,
+      "raw": "{\"pick\":\"甲\"}"
+    },
+    {
+      "seat": "A",
+      "model": "DeepSeek-V4.1-Flash",
+      "flip": true,
+      "pick": "乙",
+      "newIsAi": false,
+      "raw": "{\"pick\":\"乙\"}"
+    },
+    {
+      "seat": "B",
+      "model": "GLM-5.3-Flash",
+      "flip": false,
+      "pick": "乙",
+      "newIsAi": true,
+      "raw": "{\"pick\":\"乙\"}"
+    },
+    {
+      "seat": "B",
+      "model": "GLM-5.3-Flash",
+      "flip": true,
+      "pick": "甲",
+      "newIsAi": true,
+      "raw": "{\"pick\":\"甲\"}"
+    }
+  ]
+}

@@ -38,6 +38,19 @@ describe("relaxEmDash（破折号松弛）：绝不产出句末句号", () => {
   it("中间槽（原「。」）现在给「，」，句子不被劈开", () => {
     expect(relaxEmDash(src, () => 0.5, 1)).toBe("形式灵活的新文体，“杂文”，并将之发扬光大");
   });
+  it("书名号内的破折号原样保留（作品名/条款号保真，2026-12-20）", () => {
+    const t = "秋石在《追寻历史的真相——毛泽东与鲁迅》一书中认为周海婴所记多处不确";
+    for (const r of [() => 0, () => 0.5, () => 0.99]) {
+      const out = relaxEmDash(t, r, 1);
+      expect(out).toContain("《追寻历史的真相——毛泽东与鲁迅》");
+      expect(out).not.toContain("真相，毛泽东");
+    }
+    // 书名号外的破折号仍照常松弛（p=1 时必改）
+    const mixed = "他说——你看《甲——乙》这本书";
+    const out = relaxEmDash(mixed, () => 0.5, 1);
+    expect(out).toContain("《甲——乙》");
+    expect(out).toContain("他说，");
+  });
 });
 
 describe("relaxColon（冒号放松）", () => {

@@ -151,6 +151,16 @@ describe("fragmentFrontCanStand —— 必须拒绝的（残句防线）", () =>
     expect(fragmentFrontCanStand("只要企业加大研发投入")).toBe(false);
     // 含标点 = 从句已闭合（「如果 A，B」的 front）→ 放行，切出的是完整复合句
     expect(fragmentFrontCanStand("如果你在职场混，就要记住先做人再做事")).toBe(true);
+    // 2026-12-20 竞品测试集 conditional_launch：多条件从句的逗号在从句内部
+    // （「如果 A，并且 B」仍是条件，主句还没出现）→ 不能当切点。
+    expect(fragmentFrontCanStand("如果旧链接验证通过，并且周四前收到编辑确认")).toBe(false);
+    expect(fragmentFrontCanStand("只有两组都完成，或者三方都签字")).toBe(false);
+    // 主句以「就要/才能/便」起 → 从句已闭合，仍放行（不误伤上面的合法形态）
+    expect(fragmentFrontCanStand("如果旧链接验证通过，才能继续切换")).toBe(true);
+    // 2026-12-20 竞品测试集 attributed_claim：引述范围跨逗号，切在引述内部会变归因
+    expect(fragmentFrontCanStand("一些未具名的专家认为，这一设计可能减少误操作")).toBe(false);
+    // 引述已显式闭合（引号/句号）→ 放行，不误伤
+    expect(fragmentFrontCanStand("专家认为这一设计可行。后续还要验证")).toBe(true);
   });
 
   it("v0.9.36：引述动词收尾（引述内容缺失是残句）", () => {

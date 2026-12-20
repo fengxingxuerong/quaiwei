@@ -1,0 +1,34 @@
+{
+  "old": "一些未具名的专家认为，这一设计可能减少误操作。充分体现了其重大意义。现有材料没有给出测试结果。",
+  "new": "一些未具名的专家认为，这一设计可能减少误操作，充分体现了其重大意义。现有材料没有给出测试结果。",
+  "rows": [
+    {
+      "seat": "A",
+      "flip": false,
+      "pick": null,
+      "newIsAi": null,
+      "raw": "ERR"
+    },
+    {
+      "seat": "A",
+      "flip": true,
+      "pick": null,
+      "newIsAi": null,
+      "raw": "ERR"
+    },
+    {
+      "seat": "B",
+      "flip": false,
+      "pick": null,
+      "newIsAi": null,
+      "raw": "ERR"
+    },
+    {
+      "seat": "B",
+      "flip": true,
+      "pick": null,
+      "newIsAi": null,
+      "raw": "ERR"
+    }
+  ]
+}

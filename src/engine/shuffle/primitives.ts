@@ -13,6 +13,7 @@ import {
 
 import { EXTRA_SENT_STARTERS, EXTRA_STRIP_CONNECTIVES } from "../humanize-vocab-extra.ts";
 import { recordBoundaryCut, type BoundaryLedger } from "../sentence-boundary.ts";
+import { citedTitleSpans, spanGuard } from "../text-shield.ts";
 
 const ALL_SENT_STARTERS = [...SENT_STARTERS, ...EXTRA_SENT_STARTERS];
 
@@ -32,7 +33,16 @@ const ALL_SENT_STARTERS = [...SENT_STARTERS, ...EXTRA_SENT_STARTERS];
  * 原 index0 / index2 分支逐字不变，多种子验收基线的漂移面最小。
  */
 export function relaxEmDash(text: string, rng: () => number, p: number): string {
-  return text.replace(/——/g, () => (rng() < p ? pick(rng, ["，", "，", "——"]) : "——"));
+  // 2026-12-20：书名号内的破折号是作品名/条款号的一部分（《追寻历史的真相——毛泽东与鲁迅》），
+  // 改成逗号等于篡改标题字面——与 replaceVocab 的 inCitedTitle 同性质，保真优先。
+  // ⚠️ 命中书名号内时照常消耗 rng（p 判断 + pick 两次），只丢弃替换结果，
+  //    否则随机序列漂移会让本条之外的所有句子跟着变（见 replaceVocab 的 rng 纪律注释）。
+  const inTitle = text.includes("《") ? spanGuard(citedTitleSpans(text)) : () => false;
+  return text.replace(/——/g, (_, offset: number) => {
+    const roll = rng();
+    const rep = roll < p ? pick(rng, ["，", "，", "——"]) : "——";
+    return inTitle(offset) ? "——" : rep;
+  });
 }
 
 export function relaxDunhao(text: string, rng: () => number, p: number): string {
