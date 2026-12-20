@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-21",
+  "corpus": {
+    "docs": 70,
+    "intensities": [
+      0.3,
+      0.9
+    ],
+    "runs": 140,
+    "sets": [
+      "artifacts/ai-corpus-long",
+      "artifacts/human-corpus",
+      "artifacts/peer-corpus",
+      "artifacts/realcase-cases"
+    ]
+  },
+  "engineBefore": {
+    "0.3": {
+      "docs": 70,
+      "needFixItems": 102,
+      "needReviewItems": 162,
+      "docsWithNeedFix": 59,
+      "pivot": 12,
+      "pivot_variant": 7,
+      "parallel": 12,
+      "nominalization": 21,
+      "jargon": 7,
+      "hard_stop": 1,
+      "road_sign": 0,
+      "shortStreakDocs": 0,
+      "newShortStreakDocs": 0,
+      "whenHits": 9,
+      "docsWithWhen": 8,
+      "headerBlankExpandedDocs": 0
+    },
+    "0.9": {
+      "docs": 70,
+      "needFixItems": 96,
+      "needReviewItems": 153,
+      "docsWithNeedFix": 57,
+      "pivot": 15,
+      "pivot_variant": 7,
+      "parallel": 11,
+      "nominalization": 19,
+      "jargon": 3,
+      "hard_stop": 1,
+      "road_sign": 0,
+      "shortStreakDocs": 12,
+      "newShortStreakDocs": 12,
+      "whenHits": 9,
+      "docsWithWhen": 8,
+      "headerBlankExpandedDocs": 32
+    }
+  },
+  "engineAfter": {
+    "0.3": {
+      "docs": 70,
+      "needFixItems": 102,
+      "needReviewItems": 154,
+      "docsWithNeedFix": 59,
+      "pivot": 12,
+      "pivot_variant": 7,
+      "parallel": 12,
+      "nominalization": 13,
+      "jargon": 7,
+      "hard_stop": 1,
+      "road_sign": 0,
+      "shortStreakDocs": 0,
+      "newShortStreakDocs": 0,
+      "whenHits": 2,
+      "docsWithWhen": 2,
+      "headerBlankExpandedDocs": 0
+    },
+    "0.9": {
+      "docs": 70,
+      "needFixItems": 96,
+      "needReviewItems": 131,
+      "docsWithNeedFix": 57,
+      "pivot": 15,
+      "pivot_variant": 7,
+      "parallel": 11,
+      "nominalization": 9,
+      "jargon": 3,
+      "hard_stop": 1,
+      "road_sign": 0,
+      "shortStreakDocs": 0,
+      "newShortStreakDocs": 0,
+      "whenHits": 1,
+      "docsWithWhen": 1,
+      "headerBlankExpandedDocs": 0
+    }
+  },
+  "sourceText": {
+    "0.3": {
+      "docs": 70,
+      "needFixItems": 130,
+      "needReviewItems": 175,
+      "docsWithNeedFix": 63,
+      "pivot": 21,
+      "pivot_variant": 8,
+      "parallel": 12,
+      "nominalization": 24,
+      "jargon": 14,
+      "hard_stop": 1,
+      "road_sign": 11,
+      "shortStreakDocs": 0,
+      "newShortStreakDocs": 0,
+      "whenHits": 9,
+      "docsWithWhen": 8,
+      "headerBlankExpandedDocs": 0
+    },
+    "0.9": {
+      "docs": 70,
+      "needFixItems": 130,
+      "needReviewItems": 175,
+      "docsWithNeedFix": 63,
+      "pivot": 21,
+      "pivot_variant": 8,
+      "parallel": 12,
+      "nominalization": 24,
+      "jargon": 14,
+      "hard_stop": 1,
+      "road_sign": 11,
+      "shortStreakDocs": 0,
+      "newShortStreakDocs": 0,
+      "whenHits": 9,
+      "docsWithWhen": 8,
+      "headerBlankExpandedDocs": 0
+    }
+  },
+  "changedRowsBetweenRounds": 48,
+  "changedRowsByIntensity": {
+    "0.3": 11,
+    "0.9": 37
+  }
+}

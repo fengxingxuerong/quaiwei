@@ -55,6 +55,7 @@ import {
   reframePivotClauses,
   softenPassive,
   stripVacuousPraiseSentences,
+  stripWhenFrame,
 } from "./humanize-replace.ts";
 
 import {
@@ -830,6 +831,8 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   const tCliche = on ? nowMs() : 0;
   result = stripAICliches(result);
   result = stripLeadingConnectivesHard(result);
+  // 第十一轮（lieflat 规则 4）：确定性去掉「当 X 时，」配对壳里的「当」，保留时间关系。
+  result = outsideProtected(result, stripWhenFrame);
   // 空泛升华句删除（竞品 Humanizer-zh 检查点）：只在默认强度以上、非正式公文/学术、
   // 非叙事/对话/人写稿中启用；删的是独立成句且无信息增量的「充分彰显了…精神」类整句，
   // 不换词、不做局部改写，具体守卫见 stripVacuousPraiseSentences 注释。

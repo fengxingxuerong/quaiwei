@@ -36,8 +36,11 @@ export function outsideProtected(text: string, rewrite: (part: string) => string
 }
 
 // 只移入能直接带宾语的动作。「对...进行说明」等不宜一概移位。
+// 第十一轮（shuorenhua hard_metrics / human-writing 动词名词化）：补入「对政策进行了调整」
+// 「对流程进行梳理」这类高频、可直接带宾语的动宾动作，以及「整合升级/梳理登记」复合动作；
+// 仍受 safeObject 对否定/并列/嵌套谓语的守卫约束。
 const DIRECT_ACTION =
-  /(逐一|逐项|逐条|集中|全面|仔细|深入|详细|定期|再次)?(核对|核查|审核|检查|复核|检验|整理|统计|汇总|分类|分析|评估|测试|检测|审查|调查|讨论|修订|清理|比对|筛选|登记|确认)/;
+  /(逐一|逐项|逐条|集中|全面|仔细|深入|详细|定期|再次)?(梳理登记|整合升级|核对|核查|审核|检查|复核|检验|整理|统计|汇总|分类|分析|评估|测试|检测|审查|调查|讨论|修订|清理|比对|筛选|登记|确认|调整|优化|升级|梳理|复盘|迭代|排查|验证|规划)/;
 export const DIRECT_ACTION_HEAD = new RegExp("^" + DIRECT_ACTION.source);
 const ACTION = new RegExp(
   /(?<![针面应反相绝配一校核比答成结敌])对([\u4e00-\u9fffA-Za-z0-9 ]{2,28}?)进行(了?)/.source +

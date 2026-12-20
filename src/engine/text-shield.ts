@@ -342,8 +342,25 @@ export function isProtectedBlock(para: string): boolean {
     mathSpans(para).length > 0 ||
     // v0.9.81：含 setext 下划线的段（`标题⏎===`）也必须整段跳过——
     // 下游 splitSentences+join("") 会把下划线粘成标题的一部分
-    isSetextBlock(para)
+    isSetextBlock(para) ||
+    // 第十一轮：单换行紧排的硬换行/元数据块（前一行没有句末标点）——
+    // 下游 splitSentences+join("") 会把行间换行吃掉，3 行元数据头会被粘成一串。
+    isHardWrappedBlock(para)
   );
+}
+
+const HARD_WRAP_SENTENCE_END = /[。！？!?；;…][”’"'」』）)\]]?\s*$/;
+const HARD_WRAP_HEADING = /^\s{0,3}#{1,6}(?:\s|$)/;
+
+/** 同一段里用单换行紧排、且至少一条非末行没有句末标点的硬换行块 */
+export function isHardWrappedBlock(para: string): boolean {
+  if (!/[\r\n]/.test(para)) return false;
+  const lines = para.split(/\r?\n/).filter((l) => l.trim());
+  if (lines.length < 2) return false;
+  if (lines.some((l) => /^\s*【/.test(l))) return false;
+  return lines
+    .slice(0, -1)
+    .some((l) => !HARD_WRAP_HEADING.test(l.trim()) && !HARD_WRAP_SENTENCE_END.test(l.trim()));
 }
 
 /**

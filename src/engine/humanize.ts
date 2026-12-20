@@ -614,6 +614,21 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   const structFamily = (k: number): boolean =>
     mdStruct[k] || (contLine[k] && anchorOf(k) >= 0 && mdStruct[anchorOf(k)]);
   const paragraphs = chunks.map((c) => c.text);
+  // v0.9.97 第十一轮（同类精品 human-writing short_streak 审计）：紧排短行/硬换行/元数据头
+  // 每一行都没有句末标点时，主路径仍按「每行一段」把它们拉成 `\n\n`，会把 4 行元数据头
+  // 变成 4 个短促单句段（同行检查器直接判「连续 4 个短促单句段」）。这里只对非标题、
+  // 非结构行且没有句末标点的紧排短行（原文单个换行）沿用原文分隔符；原文本来空行分隔的不变，
+  // 正常「每行一段、行末有句号」的中文稿也照旧拉成 `\n\n`。
+  const WRAP_SENTENCE_END = /[。！？!?；;…][”’"'」』）)\]]?\s*$/;
+  const WRAP_HEADING = /^\s{0,3}#{1,6}(?:\s|$)/;
+  const WRAP_SCENE_LINE = /^\s*【/;
+  const tightLine = chunks.map((c, k) => {
+    if (frozen[k] || mdStruct[k] || contLine[k] || setextU[k]) return false;
+    const t = c.text.trim();
+    if (!t || WRAP_HEADING.test(t) || WRAP_SCENE_LINE.test(t)) return false;
+    return !WRAP_SENTENCE_END.test(t);
+  });
+  const singleNewline = (sep: string): boolean => sep === "\n" || sep === "\r\n";
   const tPara = nowMs();
   let result: string;
   if (paragraphs.length <= 1) {
@@ -659,11 +674,16 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
         joined = parts[i];
         continue;
       }
-      // 沿用原文分隔符的四种情形：冻结/结构行相邻（原有）、结构行与它的续行相邻（本轮新增，
-      // 两个方向都要）、setext 下划线贴住标题。原文若本来就是空行分隔，沿用原样也仍是空行。
+      // 沿用原文分隔符的五种情形：冻结/结构行相邻（原有）、结构行与它的续行相邻（v0.9.81，
+      // 两个方向都要）、setext 下划线贴住标题、紧排硬换行/元数据头（v0.9.97 第十一轮）。
+      // 原文若本来就是空行分隔，沿用原样也仍是空行。
       const tightish = (k: number): boolean => frozen[k] || mdStruct[k];
+      const keepTightHardLine = tightLine[i - 1] && singleNewline(chunks[i - 1].sep);
       joined +=
-        (tightish(i) && tightish(i - 1)) || (structFamily(i) && structFamily(i - 1)) || setextU[i]
+        (tightish(i) && tightish(i - 1)) ||
+        (structFamily(i) && structFamily(i - 1)) ||
+        setextU[i] ||
+        keepTightHardLine
           ? chunks[i - 1].sep
           : "\n\n";
       joined += parts[i];

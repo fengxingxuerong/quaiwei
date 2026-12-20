@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-21",
+  "seed": 42,
+  "cases": [
+    {
+      "id": "when-frame-main",
+      "kind": "lieflat-rule4",
+      "input": "当车辆停驶或行驶速度低于每小时12公里时，系统会自动报警。",
+      "output": "车辆停驶或行驶速度低于每小时12公里时，系统会自动报警。",
+      "note": "主路径：删「当」保留「X时，」"
+    },
+    {
+      "id": "when-frame-preserve",
+      "kind": "lieflat-rule4",
+      "input": "当车辆停驶或行驶速度低于每小时12公里时，系统会自动报警。",
+      "output": "车辆停驶或行驶速度低于每小时12公里时，系统会自动报警。",
+      "note": "preserve 0.3 路径同样生效"
+    },
+    {
+      "id": "when-negative-1",
+      "kind": "lieflat-rule4-negative",
+      "input": "每当遇到困难时，他都会想起这句话。",
+      "output": "每当遇到困难时，他都会想起这句话。",
+      "note": "词内「当」不得误删"
+    },
+    {
+      "id": "when-negative-2",
+      "kind": "lieflat-rule4-negative",
+      "input": "正当我准备出门时，电话响了。",
+      "output": "正当我准备出门时，电话响了。",
+      "note": "词内「当」不得误删"
+    },
+    {
+      "id": "when-negative-3",
+      "kind": "lieflat-rule4-negative",
+      "input": "他当时没有回答，当然也没有否认。",
+      "output": "他当时没有回答，当然也没有否认。",
+      "note": "词内「当」不得误删"
+    },
+    {
+      "id": "when-negative-4",
+      "kind": "lieflat-rule4-negative",
+      "input": "当今社会，信息传播很快。",
+      "output": "当今社会，信息传播很快。",
+      "note": "词内「当」不得误删"
+    },
+    {
+      "id": "when-quoted",
+      "kind": "lieflat-rule4-protected",
+      "input": "他说：“当用户登录时，系统会发邮件。”",
+      "output": "他说：“当用户登录时，系统会发邮件。”",
+      "note": "引号内原样保护"
+    },
+    {
+      "id": "nominalize-adjust",
+      "kind": "shuorenhua-nominalization",
+      "input": "明朝对成祖的政策进行了调整，起到了决定性的作用。",
+      "output": "明朝调整了成祖的政策，起了决定性的作用。",
+      "note": "对X进行了Y → Y了X；起到了…作用 → 起了…作用"
+    },
+    {
+      "id": "nominalize-meaning",
+      "kind": "shuorenhua-nominalization",
+      "input": "这项工程具有重要的科学与现实意义。",
+      "output": "这项工程科学与现实意义重大。",
+      "note": "具有重要的X意义 → X意义重大"
+    },
+    {
+      "id": "nominalize-value",
+      "kind": "shuorenhua-nominalization",
+      "input": "这项技术具有重要的应用价值。",
+      "output": "这项技术应用价值很高。",
+      "note": "具有重要的X价值 → X价值很高"
+    },
+    {
+      "id": "nominalize-dual",
+      "kind": "shuorenhua-nominalization",
+      "input": "团队实现了效率与质量的双提升。",
+      "output": "团队效率与质量都提升了。",
+      "note": "实现X的双提升 → X都提升了"
+    },
+    {
+      "id": "nominalize-attr-guard",
+      "kind": "shuorenhua-nominalization-negative",
+      "input": "这是一份具有重要意义的文件。",
+      "output": "这是一份具有重要意义的文件。",
+      "note": "定语位置不拆"
+    },
+    {
+      "id": "meta-header-lines",
+      "kind": "human-writing-short-streak",
+      "input": "来源：本机网关\n体裁：技术方案体\n目标长度：1200 字；主题：数据中台建设\n生成时间：2026-11-10T19:39:54.341Z\n\n值得注意的是，对政策进行了调整，具有重要的现实意义。",
+      "output": "来源：本机网关\n体裁：技术方案体\n目标长度：1200 字；主题：数据中台建设\n生成时间：2026-11-10T19:39:54.341Z\n\n调整了政策，现实意义重大。",
+      "note": "元数据头保持单换行，不拆成 4 个短促单句段"
+    },
+    {
+      "id": "hard-wrap-prose",
+      "kind": "human-writing-short-streak",
+      "input": "第一行没有句号\n第二行也没有句号。\n\n第三段值得注意的是，团队本周完成了联调。",
+      "output": "第一行没有句号\n第二行也没有句号。\n\n第三段值得注意的是，团队本周完成了联调。",
+      "note": "硬换行保留单换行"
+    },
+    {
+      "id": "normal-one-line-para",
+      "kind": "format-regression-guard",
+      "input": "第一段值得注意的是，这里有个问题。\n第二段综上所述，这里也有个问题。",
+      "output": "第一段值得注意的是，这里有个问题。\n\n第二段总的来看，这里也有个问题。",
+      "note": "正常每行一段（行末句号）仍拉成空行，旧行为不变"
+    },
+    {
+      "id": "condense-plain-action",
+      "kind": "shuorenhua-nominalization",
+      "input": "明朝对成祖的政策进行了调整。",
+      "output": "明朝调整了成祖的政策。",
+      "note": "condensePlain 扩展动作词表生效"
+    }
+  ]
+}
