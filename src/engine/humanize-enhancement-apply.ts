@@ -56,7 +56,12 @@ import {
   softenPassive,
 } from "./humanize-replace.ts";
 
-import { SCENE_BLOCK_LINE_RE, isMarkdownStructLine, quotedSpans } from "./text-shield.ts";
+import {
+  SCENE_BLOCK_LINE_RE,
+  isMarkdownStructLine,
+  maskCodeSpans,
+  quotedSpans,
+} from "./text-shield.ts";
 
 import {
   PAD_INJECT_CAP,
@@ -140,8 +145,12 @@ export function applyExpressionFeatures(
   opts: { skipSceneInject?: boolean; skipSelfQA?: boolean } = {},
 ): string {
   if (!text || intensity < 0.35) return text;
+  // 2026-12-20 docs Markdown 压测：增强模式整篇处理会扫进围栏代码块——bash 示例的
+  // 行尾反斜杠与换行被 injectSelfQA 的 splitSentences→join("") 焊成一行。
+  // 代码块/行内代码先整体挖走，处理完原样还原。
+  const masked = maskCodeSpans(text);
   const zrng = makeRng(seed, 7777);
-  let result = text;
+  let result = masked.text;
 
   // v0.9.8 P0 收敛（六）：0.35 硬门槛 → 强度斜坡。
   //
@@ -261,7 +270,7 @@ export function applyExpressionFeatures(
     // 详见 detector.ts 的 keepOnlyIfDetectDrops 注释（含实测与"判据是本地检测器"的边界）。
     result = keepOnlyIfDetectDrops(beforeQA, result);
   }
-  return result;
+  return masked.restore(result);
 }
 
 export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string {

@@ -607,9 +607,24 @@ export function maskSpans(
   };
 }
 
-/** 一步到位：挖走围栏块与行内代码（整篇清理前用） */
+/** 一步到位：挖走围栏块、行内代码、裸代码行与 YAML frontmatter（整篇清理前用）。
+ * 2026-12-20：SKILL.md 根文档压测发现 frontmatter 里的 description 破折号被硬上限改掉，
+ * 元数据与代码同为事实性内容，整篇级收口必须一并冻结。 */
 export function maskCodeSpans(text: string): { text: string; restore: (s: string) => string } {
-  return maskSpans(text, codeSpans(text));
+  const spans = codeSpans(text).concat(frontmatterSpans(text));
+  const sorted = spans
+    .filter((s) => s.end > s.start)
+    .sort((a, b) => a.start - b.start || a.end - b.end);
+  const merged: TextSpan[] = [];
+  for (const s of sorted) {
+    const last = merged[merged.length - 1];
+    if (last && s.start < last.end) {
+      last.end = Math.max(last.end, s.end);
+      continue;
+    }
+    merged.push({ start: s.start, end: s.end });
+  }
+  return maskSpans(text, merged);
 }
 
 /* ------------------------------------------------------------------ *

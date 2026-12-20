@@ -164,3 +164,14 @@ relay 18326 挂了后，按用户提供的 `D:/DeskBox/应用与快捷方式/llm
 - **PUNCT 6 条**：均为原始真人稿 `human/科技-工程-集成电路.txt` 自带的「，、、西德尼」重复顿号，并非引擎引入；压测脚本已改为只统计新增标点异常（原文自带异常不记入）。
 - **复测结果**：2052 次压测机械异常 **0**（CRASH/EMPTY/LEN/COLLAPSE/NUM/UNIT/URL/ASCII/BAD/PUNCT/STARTCONJ/QUOTE 全清零）；18 cases × 3 档 × 20 seeds = 1080 次压测 **issues=0**；竞品 18 cases 改动 7/18、保真问题 0/18、结构八类 8/8 PASS；342 篇全类型复测改写 326/342（HC3-AI 少改 1 篇：该篇不再因句首连词切分而改动，保真优先），腰斩 0、数字/单位/URL/英文专名丢失 0。
 - **门禁**：`npm test` **159 文件 / 2925 测试全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.6% / Lines 95.4%；`test:regress` 0 违规；`test:regress12` D 10/10、E 8/8、刻度守卫 ✅；`test:realcase` 硬缺陷 0；`test:quality`、`test:improve`、`test:open-source`（2420 runs / 0 failed）、`sweep:format`、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；CLI 已重建。
+
+## 追加 8（2026-12-20 21:42）：仓库 Markdown 文档与 10 部小说语料压测、代码块与 frontmatter 保护收口
+
+`abe82c0` 之后新增三类压测（脚本与逐次 JSON 在 gitignore 的 `EvidenceOut/`，摘要落 `stress-round8-2026-12-20.json`）：
+
+- **仓库 `docs/*.md` 33 篇（200–40000 字）× 3 配置 = 99 次**：初测 16 条 `FENCE_BODY`，6 篇文档的围栏代码块被改写。根因分散在 6 处整篇级收口：① `humanize.ts` 双语气词折叠正则扫进代码块（示例 `诶诶。。` 被折成 `诶。。`）；② `ensureEmDashCountHardCap` 未保护代码块（代码里的 `——` 被换成逗号）；③ `anti-fingerprint.ts` 的 `fixBrokenCollocations` / `collapseDoubleConnectives` / `guardFormalRegister` 改代码块示例；④ `applyExpressionFeatures` 在增强模式把 bash 代码块续行焊成一行；⑤ `dedupePadWords`；⑥ `replaceGuardedFormulaicDerivs`。六处均改为先 `maskCodeSpans` 再还原，复跑 **99 次 0 异常**。
+- **根目录 7 篇大型文档（README/README_EN/CHANGELOG/SCORECARD/SKILL/使用教程/CONTRIBUTING）× 2 配置 = 14 次**：发现 `SKILL.md` 的 YAML frontmatter 中 `description_zh` 破折号被 `ensureEmDashCountHardCap` 改写（元数据长度 633→632）。`maskCodeSpans` 现纳入 `frontmatterSpans`，`limitPunctuation` 也改走同一掩码；复跑 **14 次 0 异常**（`CHANGELOG.md` 的围栏告警经查是脚本用 ` ``` ` 正则把行内三反引号误识别为围栏起点，已改用引擎 `fencedCodeSpans` 识别）。
+- **10 部 LLM 小说（`artifacts/novel-test-1028/novels/*.md`）× 3 配置 = 30 次**：机械项（空输出/长度/塌句/数字/单位/锚点/URL/英文专名/病句词表/标点/句首连词/引号/括号/书名号/空格/段落/对话格式）全 0。初测 12 条 ANCHOR 告警经核对为 `n09` 的 4 个 anchor 本来不在源正文中（脚本误报），已改为只校验源文本存在的 anchor 后复跑 **30 次 0 异常**。
+- **回归与全量复跑**：`external-hot-corpus-regressions.test.ts` 新增「围栏代码块保护」与「YAML frontmatter 保护」两条综合回归；矩阵 2736、扩展 1650、README 114、全类型 2052、竞品 1080、DetectRL 全量 5600 全部复跑 **0 异常**。
+- **门禁**：`npm test` **159 文件 / 2935 测试全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.6% / Lines 95.4%；`test:regress` 0 违规；`test:regress12` D 10/10、E 8/8；`test:realcase` 硬缺陷 0；`test:quality`、`test:improve` 4/4、`test:open-source` 2420 runs / 0 failed、`sweep:format` 退出 0、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；CLI 已重建。
+- **边界**：小说压测仅覆盖机械与结构保真，未做逐句人工语义审读；未重跑双席盲评；`QuAiWei.exe` 桌面打包版 `0x80000003` 启动问题仍未处理。

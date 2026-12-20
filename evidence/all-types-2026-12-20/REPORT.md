@@ -73,3 +73,9 @@
 - 本轮新修真实缺陷：① `relaxEmDash` / `limitPunctuation` 出现逗号后破折号→双逗号；② `capParticleSentenceDensity` 剥句尾「是啊」产出「。。」；③ `limitPunctuation` 改坏围栏代码块省略号、且对「？……」补出「？。」；④ `fixOrphanConnectiveLeads` 把围栏代码块内短句合并改标点；⑤ 词表「满足→对上」在普通语境语义走样（「学会感恩与对上」「并没有因此而对上」），整条移除；⑥ 「体现→透出/显出」接「在」病句，增搭配守卫。
 - 判据侧：`collapseIssues` 增加 frag 附近窗口内容字覆盖度 ≥70% 复核，避免同义改写/插逗号/主语拆短句被误判为截断；压测脚本修正 URL 与句首「并」正则假阳性。
 - 全量复跑：`recheck-after-collapse-fix.json` 仍为改写 326/342、腰斩 0、三条串 0、硬保真丢失 0；2052 次全类型 × 6 配置压测 **0 异常**；竞品 18 cases 保真问题 0/18、结构八类 8/8 PASS；`npm test` **159 文件 / 2933 测试全过**，覆盖率与既有门禁全过（详见 `evidence/competitor-tests-2026-12-20/REPORT.md` 追加 7）。
+
+## 追加 4（2026-12-20 21:42）：仓库文档与小说语料压测、代码块与 frontmatter 保护
+
+- 新增仓库 `docs/*.md` 33 篇 × 3 配置（99 次）与根目录 7 篇大型文档 × 2 配置（14 次）结构保真压测：初测 `docs` 有 6 篇围栏代码块被改写（16 条），根目录 `SKILL.md` 的 YAML frontmatter 破折号被改写（1 条）。已在 6 个源码位置补 `maskCodeSpans` 保护，并让 `maskCodeSpans` 纳入 frontmatter、`limitPunctuation` 走同一掩码；新增 2 条综合回归测试。
+- 10 部 LLM 小说 × 3 配置（30 次）机械项全 0；12 条锚点告警为 `n09` 的 4 个 anchor 不在源正文中的脚本误报，脚本过滤后 30 次 0 异常。
+- 最终复测：docs 99 次 0、根文档 14 次 0、小说 30 次 0；矩阵 2736 / 扩展 1650 / README 114 / 全类型 2052 / 竞品 1080 / DetectRL 5600 全部 0 异常；`npm test` 159 文件 / 2935 测试全过，其余门禁全过（详见 `evidence/competitor-tests-2026-12-20/REPORT.md` 追加 8）。

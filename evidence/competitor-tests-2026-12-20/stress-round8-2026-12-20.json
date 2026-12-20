@@ -1,0 +1,64 @@
+{
+  "round": 8,
+  "date": "2026-12-20",
+  "timestamp": "2026-12-20T21:41:35+08:00",
+  "scope": "仓库 docs Markdown 结构保真、根目录大型文档结构保真与 10 部小说语料压测",
+  "initialDefects": {
+    "docs_markdown": {
+      "runs": 99,
+      "files": 33,
+      "configs": 3,
+      "fenceBodyAnomalies": 16,
+      "affectedFiles": 6
+    },
+    "rootdocs": {
+      "runs": 14,
+      "files": 7,
+      "configs": 2,
+      "anomalies": 1,
+      "detail": "SKILL.md YAML frontmatter 的 description_zh 破折号被 ensureEmDashCountHardCap 改写"
+    },
+    "novels": {
+      "runs": 30,
+      "docs": 10,
+      "configs": 3,
+      "engineAnomalies": 0,
+      "scriptFalsePositives": 12,
+      "detail": "n09 的 4 个 anchor 不在源正文中，脚本已改为仅校验源文本存在的 anchor"
+    }
+  },
+  "fixes": [
+    "humanize.ts 双语气词折叠先 maskCodeSpans",
+    "anti-fingerprint.ts fixBrokenCollocations / collapseDoubleConnectives / guardFormalRegister 先 maskCodeSpans",
+    "shuffle/structure.ts replaceGuardedFormulaicDerivs / ensureEmDashCountHardCap 先 maskCodeSpans",
+    "humanize-enhancement-apply.ts applyExpressionFeatures 先 maskCodeSpans",
+    "shuffle/primitives.ts dedupePadWords 与 limitPunctuation 先 maskCodeSpans",
+    "text-shield.ts maskCodeSpans 纳入 YAML frontmatter",
+    "external-hot-corpus-regressions.test.ts 新增围栏代码块与 frontmatter 两条综合回归"
+  ],
+  "after": {
+    "docs_markdown": { "runs": 99, "anomalies": 0 },
+    "rootdocs": { "runs": 14, "anomalies": 0 },
+    "novels": { "runs": 30, "anomalies": 0 },
+    "matrix": { "runs": 2736, "anomalies": 0 },
+    "extended": { "runs": 1650, "anomalies": 0 },
+    "readmeMarkdown": { "runs": 114, "anomalies": 0 },
+    "allTypes": { "runs": 2052, "anomalies": 0 },
+    "competitor": { "runs": 1080, "issues": 0 },
+    "detectrl": { "runs": 5600, "anomalies": 0 }
+  },
+  "gates": {
+    "npmTest": "159 files / 2935 tests passed",
+    "coverage": { "stmt": 94.5, "branch": 91.1, "func": 96.6, "lines": 95.4 },
+    "regress": "0 violations",
+    "regress12": "D 10/10, E 8/8",
+    "realcase": "0 hard defects",
+    "quality": "passed",
+    "improve": "4/4",
+    "openSource": "2420 runs / 0 failed",
+    "sweepFormat": "exit 0",
+    "smokePack": "7/7",
+    "smokeMcp": "17/17",
+    "buildCli": "passed"
+  }
+}

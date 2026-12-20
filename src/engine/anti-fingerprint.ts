@@ -338,25 +338,28 @@ const UNIVERSAL_COLLOCATION_FIXES: Array<[RegExp, string]> = [
 ];
 
 export function fixBrokenCollocations(text: string): string {
-  let out = text;
+  const masked = maskCodeSpans(text);
+  let out = masked.text;
   for (const [re, rep] of UNIVERSAL_COLLOCATION_FIXES) {
     out = out.replace(re, rep);
   }
-  return out;
+  return masked.restore(out);
 }
 
 export function collapseDoubleConnectives(text: string): string {
   // 注意：首词必须是捕获组（替换串引用 $1），全部 (?:) 会导致输出字面 "$1"
-  return text.replace(DOUBLE_CONNECTIVE_RE, "$1，");
+  const masked = maskCodeSpans(text);
+  return masked.restore(masked.text.replace(DOUBLE_CONNECTIVE_RE, "$1，"));
 }
 
 export function guardFormalRegister(text: string, formal: boolean): string {
   if (!formal) return text;
-  let out = text;
+  const masked = maskCodeSpans(text);
+  let out = masked.text;
   for (const [re, rep] of FORMAL_RESTORE) {
     out = out.replace(re, rep);
   }
-  return out;
+  return masked.restore(out);
 }
 
 /* =========================================================

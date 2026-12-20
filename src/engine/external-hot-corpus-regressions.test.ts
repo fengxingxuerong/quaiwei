@@ -875,4 +875,49 @@ describe("竞品 18 例二次扫描：并计划不落句首、三项顿号不破
       }
     }
   });
+
+  it("多阶段全文收口不改写围栏代码块（语气词/破折号/搭配/增强模式换行）", () => {
+    const blocks = [
+      "```text\n第一段第一句。呵。。诶诶。。对哦。。\n原文：气息——像是旧书。\n产出：借在大规模语料上拔高了下游表现。\n针对性示例。\n```",
+      "```bash\n# 3. 与基线对比 / 复核归档\npython compare.py \\\n  report.json \\\n  baseline.json\n```",
+    ];
+    const doc = [
+      "正文第一段说点事情。",
+      "",
+      blocks[0],
+      "",
+      "正文第二段还有一处——破折号，以及另一处——破折号，另外——第三处。",
+      "",
+      blocks[1],
+    ].join("\n");
+    const cfgs = [
+      { intensity: 0.6, style: "plain" as const, seed: 20261220 },
+      { intensity: 0.9, style: "casual" as const, seed: 0 },
+      { intensity: 0.9, style: "plain" as const, seed: 20261220, enhancementMode: true },
+    ];
+    for (const cfg of cfgs) {
+      const out = humanize(doc, cfg);
+      for (const block of blocks) {
+        expect(out, `${cfg.style}/${cfg.intensity}: ${out}`).toContain(block);
+      }
+    }
+  });
+
+  it("整篇收口不改写 YAML frontmatter（破折号/词表均不生效）", () => {
+    const fm = [
+      "---",
+      "name: demo-skill",
+      "description_zh: 趣AI味 QuAiWei（简体中文去 AI 味）——本地离线引擎，纳入矩阵。",
+      "description_en: Remove AI-sounding Chinese prose — offline deterministic engine.",
+      "---",
+    ].join("\n");
+    const doc = `${fm}\n\n正文第一处——破折号，另外——第二处，还有——第三处破折号需要收口。\n`;
+    for (const cfg of [
+      { intensity: 0.6, style: "plain" as const, seed: 20261220 },
+      { intensity: 0.9, style: "plain" as const, seed: 20261220, enhancementMode: true },
+    ]) {
+      const out = humanize(doc, cfg);
+      expect(out.startsWith(fm), `${cfg.intensity}: ${out.slice(0, 220)}`).toBe(true);
+    }
+  });
 });

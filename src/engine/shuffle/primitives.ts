@@ -13,7 +13,13 @@ import {
 
 import { EXTRA_SENT_STARTERS, EXTRA_STRIP_CONNECTIVES } from "../humanize-vocab-extra.ts";
 import { recordBoundaryCut, type BoundaryLedger } from "../sentence-boundary.ts";
-import { citedTitleSpans, fencedCodeSpans, inlineCodeSpans, spanGuard } from "../text-shield.ts";
+import {
+  citedTitleSpans,
+  fencedCodeSpans,
+  inlineCodeSpans,
+  maskCodeSpans,
+  spanGuard,
+} from "../text-shield.ts";
 
 const ALL_SENT_STARTERS = [...SENT_STARTERS, ...EXTRA_SENT_STARTERS];
 
@@ -220,6 +226,9 @@ export function splitOnConnectors(
    ========================================================= */
 
 export function dedupePadWords(text: string): string {
+  // 2026-12-20 docs Markdown 压测：全文垫词去重不能碰围栏代码块里的示例句。
+  const masked = maskCodeSpans(text);
+  text = masked.text;
   for (const w of PAD_WORDS) {
     const token = w + "，";
     let next = text.indexOf(token, text.indexOf(token) + token.length);
@@ -228,7 +237,7 @@ export function dedupePadWords(text: string): string {
       next = text.indexOf(token, next);
     }
   }
-  return text;
+  return masked.restore(text);
 }
 
 export function limitPunctuation(
@@ -237,7 +246,9 @@ export function limitPunctuation(
   limit: number,
   replacement: string,
 ): string {
-  // 2026-12-20 新外部语料：括号/引号内的省略号多为例句或模式引用
+  // 2026-12-20 docs 根文档压测：代码块/行内代码/frontmatter 里的标点不占配额、不改写。
+  const masked = maskCodeSpans(text);
+  text = masked.text;
   // （「翻案腔变形族（以为……其实…、从来都与……无关…）」），整篇限额不能动它们。
   const protectedAt = (s: string, pos: number): boolean => {
     // 2026-12-20 GitHub README 压测：围栏代码块里的示例省略号「写作样本：……」
@@ -293,7 +304,7 @@ export function limitPunctuation(
       idx += mark.length;
     }
   }
-  return text;
+  return masked.restore(text);
 }
 
 export function dedupeStarters(text: string): string {

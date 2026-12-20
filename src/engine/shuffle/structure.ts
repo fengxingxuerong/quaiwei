@@ -16,6 +16,7 @@ import { isSpecTableParagraph } from "../anti-fingerprint.ts";
 import {
   citedTitleSpans,
   isProtectedBlock,
+  maskCodeSpans,
   spanGuard,
   splitParasOutsideFences,
 } from "../text-shield.ts";
@@ -865,8 +866,10 @@ export function enforceParagraphLeadSentVariance(
    - P5-A clampAvgSentenceLenUnder25：若 avgLen>25 → 在最长句中央「，」处切段为两句，降 avgLen（O2/O3 各清 1 分）
    - P4-B boostBurstinessIfLow(v2)：burstiness<0.6 时，在长句尾插入 1~3 字极短独立句锚造双峰 CV（D2 清 2 分） */
 export function replaceGuardedFormulaicDerivs(text: string): string {
+  // 2026-12-20 docs Markdown 压测：代码块里的「针对性」示例词也被全局替换。
+  const masked = maskCodeSpans(text);
   // 只替换组合词，不碰原本"针对/系统/有效"单字（避免破坏 guard 语义）
-  return text
+  const out = masked.text
     .replace(/针对性的(?=[\u4e00-\u9fa5，。！？；：、])/g, "专门的")
     .replace(/针对性地(?=[\u4e00-\u9fa5])/g, "专门地")
     .replace(/针对性(?!词汇|治疗|培训|训练|广告)/g, "专门方向")
@@ -880,6 +883,7 @@ export function replaceGuardedFormulaicDerivs(text: string): string {
     .replace(/持续性的/g, "长期的")
     .replace(/持续性地/g, "长时间地")
     .replace(/(从根本)上(?=[说讲看解决改变]|，|。)/g, "$1来说");
+  return masked.restore(out);
 }
 
 /* P5-A：avgLen（纯句长，去标点）> 25 → 反复切最长句的中央逗号，直到 avgLen ≤ 25 或切无可切。
@@ -973,16 +977,19 @@ function clampAvgSentencesInBlock(
 }
 export function ensureEmDashCountHardCap(text: string, cap = 1): string {
   if (cap < 0) return text;
+  // 2026-12-20 docs Markdown 压测：整篇硬上限把围栏代码块里的示例破折号也换成逗号
+  //（「—— 原文 1 条 → 产出 0 条」被改成「，原文…」）。代码块/行内代码不计入配额也不替换。
+  const masked = maskCodeSpans(text);
   // 先统计：匹配 em-dash 2字节标准写法 ——
   const EM = "——";
   // 2026-12-20：书名号内的破折号是作品名/条款号字面，不占整篇配额，也不能被替换。
-  const inTitleAt = spanGuard(citedTitleSpans(text));
+  const inTitleAt = spanGuard(citedTitleSpans(masked.text));
   let count = 0;
-  for (let i = 0; i < text.length - 1; i++)
-    if (text[i] === "—" && text[i + 1] === "—" && !inTitleAt(i)) count++;
+  for (let i = 0; i < masked.text.length - 1; i++)
+    if (masked.text[i] === "—" && masked.text[i + 1] === "—" && !inTitleAt(i)) count++;
   if (count <= cap) return text;
   let need = count - cap;
-  let out = text;
+  let out = masked.text;
   // 从尾部往前替换：优先保住开头「你可能会问——/有人要抬杠了——」这种自问自答（一般在段首靠前）
   // 保留第 1 个最早出现的，其余从后往前按能替换的换成合适的标点
   while (need > 0) {
@@ -1010,7 +1017,7 @@ export function ensureEmDashCountHardCap(text: string, cap = 1): string {
   }
   // 还原 placeholder（自问自答那几处保留下来的）
   out = out.split("\x00\x00").join(EM);
-  return out;
+  return masked.restore(out);
 }
 
 /**
