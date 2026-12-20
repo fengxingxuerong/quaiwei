@@ -1,0 +1,22 @@
+{
+  "id": "C9-mixed-links",
+  "title": "混合文本（URL·邮箱·代码块·极易被误伤）",
+  "style": "plain",
+  "model": "DeepSeek-V4.1-Flash",
+  "ms": 2008,
+  "engine": "llm",
+  "usedApi": true,
+  "degrade": [],
+  "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+  "aiBefore": 25,
+  "aiAfter": 18,
+  "lenBefore": 334,
+  "lenAfter": 324,
+  "guardIssues": [],
+  "localFidelity": {
+    "pass": true,
+    "problems": []
+  },
+  "before": "本次 API 升级说明如下：\n\n接口地址变更为 https://api.example.com/v2/gateway，旧地址将于 2026-12-31 停止服务。技术对接请联系 dev-support@example.com。\n\n调用示例：\n\nconst resp = await fetch(url, { method: \"POST\", headers: { \"X-Token\": token } });\nif (!resp.ok) throw new Error(\"gateway 5xx\");\n\n需要注意的是，新版本对请求频率做了限制，QPS 上限为 20。此外，返回结果中的 user_id 字段类型由 number 调整为 string，请务必做好兼容处理。",
+  "after": "本次 API 升级说明如下：\n\n接口地址变更为 https://api.example.com/v2/gateway，旧地址将于 2026-12-31 停止服务。技术对接请联系 dev-support@example.com。\n\n调用示例：\n\nconst resp = await fetch(url, { method: \"POST\", headers: { \"X-Token\": token } });\nif (!resp.ok) throw new Error(\"gateway 5xx\");\n\n新版本对请求频率做了限制，QPS 上限为 20。返回结果中的 user_id 字段类型由 number 调整为 string，请务必做好兼容处理。"
+}

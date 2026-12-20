@@ -612,6 +612,21 @@ describe("runHumanize 分发", () => {
     expect(r.text.length).toBeGreaterThan(0);
   });
 
+  it("自动保真标记重试失败：归因为保真恢复失败，不误报 API 调用失败", async () => {
+    const fetchSpy = stubRewriteSequence(
+      "团队修订了三份文件，并完成了全部审核工作。",
+      "团队修订了三份文件，并完成了全部审核工作。",
+    );
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize("我们修订了三份文件，并完成了全部审核工作。", 0.7, cfg);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(r.engine).toBe("local");
+    expect(r.degrade.join("")).toContain("自动保真标记未通过");
+    expect(r.degrade.join("")).not.toContain("API 调用失败");
+    expect(r.note).toContain("LLM 自动保真标记恢复失败");
+    expect(r.note).not.toContain("API 调用失败");
+  });
+
   it("API 空输出：视为失败回退本地（不把空串当结果）", async () => {
     stubRewrite("");
     const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };

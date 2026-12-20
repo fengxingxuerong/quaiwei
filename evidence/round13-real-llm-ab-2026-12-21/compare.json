@@ -1,0 +1,434 @@
+{
+  "summary": {
+    "baseMeanAi": 14.83,
+    "candMeanAi": 14.33,
+    "baseFormulaic": 12,
+    "candFormulaic": 11,
+    "baseTermHits": 13,
+    "candTermHits": 10,
+    "improved": 4,
+    "worsened": 3,
+    "same": 5,
+    "candLlm": 12,
+    "candGuardClean": 12,
+    "candFidPass": 12,
+    "baseMeanMs": 13217,
+    "candMeanMs": 3764
+  },
+  "rows": [
+    {
+      "id": "C1-work-summary",
+      "title": "季度工作总结（公文体·弱标点陷阱）",
+      "aiBeforeOrig": 60,
+      "baseAi": 38,
+      "candAi": 44,
+      "delta": 6,
+      "baseFormulaic": 4,
+      "candFormulaic": 5,
+      "baseTerms": [
+        "进一步",
+        "有效",
+        "显著",
+        "全面",
+        "取得"
+      ],
+      "candTerms": [
+        "进一步",
+        "有效",
+        "显著",
+        "取得"
+      ],
+      "baseLen": 240,
+      "candLen": 245,
+      "origLen": 274,
+      "baseMs": 3515,
+      "candMs": 4201,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": ""
+    },
+    {
+      "id": "C2-opinion-wechat",
+      "title": "公众号观点文（营销腔·套话密集）",
+      "aiBeforeOrig": 24,
+      "baseAi": 7,
+      "candAi": 7,
+      "delta": 0,
+      "baseFormulaic": 1,
+      "candFormulaic": 1,
+      "baseTerms": [],
+      "candTerms": [],
+      "baseLen": 165,
+      "candLen": 170,
+      "origLen": 213,
+      "baseMs": 2052,
+      "candMs": 2638,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+    },
+    {
+      "id": "C3-tech-popular",
+      "title": "技术科普（英中混排·版本号·专名）",
+      "aiBeforeOrig": 25,
+      "baseAi": 22,
+      "candAi": 15,
+      "delta": -7,
+      "baseFormulaic": 1,
+      "candFormulaic": 0,
+      "baseTerms": [
+        "显著"
+      ],
+      "candTerms": [],
+      "baseLen": 255,
+      "candLen": 254,
+      "origLen": 282,
+      "baseMs": 2881,
+      "candMs": 5375,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+    },
+    {
+      "id": "C4-product-copy",
+      "title": "产品介绍（数字·货币·规格）",
+      "aiBeforeOrig": 18,
+      "baseAi": 8,
+      "candAi": 7,
+      "delta": -1,
+      "baseFormulaic": 0,
+      "candFormulaic": 0,
+      "baseTerms": [],
+      "candTerms": [],
+      "baseLen": 229,
+      "candLen": 226,
+      "origLen": 267,
+      "baseMs": 38327,
+      "candMs": 3518,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+    },
+    {
+      "id": "C5-news-release",
+      "title": "新闻通稿（机构名·日期·引语）",
+      "aiBeforeOrig": 17,
+      "baseAi": 16,
+      "candAi": 16,
+      "delta": 0,
+      "baseFormulaic": 0,
+      "candFormulaic": 0,
+      "baseTerms": [],
+      "candTerms": [],
+      "baseLen": 195,
+      "candLen": 194,
+      "origLen": 198,
+      "baseMs": 21990,
+      "candMs": 2028,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+    },
+    {
+      "id": "C6-academic-abstract",
+      "title": "学术论文摘要（术语密集·不宜动）",
+      "aiBeforeOrig": 36,
+      "baseAi": 21,
+      "candAi": 16,
+      "delta": -5,
+      "baseFormulaic": 2,
+      "candFormulaic": 2,
+      "baseTerms": [
+        "有效",
+        "显著"
+      ],
+      "candTerms": [
+        "有效",
+        "显著"
+      ],
+      "baseLen": 199,
+      "candLen": 197,
+      "origLen": 226,
+      "baseMs": 2656,
+      "candMs": 4084,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": ""
+    },
+    {
+      "id": "C7-story-dialogue",
+      "title": "叙事短文（对话体·引号）",
+      "aiBeforeOrig": 8,
+      "baseAi": 8,
+      "candAi": 8,
+      "delta": 0,
+      "baseFormulaic": 0,
+      "candFormulaic": 0,
+      "baseTerms": [],
+      "candTerms": [],
+      "baseLen": 208,
+      "candLen": 206,
+      "origLen": 208,
+      "baseMs": 2293,
+      "candMs": 4050,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+    },
+    {
+      "id": "C9-mixed-links",
+      "title": "混合文本（URL·邮箱·代码块·极易被误伤）",
+      "aiBeforeOrig": 25,
+      "baseAi": 18,
+      "candAi": 18,
+      "delta": 0,
+      "baseFormulaic": 1,
+      "candFormulaic": 1,
+      "baseTerms": [],
+      "candTerms": [],
+      "baseLen": 324,
+      "candLen": 324,
+      "origLen": 334,
+      "baseMs": 21964,
+      "candMs": 2008,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+    },
+    {
+      "id": "C14-finance-flash",
+      "title": "业绩快报（金额·同比·百分点）",
+      "aiBeforeOrig": 18,
+      "baseAi": 11,
+      "candAi": 12,
+      "delta": 1,
+      "baseFormulaic": 1,
+      "candFormulaic": 1,
+      "baseTerms": [
+        "持续"
+      ],
+      "candTerms": [
+        "持续"
+      ],
+      "baseLen": 236,
+      "candLen": 248,
+      "origLen": 253,
+      "baseMs": 43605,
+      "candMs": 5147,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+    },
+    {
+      "id": "C17-verdict-labor",
+      "title": "民事判决书（案号·法条·判项·极易误判对话体）",
+      "aiBeforeOrig": 10,
+      "baseAi": 9,
+      "candAi": 14,
+      "delta": 5,
+      "baseFormulaic": 0,
+      "candFormulaic": 0,
+      "baseTerms": [],
+      "candTerms": [],
+      "baseLen": 285,
+      "candLen": 297,
+      "origLen": 291,
+      "baseMs": 4074,
+      "candMs": 3104,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+    },
+    {
+      "id": "C19-kids-essay",
+      "title": "小学作文（童趣·叠词·简单句·低置信叙事）",
+      "aiBeforeOrig": 8,
+      "baseAi": 8,
+      "candAi": 8,
+      "delta": 0,
+      "baseFormulaic": 0,
+      "candFormulaic": 0,
+      "baseTerms": [],
+      "candTerms": [],
+      "baseLen": 138,
+      "candLen": 142,
+      "origLen": 146,
+      "baseMs": 4244,
+      "candMs": 2049,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+    },
+    {
+      "id": "C20-speech-opening",
+      "title": "大会致辞（开场套话·短句·极高频 AI 场景）",
+      "aiBeforeOrig": 23,
+      "baseAi": 12,
+      "candAi": 7,
+      "delta": -5,
+      "baseFormulaic": 2,
+      "candFormulaic": 1,
+      "baseTerms": [
+        "不断",
+        "秉持",
+        "共赢",
+        "取得"
+      ],
+      "candTerms": [
+        "不断",
+        "共赢",
+        "取得"
+      ],
+      "baseLen": 219,
+      "candLen": 221,
+      "origLen": 233,
+      "baseMs": 10997,
+      "candMs": 6961,
+      "engine": "llm",
+      "guard": [],
+      "fid": true,
+      "degrade": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+    }
+  ],
+  "judge": {
+    "before": [
+      {
+        "group": "before",
+        "id": "C1-work-summary",
+        "ms": 8448,
+        "score": 80,
+        "critique": [
+          "“方面”对仗结构过于工整",
+          "套话“清醒地认识到”残留",
+          "词汇高度书面化模板化",
+          "数据罗列整齐刻意",
+          "句长均匀节奏单一"
+        ],
+        "raw": "“方面”对仗结构过于工整\n套话“清醒地认识到”残留\n词汇高度书面化模板化\n数据罗列整齐刻意\n句长均匀节奏单一\n\n80"
+      },
+      {
+        "group": "before",
+        "id": "C3-tech-popular",
+        "ms": 8161,
+        "score": 80,
+        "critique": [
+          "句式工整，长度过于均匀",
+          "书面词汇密集，如“事实标准”“权衡”",
+          "“约30%”模糊化精确数字",
+          "结尾权衡式总结高度套路化",
+          "中英混排但标点过于规整"
+        ],
+        "raw": "句式工整，长度过于均匀\n书面词汇密集，如“事实标准”“权衡”\n“约30%”模糊化精确数字\n结尾权衡式总结高度套路化\n中英混排但标点过于规整\n\n80"
+      },
+      {
+        "group": "before",
+        "id": "C6-academic-abstract",
+        "ms": 6862,
+        "score": 60,
+        "critique": [
+          "摘要模板句式高度规整",
+          "句长均匀，节奏单一",
+          "术语堆砌，书面化明显",
+          "无口语及个人化痕迹",
+          "数据表述程式化泛化"
+        ],
+        "raw": "摘要模板句式高度规整\n句长均匀，节奏单一\n术语堆砌，书面化明显\n无口语及个人化痕迹\n数据表述程式化泛化\n\n60"
+      },
+      {
+        "group": "before",
+        "id": "C20-speech-opening",
+        "ms": 6060,
+        "score": 80,
+        "critique": [
+          "套话开场，称呼层层堆叠",
+          "四字格密集，如“互利共赢”",
+          "句式对仗过于工整",
+          "内容空泛，无具体事例",
+          "结构模板化，过渡零瑕疵"
+        ],
+        "raw": "套话开场，称呼层层堆叠\n四字格密集，如“互利共赢”\n句式对仗过于工整\n内容空泛，无具体事例\n结构模板化，过渡零瑕疵\n\n80"
+      }
+    ],
+    "after": [
+      {
+        "group": "after",
+        "id": "C1-work-summary",
+        "ms": 8966,
+        "score": 80,
+        "critique": [
+          "成效—不足—展望结构模板化",
+          "过渡语规整，如“能力建设方面”",
+          "对仗工整：“职责边界与协作流程”",
+          "数字精确但内容空泛无细节",
+          "词汇书面化，无个人化表达"
+        ],
+        "raw": "成效—不足—展望结构模板化\n过渡语规整，如“能力建设方面”\n对仗工整：“职责边界与协作流程”\n数字精确但内容空泛无细节\n词汇书面化，无个人化表达\n\n80"
+      },
+      {
+        "group": "after",
+        "id": "C3-tech-popular",
+        "ms": 7505,
+        "score": 80,
+        "critique": [
+          "句式长度均匀规整",
+          "书面语词汇密集",
+          "“在X与Y间权衡”套话",
+          "数据具体但无出处",
+          "过渡衔接过于顺滑"
+        ],
+        "raw": "句式长度均匀规整\n书面语词汇密集\n“在X与Y间权衡”套话\n数据具体但无出处\n过渡衔接过于顺滑\n80"
+      },
+      {
+        "group": "after",
+        "id": "C6-academic-abstract",
+        "ms": 11012,
+        "score": 72,
+        "critique": [
+          "摘要结构高度模板化",
+          "句长均匀，节奏单一",
+          "数据集未具名，细节模糊",
+          "程式化书面语（尤为显著）",
+          "通篇无冗余，过于干净规整"
+        ],
+        "raw": "摘要结构高度模板化\n句长均匀，节奏单一\n数据集未具名，细节模糊\n程式化书面语（尤为显著）\n通篇无冗余，过于干净规整\n\n72"
+      },
+      {
+        "group": "after",
+        "id": "C20-speech-opening",
+        "ms": 7304,
+        "score": 88,
+        "critique": [
+          "套话密集，模板化开场",
+          "四字词堆砌，句式工整",
+          "无具体人物事例细节",
+          "结构规整，段落均匀",
+          "语气程式化，缺乏个性"
+        ],
+        "raw": "套话密集，模板化开场\n四字词堆砌，句式工整\n无具体人物事例细节\n结构规整，段落均匀\n语气程式化，缺乏个性\n\n88"
+      }
+    ]
+  }
+}

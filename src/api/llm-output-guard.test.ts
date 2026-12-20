@@ -49,6 +49,22 @@ describe("LLM 客观保真门禁", () => {
     ).toEqual([]);
   });
 
+  it("删序数骨架留下残句要拦截，正常表达不误报", () => {
+    expect(
+      llmOutputIssues(
+        "最后，也是最关键的一点，是要保持长期主义的耐心。",
+        "最重要的是一点保持长期主义的耐心。",
+      ),
+    ).toContain("dangling-connective:最...的是一点");
+    expect(
+      llmOutputIssues(
+        "最后，也是最关键的一点，是要保持长期主义的耐心。",
+        "最关键的一点，是要保持长期主义的耐心。",
+      ),
+    ).toEqual([]);
+    expect(llmOutputIssues("最重要的是保持耐心。", "最重要的是保持耐心。")).toEqual([]);
+  });
+
   it("新增原文没有的数字必须拦截", () => {
     expect(
       llmOutputIssues(

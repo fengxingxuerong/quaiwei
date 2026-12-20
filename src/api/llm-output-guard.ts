@@ -287,6 +287,13 @@ export function llmOutputIssues(
     !sameList(grab(original, HEADING_RE), grab(rewritten, HEADING_RE))
   )
     issues.push("headings-changed");
+
+  // v0.9.97 第十三轮真 LLM 实测：删序数骨架时只删个别词，留下「最重要的是一点……」残句。
+  // 只拦改写稿新增的现成残句形态，不碰正常的「最重要的是……」或「最重要的一点是……」。
+  const danglingConnective = /最(?:重要|关键|核心)的[，,]?(?:是|就是)一点/;
+  if (danglingConnective.test(rewritten) && !danglingConnective.test(original)) {
+    issues.push("dangling-connective:最...的是一点");
+  }
   if (!sameList(grab(original, LINK_TARGET_RE), grab(rewritten, LINK_TARGET_RE)))
     issues.push("link-targets-changed");
   if (!sameList(grab(original, TABLE_ROW_RE), grab(rewritten, TABLE_ROW_RE)))

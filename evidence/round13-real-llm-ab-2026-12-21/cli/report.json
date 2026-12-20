@@ -1,0 +1,240 @@
+{
+  "ts": "2026-12-20T19:35:52.980Z",
+  "args": {
+    "input": "evidence\\round13-real-llm-ab-2026-12-21\\cli\\in",
+    "out": "evidence\\round13-real-llm-ab-2026-12-21\\cli\\out",
+    "intensity": 0.6,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "interview": false,
+    "notes": "",
+    "answersFile": "",
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+    "model": "DeepSeek-V4.1-Flash",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 1,
+    "priorityPreamble": false,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": false,
+    "structural": false,
+    "longAggressive": false,
+    "sentenceBoundary": "legacy",
+    "editScope": "structural",
+    "skipLowRisk": true,
+    "persona": "default",
+    "report": "evidence\\round13-real-llm-ab-2026-12-21\\cli\\report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 2,
+    "ok": 2,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 1,
+    "skippedLowRisk": 1,
+    "rewriteGateRollback": 0,
+    "rewriteGateReview": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 0,
+      "byReason": {}
+    },
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 524,
+    "charsOut": 512,
+    "msTotal": 2909
+  },
+  "reports": [
+    {
+      "file": "C17-verdict-labor.txt",
+      "ms": 8,
+      "charsIn": 291,
+      "charsOut": 291,
+      "detectBefore": 28,
+      "detectAfter": 28,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 2,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "skippedLowRisk": true,
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:2025",
+            "from": "2025",
+            "to": "2025",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:105",
+            "from": "0105",
+            "to": "0105",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:12345",
+            "from": "12345",
+            "to": "12345",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:certain",
+            "from": "全部",
+            "to": "全部",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:应当",
+            "from": "应当",
+            "to": "应当",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 5,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 2,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\round13-real-llm-ab-2026-12-21\\cli\\out\\C17-verdict-labor.humanized.txt"
+    },
+    {
+      "file": "C20-speech-opening.txt",
+      "ms": 2901,
+      "charsIn": 233,
+      "charsOut": 221,
+      "detectBefore": 33,
+      "detectAfter": 24,
+      "templateMarkersBefore": 3,
+      "templateColonBefore": 1,
+      "registerBefore": {
+        "index": 81,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:2026",
+            "from": "2026",
+            "to": "2026",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:我们将",
+            "from": "我们将",
+            "to": "我们将",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:certain",
+            "from": "已经",
+            "status": "dropped",
+            "severity": "minor",
+            "detail": "原文的确定程度/条件限定在改写稿中消失"
+          }
+        ],
+        "summary": {
+          "kept": 2,
+          "dropped": 1,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 1
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 1,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 83,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "evidence\\round13-real-llm-ab-2026-12-21\\cli\\out\\C20-speech-opening.humanized.txt"
+    }
+  ]
+}

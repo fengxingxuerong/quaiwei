@@ -145,6 +145,9 @@ describe("DETEMPLATE_RULE / shouldDetemplate（去模板化硬规则）", () => 
     expect(DETEMPLATE_RULE).toContain("不得整句删除承载具体对象、举措、评价或数据的分句");
     expect(DETEMPLATE_RULE).toContain("85%");
     expect(DETEMPLATE_RULE).toContain("只输出改写后的正文");
+    expect(DETEMPLATE_RULE).toContain("禁止只删其中一两个词留下残句");
+    expect(DETEMPLATE_RULE).toContain("空转副词");
+    expect(LONG_FORM_DETEMPLATE_RULE).toContain("保证主谓宾完整");
     // 政策固定语规则独立成块，按体裁由 buildSystemPrompt 条件注入
     expect(DETEMPLATE_RULE).not.toContain("以群众需求为导向");
     expect(LONG_FORM_DETEMPLATE_RULE).toContain("必须逐字保留");
