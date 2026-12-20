@@ -19,6 +19,7 @@ import {
   reIdiomLike,
 } from "./detect-lexicon";
 import { guardFor } from "./text-shield";
+import { countFictionTells, fictionTells } from "./fiction-tells";
 
 /* ----------------------------- 类型 ----------------------------- */
 
@@ -42,6 +43,8 @@ export interface SegmentRisk {
   risk: number;
   /** 主要命中原因 */
   reason: string;
+  /** 完整命中原因清单（审题模式与逐句高亮共用） */
+  reasons: string[];
 }
 
 export interface DetectReport {
@@ -413,6 +416,17 @@ export function segmentRisk(sent: string): { risk: number; reason: string; reaso
     risk += 12;
     reasons.push("四字排比");
   }
+  // 网文/叙事套式（2026-12-21 第六轮）：单句命中越多越像模板化网文反应；
+  // 只命中 1 处（如偶发「深吸一口气」）轻加分，不单独判风险。
+  const tells = fictionTells(sent);
+  const tellCount = tells.reduce((sum, t) => sum + t.count, 0);
+  if (tellCount >= 2) {
+    risk += Math.min(44, 6 + tellCount * 12);
+    reasons.push("网文套式密集");
+  } else if (tellCount === 1) {
+    risk += 8;
+    reasons.push("网文套式");
+  }
   // 真人特征（减风险）
   if (/(我|我们|咱|那次|当时|记得|小时候|朋友)/.test(sent)) {
     risk -= 18;
@@ -471,9 +485,21 @@ export function detectAI(raw: string): DetectReport {
 
   // 加权求和 → 0~100
   const wSum = features.reduce((a, f) => a + f.weight, 0) || 1;
-  const probability = Math.round(
+  let probability = Math.round(
     Math.max(0, Math.min(100, (features.reduce((a, f) => a + f.value * f.weight, 0) / wSum) * 100)),
   );
+  // 网文套式是篇级信号：至少 2 个「单句 ≥2 处」的密集句，且按篇幅折算后密度够高才加分。
+  // 不新增 feature，避免改变总权重而影响所有普通文本的基线分；零命中的文本概率完全不变。
+  // 用「密集句/千字」而不是总命中数，避免长篇小说里相隔很远的两次「深吸一口气」被误判。
+  const denseFictionSentences = r.sentences.filter((s) => countFictionTells(s) >= 2).length;
+  const fictionDocCount = r.sentences.reduce((sum, s) => sum + countFictionTells(s), 0);
+  const fictionDensity = denseFictionSentences / Math.max(0.5, r.chars / 1000);
+  if (denseFictionSentences >= 2 && fictionDensity >= 0.8) {
+    probability = Math.min(100, probability + Math.min(28, 6 + fictionDocCount * 3));
+    warnings.push(
+      `检测到网文套式密集句 ${denseFictionSentences} 句（共 ${fictionDocCount} 处：微动作/情绪反应/抽象收尾）`,
+    );
+  }
 
   const level: AiLevel =
     probability >= TH_HIGH ? "high" : probability >= TH_MEDIUM ? "medium" : "human";

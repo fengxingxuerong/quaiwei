@@ -20,6 +20,7 @@ import {
   type FingerprintReport,
 } from "./humanize";
 import { candidateReview } from "./candidate-quality";
+import { collapsePivotClauses } from "./pivot-collapse";
 import type { HumanizeOptions } from "./humanize-primitives";
 import { createBoundaryLedger, type BoundaryLedger } from "./sentence-boundary";
 
@@ -53,6 +54,10 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
   const auto = text.length > 4000 ? 4 : text.length > 1500 ? 6 : 10;
   const n = Math.max(1, Math.min(30, Math.round(opts.candidates ?? auto)));
   const srcLen = text.replace(/\s/g, "").length || 1;
+  // 翻案折叠会删掉「不是 A，而是 B」里的假对比 A，短句长度可能合法地降到 0.6 以下；
+  // 下界按「同一折叠后的源文长度」算，避免把有效折叠误判成过度删改。
+  const collapsedLen = collapsePivotClauses(text).replace(/\s/g, "").length || srcLen;
+  const minRatio = 0.6 * Math.min(1, collapsedLen / srcLen);
 
   const review = candidateReview(text);
   type Cand = {
@@ -78,7 +83,7 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
     const verdict = review(out);
     if (
       verdict === "reject" ||
-      ratio < 0.6 ||
+      ratio < minRatio ||
       ratio > 1.4 ||
       !checkFidelityLocal(text, out).pass ||
       collapseIssues(text, out).length

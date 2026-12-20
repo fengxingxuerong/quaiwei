@@ -19,6 +19,7 @@ import {
   pick,
   RewriteStyle,
 } from "./humanize-data.ts";
+import { collapsePivotClauses } from "./pivot-collapse.ts";
 
 import {
   ABSTRACT_OBJECT_RE,
@@ -735,31 +736,16 @@ const TEMPLATE_RULES: { re: RegExp; tos: string[]; written?: string | null }[] =
 ];
 
 /**
- * 2026-12-20 第五轮全项目实测：把禁用的「不是 A，而是 B」翻案句改成
- * 「是 B，不是 A」的正向陈述。只改否定对比的语序，保留全部命题与否定关系：
- *   「成长不是一场百米冲刺，而是一场旷日持久的马拉松。」
- * → 「成长是一场旷日持久的马拉松，不是一场百米冲刺。」
+ * 2026-12-21 第六轮（竞品源码对比后）：翻案句收尾。
  *
- * 为什么放确定性收尾而不是 continue 依赖概率的 TEMPLATE_RULES：
- * 外部检查器把「不是…而是」「并非…而是」「不是…是」列为硬翻案句；
- * 概率规则在 0.6 档经常漏掉，漏掉就等于硬问题原样留在输出里。
+ * 旧实现把「不是 A，而是 B」倒装成「是 B，而非 A」，词面换了、骨架没变，
+ * 实际测试里还会产出「是愤怒，而非害怕」这种仍然模板腔的句子。现改为
+ * 直接正面陈述 B、删掉假对比 A；具体守卫与语法规则见 `pivot-collapse.ts`。
  * 调用方只在非正式、非叙事/对话的论说类稿件里启用（见 humanizeSingle），
  * 避免改动法律/公文/小说里对否定关系的刻意强调。
  */
 export function reframePivotClauses(text: string): string {
-  return text
-    .replace(
-      /((?:并)?(?:不是|并非))([^，,。；;！？!?\n]{1,24})[，,]\s*(?:而是|是)([^，。；;！？!?\n]{1,30})(?=[，。；;！？!?]|$)/g,
-      (_m, _neg: string, a: string, b: string) => {
-        const cleanB = b.replace(/^是/, "");
-        const lead = /^(?:源于|由于|因为|由)/.test(cleanB) ? "" : "是";
-        return `${lead}${cleanB}，而非${a}`;
-      },
-    )
-    .replace(
-      /不在于([^，,。；;！？!?\n]{1,24})[，,]\s*而在于([^，。；;！？!?\n]{1,30})(?=[，。；;！？!?]|$)/g,
-      (_m, a: string, b: string) => `在于${b}，不在于${a}`,
-    );
+  return collapsePivotClauses(text);
 }
 
 /**

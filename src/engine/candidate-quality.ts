@@ -1,6 +1,7 @@
 import { reviewRelations } from "./meaning";
 import { quantityFacts } from "./number-fidelity";
 import { REPLACE_VOCAB_CANDIDATES } from "./humanize-rules";
+import { collapsePivotClauses } from "./pivot-collapse";
 
 // 只取含义相对稳定的限制词。不能按单个「不」「未」计数（如「不仅」「未来」）。
 const LOGIC_TERMS =
@@ -25,8 +26,9 @@ function constraints(text: string): string {
       if (term === "导致" || term === "使得") {
         keys.push(term + ":" + qualifier);
       } else {
-        // 「并非 X，而是 Y」可以说成「不是 X，而是 Y」，也可以倒装成「是 Y，而非 X」，
-        // 否定关系未变（2026-12-20 第五轮：翻案句正向改写）。
+        // 旧版把「并非 X，而是 Y」倒装成「是 Y，而非 X」（否定关系未变）；
+        // 2026-12-21 起改成直接正面陈述 Y、删掉假对比 X，所以候选评审除原限制词外，
+        // 也接受「源文先经同一翻案折叠后」的限制词集合（只允许这一种确定性删除）。
         qualifier = term === "并非" || term === "而非" ? "不是" : term;
         keys.push(qualifier);
       }
@@ -60,6 +62,8 @@ function repeated(text: string) {
 export function candidateReview(source: string) {
   const relationRisks = reviewRelations(source);
   const qualifiers = constraints(source);
+  // 翻案折叠是唯一允许删限制词的确定性变换（且只删可安全折叠的假对比；双否定/含数字不动）。
+  const collapsedQualifiers = constraints(collapsePivotClauses(source));
   const amounts = quantities(source);
   const repeats = repeated(source);
   const items = new Set<string>();
@@ -72,7 +76,7 @@ export function candidateReview(source: string) {
   return (output: string): "reject" | "fragment" | "ok" => {
     if (output === source) return "ok";
     if (
-      constraints(output) !== qualifiers ||
+      (constraints(output) !== qualifiers && constraints(output) !== collapsedQualifiers) ||
       quantities(output) !== amounts ||
       relationRisks(output).length
     )

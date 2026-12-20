@@ -698,7 +698,7 @@ describe("全项目黑盒实测（2026-12-20）：真实效果缺陷回归", () 
     }
   });
 
-  it("第五轮优化：翻案句改正向语序、时代开场压平、枚举脚手架删除后不悬空", () => {
+  it("第六轮优化：翻案句收成正面陈述、时代开场压平、枚举脚手架删除后不悬空", () => {
     const s =
       "众所周知，在这个瞬息万变的时代里，焦虑似乎成了当代人的标配。首先，我们要建立清晰的认识体系；其次，要把目标拆解成小单元；最后，也是最关键的一点，是要保持耐心。归结起来，成长不是一场百米冲刺，而是一场旷日持久的马拉松。真正的成长从来不是一蹴而就的。";
     for (let seed = 1; seed <= 12; seed++) {
@@ -709,7 +709,11 @@ describe("全项目黑盒实测（2026-12-20）：真实效果缺陷回归", () 
       expect(out, `seed=${seed}\n${out}`).not.toMatch(/(^|[。！？])首先[，,]/);
       expect(out, `seed=${seed}\n${out}`).not.toContain("也是最关键");
       expect(out, `seed=${seed}\n${out}`).toContain("最关键的一点，是要保持耐心");
-      expect(out, `seed=${seed}\n${out}`).toMatch(/是.*而非/);
+      expect(out, `seed=${seed}\n${out}`).toContain("成长是一场旷日持久的马拉松");
+      // 不再靠「是B，而非A」倒装过关：否定假对比和连接词骨架都应消失。
+      expect(out, `seed=${seed}\n${out}`).not.toMatch(/而非|而是/);
+      // 「百米」是数量事实，只能保留在句尾「而不是」里，不能被删掉。
+      expect(out, `seed=${seed}\n${out}`).toContain("百米");
     }
     // 跨段/带 Markdown 前缀的枚举脚手架同样清理
     const md =

@@ -846,7 +846,8 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   if (opts.genre !== "dialogue" && opts.genre !== "narrative")
     result = stripEnumerativeLead(result);
   if (!writtenDocument && !isAcademic) result = stripEraOpeners(result);
-  // 论说文/观点文：把「不是A，而是B」翻案句改成「是B，不是A」的正向语序；
+  // 论说文/观点文：把「不是A，而是B」直接收成正面陈述 B（删掉假对比 A），
+  // 不再倒装成「是B，而非A」；句首无主语/双否定/含数字等保守跳过，详见 pivot-collapse.ts。
   // 公文/法律/学术/叙事/对话不动否定语气。
   if (!writtenDocument && !isAcademic && opts.genre !== "dialogue" && opts.genre !== "narrative") {
     result = reframePivotClauses(result);

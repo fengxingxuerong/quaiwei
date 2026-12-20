@@ -29,10 +29,9 @@ describe("本地改写保留原文中的逻辑关系", () => {
     const input = "此次故障并非由操作失误引起，而是源于硬件老化。";
     const result = humanizeBestOf(input, { intensity: 1, seed: 42, candidates: 8, style: "plain" });
     expect(result.keptOriginal).toBeUndefined();
-    // 2026-12-20 第五轮：翻案句不再改写成「不是…而是…」而是倒装成正向语序，
-    // 既保留否定关系（候选评审已把「而非」归一为「不是」），又拆掉外部检查器硬禁的
-    // 「并非/不是…而是…」句式。
-    expect(result.text).toBe("此次故障源于硬件老化，而非由操作失误引起。");
+    // 2026-12-21 第六轮：具体事实/原因对比不能删（否则丢掉「排除操作失误」这一信息），
+    // 改成句尾「而不是 A」保留全部命题，同时拆掉「并非/不是…而是…」模板。
+    expect(result.text).toBe("此次故障源于硬件老化，而不是由操作失误引起。");
   });
 
   it("保留两个任务的义务语气", () => {
