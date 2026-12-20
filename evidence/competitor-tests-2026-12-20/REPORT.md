@@ -175,3 +175,18 @@ relay 18326 挂了后，按用户提供的 `D:/DeskBox/应用与快捷方式/llm
 - **回归与全量复跑**：`external-hot-corpus-regressions.test.ts` 新增「围栏代码块保护」与「YAML frontmatter 保护」两条综合回归；矩阵 2736、扩展 1650、README 114、全类型 2052、竞品 1080、DetectRL 全量 5600 全部复跑 **0 异常**。
 - **门禁**：`npm test` **159 文件 / 2935 测试全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.6% / Lines 95.4%；`test:regress` 0 违规；`test:regress12` D 10/10、E 8/8；`test:realcase` 硬缺陷 0；`test:quality`、`test:improve` 4/4、`test:open-source` 2420 runs / 0 failed、`sweep:format` 退出 0、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；CLI 已重建。
 - **边界**：小说压测仅覆盖机械与结构保真，未做逐句人工语义审读；未重跑双席盲评；`QuAiWei.exe` 桌面打包版 `0x80000003` 启动问题仍未处理。
+
+## 追加 9（2026-12-20 21:53）：Markdown 边界形态与三遍幂等性压测、CLI 端到端
+
+`d55d50e` 之后新增三组测试：8 类 Markdown 边界形态 × 3 配置（24 次）、342 篇语料连续改写三遍（1026 次 × 3 遍）与 CLI 含空格/中文路径 + CRLF/BOM 文档端到端（摘要落 `stress-round9-2026-12-20.json`）：
+
+- **真实缺陷 5 类，均已修复并补回归**：
+  - **引用块内围栏代码**：`> ```js` 未被 `fencedCodeSpans` 识别，代码行被改写（`a ?? b` → `a ??b` / 增强档 `a 。b`，`此外`→`另外`，破折号→逗号）。`fencedCodeSpans` 现支持引用前缀与嵌套 `> >`，`isFencedBlock` 同步剥前缀。
+  - **缩进代码块纯中文注释**：段落级已冻结，但整篇收口只认围栏/行内/裸代码，中文注释行里的 `——` 被换逗号、`针对性`→`专门方向`。新增 `indentedCodeSpans` 纳入 `codeSpans`。
+  - **BOM + frontmatter**：UTF-8 BOM 开头的 `---` 未被识别为 frontmatter，元数据被插空行并改写。`frontmatterSpans` / `FRONTMATTER_HEAD_RE` 现容忍首行 BOM，输出保留 BOM。
+  - **HTML 注释**：注释内词表与破折号被改写、尾部空格被清理。新增 `htmlCommentSpans` / `isHtmlCommentBlock` 并纳入 `isProtectedBlock` 与 `codeSpans`。
+  - **CRLF 混排行尾**：CRLF 文档的冻结段保留 CRLF、改写段用 LF，输出混排。`humanize` 最终统一输出 LF，与既有结构门禁口径一致。
+- **复测**：边界形态 24 次 **0 异常**；342 篇 × 3 配置连续改写三遍机械/保真审计 **0 异常**（第 2 遍 430/1026 有进一步改动、第 3 遍 200/1026 有进一步改动，平均长度比 1.0044，未累积退化）；docs 99 / 根文档 14 / 小说 30 / 矩阵 2736 / 扩展 1650 / README 114 / 全类型 2052 / 竞品 1080 / DetectRL 5600 全部 **0 异常**。
+- **CLI 端到端**：含空格与中文路径的目录批量（CRLF+BOM+frontmatter+引用内围栏+缩进代码块+HTML 注释）退出码 0，输出结构逐项保留、无 CR、frontmatter/代码块/注释原样。
+- **门禁**：`npm test` **159 文件 / 2936 测试全过**；覆盖率 Stmt 94.4% / Branch 91.1% / Func 96.6% / Lines 95.3%；`test:regress` 0 违规；`test:regress12` D 10/10、E 8/8；`test:realcase` 硬缺陷 0；`test:quality`、`test:improve` 4/4、`test:open-source` 2420 runs / 0 failed、`sweep:format` 退出 0、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；CLI 已重建。
+- **边界**：仍为确定性引擎的机械/结构/保真验证，未做人工语义审读与双席盲评；`QuAiWei.exe` 桌面打包版 `0x80000003` 启动问题仍未处理。

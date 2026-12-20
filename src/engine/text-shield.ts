@@ -192,6 +192,19 @@ export const SCENE_BLOCK_LINE_RE =
 /** 行首（允许缩进）的三个及以上反引号 / 波浪号 */
 const FENCE_RE = /^[ \t]*(`{3,}|~{3,})/;
 
+/** 剥掉行首的 Markdown 引用前缀（支持嵌套 `> >`），返回引用深度与剩余内容 */
+function stripBlockquotePrefix(line: string): { depth: number; rest: string } {
+  let depth = 0;
+  let rest = line;
+  for (;;) {
+    const m = /^[ \t]{0,3}>[ \t]?/.exec(rest);
+    if (!m) break;
+    depth++;
+    rest = rest.slice(m[0].length);
+  }
+  return { depth, rest };
+}
+
 /** 围栏代码块的区间，**含开口行与闭合行本身**（不含闭合行之后的换行）。未闭合则到文末。 */
 export function fencedCodeSpans(text: string): TextSpan[] {
   if (!text) return [];
@@ -199,17 +212,32 @@ export function fencedCodeSpans(text: string): TextSpan[] {
   let off = 0;
   let start = -1;
   let fence = "";
+  let quoteDepth = 0;
   for (const line of text.split("\n")) {
-    const m = FENCE_RE.exec(line);
-    if (m) {
-      if (start < 0) {
+    const q = stripBlockquotePrefix(line);
+    const m = FENCE_RE.exec(q.rest);
+    if (start < 0) {
+      if (m) {
         start = off;
         fence = m[1];
-      } else if (m[1][0] === fence[0] && m[1].length >= fence.length) {
-        out.push({ start, end: off + line.length });
-        start = -1;
-        fence = "";
+        quoteDepth = q.depth;
       }
+    } else if (q.depth < quoteDepth) {
+      // 引用块提前结束（没有闭合行）：冻结到上一行末，避免把引用后的正文吞进代码块。
+      out.push({ start, end: Math.max(start, off - 1) });
+      start = -1;
+      fence = "";
+      quoteDepth = 0;
+      if (m) {
+        start = off;
+        fence = m[1];
+        quoteDepth = q.depth;
+      }
+    } else if (q.depth === quoteDepth && m && m[1][0] === fence[0] && m[1].length >= fence.length) {
+      out.push({ start, end: off + line.length });
+      start = -1;
+      fence = "";
+      quoteDepth = 0;
     }
     off += line.length + 1; // +1 补回被 split 吃掉的 \n
   }
@@ -228,7 +256,7 @@ export function fencedCodeSpans(text: string): TextSpan[] {
  */
 export function isFencedBlock(para: string): boolean {
   const first = para.split("\n", 1)[0] ?? "";
-  return FENCE_RE.test(first);
+  return FENCE_RE.test(stripBlockquotePrefix(first).rest);
 }
 
 /** 带原文偏移与原始分隔符的段落切分——冻结块要能按**原样**拼回去 */
@@ -310,6 +338,7 @@ export function isProtectedBlock(para: string): boolean {
     isMarkdownStructLine(para) ||
     isIndentedBlock(para) ||
     isFrontmatterBlock(para) ||
+    isHtmlCommentBlock(para) ||
     // v0.9.81：含 setext 下划线的段（`标题⏎===`）也必须整段跳过——
     // 下游 splitSentences+join("") 会把下划线粘成标题的一部分
     isSetextBlock(para)
@@ -324,7 +353,7 @@ export function isProtectedBlock(para: string): boolean {
  * （实测：`---title: 项目周报---date: 2026-10-18`）。
  * 水平分割线（单独一行 `---`）落进同一判据也无害——它同样是结构标记，不该被改写。
  */
-const FRONTMATTER_HEAD_RE = /^---[ \t]*\r?$/;
+const FRONTMATTER_HEAD_RE = /^\uFEFF?---[ \t]*\r?$/;
 
 export function isFrontmatterBlock(para: string): boolean {
   return FRONTMATTER_HEAD_RE.test(para.split("\n", 1)[0] ?? "");
@@ -410,7 +439,8 @@ export function isSetextBlock(para: string): boolean {
 export function frontmatterSpans(text: string): TextSpan[] {
   if (!text) return [];
   const lines = text.split("\n");
-  if (!/^---[ \t]*\r?$/.test(lines[0] ?? "")) return [];
+  // Windows 文本常带 UTF-8 BOM（U+FEFF）：首行要认 BOM，否则整块 frontmatter 失去冻结。
+  if (!/^\uFEFF?---[ \t]*\r?$/.test(lines[0] ?? "")) return [];
   let off = lines[0].length + 1;
   for (let i = 1; i < lines.length; i++) {
     if (/^(?:---|\.\.\.)[ \t]*\r?$/.test(lines[i])) {
@@ -462,6 +492,28 @@ export function isFactDenseParagraph(para: string): boolean {
 
 /** 行内代码：单/双反引号成对，内容不跨行（Markdown 行内代码语义） */
 const INLINE_CODE_RE = /(`{1,2})([^`\n]*?)\1/g;
+
+/** HTML 注释：非渲染内容（构建指令/审阅批注），与代码同属事实性元数据，不得改写。 */
+const HTML_COMMENT_RE = /<!--[\s\S]*?-->/g;
+
+export function htmlCommentSpans(text: string): TextSpan[] {
+  if (!text) return [];
+  const out: TextSpan[] = [];
+  HTML_COMMENT_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = HTML_COMMENT_RE.exec(text)) !== null) {
+    if (m[0].length === 0) {
+      HTML_COMMENT_RE.lastIndex++;
+      continue;
+    }
+    out.push({ start: m.index, end: m.index + m[0].length });
+  }
+  return out;
+}
+
+export function isHtmlCommentBlock(para: string): boolean {
+  return /^\s*<!--[\s\S]*?-->\s*$/.test(para);
+}
 
 export function inlineCodeSpans(text: string): TextSpan[] {
   if (!text) return [];
@@ -555,11 +607,46 @@ export function bareCodeSpans(text: string): TextSpan[] {
   return out;
 }
 
-/** 围栏块 + 行内代码 + 裸代码行，合并嵌套后的区间（按起点升序、互不重叠） */
+/**
+ * 缩进代码块区间（4 空格或 tab 开头，含跨空行连续的缩进块）。
+ *
+ * 2026-12-20 边界压测：缩进块里的纯中文注释行（「    这是一行中文注释——带破折号，针对性很强。」）
+ * 段落级虽被 `isIndentedBlock` 冻结，但整篇级收口只认围栏/行内/裸代码，仍会把里面的
+ * 破折号和词表改掉。与 `isIndentedBlock` 同口径收进 `codeSpans`。
+ */
+export function indentedCodeSpans(text: string): TextSpan[] {
+  if (!text) return [];
+  const out: TextSpan[] = [];
+  let off = 0;
+  let start = -1;
+  let lastEnd = -1;
+  for (const line of text.split("\n")) {
+    const lineStart = off;
+    const lineEnd = off + line.length;
+    off += line.length + 1;
+    if (INDENT_RE.test(line)) {
+      if (start < 0) start = lineStart;
+      lastEnd = lineEnd;
+      continue;
+    }
+    if (line.trim() === "" && start >= 0) continue;
+    if (start >= 0) {
+      out.push({ start, end: lastEnd });
+      start = -1;
+      lastEnd = -1;
+    }
+  }
+  if (start >= 0) out.push({ start, end: lastEnd });
+  return out;
+}
+
+/** 围栏块 + 行内代码 + 裸代码行 + 缩进代码块，合并嵌套后的区间（按起点升序、互不重叠） */
 export function codeSpans(text: string): TextSpan[] {
   const all = fencedCodeSpans(text)
     .concat(inlineCodeSpans(text))
     .concat(bareCodeSpans(text))
+    .concat(indentedCodeSpans(text))
+    .concat(htmlCommentSpans(text))
     .sort((a, b) => a.start - b.start || a.end - b.end);
   const out: TextSpan[] = [];
   for (const s of all) {
@@ -644,7 +731,7 @@ export function maskCodeSpans(text: string): { text: string; restore: (s: string
  * ------------------------------------------------------------------ */
 export function splitParasOutsideFences(text: string): string[] {
   if (!text) return [text];
-  const guard = spanGuard(fencedCodeSpans(text));
+  const guard = spanGuard(fencedCodeSpans(text).concat(htmlCommentSpans(text)));
   const parts: string[] = [];
   let last = 0;
   const re = /\n{2,}/g;

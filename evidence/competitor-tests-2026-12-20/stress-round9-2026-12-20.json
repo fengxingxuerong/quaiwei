@@ -1,0 +1,65 @@
+{
+  "round": 9,
+  "date": "2026-12-20",
+  "timestamp": "2026-12-20T21:53:00+08:00",
+  "scope": "Markdown 边界形态（引用内围栏、缩进代码块、HTML 注释、BOM frontmatter、CRLF 混合行尾）与 CLI 端到端",
+  "initialDefects": [
+    {
+      "id": "blockquote-fenced-code",
+      "detail": "引用块内围栏代码 `> ```js` 未被 fencedCodeSpans 识别，代码被改写（a ?? b → a ??b / a 。b，此外→另外，破折号→逗号）"
+    },
+    {
+      "id": "indented-code-chinese-comment",
+      "detail": "缩进代码块里的纯中文注释行在整篇收口阶段被改（——→，、针对性→专门方向）"
+    },
+    {
+      "id": "bom-frontmatter",
+      "detail": "UTF-8 BOM 开头的 YAML frontmatter 未被 frontmatterSpans/isFrontmatterBlock 识别，元数据被插入空行并改写"
+    },
+    { "id": "html-comment", "detail": "HTML 注释内容被词表/标点改写且尾部空格被清理" },
+    { "id": "crlf-mixed-line-endings", "detail": "CRLF 输入经冻结段与改写段拼接后输出混排 CRLF/LF" }
+  ],
+  "fixes": [
+    "text-shield.ts fencedCodeSpans 支持引用块前缀（含嵌套 > >），isFencedBlock 同步剥引用前缀",
+    "text-shield.ts 新增 indentedCodeSpans 并纳入 codeSpans（整篇收口保护缩进代码块纯中文行）",
+    "text-shield.ts 新增 htmlCommentSpans / isHtmlCommentBlock 并纳入 isProtectedBlock 与 codeSpans",
+    "text-shield.ts frontmatterSpans 与 FRONTMATTER_HEAD_RE 容忍首行 UTF-8 BOM",
+    "humanize.ts codeGuard 纳入 htmlCommentSpans；输出统一 LF（消除 CRLF/LF 混排）",
+    "external-hot-corpus-regressions.test.ts 新增 Markdown 边界形态综合回归"
+  ],
+  "after": {
+    "mdEdges": { "runs": 24, "fixtures": 8, "configs": 3, "anomalies": 0 },
+    "docsMarkdown": { "runs": 99, "anomalies": 0 },
+    "rootdocs": { "runs": 14, "anomalies": 0 },
+    "novels": { "runs": 30, "anomalies": 0 },
+    "idempotence": {
+      "runs": 1026,
+      "passesPerDoc": 3,
+      "anomalies": 0,
+      "changed2": 430,
+      "changed3": 200,
+      "avgLenRatio": 1.0044
+    },
+    "matrix": { "runs": 2736, "anomalies": 0 },
+    "extended": { "runs": 1650, "anomalies": 0 },
+    "readmeMarkdown": { "runs": 114, "anomalies": 0 },
+    "allTypes": { "runs": 2052, "anomalies": 0 },
+    "competitor": { "runs": 1080, "issues": 0 },
+    "detectrl": { "runs": 5600, "anomalies": 0 },
+    "cliE2e": { "files": 1, "exitCode": 0, "structurePreserved": true }
+  },
+  "gates": {
+    "npmTest": "159 files / 2936 tests passed",
+    "coverage": { "stmt": 94.4, "branch": 91.1, "func": 96.6, "lines": 95.3 },
+    "regress": "0 violations",
+    "regress12": "D 10/10, E 8/8",
+    "realcase": "0 hard defects",
+    "quality": "passed",
+    "improve": "4/4",
+    "openSource": "2420 runs / 0 failed",
+    "sweepFormat": "exit 0",
+    "smokePack": "7/7",
+    "smokeMcp": "17/17",
+    "buildCli": "passed"
+  }
+}

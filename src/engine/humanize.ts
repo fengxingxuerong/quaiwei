@@ -116,6 +116,7 @@ import {
   spanGuard,
   maskCodeSpans,
   bareCodeSpans,
+  htmlCommentSpans,
   splitParasOutsideFences,
   splitParagraphChunks,
 } from "./text-shield.ts";
@@ -286,6 +287,11 @@ function restoreNumericSeparators(original: string, rewritten: string): string {
 }
 
 /* ----------------------------- 主流程 ----------------------------- */
+
+/** 输出统一换行：冻结段保留的 CRLF 与改写段生成的 LF 混排会产出混合行尾，按既有门禁口径统一为 LF。 */
+function normalizeOutputLineEndings(output: string): string {
+  return output.replace(/\r\n?/g, "\n");
+}
 
 /** 入口：按段落拆分逐段处理、保留原文分段 */
 export function humanize(text: string, opts: HumanizeOptions = {}): string {
@@ -480,7 +486,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
         text,
       );
     }
-    return preservedWithSpans;
+    return normalizeOutputLineEndings(preservedWithSpans);
   }
   // P7-D：humanHand 强制关闭表达增强
   const enhancementOn =
@@ -504,7 +510,10 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 实测这类行会被去味改坏（const ok = !!value; → const ok = ，value; 默认档就中招），
   // 而且行间被插空行（段落数 5 → 6，C9 至今复现）。
   const codeGuard = spanGuard(
-    fencedCodeSpans(text).concat(frontmatterSpans(text)).concat(bareCodeSpans(text)),
+    fencedCodeSpans(text)
+      .concat(frontmatterSpans(text))
+      .concat(bareCodeSpans(text))
+      .concat(htmlCommentSpans(text)),
   );
   // 缩进块（缩进代码块 / 列表项续行）只能看段首形状——它没有成对标记可用
   const frozen = chunks.map((c) => codeGuard(c.start) || isIndentedBlock(c.text));
@@ -1105,7 +1114,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     }
     return text;
   }
-  return result;
+  return normalizeOutputLineEndings(result);
 }
 
 /* ----------------------------- 一键去味+评分 ----------------------------- */

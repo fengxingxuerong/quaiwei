@@ -920,4 +920,41 @@ describe("竞品 18 例二次扫描：并计划不落句首、三项顿号不破
       expect(out.startsWith(fm), `${cfg.intensity}: ${out.slice(0, 220)}`).toBe(true);
     }
   });
+
+  it("Markdown 边界形态：引用内围栏、缩进代码块、BOM frontmatter、CRLF 统一行尾", () => {
+    const cfgs = [
+      { intensity: 0.6, style: "plain" as const, seed: 20261220 },
+      { intensity: 0.9, style: "plain" as const, seed: 20261220, enhancementMode: true },
+      { intensity: 0.9, style: "casual" as const, seed: 0 },
+    ];
+    const quoteBlock = "> ```js\n> const x = a ?? b; // 此外，气息——旧书\n> ```\n> 引用正文。";
+    const quoteDoc = `正文第一段——破折号一，另外——破折号二。\n\n${quoteBlock}`;
+    const indentedBlock =
+      "    # 此外，需要说明的是\n    const x = a ?? b; // 气息——像是旧书\n    这是一行中文注释——带破折号，针对性很强。";
+    const indentDoc = `正文第一段——破折号一，另外——破折号二。\n\n${indentedBlock}\n\n结尾正文。`;
+    const fm = "---\ntitle: 项目——周报\ndescription: 此外——说明——测试\n---";
+    const bomDoc = `\uFEFF${fm}\n\n正文——第一处，另外——第二处。`;
+    const crlfDoc =
+      "---\r\ntitle: 项目——周报\r\n---\r\n\r\n正文——第一处，另外——第二处。\r\n\r\n~~~js\r\nconst x = a ?? b; // 气息——像旧书\r\n~~~";
+    const comment =
+      "<!-- 注释：此外，需要说明的是，气息——像是旧书。\n\n第二行——别动，针对性示例。 -->";
+    const commentDoc = `正文第一段——破折号一，另外——破折号二。\n\n${comment}\n\n结尾正文。`;
+    for (const cfg of cfgs) {
+      const qOut = humanize(quoteDoc, cfg);
+      expect(qOut, `${cfg.style}/${cfg.intensity}: ${qOut}`).toContain(quoteBlock);
+      const iOut = humanize(indentDoc, cfg);
+      expect(iOut, `${cfg.style}/${cfg.intensity}: ${iOut}`).toContain(indentedBlock);
+      const cmOut = humanize(commentDoc, cfg);
+      expect(cmOut, `${cfg.style}/${cfg.intensity}: ${cmOut}`).toContain(comment);
+      const bOut = humanize(bomDoc, cfg);
+      expect(
+        bOut.startsWith(`\uFEFF${fm}`),
+        `${cfg.style}/${cfg.intensity}: ${bOut.slice(0, 120)}`,
+      ).toBe(true);
+      const cOut = humanize(crlfDoc, cfg);
+      expect(cOut.includes("\r"), `${cfg.style}/${cfg.intensity}`).toBe(false);
+      expect(cOut).toContain("---\ntitle: 项目——周报\n---");
+      expect(cOut).toContain("~~~js\nconst x = a ?? b; // 气息——像旧书\n~~~");
+    }
+  });
 });

@@ -79,3 +79,8 @@
 - 新增仓库 `docs/*.md` 33 篇 × 3 配置（99 次）与根目录 7 篇大型文档 × 2 配置（14 次）结构保真压测：初测 `docs` 有 6 篇围栏代码块被改写（16 条），根目录 `SKILL.md` 的 YAML frontmatter 破折号被改写（1 条）。已在 6 个源码位置补 `maskCodeSpans` 保护，并让 `maskCodeSpans` 纳入 frontmatter、`limitPunctuation` 走同一掩码；新增 2 条综合回归测试。
 - 10 部 LLM 小说 × 3 配置（30 次）机械项全 0；12 条锚点告警为 `n09` 的 4 个 anchor 不在源正文中的脚本误报，脚本过滤后 30 次 0 异常。
 - 最终复测：docs 99 次 0、根文档 14 次 0、小说 30 次 0；矩阵 2736 / 扩展 1650 / README 114 / 全类型 2052 / 竞品 1080 / DetectRL 5600 全部 0 异常；`npm test` 159 文件 / 2935 测试全过，其余门禁全过（详见 `evidence/competitor-tests-2026-12-20/REPORT.md` 追加 8）。
+
+## 追加 5（2026-12-20 21:53）：Markdown 边界形态与幂等性压测
+
+- 新发现 5 类边界缺陷并修复：引用块内围栏代码被改写（`fencedCodeSpans` 支持 `>` 前缀与嵌套）、缩进代码块纯中文注释被整篇收口改写（`indentedCodeSpans`）、BOM+frontmatter 未被冻结（首行容忍 BOM）、HTML 注释被改写（`htmlCommentSpans`）、CRLF 混排行尾（统一输出 LF）。新增综合回归 1 条。
+- 复测：8 类边界形态 × 3 配置 24 次 0 异常；342 篇 × 3 配置连续改写三遍 1026 次 0 异常；docs 99 / 根文档 14 / 小说 30 / 矩阵 2736 / 扩展 1650 / README 114 / 全类型 2052 / 竞品 1080 / DetectRL 5600 全部 0 异常；`npm test` 159 文件 / 2936 测试全过，其余门禁全过（详见 `evidence/competitor-tests-2026-12-20/REPORT.md` 追加 9）。
