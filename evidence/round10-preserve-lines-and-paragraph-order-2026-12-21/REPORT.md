@@ -108,3 +108,13 @@
 2. 段级重排依赖 bigram 覆盖率 ≥0.5；如果整段被大幅改写后再移动，可能因匹配置信不足而漏报（不会误报，但召回有边界）。
 3. 本轮没有调用真实 LLM API，也没有做人工盲评；所有结论限于本地引擎、真实语料与离线对抗样例。
 4. 后续可做：把 `editScope` 暴露到 Electron 桌面设置；用真实 LLM 输出回放段级重排与范围兜底；验证 `docx-inplace` 路径是否也需要范围契约。
+
+---
+
+## 五、桌面端重打与启动验证（2026-12-21）
+
+- 源码提交：`eba1d94 feat(engine): 跨行保边界按行改写并新增段级重排检测`。
+- 构建：`npm run build:electron` 通过；`rebuild-app.cjs` 完成；`prune-dist.cjs` 释放 2.7 MB（总体积 510.4 MB）；`verify-pruned.cjs` 依赖链实测全部通过（transformers 加载成功、导出符号 968 个、Tensor 实例化正常）。
+- 产物指纹（`electron-app/build-info.json`，ignored）：`head=eba1d94`、`dirty=false`、`version=0.9.97`、`fingerprintFiles=263`、`combined=70f3b8c52889c020244c2aefee1e08635f5871e15f9a5222bae5f04b9379e564`、`builtAt=2026-12-20T18:34:13.791Z`。
+- 冒烟：`npm run smoke:desktop` 通过（启动后存活 ≥5s，主进程未立即崩溃；`--version` 无可识别版本号输出属既有提示，继续按启动存活判据）。
+- 人工启动验证：启动前 `QuAiWei` 进程 0；`Start-Process QuAiWei.exe` 后 8 秒进程 4 个，主窗口标题 `趣AI味 · QuAiWei`、`Responding=True`；`CloseMainWindow()` 后 5 秒残留进程 0。
