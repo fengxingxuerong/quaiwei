@@ -84,3 +84,8 @@
 
 - 新发现 5 类边界缺陷并修复：引用块内围栏代码被改写（`fencedCodeSpans` 支持 `>` 前缀与嵌套）、缩进代码块纯中文注释被整篇收口改写（`indentedCodeSpans`）、BOM+frontmatter 未被冻结（首行容忍 BOM）、HTML 注释被改写（`htmlCommentSpans`）、CRLF 混排行尾（统一输出 LF）。新增综合回归 1 条。
 - 复测：8 类边界形态 × 3 配置 24 次 0 异常；342 篇 × 3 配置连续改写三遍 1026 次 0 异常；docs 99 / 根文档 14 / 小说 30 / 矩阵 2736 / 扩展 1650 / README 114 / 全类型 2052 / 竞品 1080 / DetectRL 5600 全部 0 异常；`npm test` 159 文件 / 2936 测试全过，其余门禁全过（详见 `evidence/competitor-tests-2026-12-20/REPORT.md` 追加 9）。
+
+## 追加 6（2026-12-20 22:11）：LaTeX / Markdown 数学公式与学术引用保护
+
+- 专业文本诊断发现 3 类真实缺陷并修复：① `$...$` / `$$…$$` / `\[…\]` / `\(...\)` / `\begin{equation}` 环境未保护，`\text{中文}` 被词表与标点改写、括号公式后空格被吞；② 多行公式环境在前置行内前缀（如「由 \begin{equation}」）下未冻结起始行，被插入空行；③ Pandoc 引用 `[@smith2020; @lee2021]` 分号后空格被吞。新增 `displayMathSpans` / `inlineMathSpans` / `mathSpans` / `citationSpans`，纳入 `codeSpans`、`isProtectedBlock`、`splitParasOutsideFences`、`humanizeSingle` 孤岛与段落冻结；货币 `$5 and $10`、`$100` 等不误判为数学。
+- 复测：16 组专业文本 fixture × 4 配置 = 64 次 0 异常；边界形态 24 / docs 99 / 根文档 14 / 小说 30 / 幂等 1026 / 矩阵 2736 / 扩展 1650 / README 114 / 全类型 2052 / 竞品 1080 / DetectRL 5600 全部 0 异常；CLI 含公式与引用端到端退出码 0、机器校验全部保真；`npm test` 159 文件 / 2937 测试全过，其余门禁全过（详见 `evidence/competitor-tests-2026-12-20/REPORT.md` 追加 10）。

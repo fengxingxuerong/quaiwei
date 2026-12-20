@@ -117,6 +117,7 @@ import {
   maskCodeSpans,
   bareCodeSpans,
   htmlCommentSpans,
+  displayMathSpans,
   splitParasOutsideFences,
   splitParagraphChunks,
 } from "./text-shield.ts";
@@ -513,10 +514,18 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     fencedCodeSpans(text)
       .concat(frontmatterSpans(text))
       .concat(bareCodeSpans(text))
-      .concat(htmlCommentSpans(text)),
+      .concat(htmlCommentSpans(text))
+      .concat(displayMathSpans(text)),
   );
-  // 缩进块（缩进代码块 / 列表项续行）只能看段首形状——它没有成对标记可用
-  const frozen = chunks.map((c) => codeGuard(c.start) || isIndentedBlock(c.text));
+  // 缩进块（缩进代码块 / 列表项续行）只能看段首形状——它没有成对标记可用。
+  // 多行 display 数学环境的起始行可能是「由 \begin{equation}」这种行内前缀，
+  // 只看 chunk.start 会漏判未冻结，随后与下一行按默认分隔符拼成 \n\n，把环境撑开。
+  const displayMath = displayMathSpans(text);
+  const frozen = chunks.map((c) => {
+    if (codeGuard(c.start) || isIndentedBlock(c.text)) return true;
+    const chunkEnd = c.start + c.text.length;
+    return displayMath.some((s) => s.start >= c.start && s.start < chunkEnd);
+  });
   // v0.9.54（续）：紧凑 Markdown 结构行（表格 / 列表项 / 引用行）——内容照改，
   // 但与相邻同类行之间必须沿用**原文分隔符**，否则表格会被插空行插到失效。
   const mdStruct = chunks.map((c) => isMarkdownStructLine(c.text));

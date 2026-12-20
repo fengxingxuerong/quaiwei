@@ -1,0 +1,78 @@
+{
+  "round": 10,
+  "date": "2026-12-20",
+  "timestamp": "2026-12-20T22:11:00+08:00",
+  "scope": "LaTeX / Markdown 数学公式保护、Pandoc 引用空格保护与专业文本边界",
+  "initialDefects": [
+    {
+      "id": "latex-math-unprotected",
+      "detail": "数学公式未纳入保护区间：`\\text{此外，需要说明的是，气息——像是旧书}` 被词表/标点改写为「另外」「气息，像是旧书」；`\\(...\\)` 后的空格被吞掉"
+    },
+    {
+      "id": "multiline-math-env-blank-line",
+      "detail": "多行 `\\begin{equation}...\\end{equation}` 前置行内前缀「由 」时起始行未冻结，段落拼接插入空行撑开环境（修复过程中发现并收口）"
+    },
+    {
+      "id": "citation-space-removed",
+      "detail": "Pandoc 引用 `[@smith2020; @lee2021]` 分号后的空格被标点收口吞成 `[@smith2020;@lee2021]`"
+    }
+  ],
+  "fixes": [
+    "text-shield.ts 新增 displayMathSpans / inlineMathSpans / mathSpans：覆盖 $$…$$、\\[…\\]、\\(…\\)、equation/align/gather/multline/array/matrix/cases 环境、$…$（带货币防误判）与裸 LaTeX 文本/引用命令",
+    "text-shield.ts 新增 citationSpans 保护 Pandoc 引用 `[@key; @key2]` 的分号后空格",
+    "text-shield.ts 将 mathSpans / citationSpans 纳入 codeSpans，mathSpans 纳入 isProtectedBlock，displayMathSpans 纳入 splitParasOutsideFences",
+    "humanize.ts codeGuard 纳入 displayMathSpans，并对包含 display 数学区间起点的 chunk 冻结（避免前置前缀行与后续行拼出空行）",
+    "humanize-enhancement-apply.ts humanizeSingle 将引号、数学公式、引用区间合并为不可改写孤岛，只改写岛外正文",
+    "external-hot-corpus-regressions.test.ts 新增 LaTeX/Markdown 数学公式与引用保护综合回归（含 4 组配置、货币与嵌套公式）"
+  ],
+  "after": {
+    "mathStress": { "runs": 64, "fixtures": 16, "configs": 4, "anomalies": 0 },
+    "mdEdges": { "runs": 24, "fixtures": 8, "configs": 3, "anomalies": 0 },
+    "docsMarkdown": { "runs": 99, "anomalies": 0 },
+    "rootdocs": { "runs": 14, "anomalies": 0 },
+    "novels": { "runs": 30, "anomalies": 0 },
+    "idempotence": {
+      "runs": 1026,
+      "passesPerDoc": 3,
+      "anomalies": 0,
+      "changed2": 430,
+      "changed3": 200,
+      "avgLenRatio": 1.0044
+    },
+    "matrix": { "runs": 2736, "anomalies": 0 },
+    "extended": { "runs": 1650, "anomalies": 0 },
+    "readmeMarkdown": { "runs": 114, "anomalies": 0 },
+    "allTypes": { "runs": 2052, "anomalies": 0 },
+    "competitor": { "runs": 1080, "issues": 0 },
+    "detectrl": { "runs": 5600, "anomalies": 0 },
+    "cliE2eMath": {
+      "files": 1,
+      "exitCode": 0,
+      "mathPreserved": true,
+      "citationsPreserved": true,
+      "frontmatterPreserved": true,
+      "inlineCodePreserved": true,
+      "urlPreserved": true,
+      "noCR": true
+    }
+  },
+  "gates": {
+    "npmTest": "159 files / 2937 tests passed",
+    "coverage": { "stmt": 94.4, "branch": 91.1, "func": 96.6, "lines": 95.4 },
+    "regress": "0 violations",
+    "regress12": "D 10/10, E 8/8",
+    "realcase": "0 hard defects",
+    "quality": "passed",
+    "improve": "4/4",
+    "openSource": "2420 runs / 0 failed",
+    "sweepFormat": "exit 0 (3401 known boundary samples unchanged)",
+    "smokePack": "7/7",
+    "smokeMcp": "17/17",
+    "buildCli": "passed"
+  },
+  "boundaries": [
+    "专业文本中仅做保真保护：路径后中文逗号被切句、HTML 行内标签后逗号收口、Markdown 链接后空格清理等仍由正文标点规则处理，属现有风格策略，未在本轮改动",
+    "QuAiWei.exe 桌面打包版默认启动 0x80000003 问题仍未处理（--no-sandbox 可运行），未重打包",
+    "双席人工盲评自 r9 后未重跑；本轮为确定性机械/结构/保真验证"
+  ]
+}

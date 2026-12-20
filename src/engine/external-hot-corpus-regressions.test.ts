@@ -18,6 +18,7 @@ import {
 } from "./shuffle/structure.ts";
 import { splitSentences } from "./detector.ts";
 import { isLowYieldRisk } from "./low-yield.ts";
+import { mathSpans } from "./text-shield.ts";
 
 const OPTS = { intensity: 0.6, style: "plain" as const, seed: 20261127, skipLowRisk: true };
 const OPTS_FORCE = { ...OPTS };
@@ -955,6 +956,67 @@ describe("竞品 18 例二次扫描：并计划不落句首、三项顿号不破
       expect(cOut.includes("\r"), `${cfg.style}/${cfg.intensity}`).toBe(false);
       expect(cOut).toContain("---\ntitle: 项目——周报\n---");
       expect(cOut).toContain("~~~js\nconst x = a ?? b; // 气息——像旧书\n~~~");
+    }
+  });
+
+  it("LaTeX / Markdown 数学公式与引用保护：\\text{中文}、多行环境、括号公式、引用空格与货币不误判", () => {
+    const cfgs = [
+      { intensity: 0.6, style: "plain" as const, seed: 20261220 },
+      { intensity: 0.9, style: "plain" as const, seed: 20261220, enhancementMode: true },
+      { intensity: 0.9, style: "academic" as const, seed: 0 },
+      {
+        intensity: 0.8,
+        style: "plain" as const,
+        seed: 20261220,
+        sentenceBoundary: "preserve" as const,
+      },
+    ];
+    const inline =
+      "实验表明 $\\text{此外，需要说明的是，气息——像是旧书，针对性很强}$ 这一项应当保留。";
+    const inlineMath = "$\\text{此外，需要说明的是，气息——像是旧书，针对性很强}$";
+    const displayMath = "$$\n\\text{此外，需要说明的是，气息——像是旧书} + x_i = 1\n$$";
+    const displayDoc = `公式如下：\n\n${displayMath}\n\n此外，正文需要改写——内容说明。`;
+    const envBlock = "\\begin{equation}\n\\text{此外，气息——旧书} = x_i\n\\end{equation}";
+    const envDoc = `由 ${envBlock} 可知结论，此外正文说明。`;
+    const bracketMath = "\\[\\text{此外，气息——旧书} + x_i = 1\\]";
+    const bareLatex = "\\text{此外，需要说明的是，气息——像是旧书}";
+    const citation = "[@smith2020; @lee2021]";
+    const citationDoc = `已有研究指出了该问题 ${citation}，并给出证据 [1-3]。此外，参见文献 [4,5]。`;
+    const currency = "这本书价格是 $5 and $10 之间的差别，另外预算 $100 左右，此外还有——说明。";
+    const nestedMath = "\\begin{equation}\n\\(x\\) $y$ \\text{此外}\n\\end{equation}";
+    const quotedMath = "他说“公式 $x_i = 1$ 很重要”，此外——正文说明。";
+    expect(mathSpans("").length).toBe(0);
+    expect(mathSpans(currency).length).toBe(0);
+    expect(mathSpans("$5$").length).toBe(0);
+    expect(mathSpans("$5-6$").length).toBe(0);
+    expect(mathSpans("$x$").length).toBe(1);
+    expect(mathSpans(inlineMath).length).toBe(1);
+    expect(mathSpans(displayMath).length).toBe(1);
+    expect(mathSpans(envBlock).length).toBe(1);
+    expect(mathSpans(bareLatex).length).toBe(1);
+    expect(mathSpans(nestedMath).length).toBe(1);
+    expect(mathSpans(quotedMath).length).toBe(1);
+    for (const cfg of cfgs) {
+      const tag = `${cfg.style}/${cfg.intensity}/${cfg.sentenceBoundary ?? "normal"}`;
+      const iOut = humanize(inline, cfg);
+      expect(iOut, `${tag}: ${iOut}`).toContain(inlineMath);
+      const dOut = humanize(displayDoc, cfg);
+      expect(dOut, `${tag}: ${dOut}`).toContain(displayMath);
+      const eOut = humanize(envDoc, cfg);
+      expect(eOut, `${tag}: ${eOut}`).toContain(envBlock);
+      expect(eOut, `${tag}: ${eOut}`).not.toContain("\\begin{equation}\n\n");
+      const bOut = humanize(`正文——说明一，另外——说明二。\n\n${bracketMath}`, cfg);
+      expect(bOut, `${tag}: ${bOut}`).toContain(bracketMath);
+      const lOut = humanize(`公式中的中文说明 ${bareLatex} 不应被改写。`, cfg);
+      expect(lOut, `${tag}: ${lOut}`).toContain(bareLatex);
+      const citeOut = humanize(citationDoc, cfg);
+      expect(citeOut, `${tag}: ${citeOut}`).toContain(citation);
+      const nOut = humanize(nestedMath, cfg);
+      expect(nOut, `${tag}: ${nOut}`).toContain(nestedMath);
+      const qmOut = humanize(quotedMath, cfg);
+      expect(qmOut, `${tag}: ${qmOut}`).toContain("“公式 $x_i = 1$ 很重要”");
+      const cOut = humanize(currency, cfg);
+      expect(cOut, `${tag}: ${cOut}`).toContain("$5 and $10");
     }
   });
 });

@@ -339,6 +339,7 @@ export function isProtectedBlock(para: string): boolean {
     isIndentedBlock(para) ||
     isFrontmatterBlock(para) ||
     isHtmlCommentBlock(para) ||
+    mathSpans(para).length > 0 ||
     // v0.9.81：含 setext 下划线的段（`标题⏎===`）也必须整段跳过——
     // 下游 splitSentences+join("") 会把下划线粘成标题的一部分
     isSetextBlock(para)
@@ -515,6 +516,100 @@ export function isHtmlCommentBlock(para: string): boolean {
   return /^\s*<!--[\s\S]*?-->\s*$/.test(para);
 }
 
+/**
+ * LaTeX / Markdown 数学公式区间：公式是事实性内容，`\text{中文}`、上下标、括号、分号都不该被词表或标点收口改写。
+ * display 形态含 `$$…$$`、`\[…\]`、`\begin{equation}…\end{equation}` 等环境；inline 形态含 `\(…\)` 与 `$…$`。
+ */
+const DISPLAY_MATH_RES = [
+  /\$\$[\s\S]*?\$\$/g,
+  /\\\[[\s\S]*?\\\]/g,
+  /\\begin\{(equation\*?|align\*?|gather\*?|multline\*?|array|matrix|cases)\}[\s\S]*?\\end\{\1\}/g,
+];
+const INLINE_PAREN_MATH_RE = /\\\([\s\S]*?\\\)/g;
+const INLINE_DOLLAR_MATH_RE = /\$(?!\$)([^$\n]+?)\$(?!\$)/g;
+const BARE_LATEX_COMMAND_RE =
+  /\\(?:text|textbf|textit|textrm|textsf|texttt|textnormal|emph|mathrm|mathbf|mathit|operatorname|cite|citep|citet|ref|eqref|label|url)\{(?:[^{}]|\{[^{}]*\})*\}/g;
+
+export function displayMathSpans(text: string): TextSpan[] {
+  const out: TextSpan[] = [];
+  for (const re of DISPLAY_MATH_RES) {
+    re.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(text)) !== null) {
+      out.push({ start: m.index, end: m.index + m[0].length });
+    }
+  }
+  return mergeTextSpans(out);
+}
+
+function isMathInlineCandidate(inner: string): boolean {
+  if (/^\s|\s$/.test(inner)) return false;
+  if (/[\\_^{}=+|<>()[\]]/.test(inner)) return true;
+  return /^[A-Za-z0-9]+$/.test(inner) && /[A-Za-z]/.test(inner);
+}
+
+export function inlineMathSpans(text: string): TextSpan[] {
+  const out: TextSpan[] = [];
+  const display = displayMathSpans(text);
+  const overlaps = (start: number, end: number) =>
+    display.some((s) => start < s.end && end > s.start);
+  INLINE_PAREN_MATH_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = INLINE_PAREN_MATH_RE.exec(text)) !== null) {
+    if (!overlaps(m.index, m.index + m[0].length)) {
+      out.push({ start: m.index, end: m.index + m[0].length });
+    }
+  }
+  BARE_LATEX_COMMAND_RE.lastIndex = 0;
+  while ((m = BARE_LATEX_COMMAND_RE.exec(text)) !== null) {
+    if (!overlaps(m.index, m.index + m[0].length)) {
+      out.push({ start: m.index, end: m.index + m[0].length });
+    }
+  }
+  INLINE_DOLLAR_MATH_RE.lastIndex = 0;
+  while ((m = INLINE_DOLLAR_MATH_RE.exec(text)) !== null) {
+    if (text[m.index - 1] === "\\") continue;
+    if (overlaps(m.index, m.index + m[0].length)) continue;
+    if (!isMathInlineCandidate(m[1])) continue;
+    out.push({ start: m.index, end: m.index + m[0].length });
+  }
+  return mergeTextSpans(out);
+}
+
+export function mathSpans(text: string): TextSpan[] {
+  return mergeTextSpans(displayMathSpans(text).concat(inlineMathSpans(text)));
+}
+
+/** Pandoc / 学术引用 `[@smith2020; @lee2021]`：分号后空格是引用语法的一部分，不能被标点收口吞掉。 */
+const CITATION_RE = /\[@[^\]\n]+\]/g;
+
+export function citationSpans(text: string): TextSpan[] {
+  const out: TextSpan[] = [];
+  CITATION_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = CITATION_RE.exec(text)) !== null) {
+    out.push({ start: m.index, end: m.index + m[0].length });
+  }
+  return out;
+}
+
+function mergeTextSpans(spans: TextSpan[]): TextSpan[] {
+  const sorted = spans
+    .filter((s) => s.end > s.start)
+    .slice()
+    .sort((a, b) => a.start - b.start);
+  const merged: TextSpan[] = [];
+  for (const s of sorted) {
+    const last = merged[merged.length - 1];
+    if (last && s.start < last.end) {
+      last.end = Math.max(last.end, s.end);
+      continue;
+    }
+    merged.push({ start: s.start, end: s.end });
+  }
+  return merged;
+}
+
 export function inlineCodeSpans(text: string): TextSpan[] {
   if (!text) return [];
   const out: TextSpan[] = [];
@@ -647,6 +742,8 @@ export function codeSpans(text: string): TextSpan[] {
     .concat(bareCodeSpans(text))
     .concat(indentedCodeSpans(text))
     .concat(htmlCommentSpans(text))
+    .concat(mathSpans(text))
+    .concat(citationSpans(text))
     .sort((a, b) => a.start - b.start || a.end - b.end);
   const out: TextSpan[] = [];
   for (const s of all) {
@@ -731,7 +828,9 @@ export function maskCodeSpans(text: string): { text: string; restore: (s: string
  * ------------------------------------------------------------------ */
 export function splitParasOutsideFences(text: string): string[] {
   if (!text) return [text];
-  const guard = spanGuard(fencedCodeSpans(text).concat(htmlCommentSpans(text)));
+  const guard = spanGuard(
+    fencedCodeSpans(text).concat(htmlCommentSpans(text)).concat(displayMathSpans(text)),
+  );
   const parts: string[] = [];
   let last = 0;
   const re = /\n{2,}/g;

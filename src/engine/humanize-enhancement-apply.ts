@@ -58,8 +58,10 @@ import {
 
 import {
   SCENE_BLOCK_LINE_RE,
+  citationSpans,
   isMarkdownStructLine,
   maskCodeSpans,
+  mathSpans,
   quotedSpans,
 } from "./text-shield.ts";
 
@@ -274,11 +276,24 @@ export function applyExpressionFeatures(
 }
 
 export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string {
-  const quoted = quotedSpans(text);
-  if (quoted.length) {
+  // 引号与数学公式都是不可改写孤岛：跳过它们，只改写岛外正文（公式内 \text{中文} 也逐字保留）。
+  const islands = quotedSpans(text)
+    .concat(mathSpans(text))
+    .concat(citationSpans(text))
+    .sort((a, b) => a.start - b.start);
+  const mergedIslands: { start: number; end: number }[] = [];
+  for (const s of islands) {
+    const last = mergedIslands[mergedIslands.length - 1];
+    if (last && s.start < last.end) {
+      last.end = Math.max(last.end, s.end);
+      continue;
+    }
+    mergedIslands.push({ start: s.start, end: s.end });
+  }
+  if (mergedIslands.length) {
     const rewriteOutside = (piece: string): string => {
       if (!piece.trim()) return piece;
-      // 引号外的句末标点属于前一句，不交给清理段首标点的管线。
+      // 孤岛外的句末标点属于前一句，不交给清理段首标点的管线。
       const leading = /^[\s，。！？；、：,;!?]*/.exec(piece)?.[0] ?? "";
       if (leading.length === piece.length) return piece;
       const trailing = /\s*$/.exec(piece)?.[0] ?? "";
@@ -290,7 +305,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     };
     let cursor = 0;
     let protectedText = "";
-    for (const span of quoted) {
+    for (const span of mergedIslands) {
       protectedText += rewriteOutside(text.slice(cursor, span.start));
       protectedText += text.slice(span.start, span.end);
       cursor = span.end;

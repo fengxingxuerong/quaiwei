@@ -190,3 +190,16 @@ relay 18326 挂了后，按用户提供的 `D:/DeskBox/应用与快捷方式/llm
 - **CLI 端到端**：含空格与中文路径的目录批量（CRLF+BOM+frontmatter+引用内围栏+缩进代码块+HTML 注释）退出码 0，输出结构逐项保留、无 CR、frontmatter/代码块/注释原样。
 - **门禁**：`npm test` **159 文件 / 2936 测试全过**；覆盖率 Stmt 94.4% / Branch 91.1% / Func 96.6% / Lines 95.3%；`test:regress` 0 违规；`test:regress12` D 10/10、E 8/8；`test:realcase` 硬缺陷 0；`test:quality`、`test:improve` 4/4、`test:open-source` 2420 runs / 0 failed、`sweep:format` 退出 0、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；CLI 已重建。
 - **边界**：仍为确定性引擎的机械/结构/保真验证，未做人工语义审读与双席盲评；`QuAiWei.exe` 桌面打包版 `0x80000003` 启动问题仍未处理。
+
+## 追加 10（2026-12-20 22:11）：LaTeX / Markdown 数学公式与学术引用保真收口
+
+`73c2dd9` 之后新增专业文本边界诊断（`EvidenceOut/inspect-tech-spans.ts`）：10 组 LaTeX/学术/技术文档 fixture × 3 配置，初测发现数学公式未受保护，随后扩展为 16 组 × 4 配置（含保真模式）压测，并补 CLI 端到端（摘要落 `stress-round10-2026-12-20.json`）：
+
+- **真实缺陷 3 类，均已修复并补回归**：
+  - **数学公式内中文被改写**：`$...$`、`$$…$$`、`\[…\]` 原先不在 `codeSpans` / `humanizeSingle` 孤岛里，`\text{此外，需要说明的是，气息——像是旧书}` 被词表与标点收口改成「另外」「气息，像是旧书」；`\(...\)` 后的空格被吞掉。新增 `displayMathSpans` / `inlineMathSpans` / `mathSpans`，覆盖 `$$…$$`、`\[…\]`、`\(…\)`、`$…$`、`equation/align/gather/multline/array/matrix/cases` 环境与裸 `\text/\emph/\cite/\ref/\url` 等命令，并纳入 `codeSpans`、`isProtectedBlock`、`splitParasOutsideFences` 与 `humanizeSingle` 孤岛。
+  - **多行公式环境被插入空行**：`由 \begin{equation}...\end{equation}` 的起始行因前缀「由 」不在 display 区间起点，段落级未冻结，与下一行拼出 `\n\n`。`humanize.ts` 现对包含 display 数学区间起点的 chunk 冻结，环境换行逐字保留。
+  - **Pandoc 引用分号后空格被吞**：`[@smith2020; @lee2021]` 被标点收口成 `[@smith2020;@lee2021]`。新增 `citationSpans` 并在 `humanizeSingle` 中作为孤岛保护。
+- **误判防护**：`$5 and $10`、`$100`、`$5$`、`$5-6$` 不识别为数学区间（避免把货币/价格冻结或改写错位）；嵌套在 display 环境内的 `$…$`、`\(...\)`、`\text{...}` 不重复切成重叠区间。
+- **复测**：数学/专业文本 64 次 **0 异常**；边界形态 24 / docs 99 / 根文档 14 / 小说 30 / 三遍幂等 1026 / 矩阵 2736 / 扩展 1650 / README 114 / 全类型 2052 / 竞品 1080 / DetectRL 5600 全部 **0 异常**。CLI 端到端（含空格中文路径、BOM/CRLF/frontmatter、公式、引用、行内代码、URL）退出码 0，`verify.json` 机器校验数学公式、引用、frontmatter、代码与 URL 全部保留、无 CR。
+- **门禁**：`npm test` **159 文件 / 2937 测试全过**；覆盖率 Stmt 94.4% / Branch 91.1% / Func 96.6% / Lines 95.4%；`test:regress` 0 违规；`test:regress12` D 10/10、E 8/8；`test:realcase` 硬缺陷 0；`test:quality`、`test:improve` 4/4、`test:open-source` 2420 runs / 0 failed、`sweep:format` 退出 0、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；CLI 已重建。
+- **边界**：路径后中文逗号被切句、HTML 行内标签后逗号收口、Markdown 链接后空格清理等仍按现有正文标点策略处理，不属保真破坏；未重跑双席盲评；`QuAiWei.exe` 桌面打包版 `0x80000003` 启动问题仍未处理（`--no-sandbox` 可运行）。
