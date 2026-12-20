@@ -64,3 +64,19 @@
 - **新增测试**：`src/engine/verb-object-transposition.test.ts` 3 条（安全搭配、并列动作/压力测试/安全培训不误切、humanize 端到端两种子）。
 - **门禁**：`npm test` 161 文件 / 2951 测试全过；覆盖率 94.4 / 91.1 / 96.6 / 95.4 达标；`test:regress` 0 违规、`test:regress12` D 10/10 · E 8/8、`test:realcase` 通过、`test:quality` 通过、`test:improve` 4/4 改善率不变、`test:open-source` 2420 runs / 0 失败、`stress-alltypes` 2052 runs / 0 异常、`sweep:format` 0、`smoke:pack` 7/7、`smoke:mcp` 17/17、`build:cli` 通过。
 - **桌面复验**：按 `f876720` 干净工作区重打并 prune/verify 通过；`build-info.json`：`builtAt=2026-12-20T15:46:18.020Z`、`head=f876720`、`dirty=false`、`fingerprintFiles=253`、`combined=9b23a7cbf7982ad85322631211365b5b216df5f2a4c9006efa3488b2b6a23bb0`；`smoke:desktop` 退出 0。
+
+## 7. 第三轮优化：0.3 档默认逐句保边界，并补齐 preserve 路径的 URL/代码保护（2026-12-20 23:55）
+
+- **问题**（SCORECARD 已知失败第 12 条「强度滑块不控制改动幅度」的窄修复）：21 篇真人书面稿在 0.3 档走旧管线时，只有 2/21 保持句末标点总数（总句末 3787→3908，多切 121 句），真人长句被低档碎句化。
+- **修复**（commit `fa58f83`）：
+  - `humanize()` 入口：`0 < intensity < 0.35` 且调用方未显式传 `sentenceBoundary` 时，默认走 `humanizePreserve` 逐句保边界润色；显式 `sentenceBoundary:"legacy"` 仍走旧路径。
+  - 自动保边界只对纯文字散文生效：Markdown 结构（列表/表格/标题/引用）、围栏代码、缩进块、frontmatter、HTML 注释、公式、HTML 标签、链接、粗体/行内代码交回原 legacy 管线，避免 preserve 绕过 chunk 冻结而改坏 setext 下划线、列表续行与表格。
+  - `humanizePreserve` 将保护判定从「只看句首」改为「句子区间与保护区相交」，把 URL / 邮箱（`structuredSpans`）与代码 / frontmatter 一起整句冻结。此项由 `stress-alltypes` 复测抓出：初版自动保边界导致 21 篇带来源链接的真人稿 URL 被改坏 21 处，修复后 0 异常。
+- **效果**（21 篇真人语料，0.3 档，seed 20261220）：
+  - 默认（自动保边界）：句末标点总数 3787→3787，21/21 保持；21/21 仍有实际改写（非透传）。
+  - 显式 `sentenceBoundary:"legacy"`：仍为 2/21 保持，3787→3908（旧行为仅保留给显式调用/回归）。
+  - 342 篇全类型压测（6 配置）：2052 runs / 0 异常（修复 URL 后）。
+- **新增测试**：`src/engine/low-intensity-boundary.test.ts` 4 条（0.3 默认等于 preserve 且不把长句碎句化、显式 legacy 仍切句；保边界不等于不改；0.6 档仍走 legacy；句中 URL/邮箱整句冻结且其余句仍改写）。`pipeline-trace.test.ts` 的「强度不足」子用例改为显式 legacy，继续验证增强层跳过原因。
+- **门禁**：`npm test` 162 文件 / 2955 测试全过；覆盖率 94.5 / 91.2 / 96.6 / 95.4 达标；`test:regress` 0 违规、`test:regress12` D 10/10 · E 8/8；`test:realcase` 硬缺陷 0 + 软提示 0；`test:quality` 通过；`test:improve` 4/4 达标；`test:open-source` 2420 runs / 0 失败；`stress-alltypes` 2052 runs / 0 异常、`stress-extended` 0 异常；`sweep:format` 0、`smoke:pack` 7/7、`smoke:mcp` 17/17、`build:cli` 通过。
+- **桌面复验**：按 `fa58f83` 干净工作区重打并 prune/verify 通过；`build-info.json`：`builtAt=2026-12-20T16:01:42.156Z`、`head=fa58f83`、`dirty=false`、`fingerprintFiles=254`、`combined=a18b0186e09f0a73f5fad5dc160d246fce581ff0cbb3180b76794196a0e93ea9`；`smoke:desktop` 退出 0。
+- **边界**：本轮只修低强度档的默认行为，未宣称彻底解决 SCORECARD 第 12 条；0.6/0.9 档的改动幅度与「人味上限」仍需后续用独立盲评/检测器验证，不能用自有 aiScore 自证。
