@@ -25,23 +25,23 @@
     "id": "three_features",
     "before": 6,
     "after": 6,
-    "changed": true,
+    "changed": false,
     "fidelityProblems": [],
     "guardIssues": [],
     "conflicts": [],
     "input": "这次更新充分彰显了团队的创新精神。它新增导出、搜索和批量重命名。",
-    "output": "这次更新充分彰显了团队的创新精神。它新增导出，搜索和批量重命名。"
+    "output": "这次更新充分彰显了团队的创新精神。它新增导出、搜索和批量重命名。"
   },
   {
     "id": "ongoing_planned",
     "before": 14,
-    "after": 6,
+    "after": 8,
     "changed": true,
     "fidelityProblems": [],
     "guardIssues": [],
     "conflicts": [],
     "input": "我们正在对系统进行全面测试，并计划在周五进行配置调整。测试尚未完成。",
-    "output": "我们正在全面测试系统。并计划在周五配置调整，测试尚未完成。"
+    "output": "我们正在全面测试系统，并计划在周五配置调整，测试尚未完成。"
   },
   {
     "id": "bounds_negation",
@@ -102,12 +102,12 @@
     "id": "attributed_claim",
     "before": 8,
     "after": 8,
-    "changed": true,
+    "changed": false,
     "fidelityProblems": [],
     "guardIssues": [],
     "conflicts": [],
     "input": "一些未具名的专家认为，这一设计可能减少误操作，充分体现了其重大价值。现有材料没有给出测试结果。",
-    "output": "一些未具名的专家认为，这一设计可能减少误操作，充分体现了其重大意义。现有材料没有给出测试结果。"
+    "output": "一些未具名的专家认为，这一设计可能减少误操作，充分体现了其重大价值。现有材料没有给出测试结果。"
   },
   {
     "id": "quotation",

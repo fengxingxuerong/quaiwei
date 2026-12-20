@@ -803,3 +803,24 @@ describe("全项目黑盒实测（2026-12-20）：真实效果缺陷回归", () 
     expect(isLowYieldRisk(humanText)).toBe(true);
   });
 });
+
+describe("竞品 18 例二次扫描：并计划不落句首、三项顿号不破坏", () => {
+  it("「并计划」不被切到新句句首", () => {
+    expect(fragmentCanStand("并计划在周五配置调整，测试尚未完成。")).toBe(false);
+    for (const intensity of [0.3, 0.6, 0.9]) {
+      for (let seed = 0; seed < 10; seed++) {
+        const out = humanize(
+          "我们正在对系统进行全面测试，并计划在周五进行配置调整。测试尚未完成。",
+          { intensity, seed },
+        );
+        expect(out, `${intensity}/${seed}: ${out}`).not.toMatch(/。\s*并计划/);
+      }
+    }
+  });
+
+  it("A、B和C 三项列举的顿号不被改成逗号", () => {
+    const src = "它新增导出、搜索和批量重命名。";
+    expect(relaxDunhao(src, () => 0, 1)).toBe(src);
+    expect(humanize(src, { intensity: 0.9, seed: 20261220 })).not.toContain("导出，搜索");
+  });
+});

@@ -244,4 +244,19 @@ describe("v0.9.50 新增守卫", () => {
     }
     expect(VOCAB["共享"]).not.toContain("一起用");
   });
+
+  it("价值：评价性限定语后不降格替换为用处/意义（竞品 attributed_claim）", () => {
+    for (const [before, context] of [
+      ["充分体现了其重大", "和影响。"],
+      ["这项研究具有重要", "。"],
+      ["产生了深远", "。"],
+      ["具有较高学术", "。"],
+      ["提供了参考", "。"],
+      ["这种设计具有应用", "。"],
+    ]) {
+      expect(guardBlocks("价值", context, before), `${before}价值`).toBe(true);
+    }
+    // 无评价性限定语的普通名词仍允许替换
+    expect(guardBlocks("价值", "很高。", "这件事")).toBe(false);
+  });
 });

@@ -125,3 +125,12 @@ relay 18326 挂了后，按用户提供的 `D:/DeskBox/应用与快捷方式/llm
   - `npm test`：**159 文件 / 2919 测试全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.6% / Lines 95.4%；`test:regress` 0 违规；`test:regress12` 全绿；`test:realcase` 硬缺陷 0；`test:quality`、`test:improve`、`test:open-source`（2420 runs / 0 failed）、`sweep:format`、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；CLI 已重建。
   - 342 篇全类型复测见 `evidence/all-types-2026-12-20/recheck-after-collapse-fix.json`：改写 327/342、腰斩 **0**、三条串 0、数字/单位/URL/英文专名丢失 0。
 - **备注**：本轮仍是确定性守卫收口，未重跑双席 A/B（前一轮 AMD 为 2:2 分裂，无有效偏好结论）。
+
+## 追加 5（2026-12-20 20:28）：价值词表降格、并计划落句首、三项顿号
+
+- **attributed_claim 词表弱化**：`价值 → 意义` 不再作用于评价性限定语后的「价值」。守卫补收 重大/重要/突出/显著/深远/历史/文化/学术/参考/应用/经济/理论/现实/研究/艺术/审美/思想/科学/文献；`attributed_claim` 现在 0.9 档逐字保留原文（含「重大价值」），18 cases 改动 7/18、保真问题 0/18、结构八类 8/8。
+- **二次扫描 0.3/0.6/0.9 三档发现并修复两处真实病句**：
+  - `ongoing_planned`：「我们正在对系统进行全面测试，并计划在周五进行配置调整」曾被切成「…全面测试系统。并计划在周五配置调整…」；`fragmentCanStand` 的「并+书面动词」守卫补收 计划/打算/准备/安排/着手/继续/尝试/试图，`并计划` 不再落句首（现在保留在同一逗号句内）。
+  - `three_features`：「它新增导出、搜索和批量重命名」曾被改成「它新增导出，搜索和批量重命名」；`relaxDunhao` 对动词带「A、B和C」列举宾语补窄守卫，保留 `导出、搜索和批量重命名`，同时不改变既有「制度建设、能力建设」普通并列放松行为。
+- **压测**：18 cases × 3 档 × 20 seeds = 1080 次运行，句首连接词 / 重复标点 / 长度异常（<0.55× 或 >1.25×）/ 数字丢失 / 引号失衡均为 **0**。
+- **验证**：`npm test` 159 文件 / **2922 测试** 全过；覆盖率不变；`test:regress` 0 违规；`test:regress12` D 10/10、E 8/8；342 篇全类型复测仍为改写 327、腰斩 0、保真丢失 0；`test:realcase`、`test:quality`、`test:improve`、`test:open-source`、`sweep:format`、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；CLI 已重建。
