@@ -134,3 +134,14 @@ relay 18326 挂了后，按用户提供的 `D:/DeskBox/应用与快捷方式/llm
   - `three_features`：「它新增导出、搜索和批量重命名」曾被改成「它新增导出，搜索和批量重命名」；`relaxDunhao` 对动词带「A、B和C」列举宾语补窄守卫，保留 `导出、搜索和批量重命名`，同时不改变既有「制度建设、能力建设」普通并列放松行为。
 - **压测**：18 cases × 3 档 × 20 seeds = 1080 次运行，句首连接词 / 重复标点 / 长度异常（<0.55× 或 >1.25×）/ 数字丢失 / 引号失衡均为 **0**。
 - **验证**：`npm test` 159 文件 / **2922 测试** 全过；覆盖率不变；`test:regress` 0 违规；`test:regress12` D 10/10、E 8/8；342 篇全类型复测仍为改写 327、腰斩 0、保真丢失 0；`test:realcase`、`test:quality`、`test:improve`、`test:open-source`、`sweep:format`、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；CLI 已重建。
+
+## 追加 6（2026-12-20 20:54）：342 篇 × 6 配置多档压测清零句首连词与误报
+
+对 342 篇全类型语料跑 6 组配置（0.3/0.6/0.9 × seed 20261220、0.6 seed 0/7、0.9 seed 0）共 **2052 次**，初测 211 条机械异常：COLLAPSE 6、STARTCONJ 199（其中引擎新引入 156）、PUNCT 6。
+
+- **句首连词整类守卫**：`fragmentCanStand` 原「并+书面动词」白名单漏掉「并找到/并给予/并努力/并保证/并使/并强化」等，改为整类拦截句首 `并且/而且/以及/并/或`（`或许/或者` 除外）；保留 12 样本 D1/D2 锁定的既有「并提前」节奏切分例外。新引入句首连词 156 → **0**（在 342 篇 × 6 配置下复测为 0）。
+- **过渡词删除残句**：`dropLeadingConnectives` / `stripLeadingConnectivesHard` / `EXTRA_STRIP_RES` 删除句首连接词时，若后面接并列连词（或/及/和/与）则不再删，修复「。与此同时或稍后，埃及…」被删成「。或稍后…」的残句；新增对应回归。
+- **腰斩判据两处误报**：`isEnumerationItem` 支持「A、B、C」并列项中段，并同时检查原文（避免原文顿号并列项、输出改逗号后借另一处同名前缀误判「分段计价」）；新增回归。
+- **PUNCT 6 条**：均为原始真人稿 `human/科技-工程-集成电路.txt` 自带的「，、、西德尼」重复顿号，并非引擎引入；压测脚本已改为只统计新增标点异常（原文自带异常不记入）。
+- **复测结果**：2052 次压测机械异常 **0**（CRASH/EMPTY/LEN/COLLAPSE/NUM/UNIT/URL/ASCII/BAD/PUNCT/STARTCONJ/QUOTE 全清零）；18 cases × 3 档 × 20 seeds = 1080 次压测 **issues=0**；竞品 18 cases 改动 7/18、保真问题 0/18、结构八类 8/8 PASS；342 篇全类型复测改写 326/342（HC3-AI 少改 1 篇：该篇不再因句首连词切分而改动，保真优先），腰斩 0、数字/单位/URL/英文专名丢失 0。
+- **门禁**：`npm test` **159 文件 / 2925 测试全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.6% / Lines 95.4%；`test:regress` 0 违规；`test:regress12` D 10/10、E 8/8、刻度守卫 ✅；`test:realcase` 硬缺陷 0；`test:quality`、`test:improve`、`test:open-source`（2420 runs / 0 failed）、`sweep:format`、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；CLI 已重建。

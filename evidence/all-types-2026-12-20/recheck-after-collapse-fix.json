@@ -16,7 +16,7 @@
       "asciiLost": 0,
       "unitChanged": 0,
       "collapse": 0,
-      "avgDelta": -27.9
+      "avgDelta": -27.6
     },
     "真人稿": {
       "n": 21,
@@ -53,14 +53,14 @@
     },
     "HC3-AI": {
       "n": 134,
-      "changed": 129,
+      "changed": 128,
       "badHits": 0,
       "numLost": 0,
       "urlLost": 0,
       "asciiLost": 0,
       "unitChanged": 0,
       "collapse": 0,
-      "avgDelta": -5.7
+      "avgDelta": -5.3
     },
     "真实case": {
       "n": 22,
@@ -75,7 +75,7 @@
     }
   },
   "totals": {
-    "changed": 327,
+    "changed": 326,
     "badHits": 0,
     "numLost": 0,
     "urlLost": 0,

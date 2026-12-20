@@ -420,8 +420,8 @@ const CLICHE_REWRITE_RES: [RegExp, string][] = Object.keys(MECH_CLICHE_REWRITE)
   .map((c) => [new RegExp(escapeForRe(c), "g"), MECH_CLICHE_REWRITE[c]]);
 
 const EXTRA_STRIP_RES: [RegExp, RegExp][] = EXTRA_STRIP_CONNECTIVES.map((w) => [
-  new RegExp("([。！？!?\\n])[ \\t]*" + escapeForRe(w) + "[，,]?", "g"),
-  new RegExp("^" + escapeForRe(w) + "[，,]?"),
+  new RegExp("([。！？!?\\n])[ \\t]*" + escapeForRe(w) + "[，,]?(?!\\s*[或及和与])", "g"),
+  new RegExp("^" + escapeForRe(w) + "[，,]?(?!\\s*[或及和与])"),
 ]);
 
 const MARKDOWN_OPENER =
@@ -514,8 +514,11 @@ export function stripAICliches(text: string): string {
 
 export function stripLeadingConnectivesHard(text: string): string {
   let out = text
-    .replace(/([。！？!?\n])[ \t]*(然而|因此|此外|与此同时|更重要的是|另外|而且)[，,]?/g, "$1")
-    .replace(/^(然而|因此|此外|与此同时|更重要的是)[，,]?/, "");
+    .replace(
+      /([。！？!?\n])[ \t]*(然而|因此|此外|与此同时|更重要的是|另外|而且)[，,]?(?!\s*[或及和与])/g,
+      "$1",
+    )
+    .replace(/^(然而|因此|此外|与此同时|更重要的是)[，,]?(?!\s*[或及和与])/, "");
   for (const [re1, re2] of EXTRA_STRIP_RES) {
     out = out.replace(re1, "$1").replace(re2, "");
   }

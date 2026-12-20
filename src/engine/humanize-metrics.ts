@@ -634,7 +634,7 @@ const CLAUSE_SPLIT_RE = /[，、；;：:。！？!?\n]+/;
 /** 改写稿里以顿号并列出现的条目（如「分段计价、按里程计价」）不是独立小句 */
 function isEnumerationItem(rewritten: string, frag: string): boolean {
   const esc = frag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?:^|[，。；：！？\\n])${esc}、|、${esc}(?=[，。；：！？\\n]|$)`).test(
+  return new RegExp(`(?:^|[，。；：！？\\n、])${esc}(?=、)|、${esc}(?=[，。；：！？\\n、]|$)`).test(
     rewritten,
   );
 }
@@ -667,7 +667,7 @@ export function collapseIssues(original: string, rewritten: string): string[] {
   for (const raw of outClauses) {
     const frag = raw.replace(COLLAPSE_TAIL_PARTICLES, "");
     if (frag.length < 4 || frag.length > 16) continue;
-    if (isEnumerationItem(rewritten, frag)) continue;
+    if (isEnumerationItem(original, frag) || isEnumerationItem(rewritten, frag)) continue;
     if (/关键词/.test(original) && frag.length <= 8) continue;
     // 只有"被截的那个原文小句在输出里也消失了"才算塌缩——否则它只是另一句的普通前缀
     //（"字字字…"这类嵌套前缀、或两句共享词头时都会整批误报）

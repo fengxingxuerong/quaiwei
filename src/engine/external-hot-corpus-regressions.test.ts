@@ -9,6 +9,7 @@ import { fragmentCanStand } from "./humanize-vocab.ts";
 import { fragmentFrontCanStand } from "./humanize-primitives.ts";
 import { isProtectedTerm } from "./term-protect.ts";
 import { relaxDunhao, limitPunctuation } from "./shuffle/primitives.ts";
+import { dropLeadingConnectives } from "./humanize-replace.ts";
 import { resegmentParagraphsAggressive, injectSelfQA } from "./shuffle/structure.ts";
 import { splitSentences } from "./detector.ts";
 import { isLowYieldRisk } from "./low-yield.ts";
@@ -822,5 +823,29 @@ describe("竞品 18 例二次扫描：并计划不落句首、三项顿号不破
     const src = "它新增导出、搜索和批量重命名。";
     expect(relaxDunhao(src, () => 0, 1)).toBe(src);
     expect(humanize(src, { intensity: 0.9, seed: 20261220 })).not.toContain("导出，搜索");
+  });
+
+  it("句首连词接「或稍后」时不被单独删成残句", () => {
+    const src = "大马士革以其生产的优质纸张长期闻名于欧洲。与此同时或稍后，埃及也建立了造纸业。";
+    expect(dropLeadingConnectives(src, () => 0, 1)).toContain("。与此同时或稍后，埃及");
+    // 正常句首过渡词（后接逗号）仍按原逻辑删除
+    expect(dropLeadingConnectives("第一句。与此同时，埃及也建立了造纸业。", () => 0, 1)).toBe(
+      "第一句。埃及也建立了造纸业。",
+    );
+  });
+
+  it("全类型压测：句子不以并/并且/而且/以及/或开头（或许/或者除外）", () => {
+    for (const s of [
+      "这可能意味着设定边界，寻找方法来缓解压力，并找到您可以依靠的人。",
+      "这可能意味着设定边界，寻找方法来缓解压力，并给予适当的建议和支持。",
+      "针对学生、老年人等群体的优惠票制，以及基于社会福利政策的免费乘车措施，在许多国家制度化。",
+    ]) {
+      for (let seed = 0; seed < 10; seed++) {
+        const out = humanize(s, { intensity: 0.6, seed });
+        expect(out, `seed=${seed}: ${out}`).not.toMatch(
+          /[。！？]\s*(?:并|并且|而且|以及|或)(?!，)/,
+        );
+      }
+    }
   });
 });

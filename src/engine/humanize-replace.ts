@@ -578,8 +578,11 @@ export function relaxLe(text: string, rng: () => number, p: number): string {
 export function dropLeadingConnectives(text: string, rng: () => number, intensity: number): string {
   if (intensity <= DROP_CONNECTIVE_INTENSITY_THRESHOLD) return text;
   const re =
-    /([。！？!?\n])(\s*)(然而|因此|此外|与此同时|同时|另外|而且|更重要的是|综上所述|总而言之|总的说来|总的来说)(，|、)?/g;
-  return text.replace(re, (m, end: string, ws: string, _w: string, _c: string) =>
+    /([。！？!?\n])(\s*)(然而|因此|此外|与此同时|同时|另外|而且|更重要的是|综上所述|总而言之|总的说来|总的来说)(，|、)?(?!\s*[或及和与])/g;
+  // 2026-12-20 多档压测：「。与此同时或稍后，埃及…」的「与此同时」与「或稍后」构成
+  // 复合时间状语，旧版会把连接词单独删掉，只剩「。或稍后」残句。
+  // 只拦连接词后接并列连词（或/及/和/与）的形态，其余保持原行为与随机序列。
+  return text.replace(re, (m, end: string, ws: string) =>
     rng() < 0.35 * (intensity - DROP_CONNECTIVE_INTENSITY_THRESHOLD) ? end + ws : m,
   );
 }
