@@ -53,3 +53,14 @@
 - 篇章/叙事级改写（参考 sepia 三遍法）只适合 LLM 路径，需同稿盲评验证后再改默认提示词。
 - 事实风险 / 复制率评测需要接入独立事实裁判与 5-gram 复用指标，不能用自有 aiScore 代替人味。
 - 本仓强度旋钮低档切句过多（SCORECARD 已知问题）需要成对盲评，不在本轮轻率改棘轮。
+
+## 6. 第二轮优化：还原「进行 + 对象 + 动作」的动宾倒装（2026-12-20 23:45）
+
+- **问题**：Humanizer-zh `ongoing_planned` 用例在本地 0.6 档原样残留「并计划在周五进行配置调整」；0.9 档被 `relaxRedundantVerb` 单删「进行」成「周五配置调整」，名词短语当谓语，读着缺动词。
+- **修复**（commit `f876720`）：`denominalize` 增加固定安全搭配表：22 个对象词（配置/参数/权限/数据/代码/系统等）× 16 个动作词（调整/优化/测试/备份/检查/部署等），改成直接动宾；后缀后紧跟并列动作（升级改造/测试评估/调整优化等）整组不动，避免切出「升级系统改造」；压力测试、安全培训等未知/易歧义搭配不动。
+- **效果**：
+  - 原句「我们正在对系统进行全面测试，并计划在周五进行配置调整。测试尚未完成。」→「我们正在全面测试系统，并计划在周五调整配置，测试尚未完成。」（0.6 / 0.9 两档一致，不再出现「周五配置调整」残句）
+  - 60 篇 AI 长稿/真人稿/外部同类原文扫描 0 命中（不误改原始语料）
+- **新增测试**：`src/engine/verb-object-transposition.test.ts` 3 条（安全搭配、并列动作/压力测试/安全培训不误切、humanize 端到端两种子）。
+- **门禁**：`npm test` 161 文件 / 2951 测试全过；覆盖率 94.4 / 91.1 / 96.6 / 95.4 达标；`test:regress` 0 违规、`test:regress12` D 10/10 · E 8/8、`test:realcase` 通过、`test:quality` 通过、`test:improve` 4/4 改善率不变、`test:open-source` 2420 runs / 0 失败、`stress-alltypes` 2052 runs / 0 异常、`sweep:format` 0、`smoke:pack` 7/7、`smoke:mcp` 17/17、`build:cli` 通过。
+- **桌面复验**：按 `f876720` 干净工作区重打并 prune/verify 通过；`build-info.json`：`builtAt=2026-12-20T15:46:18.020Z`、`head=f876720`、`dirty=false`、`fingerprintFiles=253`、`combined=9b23a7cbf7982ad85322631211365b5b216df5f2a4c9006efa3488b2b6a23bb0`；`smoke:desktop` 退出 0。
