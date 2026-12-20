@@ -146,3 +146,10 @@
 - `npm test`：159 文件 / 2944 测试全过；覆盖率 Stmt 94.4% / Branch 91.1% / Func 96.6% / Lines 95.4% 全部达阈值。
 - `test:regress` 0 违规；`test:regress12` D 10/10 · E 8/8；`test:realcase` 硬缺陷 0、软提示 0；`test:quality` 通过；`test:improve` 4/4；`test:open-source` 2420 runs / 0 失败（已还原 rows/summary 换行噪声）；`sweep:format` 退出 0（3401 处已知边界未接产品路径）；`smoke:pack` 7/7；`smoke:mcp` 17/17；`build:cli` 通过。
 - 复现脚本（ignored）：`EvidenceOut/alltypes-backend-20261220.ts`；日志：`EvidenceOut/alltypes-backend-20261220-run.log`、`EvidenceOut/alltypes-stress-suite-20261220.log`。
+
+## 追加 8（2026-12-20 23:20）：纳入冒号修复重打桌面版并复验
+
+- 在证据提交 `68e3f76` 的干净工作区执行 `npm run build:electron` → `rebuild-app --dist` → `prune-dist --dist` → `verify-pruned`，桌面产物更新到 `D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64`（项目内 `electron-dist\QuAiWei-win32-x64` Junction 指向）。
+- `build-info.json`：`builtAt=2026-12-20T15:17:46.286Z`、`head=68e3f76`、`dirty=false`、`fingerprintFiles=251`、`combined=8cb9fe9cdd99f297e1cf89161bf4531c689d9dc7d5e0075fc517a0230a4ed714`；`verify-pruned` 退出 0（源码指纹一致、非低完整性、依赖链 5 项全过）。
+- `QuAiWei.exe` SHA256 仍为 `E7B5DF23DFF313775EC9CC54924A344022AD8F6C4B298C92878834BF367712A5`（运行时底座未变）。
+- `smoke:desktop` 退出 0（启动后存活 ≥5s）；再通过 Junction 路径无参数启动，主窗口标题 `趣AI味 · QuAiWei`、`Responding=True`、进程数 4；验证后关闭，残留进程 0。
