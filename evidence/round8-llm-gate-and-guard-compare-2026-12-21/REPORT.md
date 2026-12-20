@@ -110,3 +110,11 @@
 - `REPORT.md`（本文件）
 - `guard-compare-results.json`：13 例 × 4 个守卫（QuAiWei LLM 守卫、rewriteGate、oh-story、im-not-ai）的原始结果
 - `gap-before-placeholder-fix.json`、`gap-before-english-meta-fix.json`：两个横比漏检的修前基线
+
+## 6. 桌面端同步与启动验证（提交 `dec5c7b` 后重打）
+
+- 构建顺序：`npm run build:electron` → `node electron-app\rebuild-app.cjs --dist "D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64"` → `node electron-app\prune-dist.cjs --dist ...` → `node electron-app\verify-pruned.cjs --dist ...` → `npm run smoke:desktop`，全部退出 0。
+- `electron-app\build-info.json`：`head=dec5c7b`、`dirty=false`、`version=0.9.97`、`fingerprintFiles=260`、`combined=666d629214cc3e3a3af89f97072d10f6c02fef2d55bd21d8b26c3501f739a2ee`、`builtAt=2026-12-20T17:47:37.792Z`。
+- `verify-pruned.cjs`：源码指纹一致（HEAD=`dec5c7b`）、依赖链完整、产物来自当前源码；prune 后 510.4 MB（resources/app 197.9 MB），保留 zh-CN / en-US 两个语言包。
+- 人工启动验证：启动前 `QuAiWei` 进程 0 个；启动后 4 个进程；主窗口标题 `趣AI味 · QuAiWei`、`Responding=True`；关闭主窗口 5 秒后残留进程 0 个。
+- `smoke:desktop` 通过（启动后存活 ≥5s；`--version` 未输出可识别版本号，按启动存活判据通过，与上轮一致）。
