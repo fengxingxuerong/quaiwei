@@ -10,7 +10,12 @@ import { fragmentFrontCanStand } from "./humanize-primitives.ts";
 import { isProtectedTerm } from "./term-protect.ts";
 import { relaxDunhao, limitPunctuation } from "./shuffle/primitives.ts";
 import { dropLeadingConnectives } from "./humanize-replace.ts";
-import { resegmentParagraphsAggressive, injectSelfQA } from "./shuffle/structure.ts";
+import { fixOrphanConnectiveLeads } from "./anti-fingerprint.ts";
+import {
+  resegmentParagraphsAggressive,
+  injectSelfQA,
+  capParticleSentenceDensity,
+} from "./shuffle/structure.ts";
 import { splitSentences } from "./detector.ts";
 import { isLowYieldRisk } from "./low-yield.ts";
 
@@ -778,6 +783,16 @@ describe("全项目黑盒实测（2026-12-20）：真实效果缺陷回归", () 
         keep: "延迟满足",
         bad: ["延迟对上"],
       },
+      {
+        s: "他决定改变自己的心态，学会感恩与满足。",
+        keep: "满足",
+        bad: ["对上"],
+      },
+      {
+        s: "真正的格局不仅仅体现在职场的成功上，更体现在如何对待他人上。",
+        keep: "体现在",
+        bad: ["透出在", "显出在", "看得出来在"],
+      },
     ];
     for (const { s, keep, bad } of cases) {
       for (let seed = 1; seed <= 12; seed++) {
@@ -831,6 +846,18 @@ describe("竞品 18 例二次扫描：并计划不落句首、三项顿号不破
     // 正常句首过渡词（后接逗号）仍按原逻辑删除
     expect(dropLeadingConnectives("第一句。与此同时，埃及也建立了造纸业。", () => 0, 1)).toBe(
       "第一句。埃及也建立了造纸业。",
+    );
+  });
+
+  it("围栏代码块内的短句不被残句合并改标点", () => {
+    const block = "```text\n保留原有主张强度、证据边界、负结果和引用。只给修改稿。\n……\n```";
+    expect(fixOrphanConnectiveLeads(block)).toBe(block);
+  });
+
+  it("句尾剥「是啊」时前邻逗号改句号不产出双句号", () => {
+    const s = "让朋友豁然开朗，是啊。我们每个人为名利奔忙，难得开心。";
+    expect(capParticleSentenceDensity(s, 0)).toBe(
+      "让朋友豁然开朗。我们每个人为名利奔忙，难得开心。",
     );
   });
 

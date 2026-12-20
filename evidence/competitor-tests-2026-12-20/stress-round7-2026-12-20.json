@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-20",
+  "baseCommit": "10501ef",
+  "runs": {
+    "matrix342x8": { "runs": 2736, "docs": 342, "configs": 8, "anomalies": 0 },
+    "extended82x15_plus_detectrl140x3": {
+      "runs": 1650,
+      "curated": 82,
+      "detectrl": 140,
+      "configs": 18,
+      "anomalies": 0
+    },
+    "githubReadmes19x6": { "runs": 114, "files": 19, "configs": 6, "anomalies": 0 },
+    "detectrlFull2800x2": { "runs": 5600, "docs": 2800, "configs": 2, "anomalies": 0 },
+    "allTypes342x6": { "runs": 2052, "docs": 342, "configs": 6, "anomalies": 0 },
+    "competitor18x3x20": { "runs": 1080, "issues": 0 }
+  },
+  "allTypesRecheck": {
+    "docs": 342,
+    "changed": 326,
+    "collapse": 0,
+    "numLost": 0,
+    "urlLost": 0,
+    "asciiLost": 0,
+    "unitChanged": 0
+  },
+  "gates": {
+    "vitest": { "files": 159, "tests": 2933, "failed": 0 },
+    "coverage": { "stmt": 94.5, "branch": 91.1, "func": 96.6, "lines": 95.4 },
+    "regress": "0 violations",
+    "regress12": "D 10/10, E 8/8",
+    "realcase": "hard defects 0",
+    "improve": "4/4",
+    "openSource": { "runs": 2420, "failedRuns": 0 },
+    "sweepFormat": "exit 0",
+    "smokePack": "7/7",
+    "smokeMcp": "17/17"
+  },
+  "engineFixes": [
+    "relaxEmDash/limitPunctuation dedupe comma before em-dash replacement",
+    "limitPunctuation skip duplicate sentence-final punctuation after ?/!/period/ellipsis",
+    "limitPunctuation protect fenced and inline code spans",
+    "fixOrphanConnectiveLeads mask fenced and inline code spans",
+    "capParticleSentenceDensity merge duplicated clause-final periods",
+    "remove vocab mapping 满足 -> 对上 (semantic corruption)",
+    "guard 体现 + 在 collocation from 透出/显出 replacement"
+  ],
+  "metricFixes": [
+    "collapseIssues split on ellipsis/em-dash and skip tail-only punctuation",
+    "collapseIssues closed-quote tail guard and nearby content-character coverage guard"
+  ],
+  "boundaries": [
+    "No human semantic review or double-seat blind A/B re-run in this round",
+    "Desktop packaged QuAiWei.exe 0x80000003 startup issue not addressed"
+  ]
+}

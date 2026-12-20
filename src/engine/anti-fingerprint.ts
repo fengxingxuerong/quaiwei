@@ -382,11 +382,15 @@ const PARTICLE_SHORT_RE =
   /^(?:就这样|你懂的|说白了|差不多得了|嗯|哦对|行吧|好吧|是啊|对哦|哦|啊|行|嗯哼|你说得对|是这个理|随你怎么说|咳|呣|啧|诶|嗨|哈|反正|说白了|讲真|说真的)[。！？]?$/;
 
 export function fixOrphanConnectiveLeads(text: string): string {
+  // 2026-12-20 GitHub README 压测：整篇收口会扫进围栏代码块，把示例文本里的
+  // 「…竞争解释。只给修改稿。」当短残句合并成「…竞争解释，只给修改稿。」。
+  // 先挖走代码块/行内代码，处理完再原样还原。
+  const masked = maskCodeSpans(text);
   // 1) 删句首独词连接词
-  const out = text.replace(ORPHAN_LEAD_RE, (_m, pre: string) => pre);
+  let out = masked.text.replace(ORPHAN_LEAD_RE, (_m, pre: string) => pre);
   // 2) 残句合并：删词后过短的句子与上一句合并（上一句以句号/省略号结尾才合并，
   //    问号/叹号句不吞并；独立语气词短句不吞并——它们负责制造 burstiness）
-  return out
+  out = out
     .split(/(?<=[。！？!?…])/g)
     .reduce<string[]>((acc, s) => {
       const trimmed = s.trim();
@@ -428,6 +432,7 @@ export function fixOrphanConnectiveLeads(text: string): string {
       return acc;
     }, [])
     .join("");
+  return masked.restore(out);
 }
 
 /* =========================================================

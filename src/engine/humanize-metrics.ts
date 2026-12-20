@@ -630,7 +630,32 @@ export function checkFidelityLocal(original: string, rewritten: string): Fidelit
 
 /** 塌句常被垫词补成"人工智能技术吧。"，比对前先剥掉尾部语气词 */
 const COLLAPSE_TAIL_PARTICLES = /[吧呢啊嘛呀哦哈呗咯嗯]+$/;
-const CLAUSE_SPLIT_RE = /[，、；;：:。！？!?\n]+/;
+const CLAUSE_SPLIT_RE = /[，、；;：:。！？!?\n…—]+/;
+const COLLAPSE_CLEAN_RE = /[\s，。！？；：、,.!?;:“”‘’"'（）()《》【】[\]…—-]/g;
+/** 同义改写/插逗号断句后 tail 不再逐字命中，但内容字仍在 frag 附近窗口内 */
+function collapseTailRetained(frag: string, tail: string, rewritten: string): boolean {
+  const target = tail
+    .replace(/^[与和及并]+/, "")
+    .replace(COLLAPSE_CLEAN_RE, "")
+    .trim();
+  if (!target) return true;
+  const need = new Map<string, number>();
+  for (const ch of target) need.set(ch, (need.get(ch) ?? 0) + 1);
+  let from = 0;
+  let idx: number;
+  while ((idx = rewritten.indexOf(frag, from)) !== -1) {
+    const win = rewritten
+      .slice(idx, idx + frag.length + tail.length + 36)
+      .replace(COLLAPSE_CLEAN_RE, "");
+    const pool = new Map<string, number>();
+    for (const ch of win) pool.set(ch, (pool.get(ch) ?? 0) + 1);
+    let hit = 0;
+    for (const [ch, n] of need) hit += Math.min(n, pool.get(ch) ?? 0);
+    if (hit / target.length >= 0.7) return true;
+    from = idx + 1;
+  }
+  return false;
+}
 /** 改写稿里以顿号并列出现的条目（如「分段计价、按里程计价」）不是独立小句 */
 function isEnumerationItem(rewritten: string, frag: string): boolean {
   const esc = frag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -682,6 +707,22 @@ export function collapseIssues(original: string, rewritten: string): string[] {
         .slice(frag.length)
         .replace(/^(?:[\s，。！？；：、—–\-….]+|(?:导致|使得|让|使|于是|所以))+/, "");
       if (tail && outClauses.some((clause) => clause.includes(tail))) continue;
+      // 尾串被清成空串 = 原文小句只是 frag 后面多了省略号/破折号等标点，不是内容截断。
+      if (!tail) continue;
+      // 2026-12-20 DetectRL 全量压测：同义改写（加强→强化、并非→不是、与→和）、
+      // 句中插逗号（「第二间房子里的猴子」→「第二间房子里，猴子」）或主语被拆成
+      // 独立短句时，tail 不逐字命中但内容字都在 frag 附近。用内容字覆盖度复核，
+      // 避免把正常改写误判成塌缩。
+      if (collapseTailRetained(frag, tail, rewritten)) continue;
+      // 2026-12-20 DetectRL 压测：引号收口后原文无标点的转述被改写（「耳”有观点认为…」→
+      // 「耳”，有观点认为…得到…」），尾句被同义替换不再逐字命中 tail，但内容仍在，
+      // 不是截断塌缩。仅在 frag 以闭引号/闭括号收尾时，用 tail 前 6 字是否出现在输出小句里复核。
+      if (
+        /[”」』）)】》]$/.test(frag) &&
+        tail.length >= 6 &&
+        outClauses.some((clause) => clause.includes(tail.slice(0, 6)))
+      )
+        continue;
       issues.push(`「${frag}」是原文「${victim.slice(0, 24)}」被截断后的残留，谓语已丢失`);
     }
   }

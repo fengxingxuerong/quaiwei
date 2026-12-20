@@ -13,7 +13,7 @@ import {
 
 import { EXTRA_SENT_STARTERS, EXTRA_STRIP_CONNECTIVES } from "../humanize-vocab-extra.ts";
 import { recordBoundaryCut, type BoundaryLedger } from "../sentence-boundary.ts";
-import { citedTitleSpans, spanGuard } from "../text-shield.ts";
+import { citedTitleSpans, fencedCodeSpans, inlineCodeSpans, spanGuard } from "../text-shield.ts";
 
 const ALL_SENT_STARTERS = [...SENT_STARTERS, ...EXTRA_SENT_STARTERS];
 
@@ -41,7 +41,12 @@ export function relaxEmDash(text: string, rng: () => number, p: number): string 
   return text.replace(/——/g, (_, offset: number) => {
     const roll = rng();
     const rep = roll < p ? pick(rng, ["，", "，", "——"]) : "——";
-    return inTitle(offset) ? "——" : rep;
+    if (inTitle(offset)) return "——";
+    // 2026-12-20 增强模式压测：「苦的，——因为」松成「苦的，，因为」双逗号。
+    // 前邻已是逗号时直接去掉破折号，保留单个逗号；rng 消耗次数不变。
+    const prev = text[offset - 1];
+    if (rep === "，" && (prev === "，" || prev === ",")) return "";
+    return rep;
   });
 }
 
@@ -235,6 +240,9 @@ export function limitPunctuation(
   // 2026-12-20 新外部语料：括号/引号内的省略号多为例句或模式引用
   // （「翻案腔变形族（以为……其实…、从来都与……无关…）」），整篇限额不能动它们。
   const protectedAt = (s: string, pos: number): boolean => {
+    // 2026-12-20 GitHub README 压测：围栏代码块里的示例省略号「写作样本：……」
+    // 被整篇硬上限当成超额标点改成「。」。代码块与行内代码必须逐字保真。
+    if (spanGuard(fencedCodeSpans(s))(pos) || spanGuard(inlineCodeSpans(s))(pos)) return true;
     let paren = 0;
     let title = 0;
     let corner = 0;
@@ -266,8 +274,21 @@ export function limitPunctuation(
     }
     count++;
     if (count > limit) {
-      text = text.slice(0, idx) + replacement + text.slice(idx + mark.length);
-      idx += replacement.length;
+      // 2026-12-20 增强模式压测：前邻已是逗号时（「苦的，——因为」）再把破折号换成
+      // 逗号会产出「，，」；改为直接去掉破折号，保留前一个逗号。
+      let rep = replacement;
+      if (rep === "，" || rep === ",") {
+        const prev = idx > 0 ? text[idx - 1] : "";
+        if (prev === "，" || prev === ",") rep = "";
+      }
+      // 2026-12-20 DetectRL 压测：句末「能和谐吗？……」被整篇省略号限额收口成「能和谐吗？。」。
+      // 前邻已是句末标点时不再补句号。
+      if (rep === "。" || rep === ".") {
+        const prev = idx > 0 ? text[idx - 1] : "";
+        if ("。！？!?…".includes(prev)) rep = "";
+      }
+      text = text.slice(0, idx) + rep + text.slice(idx + mark.length);
+      idx += rep.length;
     } else {
       idx += mark.length;
     }

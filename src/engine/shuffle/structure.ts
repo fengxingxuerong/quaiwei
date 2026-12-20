@@ -1072,7 +1072,9 @@ export function capParticleSentenceDensity(
           if (hasSuffix && stripSuffix) {
             // 超额句尾挂词：剥语气词本体、保句子（"好评哦。"→"好评。"）
             const stripped = core.replace(PARTICLE_SUFFIX_RE, "").replace(/[，、；：,]$/, "。");
-            out.push(stripped + trimmed.slice(core.length));
+            // 2026-12-20 DetectRL 压测：「豁然开朗，是啊。」剥「是啊」后 stripped 已以「。」收尾，
+            // 再拼原句尾「。」会产出「。。」。合并重复句号。
+            out.push((stripped + trimmed.slice(core.length)).replace(/。{2,}/g, "。"));
             continue;
           }
           out.push(s);

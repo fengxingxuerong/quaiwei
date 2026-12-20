@@ -52,6 +52,33 @@ describe("relaxEmDash（破折号松弛）：绝不产出句末句号", () => {
     expect(out).toContain("《甲——乙》");
     expect(out).toContain("他说，");
   });
+  it("逗号后的破折号松弛不产出双逗号", () => {
+    const t = "自己的精神是不会苦的，——因为都能变出合式的态度来。";
+    expect(relaxEmDash(t, rng0, 1)).toBe("自己的精神是不会苦的，因为都能变出合式的态度来。");
+    expect(relaxEmDash(t, () => 0.5, 1)).not.toContain("，，");
+  });
+  it("围栏代码块与行内代码内的省略号不参与整篇标点限额替换", () => {
+    const t =
+      "正文……第一处。第二处……说明。\n\n```text\n写作样本：……\n目标文本：……\n```\n\n行内 `……` 也保留。";
+    const out = limitPunctuation(t, "……", 1, "。");
+    expect(out).toContain("正文……第一处");
+    expect(out).toContain("第二处。说明");
+    expect(out).toContain("写作样本：……\n目标文本：……");
+    expect(out).toContain("`……`");
+  });
+  it("破折号超限收口遇到前邻逗号时不产出双逗号", () => {
+    expect(limitPunctuation("第一处——说明。第二处，——说明。", "——", 1, "，")).toBe(
+      "第一处——说明。第二处，说明。",
+    );
+  });
+  it("省略号超限收口遇到句末问号/叹号时不补句号", () => {
+    expect(limitPunctuation("第一处……说明。这社会能和谐吗？……", "……", 1, "。")).toBe(
+      "第一处……说明。这社会能和谐吗？",
+    );
+    expect(limitPunctuation("第一处……说明。真不容易啊！……", "……", 1, "。")).toBe(
+      "第一处……说明。真不容易啊！",
+    );
+  });
   it("书名号内的破折号不占整篇限额，书外第三处照常收口", () => {
     const t = "第一处——说明。《甲——乙》保留了书名内破折号。第二处——说明。";
     expect(limitPunctuation(t, "——", 1, "，")).toBe(

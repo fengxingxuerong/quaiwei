@@ -126,6 +126,25 @@ relay 18326 挂了后，按用户提供的 `D:/DeskBox/应用与快捷方式/llm
   - 342 篇全类型复测见 `evidence/all-types-2026-12-20/recheck-after-collapse-fix.json`：改写 327/342、腰斩 **0**、三条串 0、数字/单位/URL/英文专名丢失 0。
 - **备注**：本轮仍是确定性守卫收口，未重跑双席 A/B（前一轮 AMD 为 2:2 分裂，无有效偏好结论）。
 
+## 追加 7（2026-12-20 21:30）：多风格矩阵、GitHub README、DetectRL 全量 5600 次压测与本轮收口
+
+`10501ef` 之后新增四类压测（脚本在 gitignore 的 `EvidenceOut/`，逐次结果 JSON 同目录；摘要落 `stress-round7-2026-12-20.json`）：
+
+- **342 篇 × 8 配置矩阵（2736 次）**：初测 1 条 PUNCT（plain/0.6/enh 鲁迅篇「苦的，——因为」→「苦的，，因为」）。根因是 `relaxEmDash` 与 `limitPunctuation` 把破折号换成逗号时没看前邻标点；两处均改为前邻已是逗号则只删破折号，保留原逗号。复测 2736 次 **0 异常**。
+- **精编 82 篇 × 15 配置 + DetectRL 140 篇 × 3 配置（1650 次）**：初测 6 条异常，逐一归因：
+  - COLLAPSE 1 条为闭引号收口后转述被同义改写的误报（鲁迅篇），`collapseIssues` 补闭引号复核；
+  - STARTCONJ 2 条是压测脚本正则回溯把「并且，」误匹配成「并」的假阳性，修正脚本；
+  - PUNCT 3 条为真人稿「豁然开朗，是啊。」剥句尾「是啊」时拼出「。。」（`capParticleSentenceDensity`），已合并重复句号。
+  - 复测 1650 次 **0 异常**。
+- **GitHub 热门去 AI 项目 README 19 篇 × 6 配置（114 次）**：初测 2 条真实代码块破坏：`limitPunctuation` 把围栏代码块里的示例省略号「写作样本：……」改成「。」；`fixOrphanConnectiveLeads` 把围栏代码块里「……。只给修改稿。」短句合并成逗号。现 `limitPunctuation` 对围栏/行内代码直接跳过，`fixOrphanConnectiveLeads` 先用 `maskCodeSpans` 处理再还原；其余 HEADINGS 告警为原稿前导空格被 trim 的脚本误报。复测 114 次 **0 异常**。
+- **DetectRL-zh dev 全量 2800 篇 × 2 配置（5600 次）**：初测 44 条（COLLAPSE 37 / URL 2 / PUNCT 2 / STARTCONJ 3），逐条对照原文后收口：
+  - 真实引擎缺陷 3 类：① 句末「能和谐吗？……」被省略号限额收口成「能和谐吗？。」（`limitPunctuation` 在替换符为句号且前邻已是句末标点时跳过）；② 词表「满足→对上」在普通语境产出「学会感恩与对上」「并没有因此而对上」等语义走样，整条从 `VOCAB` 与 `INFORMAL_ONLY_KEYS` 移除；③ 「体现→透出/显出」接「在」产出「透出在职场的成功上」，`guardBlocks` 增「体现+在」守卫。
+  - `collapseIssues` 不再把同义改写（加强/强化、实施/执行、并非/不是、与/和）、句中插逗号、主语拆短句后的正常改写误判为截断：新增 frag 附近窗口内容字覆盖度复核（≥70% 即视为内容仍在），真塌句仍由原有严格用例锁定；压测脚本的 URL 与句首「并」正则同步收紧。
+  - 复测 5600 次 **0 异常**。
+- **全量复跑**：矩阵 2736 / 扩展 1650 / README 114 / 全类型 2052 / 竞品 1080 全部 **0 异常**；342 篇单次全类型复测改写 326/342、腰斩 0、数字/单位/URL/英文专名丢失 0（`evidence/all-types-2026-12-20/recheck-after-collapse-fix.json`）；竞品 18 cases 改动 7/18、保真问题 0/18、结构八类 8/8 PASS。
+- **门禁**：`npm test` **159 文件 / 2933 测试全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.6% / Lines 95.4%；`test:regress` 0 违规；`test:regress12` D 10/10、E 8/8；`test:realcase` 硬缺陷 0；`test:quality`、`test:improve` 4/4、`test:open-source` 2420 runs / 0 failed、`sweep:format` 退出 0、`smoke:pack` 7/7、`smoke:mcp` 17/17 全过；`skills/humanizer-rules/rules/vocab.md` 随词表重生成；CLI 已重建。
+- **边界**：本轮均为机器可核验项（机械异常、结构保真、数字/单位/URL/英文专名、语义走样抽查），未重跑双席盲评；`QuAiWei.exe` 桌面打包版 `0x80000003` 启动问题本轮未处理。
+
 ## 追加 5（2026-12-20 20:28）：价值词表降格、并计划落句首、三项顿号
 
 - **attributed_claim 词表弱化**：`价值 → 意义` 不再作用于评价性限定语后的「价值」。守卫补收 重大/重要/突出/显著/深远/历史/文化/学术/参考/应用/经济/理论/现实/研究/艺术/审美/思想/科学/文献；`attributed_claim` 现在 0.9 档逐字保留原文（含「重大价值」），18 cases 改动 7/18、保真问题 0/18、结构八类 8/8。

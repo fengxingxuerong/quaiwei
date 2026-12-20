@@ -540,7 +540,9 @@ function judgeGuardBlocks(from: string, context: string, before: string): boolea
   if (from === "方法论" && /(?:产品|工程|科学|学科|设计|思维)$/.test(before)) return true;
   if (from === "红利" && /(?:确实是|是|的)$/.test(before)) return true;
   if (from === "红利" && /^在于/.test(context)) return true;
-  if (from === "满足" && /(?:延迟|即时)$/.test(before)) return true;
+  // 2026-12-20：「体现在…上」是固定搭配，「体现→透出/显出/看得出来」接「在」全部病句
+  // （「真正的格局不仅仅透出在职场的成功上」）。满足→对上已整条从词表移除。
+  if (from === "体现" && /^在/.test(context)) return true;
 
   const pre = GUARD_BEFORE[from];
   if (pre) {
