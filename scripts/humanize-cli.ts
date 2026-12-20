@@ -106,6 +106,7 @@ import { condensePlain } from "../src/engine/plain-writing.ts";
 // v0.9.97 候选：事实锁只作 --report 观察层，不参与任何判定（详见 fact-lock.ts 头注）
 import { buildFactLock, type FactLockResult } from "../src/engine/fact-lock.ts";
 import { formatRewriteGate, type RewriteGateReport } from "../src/engine/rewrite-gate.ts";
+import type { EditScope, EditScopeReport } from "../src/engine/edit-scope.ts";
 import { detectInterviewGaps } from "../src/engine/interview-gaps.ts";
 import { composeFromNotes } from "../src/api/compose-from-notes.ts";
 
@@ -223,6 +224,8 @@ interface Args {
   longAggressive: boolean;
   /** 句子边界策略；preserve 只作用于本地整篇改写。 */
   sentenceBoundary: "legacy" | "preserve";
+  /** v0.9.97 第九轮 编辑范围契约：structural 不限 / bounded 不删句不并句不重排 / in-place 还要求不拆句 */
+  editScope: EditScope;
   /**
    * v0.9.90：低收益风险稿是否原样出稿。**默认 true**（反转旧默认）——实测本地 GLM 臂
    * C8（3→13）/C17（28→33）在原文已落人写带时改写反而更像 AI，默认跳过可止住反噬。
@@ -396,6 +399,10 @@ const USAGE =
   "\n  --docx-inplace：docx 富文本原地编辑（只吃 .docx）。只改 word/document.xml 的 <w:t>，" +
   "样式/批注/修订/公式/文本框/图片逐字节保留；改写单位是段落、不跨段。保格式但去味强度受限。" +
   "\n  --variant zh-TW：台湾用词 + 半角标点转全角（默认 none 不动）。" +
+  "\n  --edit-scope structural|bounded|in-place：编辑范围契约（默认 structural，旧行为不变）。" +
+  "bounded = 段落数不变、不删整句、不并句、不重排整段/整句（允许拆长句）；" +
+  "in-place = 只在句内改，另要求句界数量与末尾状态不变（不拆句）。越界自动兜底逐句保边界稿，仍越界则回退原文；" +
+  "--report 的 editScope 字段记录是否触发兜底（仅本地引擎；--api/--apply-only 不消费）。" +
   "\n  --preserve-sentences（等价 --sentence-boundary preserve）：只做不改变句末边界的润色，" +
   "不新增/删除句子，跳过切句、并句、结构重排、表达增强、语气整句删除和省略号转句号。" +
   "适合真人原稿、公文和学术稿；与 --structural / --enhancement 同用时这两项不生效。" +
@@ -497,6 +504,7 @@ function parseArgs(argv: string[]): Args {
     structural: false,
     longAggressive: false,
     sentenceBoundary: "legacy",
+    editScope: "structural",
     skipLowRisk: true,
     persona: "default",
     report: "",
@@ -773,6 +781,17 @@ function parseArgs(argv: string[]): Args {
           process.exit(1);
         }
         args.sentenceBoundary = value;
+        break;
+      }
+      case "--edit-scope": {
+        const value = a[++i] ?? "";
+        if (value !== "structural" && value !== "bounded" && value !== "in-place") {
+          console.error(
+            `--edit-scope 只接受 structural | bounded | in-place，收到 "${value}"\n${USAGE}`,
+          );
+          process.exit(1);
+        }
+        args.editScope = value;
         break;
       }
       case "--priority-preamble":
@@ -1076,6 +1095,8 @@ interface FileReport {
   factLock?: FactLockResult;
   /** v0.9.99：改写后质量门禁（改动率预算 + 退化检查；回退时正文=原文） */
   rewriteGate?: RewriteGateReport;
+  /** v0.9.97 第九轮 编辑范围契约核验结果（bounded/in-place 越界时记录兜底方式） */
+  editScope?: EditScopeReport;
   /* 仅 --explain 模式有 */
   explain?: ExplainItem[];
   /* v0.9.66：外部检测器（--detector-url）前后分。失败只记原因，不让整篇失败 */
@@ -1335,6 +1356,7 @@ async function runStdinMode(args: Args): Promise<void> {
         style: args.style,
         structural: args.structural,
         sentenceBoundary: args.sentenceBoundary,
+        editScope: args.editScope,
         onRewriteGate: (g) => {
           stdinGate = g;
         },
@@ -2012,6 +2034,7 @@ async function runBatchJson(args: Args): Promise<void> {
     // v0.9.96：与文件/stdin 路径对齐——低收益风险稿默认原样退回（--force-low-risk 强制改写）
     const lowYield = isLowYieldRisk(it.text);
     const skip = lowYield && args.skipLowRisk;
+    let batchScope: EditScopeReport | undefined;
     const base = skip
       ? it.text
       : humanize(it.text, {
@@ -2021,6 +2044,10 @@ async function runBatchJson(args: Args): Promise<void> {
           style: args.style,
           structural: args.structural,
           sentenceBoundary: args.sentenceBoundary,
+          editScope: args.editScope,
+          onEditScope: (r) => {
+            batchScope = r;
+          },
         });
     const out =
       skip || args.variant === "none" ? base : applyRegionalVariant(base, args.variant).text;
@@ -2040,6 +2067,7 @@ async function runBatchJson(args: Args): Promise<void> {
       numberWarning: numericFidelityWarning(it.text, out),
       lowYieldRisk: lowYield,
       skippedLowRisk: skip,
+      editScope: batchScope,
     };
   });
   process.stdout.write(
@@ -2068,6 +2096,17 @@ async function main() {
   if (args.version) {
     process.stdout.write(`${readPackageVersion()}\n`);
     return;
+  }
+  if (args.editScope !== "structural") {
+    if (args.api) {
+      console.error("ⓘ --edit-scope 只约束本地引擎；--api 深度模式不保证范围契约。");
+    }
+    if (args.applyOnly?.length) {
+      console.error("ⓘ --apply-only 按原句替换，--edit-scope 不额外生效。");
+    }
+    if (args.structural) {
+      console.error("ⓘ --edit-scope 为 bounded/in-place 时 --structural 不执行。");
+    }
   }
   if (args.sentenceBoundary === "preserve") {
     if (args.api) {
@@ -2464,6 +2503,7 @@ async function main() {
         }
       } else {
         let localGate: RewriteGateReport | undefined;
+        let localScope: EditScopeReport | undefined;
         out = humanize(rewriteInput, {
           intensity: args.intensity,
           seed: args.seed,
@@ -2471,6 +2511,7 @@ async function main() {
           style: args.style,
           structural: args.structural,
           sentenceBoundary: args.sentenceBoundary,
+          editScope: args.editScope,
           boundaryLedger,
           onStructuralApplied: (applied) => {
             rep.structuralApplied = applied;
@@ -2478,7 +2519,11 @@ async function main() {
           onRewriteGate: (g) => {
             localGate = g;
           },
+          onEditScope: (r) => {
+            localScope = r;
+          },
         });
+        if (localScope) rep.editScope = localScope;
         if (localGate) {
           rep.rewriteGate = localGate;
           if (localGate.action === "rollback" || localGate.action === "review")

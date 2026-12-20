@@ -1,0 +1,587 @@
+{
+  "date": "2026-12-21",
+  "seed": 20261220,
+  "totals": {
+    "docs": 70,
+    "runs": 630,
+    "boundedFallbackPreserve": 108,
+    "boundedFallbackOriginal": 0,
+    "boundedFinalViolations": 0,
+    "inPlaceFinalViolations": 0,
+    "structuralViolatesBoundedDocs": 108,
+    "preserveGateCallbacksAt03": 70,
+    "preserveRollbackAt03": 0,
+    "bestOfScopeCallbacks": 1,
+    "bestOfScopeViolations": 0
+  },
+  "rows": [
+    {
+      "set": "artifacts/human-corpus",
+      "docs": 21,
+      "intensity": 0.3,
+      "scopes": {
+        "structural": {
+          "changed": 21,
+          "gateCalls": 21,
+          "gateActions": {
+            "pass": 21
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 21,
+          "gateCalls": 21,
+          "gateActions": {
+            "pass": 21
+          },
+          "ok": 21,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "in-place": {
+          "changed": 21,
+          "gateCalls": 21,
+          "gateActions": {
+            "pass": 21
+          },
+          "ok": 21,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 0,
+      "structuralViolationCodes": {}
+    },
+    {
+      "set": "artifacts/human-corpus",
+      "docs": 21,
+      "intensity": 0.6,
+      "scopes": {
+        "structural": {
+          "changed": 21,
+          "gateCalls": 21,
+          "gateActions": {
+            "pass": 21
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 21,
+          "gateCalls": 21,
+          "gateActions": {
+            "pass": 21
+          },
+          "ok": 0,
+          "fallbackPreserve": 21,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {
+            "paragraph-count-changed": 21
+          }
+        },
+        "in-place": {
+          "changed": 21,
+          "gateCalls": 21,
+          "gateActions": {
+            "pass": 21
+          },
+          "ok": 21,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 21,
+      "structuralViolationCodes": {
+        "paragraph-count-changed": 21
+      }
+    },
+    {
+      "set": "artifacts/human-corpus",
+      "docs": 21,
+      "intensity": 0.9,
+      "scopes": {
+        "structural": {
+          "changed": 21,
+          "gateCalls": 21,
+          "gateActions": {
+            "pass": 21
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 21,
+          "gateCalls": 21,
+          "gateActions": {
+            "pass": 21
+          },
+          "ok": 0,
+          "fallbackPreserve": 21,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {
+            "paragraph-count-changed": 21
+          }
+        },
+        "in-place": {
+          "changed": 21,
+          "gateCalls": 21,
+          "gateActions": {
+            "pass": 21
+          },
+          "ok": 21,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 21,
+      "structuralViolationCodes": {
+        "paragraph-count-changed": 21
+      }
+    },
+    {
+      "set": "artifacts/ai-corpus-long",
+      "docs": 32,
+      "intensity": 0.3,
+      "scopes": {
+        "structural": {
+          "changed": 31,
+          "gateCalls": 32,
+          "gateActions": {
+            "pass": 32
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 31,
+          "gateCalls": 32,
+          "gateActions": {
+            "pass": 32
+          },
+          "ok": 32,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "in-place": {
+          "changed": 31,
+          "gateCalls": 32,
+          "gateActions": {
+            "pass": 32
+          },
+          "ok": 32,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 0,
+      "structuralViolationCodes": {}
+    },
+    {
+      "set": "artifacts/ai-corpus-long",
+      "docs": 32,
+      "intensity": 0.6,
+      "scopes": {
+        "structural": {
+          "changed": 32,
+          "gateCalls": 32,
+          "gateActions": {
+            "pass": 32
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 31,
+          "gateCalls": 32,
+          "gateActions": {
+            "pass": 32
+          },
+          "ok": 0,
+          "fallbackPreserve": 32,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {
+            "paragraph-count-changed": 32,
+            "sentence-deleted": 4
+          }
+        },
+        "in-place": {
+          "changed": 31,
+          "gateCalls": 32,
+          "gateActions": {
+            "pass": 32
+          },
+          "ok": 32,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 32,
+      "structuralViolationCodes": {
+        "paragraph-count-changed": 32,
+        "sentence-deleted": 4
+      }
+    },
+    {
+      "set": "artifacts/ai-corpus-long",
+      "docs": 32,
+      "intensity": 0.9,
+      "scopes": {
+        "structural": {
+          "changed": 32,
+          "gateCalls": 32,
+          "gateActions": {
+            "pass": 32
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 31,
+          "gateCalls": 32,
+          "gateActions": {
+            "pass": 32
+          },
+          "ok": 0,
+          "fallbackPreserve": 32,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {
+            "paragraph-count-changed": 32,
+            "sentence-deleted": 6
+          }
+        },
+        "in-place": {
+          "changed": 31,
+          "gateCalls": 32,
+          "gateActions": {
+            "pass": 32
+          },
+          "ok": 32,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 32,
+      "structuralViolationCodes": {
+        "paragraph-count-changed": 32,
+        "sentence-deleted": 6
+      }
+    },
+    {
+      "set": "artifacts/peer-corpus",
+      "docs": 7,
+      "intensity": 0.3,
+      "scopes": {
+        "structural": {
+          "changed": 7,
+          "gateCalls": 7,
+          "gateActions": {
+            "pass": 7
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 7,
+          "gateCalls": 7,
+          "gateActions": {
+            "pass": 7
+          },
+          "ok": 7,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "in-place": {
+          "changed": 7,
+          "gateCalls": 7,
+          "gateActions": {
+            "pass": 7
+          },
+          "ok": 7,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 0,
+      "structuralViolationCodes": {}
+    },
+    {
+      "set": "artifacts/peer-corpus",
+      "docs": 7,
+      "intensity": 0.6,
+      "scopes": {
+        "structural": {
+          "changed": 7,
+          "gateCalls": 7,
+          "gateActions": {
+            "pass": 7
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 7,
+          "gateCalls": 7,
+          "gateActions": {
+            "pass": 7
+          },
+          "ok": 6,
+          "fallbackPreserve": 1,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {
+            "paragraph-count-changed": 1
+          }
+        },
+        "in-place": {
+          "changed": 7,
+          "gateCalls": 7,
+          "gateActions": {
+            "pass": 7
+          },
+          "ok": 7,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 1,
+      "structuralViolationCodes": {
+        "paragraph-count-changed": 1
+      }
+    },
+    {
+      "set": "artifacts/peer-corpus",
+      "docs": 7,
+      "intensity": 0.9,
+      "scopes": {
+        "structural": {
+          "changed": 7,
+          "gateCalls": 7,
+          "gateActions": {
+            "pass": 7
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 7,
+          "gateCalls": 7,
+          "gateActions": {
+            "pass": 7
+          },
+          "ok": 6,
+          "fallbackPreserve": 1,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {
+            "paragraph-count-changed": 1
+          }
+        },
+        "in-place": {
+          "changed": 7,
+          "gateCalls": 7,
+          "gateActions": {
+            "pass": 7
+          },
+          "ok": 7,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 1,
+      "structuralViolationCodes": {
+        "paragraph-count-changed": 1
+      }
+    },
+    {
+      "set": "artifacts/realcase-cases",
+      "docs": 10,
+      "intensity": 0.3,
+      "scopes": {
+        "structural": {
+          "changed": 7,
+          "gateCalls": 10,
+          "gateActions": {
+            "pass": 10
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 7,
+          "gateCalls": 10,
+          "gateActions": {
+            "pass": 10
+          },
+          "ok": 10,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "in-place": {
+          "changed": 7,
+          "gateCalls": 10,
+          "gateActions": {
+            "pass": 10
+          },
+          "ok": 10,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 0,
+      "structuralViolationCodes": {}
+    },
+    {
+      "set": "artifacts/realcase-cases",
+      "docs": 10,
+      "intensity": 0.6,
+      "scopes": {
+        "structural": {
+          "changed": 8,
+          "gateCalls": 10,
+          "gateActions": {
+            "pass": 10
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 8,
+          "gateCalls": 10,
+          "gateActions": {
+            "pass": 10
+          },
+          "ok": 10,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "in-place": {
+          "changed": 7,
+          "gateCalls": 10,
+          "gateActions": {
+            "pass": 10
+          },
+          "ok": 10,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 0,
+      "structuralViolationCodes": {}
+    },
+    {
+      "set": "artifacts/realcase-cases",
+      "docs": 10,
+      "intensity": 0.9,
+      "scopes": {
+        "structural": {
+          "changed": 8,
+          "gateCalls": 10,
+          "gateActions": {
+            "pass": 10
+          },
+          "ok": 0,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "bounded": {
+          "changed": 8,
+          "gateCalls": 10,
+          "gateActions": {
+            "pass": 10
+          },
+          "ok": 10,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        },
+        "in-place": {
+          "changed": 7,
+          "gateCalls": 10,
+          "gateActions": {
+            "pass": 10
+          },
+          "ok": 10,
+          "fallbackPreserve": 0,
+          "fallbackOriginal": 0,
+          "finalViolations": 0,
+          "candidateViolationCodes": {}
+        }
+      },
+      "structuralViolatesBoundedDocs": 0,
+      "structuralViolationCodes": {}
+    }
+  ]
+}

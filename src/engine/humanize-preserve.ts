@@ -36,6 +36,10 @@ export function humanizePreserve(text: string, opts: HumanizeOptions): string {
   for (const sp of spans) {
     out += text.slice(cursor, sp.start);
     const protectedSentence =
+      // v0.9.97 第九轮：标题/列表/无句末标点的整段会被切成一个跨段落 span，内部含 \n；
+      // humanizeSingle 会把内部空白压平，导致 preserve 悄悄并段（真实语料 64→53 段）。
+      // 这类跨行片段原样保留，确保逐句模式也遵守「段落/换行原样」。
+      /[\r\n]/.test(sp.text) ||
       overlapsProtected(sp.start, sp.end) ||
       /^(?: {4,}|\t)/.test(sp.text) ||
       /^\s*\|/.test(sp.text) ||

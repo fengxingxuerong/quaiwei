@@ -183,6 +183,12 @@ const OPTION_PROPS = {
     description:
       "句子边界策略，默认 legacy。preserve = 不新增或删除句末边界，跳过切句、并句、结构重排、表达增强、语气整句删除和省略号转句号；适合真人原稿、公文与学术稿。地区 variant 是独立后处理，可能另行调整标点",
   },
+  editScope: {
+    type: "string",
+    enum: ["structural", "bounded", "in-place"],
+    description:
+      "编辑范围契约，默认 structural（不限制结构）。bounded = 不删整句、不并句、不重排，段落数不变（允许拆长句）；in-place = 只在句内改，另要求句界数量与末尾状态不变（不拆句）。越界自动兜底逐句保边界稿，仍越界回退原文；bounded/in-place 下 structural 不生效",
+  },
   protect: {
     type: "array",
     items: { type: "string", minLength: 2 },
@@ -710,6 +716,15 @@ function asOptions(args: Record<string, unknown>): HumanizeOptions {
       throw new ToolError(`sentenceBoundary 只认 "legacy" | "preserve"，收到：${String(boundary)}`);
     }
     o.sentenceBoundary = boundary;
+  }
+  const scope = args.editScope;
+  if (scope !== undefined) {
+    if (scope !== "structural" && scope !== "bounded" && scope !== "in-place") {
+      throw new ToolError(
+        `editScope 只认 "structural" | "bounded" | "in-place"，收到：${String(scope)}`,
+      );
+    }
+    o.editScope = scope;
   }
   return o;
 }

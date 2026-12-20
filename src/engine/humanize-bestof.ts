@@ -24,6 +24,7 @@ import { collapsePivotClauses } from "./pivot-collapse";
 import type { HumanizeOptions } from "./humanize-primitives";
 import { createBoundaryLedger, type BoundaryLedger } from "./sentence-boundary";
 import { rewriteGate, type RewriteGateReport } from "./rewrite-gate";
+import type { EditScopeReport } from "./edit-scope";
 
 export interface BestOfOptions extends HumanizeOptions {
   /** 候选稿数量（不传则按文本长度自动定 4~10） */
@@ -70,6 +71,7 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
     fp: FingerprintReport;
     fragmented: boolean;
     gate: RewriteGateReport;
+    scope?: EditScopeReport;
   };
   let best: Cand | null = null;
   let rejected = 0;
@@ -80,12 +82,17 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
     // 质数步长，保证各候选的种子在 mulberry32 空间里足够分散
     const seed = (base + i * 7919) & 0xffffffff;
     const candidateLedger = opts.boundaryLedger ? createBoundaryLedger() : undefined;
-    // 候选内部先关掉门禁：由 bestOf 统一评估后淘汰，避免把回退成原文的候选误当有效改写
+    let candidateScope: EditScopeReport | undefined;
+    // 候选内部先关掉门禁：由 bestOf 统一评估后淘汰，避免把回退成原文的候选误当有效改写。
+    // v0.9.97 第九轮：onEditScope 同理只在最终中选稿上回调一次；候选仍需捕获范围报告用于交付。
     const out = humanize(text, {
       ...opts,
       seed,
       boundaryLedger: candidateLedger,
       rewriteGate: false,
+      onEditScope: (report) => {
+        candidateScope = report;
+      },
     });
     if (!out.trim()) continue;
 
@@ -116,7 +123,7 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
           ? fp.issues.length < best.fp.issues.length
           : after.score < best.after.score)
     ) {
-      best = { text: out, after, seed, fp, fragmented, gate };
+      best = { text: out, after, seed, fp, fragmented, gate, scope: candidateScope };
       selectedLedger = candidateLedger;
     }
   }
@@ -126,6 +133,14 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
     const out = text.trim() ? text : "";
     const gate = rewriteGate(text, out);
     opts.onRewriteGate?.(gate);
+    const scope = opts.editScope ?? "structural";
+    if (opts.onEditScope)
+      opts.onEditScope({
+        scope,
+        enforced: scope !== "structural",
+        ok: true,
+        violations: [],
+      });
     return {
       text: out,
       keptOriginal: true,
@@ -142,6 +157,7 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
     opts.boundaryLedger.cuts.push(...selectedLedger.cuts);
   }
   opts.onRewriteGate?.(best.gate);
+  if (best.scope) opts.onEditScope?.(best.scope);
   return {
     text: best.text,
     before,

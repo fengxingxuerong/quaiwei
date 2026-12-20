@@ -98,6 +98,8 @@ import { classifyGenre, AutoGenre, suppressSelfQA, hasWrittenHeader } from "./cl
 import { structuralSentenceShuffle } from "./structural-shuffle.ts";
 // v0.9.99：改写后质量门禁（改动率预算 + 退化检查），默认在最终返回前生效
 import { rewriteGate } from "./rewrite-gate.ts";
+// v0.9.97 第九轮：编辑范围契约（structural / bounded / in-place），对标 shuorenhua
+import { editScopeViolations, type EditScopeReport } from "./edit-scope.ts";
 // v0.9.53 拆分阶段 1b：表达增强 + 本地引擎单遍主体搬到 humanize-enhancement-apply.ts
 import {
   applyExpressionFeatures,
@@ -160,6 +162,7 @@ export type {
   FidelityReport,
   StageTrace,
 };
+export type { EditScope, EditScopeReport } from "./edit-scope.ts";
 
 /* ---------------- P7 引擎级体裁联动：每体裁参数旋钮（Genre Knobs） ---------------- */
 /**
@@ -314,6 +317,9 @@ function isPlainProseForLowIntensity(text: string): boolean {
 export function humanize(text: string, opts: HumanizeOptions = {}): string {
   const onStage = opts.onStage;
   const rawIntensity = opts.intensity ?? 0.6;
+  const editScope =
+    opts.editScope === "bounded" || opts.editScope === "in-place" ? opts.editScope : "structural";
+  const allowStructuralSwap = opts.structural === true && editScope === "structural";
   // 2026-12-20 第三轮优化（SCORECARD「强度滑块不控制改动幅度」的窄修复）：
   // 0 < intensity < 0.35 且调用方没有显式指定 sentenceBoundary 时，默认走逐句保边界
   // 润色（humanizePreserve）。实测 21 篇真人书面稿 0.3 档：旧路径只有 2/21 保持句末
@@ -324,7 +330,10 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     rawIntensity > 0 &&
     rawIntensity < 0.35 &&
     isPlainProseForLowIntensity(text);
-  const preserveBoundaries = opts.sentenceBoundary === "preserve" || lowIntensityBoundaryPreserve;
+  const preserveBoundaries =
+    editScope === "in-place" ||
+    opts.sentenceBoundary === "preserve" ||
+    lowIntensityBoundaryPreserve;
   if (!text || !text.trim()) {
     if (onStage)
       emitStage(
@@ -496,8 +505,35 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       if (opts.boundaryLedger) {
         (opts.boundaryLedger.rejectedStages ??= []).push("preserve-final-guard");
       }
-      return text;
+      return normalizeOutputLineEndings(text);
     }
+    let finalPreserved = normalizeOutputLineEndings(preservedWithSpans);
+    let scopeReport: EditScopeReport | undefined;
+    if (editScope !== "structural" || opts.onEditScope) {
+      const violations =
+        editScope === "structural" ? [] : editScopeViolations(text, finalPreserved, editScope);
+      scopeReport = {
+        scope: editScope,
+        enforced: editScope !== "structural",
+        ok: violations.length === 0,
+        violations,
+      };
+      if (!scopeReport.ok) {
+        // 逐句保边界路径正常不会越界；留兜底，保证 in-place/bounded 契约绝不被破坏
+        finalPreserved = normalizeOutputLineEndings(text);
+        scopeReport.fallback = "original";
+      }
+    }
+    // v0.9.97 第九轮：低强度 0.3 / 显式 preserve 以前在这里提前 return，绕过了 rewriteGate；
+    // 现在与主路径同口径评估门禁（含回调），rollback 时回退原文。
+    if (opts.rewriteGate !== false) {
+      const gate = rewriteGate(text, finalPreserved);
+      opts.onRewriteGate?.(gate);
+      if (gate.action === "rollback") {
+        finalPreserved = normalizeOutputLineEndings(text);
+      }
+    }
+    if (scopeReport) opts.onEditScope?.(scopeReport);
     if (onStage) {
       emitStage(
         onStage,
@@ -509,11 +545,11 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
           metric: `${splitSentenceSpans(text).length} 个原文句段`,
         },
         tGenre,
-        preservedWithSpans,
+        finalPreserved,
         text,
       );
     }
-    return normalizeOutputLineEndings(preservedWithSpans);
+    return finalPreserved;
   }
   // P7-D：humanHand 强制关闭表达增强
   const enhancementOn =
@@ -778,7 +814,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     // 结构层收尾追加"相邻句至多一次交换"。产出是原句排列（句多重集不变），
     // 补上"换词不换骨"里最后一块骨——句序——同时守住"不新增事实"。
     // 守卫（回指/序列因果/引语/数字/首句锚定）见 structural-shuffle.ts。
-    if (opts.structural) {
+    if (allowStructuralSwap) {
       const beforeSwap = result;
       result = structuralSentenceShuffle(result, structRng, intensity);
       // v0.9.85：把「是否真的换了」回报给调用方（--report.structuralApplied）。
@@ -800,7 +836,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
         charsBefore: text.length,
         metric:
           intensity >= 0.55 && structuralAllowedGenre
-            ? "列举与段落节奏" + (opts.structural ? " + 受限句序重排" : "")
+            ? "列举与段落节奏" + (allowStructuralSwap ? " + 受限句序重排" : "")
             : intensity < 0.55
               ? `强度 ${intensity.toFixed(2)} < 0.55，不动结构`
               : `体裁 ${effectiveGenre} 按设计跳过结构层`,
@@ -1149,14 +1185,54 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     }
     return text;
   }
-  const normalized = normalizeOutputLineEndings(result);
+  let normalized = normalizeOutputLineEndings(result);
+  let scopeReport: EditScopeReport | undefined;
+  if (editScope !== "structural" || opts.onEditScope) {
+    const violations =
+      editScope === "structural" ? [] : editScopeViolations(text, normalized, editScope);
+    scopeReport = {
+      scope: editScope,
+      enforced: editScope !== "structural",
+      ok: violations.length === 0,
+      violations,
+    };
+    if (!scopeReport.ok) {
+      // v0.9.97 第九轮 范围契约兜底：主流水线（结构层/重分段/语气句收口）越界时，
+      // 回退到逐句保边界稿；若仍不满足（极端格式）则回退原文，绝不交付越界稿。
+      const fallbackRaw = humanizePreserve(text, {
+        ...opts,
+        intensity,
+        genre: effectiveGenre,
+        officialDoc,
+        formalRegister,
+        enhancementMode: false,
+        structural: false,
+        convergence: false,
+        editScope: "in-place",
+        onEditScope: undefined,
+      });
+      const fallback = normalizeOutputLineEndings(
+        restoreProtectedSpans(text, restoreNumericSeparators(text, fallbackRaw)),
+      );
+      if (editScopeViolations(text, fallback, editScope).length === 0) {
+        normalized = fallback;
+        scopeReport.fallback = "preserve";
+      } else {
+        normalized = normalizeOutputLineEndings(text);
+        scopeReport.fallback = "original";
+      }
+    }
+  }
   // v0.9.99：改写后质量门禁。退化项（拒答/元话语、粗体残留、复读、截断、语言漂移）
   // 或改动率超过回退线时，整篇回退原文——宁可不改，也不交付比原文更差的稿。
   if (opts.rewriteGate !== false) {
     const gate = rewriteGate(text, normalized);
     opts.onRewriteGate?.(gate);
-    if (gate.action === "rollback") return normalizeOutputLineEndings(text);
+    if (gate.action === "rollback") {
+      normalized = normalizeOutputLineEndings(text);
+    }
   }
+  if (scopeReport) opts.onEditScope?.(scopeReport);
   return normalized;
 }
 

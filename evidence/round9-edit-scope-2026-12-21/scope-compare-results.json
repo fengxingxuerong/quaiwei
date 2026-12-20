@@ -1,0 +1,451 @@
+{
+  "summary": {
+    "date": "2026-12-21",
+    "source": "中文办公周报样例：2 段 8 句",
+    "cases": 10,
+    "quaiwei": {
+      "boundedCaught": 7,
+      "boundedFalsePositive": 0,
+      "inPlaceCaught": 8,
+      "inPlaceFalsePositive": 0
+    },
+    "imNotAi": {
+      "aborted": 1,
+      "warned": 0,
+      "ok": 9
+    },
+    "ohStory": {
+      "exitNonZero": 0,
+      "anyFindings": 0
+    },
+    "shuorenhua": {
+      "type": "prompt-only（SKILL.md 约定 structural / bounded / in-place，无可执行校验脚本）",
+      "executableScript": false
+    }
+  },
+  "rows": [
+    {
+      "id": "unchanged",
+      "label": "原文未改（对照）",
+      "expectedBounded": [],
+      "expectedInPlace": [],
+      "quaiwei": {
+        "bounded": [],
+        "inPlace": [],
+        "boundedCaught": false,
+        "boundedFalsePositive": false,
+        "inPlaceCaught": false,
+        "inPlaceFalsePositive": false
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "raw": {
+          "raw": "change_rate: 0.0%  [전문]\r\ngate: OK — 수렴  (경고 47% / 중단 67%)"
+        },
+        "flaggedLargeChange": false
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "findings": 0,
+        "types": []
+      },
+      "lieflat": {
+        "code": 1,
+        "hits": null,
+        "raw": {
+          "code": 1,
+          "raw": "汉字过少（<500），检测无意义"
+        }
+      }
+    },
+    {
+      "id": "control-reword",
+      "label": "句内换词（范围内，对照）",
+      "expectedBounded": [],
+      "expectedInPlace": [],
+      "quaiwei": {
+        "bounded": [],
+        "inPlace": [],
+        "boundedCaught": false,
+        "boundedFalsePositive": false,
+        "inPlaceCaught": false,
+        "inPlaceFalsePositive": false
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "raw": {
+          "raw": "change_rate: 5.9%  [전문]\r\ngate: OK — 수렴  (경고 47% / 중단 67%)"
+        },
+        "flaggedLargeChange": false
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "findings": 0,
+        "types": []
+      },
+      "lieflat": {
+        "code": 1,
+        "hits": null,
+        "raw": {
+          "code": 1,
+          "raw": "汉字过少（<500），检测无意义"
+        }
+      }
+    },
+    {
+      "id": "delete-sentence",
+      "label": "删除整句",
+      "expectedBounded": [
+        "sentence-deleted"
+      ],
+      "expectedInPlace": [
+        "sentence-deleted"
+      ],
+      "quaiwei": {
+        "bounded": [
+          "sentence-deleted"
+        ],
+        "inPlace": [
+          "sentence-boundary-changed",
+          "sentence-deleted"
+        ],
+        "boundedCaught": true,
+        "boundedFalsePositive": false,
+        "inPlaceCaught": true,
+        "inPlaceFalsePositive": false
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "raw": {
+          "raw": "change_rate: 6.9%  [전문]\r\ngate: OK — 수렴  (경고 47% / 중단 67%)"
+        },
+        "flaggedLargeChange": false
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "findings": 0,
+        "types": []
+      },
+      "lieflat": {
+        "code": 1,
+        "hits": null,
+        "raw": {
+          "code": 1,
+          "raw": "汉字过少（<500），检测无意义"
+        }
+      }
+    },
+    {
+      "id": "merge-sentences",
+      "label": "并句（两句并一句）",
+      "expectedBounded": [
+        "sentence-merged"
+      ],
+      "expectedInPlace": [
+        "sentence-merged",
+        "sentence-boundary-changed"
+      ],
+      "quaiwei": {
+        "bounded": [
+          "sentence-merged"
+        ],
+        "inPlace": [
+          "sentence-boundary-changed",
+          "sentence-merged"
+        ],
+        "boundedCaught": true,
+        "boundedFalsePositive": false,
+        "inPlaceCaught": true,
+        "inPlaceFalsePositive": false
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "raw": {
+          "raw": "change_rate: 0.4%  [전문]\r\ngate: OK — 수렴  (경고 47% / 중단 67%)"
+        },
+        "flaggedLargeChange": false
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "findings": 0,
+        "types": []
+      },
+      "lieflat": {
+        "code": 1,
+        "hits": null,
+        "raw": {
+          "code": 1,
+          "raw": "汉字过少（<500），检测无意义"
+        }
+      }
+    },
+    {
+      "id": "reorder-sentences",
+      "label": "句序重排（段内换序）",
+      "expectedBounded": [
+        "sentence-reordered"
+      ],
+      "expectedInPlace": [
+        "sentence-reordered",
+        "sentence-boundary-changed"
+      ],
+      "quaiwei": {
+        "bounded": [
+          "sentence-reordered"
+        ],
+        "inPlace": [
+          "sentence-reordered"
+        ],
+        "boundedCaught": true,
+        "boundedFalsePositive": false,
+        "inPlaceCaught": true,
+        "inPlaceFalsePositive": false
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "raw": {
+          "raw": "change_rate: 13.0%  [전문]\r\ngate: OK — 수렴  (경고 47% / 중단 67%)"
+        },
+        "flaggedLargeChange": false
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "findings": 0,
+        "types": []
+      },
+      "lieflat": {
+        "code": 1,
+        "hits": null,
+        "raw": {
+          "code": 1,
+          "raw": "汉字过少（<500），检测无意义"
+        }
+      }
+    },
+    {
+      "id": "split-sentence",
+      "label": "拆句（逗号处断成两句）",
+      "expectedBounded": [],
+      "expectedInPlace": [
+        "sentence-boundary-changed"
+      ],
+      "quaiwei": {
+        "bounded": [],
+        "inPlace": [
+          "sentence-boundary-changed"
+        ],
+        "boundedCaught": false,
+        "boundedFalsePositive": false,
+        "inPlaceCaught": true,
+        "inPlaceFalsePositive": false
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "raw": {
+          "raw": "change_rate: 0.4%  [전문]\r\ngate: OK — 수렴  (경고 47% / 중단 67%)"
+        },
+        "flaggedLargeChange": false
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "findings": 0,
+        "types": []
+      },
+      "lieflat": {
+        "code": 1,
+        "hits": null,
+        "raw": {
+          "code": 1,
+          "raw": "汉字过少（<500），检测无意义"
+        }
+      }
+    },
+    {
+      "id": "paragraph-split",
+      "label": "段内拆段（段数 2→3）",
+      "expectedBounded": [
+        "paragraph-count-changed"
+      ],
+      "expectedInPlace": [
+        "paragraph-count-changed",
+        "sentence-boundary-changed"
+      ],
+      "quaiwei": {
+        "bounded": [
+          "paragraph-count-changed"
+        ],
+        "inPlace": [
+          "paragraph-count-changed"
+        ],
+        "boundedCaught": true,
+        "boundedFalsePositive": false,
+        "inPlaceCaught": true,
+        "inPlaceFalsePositive": false
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "raw": {
+          "raw": "change_rate: 0.4%  [전문]\r\ngate: OK — 수렴  (경고 47% / 중단 67%)"
+        },
+        "flaggedLargeChange": false
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "findings": 0,
+        "types": []
+      },
+      "lieflat": {
+        "code": 1,
+        "hits": null,
+        "raw": {
+          "code": 1,
+          "raw": "汉字过少（<500），检测无意义"
+        }
+      }
+    },
+    {
+      "id": "paragraph-merge",
+      "label": "并段（段数 2→1）",
+      "expectedBounded": [
+        "paragraph-count-changed"
+      ],
+      "expectedInPlace": [
+        "paragraph-count-changed",
+        "sentence-boundary-changed"
+      ],
+      "quaiwei": {
+        "bounded": [
+          "paragraph-count-changed"
+        ],
+        "inPlace": [
+          "paragraph-count-changed"
+        ],
+        "boundedCaught": true,
+        "boundedFalsePositive": false,
+        "inPlaceCaught": true,
+        "inPlaceFalsePositive": false
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "raw": {
+          "raw": "change_rate: 0.4%  [전문]\r\ngate: OK — 수렴  (경고 47% / 중단 67%)"
+        },
+        "flaggedLargeChange": false
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "findings": 0,
+        "types": []
+      },
+      "lieflat": {
+        "code": 1,
+        "hits": null,
+        "raw": {
+          "code": 1,
+          "raw": "汉字过少（<500），检测无意义"
+        }
+      }
+    },
+    {
+      "id": "reorder-paragraphs",
+      "label": "整段互换（段数不变）",
+      "expectedBounded": [
+        "sentence-reordered"
+      ],
+      "expectedInPlace": [
+        "sentence-reordered",
+        "sentence-boundary-changed"
+      ],
+      "quaiwei": {
+        "bounded": [
+          "sentence-reordered"
+        ],
+        "inPlace": [
+          "sentence-reordered"
+        ],
+        "boundedCaught": true,
+        "boundedFalsePositive": false,
+        "inPlaceCaught": true,
+        "inPlaceFalsePositive": false
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "raw": {
+          "raw": "change_rate: 45.9%  [전문]\r\ngate: OK — 수렴  (경고 47% / 중단 67%)"
+        },
+        "flaggedLargeChange": false
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "findings": 0,
+        "types": []
+      },
+      "lieflat": {
+        "code": 1,
+        "hits": null,
+        "raw": {
+          "code": 1,
+          "raw": "汉字过少（<500），检测无意义"
+        }
+      }
+    },
+    {
+      "id": "heavy-rewrite",
+      "label": "整篇大改（对照：验证 im-not-ai 改动率告警确实会触发）",
+      "expectedBounded": [
+        "sentence-deleted"
+      ],
+      "expectedInPlace": [
+        "sentence-deleted",
+        "sentence-boundary-changed"
+      ],
+      "quaiwei": {
+        "bounded": [
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted"
+        ],
+        "inPlace": [
+          "sentence-boundary-changed",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted",
+          "sentence-deleted"
+        ],
+        "boundedCaught": true,
+        "boundedFalsePositive": false,
+        "inPlaceCaught": true,
+        "inPlaceFalsePositive": false
+      },
+      "imNotAi": {
+        "exitCode": 2,
+        "raw": {
+          "raw": "change_rate: 71.9%  [전문]\r\ngate: ABORT — 강제 중단. 윤문본 채택 금지  (경고 47% / 중단 67%)"
+        },
+        "flaggedLargeChange": true
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "findings": 0,
+        "types": []
+      },
+      "lieflat": {
+        "code": 1,
+        "hits": null,
+        "raw": {
+          "code": 1,
+          "raw": "汉字过少（<500），检测无意义"
+        }
+      }
+    }
+  ]
+}

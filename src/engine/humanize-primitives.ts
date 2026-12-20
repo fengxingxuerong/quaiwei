@@ -6,6 +6,7 @@ import { fragmentCanStand } from "./humanize-vocab";
 import { splitSentences } from "./humanize-text";
 import type { BoundaryLedger } from "./sentence-boundary";
 import type { RewriteGateReport } from "./rewrite-gate";
+import type { EditScope, EditScopeReport } from "./edit-scope";
 
 /* ----------------------------- 共享引擎原语 ----------------------------- */
 // 由 humanize.ts（核心替换）、humanize-metrics.ts（评分/指纹）、humanize-shuffle.ts（机械扰动）
@@ -46,6 +47,16 @@ export interface HumanizeOptions {
    * 省略号转句号等路径；不是只禁用某一个「切长句」开关。
    */
   sentenceBoundary?: "legacy" | "preserve";
+  /**
+   * v0.9.97 第九轮 编辑范围契约（默认 "structural"）：
+   * - structural：保持旧行为，可切句/重排（仍受各层守卫约束）；
+   * - bounded：不删整句、不并句、不重排、不增删段落（允许拆长句）；违反时回退逐句保边界稿；
+   * - in-place：只在原句内改，不拆句、不并句、不删句、不重排、不增删段落；
+   *   自动走 humanizePreserve 逐句路径，并关闭表达增强/结构重排。
+   */
+  editScope?: EditScope;
+  /** v0.9.97 第九轮：范围核验报告回调（只读；structural 时 enforced=false）。 */
+  onEditScope?: (report: EditScopeReport) => void;
   /**
    * v0.9.85：受限句序重排的生效回报（只读回调，不改变产出）。
    *

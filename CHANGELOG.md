@@ -4,6 +4,14 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-21 第九轮（未发版，计入 v0.9.97）：编辑范围契约 + 保边界路径门禁修复**：
+>
+> - 新增 `editScope`（`structural` / `bounded` / `in-place`，默认 `structural`）与确定性事后核验 `src/engine/edit-scope.ts`：`bounded` 段落数不变、不删整句、不并句、不重排；`in-place` 另要求句界数量与末尾状态不变；越界自动兜底逐句保边界稿，仍越界回退原文。CLI 新增 `--edit-scope`，MCP 新增 `editScope`，`--report` 增 `editScope` 记录。
+> - 修复 `humanize()` 低强度 0.3 / 显式 `sentenceBoundary:"preserve"` 分支提前 return 绕过 `rewriteGate` 与 `onRewriteGate` 的真实缺陷；修复 `humanizePreserve` 跨行 span 被压平导致并段（真实语料 64→53 段）。
+> - 真实语料 70 篇 × 3 档 × 3 范围 = 630 次：`bounded` / `in-place` 最终越界 0、回退原文 0；默认 `structural` 输出按 bounded 核验三档合计 108/210 次越界（以段落数变化为主），开启 `bounded` 后均兜底为逐句保边界稿。
+> - 范围契约对抗 10 例：QuAiWei `bounded` 7/7、`in-place` 8/8、对照误报 0；im-not-ai 改动率脚本仅抓大改 1/10；oh-story 0/10（只查输出退化指纹）；shuorenhua 仅 prompt 约定无可执行校验。证据 `evidence/round9-edit-scope-2026-12-21/`。
+> - 全量 168 文件 / 3017 测试通过，覆盖率 94.5/91.1/96.8/95.5，12 项发布门禁全过。
+>
 > **2026-12-20 语义走样修复（未发版，计入 v0.9.97）**：外部真人语料人读可见、机器判据抓不到的三处语义替换走样，改用按搭配守卫拦下，不动替身池 / 判据 / 切句 / 默认出稿：
 >
 > - `产品方法论 → 产品办法`、`工程师背景确实是红利 → 确实是实惠`（同段又冒出「甜头」）、`延迟满足 → 延迟对上` 三处全部修复，根因是逐字替换把固定搭配 / 术语拆开。
