@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-20",
+  "engine": "local",
+  "intensity": 0.6,
+  "style": "plain",
+  "seed": 20261220,
+  "pipeline": "after tone/em-dash/collapse-guard fixes (uncommitted round)",
+  "totalSamples": 342,
+  "groups": {
+    "AI长稿": {
+      "n": 32,
+      "changed": 32,
+      "badHits": 0,
+      "numLost": 0,
+      "urlLost": 0,
+      "asciiLost": 0,
+      "unitChanged": 0,
+      "collapse": 0,
+      "avgDelta": -27.9
+    },
+    "真人稿": {
+      "n": 21,
+      "changed": 21,
+      "badHits": 0,
+      "numLost": 0,
+      "urlLost": 0,
+      "asciiLost": 0,
+      "unitChanged": 0,
+      "collapse": 0,
+      "avgDelta": -13.3
+    },
+    "外部同类": {
+      "n": 7,
+      "changed": 7,
+      "badHits": 0,
+      "numLost": 0,
+      "urlLost": 0,
+      "asciiLost": 0,
+      "unitChanged": 0,
+      "collapse": 0,
+      "avgDelta": -23.9
+    },
+    "HC3真人": {
+      "n": 126,
+      "changed": 121,
+      "badHits": 0,
+      "numLost": 0,
+      "urlLost": 0,
+      "asciiLost": 0,
+      "unitChanged": 0,
+      "collapse": 0,
+      "avgDelta": -7.4
+    },
+    "HC3-AI": {
+      "n": 134,
+      "changed": 129,
+      "badHits": 0,
+      "numLost": 0,
+      "urlLost": 0,
+      "asciiLost": 0,
+      "unitChanged": 0,
+      "collapse": 0,
+      "avgDelta": -5.6
+    },
+    "真实case": {
+      "n": 22,
+      "changed": 17,
+      "badHits": 0,
+      "numLost": 0,
+      "urlLost": 0,
+      "asciiLost": 0,
+      "unitChanged": 0,
+      "collapse": 0,
+      "avgDelta": -8.1
+    }
+  },
+  "totals": {
+    "changed": 327,
+    "badHits": 0,
+    "numLost": 0,
+    "urlLost": 0,
+    "asciiLost": 0,
+    "unitChanged": 0,
+    "collapse": 0
+  },
+  "collapseRows": [],
+  "fidelityRows": []
+}

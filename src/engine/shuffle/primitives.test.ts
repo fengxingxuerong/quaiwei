@@ -14,6 +14,7 @@ import {
   relaxDunhao,
   relaxEmDash,
   relaxQuotes,
+  limitPunctuation,
   splitOnConnectors,
   varyParagraphs,
 } from "./primitives.ts";
@@ -50,6 +51,12 @@ describe("relaxEmDash（破折号松弛）：绝不产出句末句号", () => {
     const out = relaxEmDash(mixed, () => 0.5, 1);
     expect(out).toContain("《甲——乙》");
     expect(out).toContain("他说，");
+  });
+  it("书名号内的破折号不占整篇限额，书外第三处照常收口", () => {
+    const t = "第一处——说明。《甲——乙》保留了书名内破折号。第二处——说明。";
+    expect(limitPunctuation(t, "——", 1, "，")).toBe(
+      "第一处——说明。《甲——乙》保留了书名内破折号。第二处，说明。",
+    );
   });
 });
 

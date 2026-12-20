@@ -240,6 +240,16 @@ describe("ensureEmDashCountHardCap（破折号硬上限）", () => {
     expect(out).not.toContain("\u0000");
   });
 
+  it("书名号内破折号不占整篇配额、不被替换", () => {
+    const onlyTitle = "开头——说明。《追寻历史的真相——毛泽东与鲁迅》引述。";
+    expect(ensureEmDashCountHardCap(onlyTitle, 1)).toBe(onlyTitle);
+    const t = "第一处——说明。《甲——乙》第二处——说明。";
+    const out = ensureEmDashCountHardCap(t, 1);
+    expect(out).toContain("《甲——乙》");
+    expect(out).toContain("第一处——说明");
+    expect(out).toContain("第二处，说明");
+  });
+
   it("已达标时幂等（再跑一次结果不变）", () => {
     const t = "只有一处——内容";
     expect(ensureEmDashCountHardCap(ensureEmDashCountHardCap(t, 1), 1)).toBe(

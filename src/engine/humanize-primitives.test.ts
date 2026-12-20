@@ -161,6 +161,10 @@ describe("fragmentFrontCanStand —— 必须拒绝的（残句防线）", () =>
     expect(fragmentFrontCanStand("一些未具名的专家认为，这一设计可能减少误操作")).toBe(false);
     // 引述已显式闭合（引号/句号）→ 放行，不误伤
     expect(fragmentFrontCanStand("专家认为这一设计可行。后续还要验证")).toBe(true);
+    // 「根据…显示」是状语性消息来源，切在主句后不构成归因漂移；不得误拦（12 样本回归）
+    expect(fragmentFrontCanStand("根据国家统计局发布的白皮书显示，我国数字经济规模持续增长")).toBe(
+      true,
+    );
   });
 
   it("v0.9.36：引述动词收尾（引述内容缺失是残句）", () => {

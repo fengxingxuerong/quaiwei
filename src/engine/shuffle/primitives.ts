@@ -226,6 +226,7 @@ export function limitPunctuation(
   // （「翻案腔变形族（以为……其实…、从来都与……无关…）」），整篇限额不能动它们。
   const protectedAt = (s: string, pos: number): boolean => {
     let paren = 0;
+    let title = 0;
     let corner = 0;
     let curly = 0;
     let straight = 0;
@@ -233,6 +234,8 @@ export function limitPunctuation(
       const ch = s[k];
       if (ch === "（" || ch === "(") paren++;
       else if (ch === "）" || ch === ")") paren = Math.max(0, paren - 1);
+      else if (ch === "《") title++;
+      else if (ch === "》") title = Math.max(0, title - 1);
       else if (ch === "「") corner++;
       else if (ch === "」") corner = Math.max(0, corner - 1);
       else if (ch === "“") curly++;
@@ -240,8 +243,9 @@ export function limitPunctuation(
       else if (ch === '"') straight = straight ? 0 : 1;
     }
     // 「」/『』 与弯引号用嵌套深度；直引号在中文文本基本成对出现，用开关即可。
+    // 书名号内的破折号/省略号属于作品名或条款号字面，整篇限额不得改写（2026-12-20）。
     void corner;
-    return paren > 0 || corner > 0 || curly > 0 || straight > 0;
+    return paren > 0 || title > 0 || corner > 0 || curly > 0 || straight > 0;
   };
   let count = 0;
   let idx = 0;

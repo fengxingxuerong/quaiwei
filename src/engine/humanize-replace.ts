@@ -556,6 +556,13 @@ export function relaxLe(text: string, rng: () => number, p: number): string {
       /(?:没有|并未|尚未|未能|未曾|从未|还没|未|没)(?:再|能|继续|进一步|明显|显著|大幅|有效|完全|得到|有所){0,2}$/.test(
         str.slice(Math.max(clauseStart + 1, offset - 16), offset),
       ) ||
+      // 2026-12-20（竞品测试集）：让步/否定（「不代表/不等于/并不意味着…」）后接
+      // 「已经完成」时不再补「了」——「审阅完成不代表迁移已经完成。」不能被改成
+      // 「……已经完成了。」。只拦否定/让步标记后的完成态，不碰 O2/O3 论说文
+      // 里正常的「已经…了」补完成态路径（否则 12 样本回归 O2/O3 会退化）。
+      /(?:不代表|不等于|并不意味着|并不|并非|不是|不算)[^。！？!?\n]{0,20}(?:已经|已|曾|曾经|刚刚)$/.test(
+        str.slice(Math.max(clauseStart + 1, offset - 28), offset),
+      ) ||
       PURPOSE_LE_RE.test(candidateClause) ||
       // v0.9.50 规范性子句：与上面同一机制，只多一类引导形态（见 NORMATIVE_LE_RE 注释）
       NORMATIVE_LE_RE.test(candidateClause)

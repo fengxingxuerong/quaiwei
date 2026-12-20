@@ -631,6 +631,13 @@ export function checkFidelityLocal(original: string, rewritten: string): Fidelit
 /** 塌句常被垫词补成"人工智能技术吧。"，比对前先剥掉尾部语气词 */
 const COLLAPSE_TAIL_PARTICLES = /[吧呢啊嘛呀哦哈呗咯嗯]+$/;
 const CLAUSE_SPLIT_RE = /[，、；;：:。！？!?\n]+/;
+/** 改写稿里以顿号并列出现的条目（如「分段计价、按里程计价」）不是独立小句 */
+function isEnumerationItem(rewritten: string, frag: string): boolean {
+  const esc = frag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|[，。；：！？\\n])${esc}、|、${esc}(?=[，。；：！？\\n]|$)`).test(
+    rewritten,
+  );
+}
 
 /**
  * 语法塌缩检测（与原文做差分）：改写稿里凡是"原文某小句的严格前缀、且尾巴被砍掉 ≥2 字"
@@ -660,6 +667,7 @@ export function collapseIssues(original: string, rewritten: string): string[] {
   for (const raw of outClauses) {
     const frag = raw.replace(COLLAPSE_TAIL_PARTICLES, "");
     if (frag.length < 4 || frag.length > 16) continue;
+    if (isEnumerationItem(rewritten, frag)) continue;
     if (/关键词/.test(original) && frag.length <= 8) continue;
     // 只有"被截的那个原文小句在输出里也消失了"才算塌缩——否则它只是另一句的普通前缀
     //（"字字字…"这类嵌套前缀、或两句共享词头时都会整批误报）
@@ -672,7 +680,7 @@ export function collapseIssues(original: string, rewritten: string): string[] {
       if (victim === frag + "工作" && /做好[^，。；]{2,12}的日常维护$/.test(frag)) continue;
       const tail = victim
         .slice(frag.length)
-        .replace(/^(?:[\s，。！？；：、—–-]+|(?:导致|使得|让|使|于是|所以))+/, "");
+        .replace(/^(?:[\s，。！？；：、—–\-….]+|(?:导致|使得|让|使|于是|所以))+/, "");
       if (tail && outClauses.some((clause) => clause.includes(tail))) continue;
       issues.push(`「${frag}」是原文「${victim.slice(0, 24)}」被截断后的残留，谓语已丢失`);
     }

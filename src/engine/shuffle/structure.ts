@@ -13,7 +13,12 @@ import { fragmentCanStand } from "../humanize-vocab.ts";
 import { keepOnlyIfDetectDrops } from "../detector.ts";
 import { classifyExpositionScore } from "./fingerprint.ts";
 import { isSpecTableParagraph } from "../anti-fingerprint.ts";
-import { isProtectedBlock, splitParasOutsideFences } from "../text-shield.ts";
+import {
+  citedTitleSpans,
+  isProtectedBlock,
+  spanGuard,
+  splitParasOutsideFences,
+} from "../text-shield.ts";
 import { cutSentenceAt, type BoundaryLedger } from "../sentence-boundary.ts";
 
 /** 承接词黑名单：以这些词开头的句子「必须」等在前句之后，不能参与重排（否则出病句） */
@@ -970,15 +975,25 @@ export function ensureEmDashCountHardCap(text: string, cap = 1): string {
   if (cap < 0) return text;
   // 先统计：匹配 em-dash 2字节标准写法 ——
   const EM = "——";
+  // 2026-12-20：书名号内的破折号是作品名/条款号字面，不占整篇配额，也不能被替换。
+  const inTitleAt = spanGuard(citedTitleSpans(text));
   let count = 0;
-  for (let i = 0; i < text.length - 1; i++) if (text[i] === "—" && text[i + 1] === "—") count++;
+  for (let i = 0; i < text.length - 1; i++)
+    if (text[i] === "—" && text[i + 1] === "—" && !inTitleAt(i)) count++;
   if (count <= cap) return text;
   let need = count - cap;
   let out = text;
   // 从尾部往前替换：优先保住开头「你可能会问——/有人要抬杠了——」这种自问自答（一般在段首靠前）
   // 保留第 1 个最早出现的，其余从后往前按能替换的换成合适的标点
   while (need > 0) {
-    const last = out.lastIndexOf(EM);
+    const inTitleNow = spanGuard(citedTitleSpans(out));
+    let last = -1;
+    for (let i = out.length - 2; i >= 0; i--) {
+      if (out[i] === "—" && out[i + 1] === "—" && !inTitleNow(i)) {
+        last = i;
+        break;
+      }
+    }
     if (last === -1) break;
     const before = last > 0 ? out[last - 1] : "";
     // 如果前一字是「问/说/答/想/杠/啦/呢/吗/哦/哎」→ 自问自答型，不替换，跳过这一处

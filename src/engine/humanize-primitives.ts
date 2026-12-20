@@ -629,7 +629,14 @@ export function fragmentFrontCanStand(front: string): boolean {
   // ⇒ 引述内容尚未结束，切点不能在引述内部。只拦"引述标记开头"，不碰普通主谓句。
   if (front.includes("，") || front.includes(",")) {
     const firstClause = front.split(/[，,]/)[0].trim();
-    if (REPORTING_TAIL_RE.test(firstClause) && !/[。！？!?；;""''「」]/.test(front)) return false;
+    if (
+      REPORTING_TAIL_RE.test(firstClause) &&
+      // 「根据…显示/据…报道」是状语性消息来源，切在主句后不改变归因主体；
+      // 不能挡住这种正常切分（12 样本 O2/O3 论说文回归会因此抬分）。
+      !/^(?:根据|据|按照|依据|依照|通过)/.test(firstClause) &&
+      !/[。！？!?；;""''「」]/.test(front)
+    )
+      return false;
   }
   // v0.9.36：引述动词收尾（引述内容缺失）⇒ 残句；否定式"表态"义由正则内 lookbehind 放行
   if (REPORTING_TAIL_RE.test(front)) return false;
