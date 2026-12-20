@@ -150,3 +150,18 @@ NUM 0.6/20261220 realcase/C2-opinion-wechat :: 100米 :: …真正的成长并�
   `src/engine/detector.ts`、`src/engine/review.ts`、
   `src/engine/local-rewrite-quality.test.ts`、
   `src/engine/external-hot-corpus-regressions.test.ts`
+
+## 6. 桌面端重打与启动验证
+
+- 源码提交：`4d387b0 feat(engine): 收口翻案句并新增网文套式检测档`（干净树）。
+- 按该提交重打桌面产物到 `D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64`
+  （Junction：`D:\projects\quaiwei\electron-dist\QuAiWei-win32-x64`）。
+- `electron-app/build-info.json`：`head=4d387b0`、`dirty=false`、`version=0.9.97`、
+  `fingerprintFiles=258`、
+  `combined=0b9f434d50c321bc786cc6e79cb3298635e7f86c99e5f95ccfc42d0156afd29a`、
+  `builtAt=2026-12-20T16:30:07.117Z`（本地 2026-12-21 00:30）。
+- `rebuild-app.cjs` / `prune-dist.cjs` / `verify-pruned.cjs` 均退出 0；
+  `npm run smoke:desktop` 退出 0（启动存活 ≥5s）。
+- 人工启动核对：4 个 `QuAiWei` 进程，主窗口标题 `趣AI味 · QuAiWei`、
+  `Responding=True`；关闭主窗口 4 秒后残留进程 0。
+- `prune` 后目录体积 510.4 MB（`resources/app` 197.9 MB），语言包保留 zh-CN / en-US。
