@@ -408,10 +408,30 @@ const DE_NOMINALIZE_RULES: [RegExp, string][] = [
   [/进行(联合|协同)(优化|训练|建模|分析|研究|评估|开发|攻关)/g, "$1$2"],
 ];
 
+/**
+ * 2026-12-20 第二轮竞品对照优化：`进行 + 双音节对象 + 双音节动词` 的动宾倒装。
+ *
+ * 实证：竞品 Humanizer-zh `ongoing_planned` 用例的本地输出
+ *   「并计划在周五进行配置调整」在 0.6/0.9 档要么原样残留，要么被
+ *   relaxRedundantVerb 单删「进行」成「周五配置调整」（名词短语当谓语，读着缺动词）。
+ * 这里按固定安全搭配改成直接动宾「调整配置」。
+ *
+ * 保守边界：只收有限的具体对象词 × 动作词组合；后缀后紧跟并列动作
+ * （升级改造/测试评估/调整优化…）时整组不动，避免切出「升级系统改造」。
+ */
+const VERB_OBJECT_PREFIX =
+  "配置|参数|权限|结构|布局|流程|策略|字段|接口|数据|代码|日志|缓存|账号|订单|库存|预算|排班|设备|系统|功能|性能";
+const VERB_OBJECT_ACTION =
+  "调整|优化|测试|备份|检查|设置|升级|改造|排查|评估|维护|部署|清理|修复|更新|处理";
+const VERB_OBJECT_RULE = new RegExp(
+  `进行(${VERB_OBJECT_PREFIX})的?(${VERB_OBJECT_ACTION})(?!(?:改造|优化|调整|测试|评估|检查|保养|整治|升级|更新|部署|维护|处理))`,
+  "g",
+);
+
 export function denominalize(text: string): string {
   let out = text;
   for (const [re, to] of DE_NOMINALIZE_RULES) out = out.replace(re, to);
-  return out;
+  return out.replace(VERB_OBJECT_RULE, "$2$1");
 }
 
 export function relaxRedundantVerb(text: string, rng: () => number, p: number): string {
