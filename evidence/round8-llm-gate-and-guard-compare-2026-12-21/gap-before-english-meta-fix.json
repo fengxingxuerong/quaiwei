@@ -1,0 +1,9 @@
+{
+  "probe": "english-meta-prefix",
+  "output_added": "Certainly! Here's the revised text:\n",
+  "source_lang": "zh",
+  "quAiWei_llmOutputIssues_before_fix": [],
+  "quAiWei_rewriteGate_before_fix": { "action": "review", "degeneration": ["language-drift:warning"], "note": "仅预警不阻断，llmOutputIssues 只映射 blocking" },
+  "peer_oh_story_check_degeneration": "blocking（placeholder-leak：英文 AI 腔）",
+  "peer_im_not_ai_verify_change_rate": "exit 0（9.6% < 30%，改动率门禁不负责识别元话语）"
+}

@@ -1,5 +1,6 @@
 import { explicitConflicts } from "../engine/meaning";
 import { addedNumericFacts, changedUnits, missingNumericFacts } from "../engine/number-fidelity.ts";
+import { rewriteGate } from "../engine/rewrite-gate";
 import {
   fencedCodeSpans,
   frontmatterSpans,
@@ -343,6 +344,32 @@ export function llmOutputIssues(
       issues.push(`repeated-sentence:${s.slice(0, 20)}`);
       break; // 同类只报一条，避免刷屏
     }
+  }
+
+  // v0.9.99：把第七轮改写后质量门禁接入 LLM 通道（此前只覆盖本地引擎/bestOf）。
+  // 只把 blocking 退化与超过回退线的改动率列为 issue，交给现有定向修复流程；
+  // warning / 改动率预警不拦（LLM 短稿正常改写就可能越过 55% 预警线，见 17 字样例 73%）。
+  // 映射到独立 issue 码，避免与上面已有同码（如 language-drift / repeated-sentence）重复。
+  const gate = rewriteGate(original, rewritten);
+  for (const d of gate.degeneration) {
+    if (d.severity !== "blocking" || d.code === "empty-output") continue;
+    if (d.code === "ai-meta-or-refusal") {
+      issues.push(`ai-meta-refusal:${(d.evidence ?? "detected").slice(0, 24)}`);
+    } else if (d.code === "markdown-bold-residue") {
+      issues.push("markdown-bold-residue");
+    } else if (d.code === "repetition") {
+      issues.push(`repetition:${(d.evidence ?? "detected").slice(0, 24)}`);
+    } else if (d.code === "truncation") {
+      issues.push("truncated-ending");
+    } else if (d.code === "language-drift" && !issues.includes("language-drift")) {
+      issues.push("language-drift");
+    }
+  }
+  // LLM 整段改写 prompt 常把一两句话的短稿整体重写，短稿上 75% 回退线只是百分比噪声
+  // （既有 17~120 字正常交付用例实测 73%~95%）。因此改动率回退只对 ≥200 可见字的长稿启用；
+  // 短稿仍由上面的缩水/语义/重复等守卫兜底。本地引擎短稿的点状改写另由 engine/rewrite-gate 管。
+  if (original.replace(/\s/g, "").length >= 200 && gate.change.status === "rollback") {
+    issues.push(`over-edited:${gate.change.rate}%>=${gate.change.rollbackAt}%`);
   }
   return issues;
 }

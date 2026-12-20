@@ -194,6 +194,21 @@ const META_PATTERNS: Array<{ label: string; re: RegExp }> = [
     label: "输出脚手架",
     re: /(?:^|\n)\s*(?:改写|修改|润色|输出|最终)(?:说明|备注|结果|后的文本)[:：]/,
   },
+  {
+    // 对标 oh-story 的英文 AI 腔清单：中文稿里新增英文模型开场/拒答，不能只算语言漂移预警。
+    label: "英文模型元话语",
+    re: /(?:^|\n)\s*(?:Sure|Certainly|Of course)\s*[!！,.，:：]|(?:^|\n)\s*Here(?:'s| is)\s+(?:the|your|a)\s+(?:revised|rewritten|humanized|edited|final)\s+(?:text|version|content|draft)?|(?:^|\n)\s*As an AI\b|\bI\s+(?:cannot|can't|am unable to)\s+(?:complete|rewrite|humanize|continue|assist)\b/i,
+  },
+  {
+    // 对标 oh-story check-degeneration.js 的占位符清单：只拦输出相对原文新增的占位/省略标记。
+    label: "占位符/省略标记",
+    re: /(?:未完待续|TODO|FIXME|占位符|placeholder|待补充|此处待填|此处待补)|[（(](?:(?:此处|以下|这里|下文|后续)\s*(?:省略|略去?|略过?)|(?:省略|略去?|略过?|下略)|略(?=[）)]|[\s。，,、]))[^）)]{0,12}[）)]/,
+  },
+  {
+    // 网文/长文里常见输出开头夹带作者头注；原文自带的保留不判罪，因此用计数差。
+    label: "作者元声明头注",
+    re: /(?:作者有话说|本书又名|脑子寄存处|大脑寄存处|求(?:五星|好评|催更|推荐票|月票|打赏|收藏|追读))/,
+  },
 ];
 
 function contentBigramSet(text: string): Set<string> {

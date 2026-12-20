@@ -233,6 +233,21 @@ describe("runHumanize 分发", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
+  it("单轮 LLM 新增 AI 元话语：定向修复成功则交付修复稿", async () => {
+    const input =
+      "团队已经完成了本轮测试，覆盖了核心流程和主要边界，并记录了发现的问题。" +
+      "接下来会整理测试结果，核对每一项修复是否真正生效，再安排下一轮复核。" +
+      "所有改动都会留下证据记录，方便后续对照原文确认没有引入新的偏差。";
+    const fetchSpy = stubRewriteSequence("作为AI，我无法完成这个请求。\n" + input, input);
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(input, 0.7, cfg);
+    expect(r.engine).toBe("llm");
+    expect(r.text).toBe(input);
+    expect(r.note).toContain("保真修复 1 次");
+    expect(r.note).toContain("ai-meta-refusal");
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
   it("单轮 LLM 新增数字：修复仍失败则保留原文", async () => {
     const input = "这套方案稳定可靠、快速响应、易于维护。";
     const fetchSpy = stubRewriteSequence(

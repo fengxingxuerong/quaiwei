@@ -1,0 +1,8 @@
+{
+  "probe": "placeholder-parenthetical",
+  "source_has_placeholder": false,
+  "output_added": "（此处省略）",
+  "quAiWei_llmOutputIssues_before_fix": [],
+  "quAiWei_rewriteGate_before_fix": { "action": "pass", "degeneration": [] },
+  "peer_oh_story_check_degeneration": "blocking（占位符（括号省略））"
+}

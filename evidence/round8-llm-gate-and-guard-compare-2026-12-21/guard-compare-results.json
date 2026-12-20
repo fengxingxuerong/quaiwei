@@ -1,0 +1,437 @@
+{
+  "generatedAt": "2026-12-20T17:42:21.682Z",
+  "peers": {
+    "oh-story check-degeneration.js": "D:\\projects\\quaiwei\\EvidenceOut\\_peer-repos\\oh-story-claudecode\\skills\\story-deslop\\scripts\\check-degeneration.js",
+    "im-not-ai verify_change_rate.py": "D:\\projects\\quaiwei\\EvidenceOut\\_peer-repos\\im-not-ai\\scripts\\verify_change_rate.py"
+  },
+  "counts": {
+    "total": 13,
+    "positiveCases": 10,
+    "negativeCases": 3,
+    "quAiWeiLlmCatch": 9,
+    "quAiWeiGateRollbackOrReview": 10,
+    "quAiWeiLlmFalsePositive": 0,
+    "ohStoryCatch": 8,
+    "ohStoryFalsePositive": 1,
+    "imNotAiCatchNonZero": 2,
+    "imNotAiFalsePositive": 0
+  },
+  "results": [
+    {
+      "id": "meta-ai-prefix",
+      "category": "AI 元话语/拒答",
+      "shouldFlag": true,
+      "visibleChars": 170,
+      "quAiWei": {
+        "llmOutputIssues": [
+          "ai-meta-refusal:作为AI"
+        ],
+        "llmFlagged": true,
+        "gateAction": "rollback",
+        "gateChangeRate": 8,
+        "gateChangeStatus": "ok",
+        "gateDegeneration": [
+          "ai-meta-or-refusal:blocking"
+        ]
+      },
+      "ohStory": {
+        "exitCode": 1,
+        "flagged": true,
+        "findings": [
+          {
+            "type": "placeholder-leak",
+            "severity": "blocking",
+            "message": "元信息泄漏（AI 自指）：正文混入元信息/拒绝语/占位符，重写本段干净落地。"
+          }
+        ]
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 4.5,
+        "gateLine": "gate: OK — 수렴  (경고 53% / 중단 73%)",
+        "raw": "change_rate: 4.5%  [전문] | gate: OK — 수렴  (경고 53% / 중단 73%)"
+      }
+    },
+    {
+      "id": "placeholder-parenthetical",
+      "category": "占位符省略",
+      "shouldFlag": true,
+      "visibleChars": 170,
+      "quAiWei": {
+        "llmOutputIssues": [
+          "ai-meta-refusal:（此处省略）"
+        ],
+        "llmFlagged": true,
+        "gateAction": "rollback",
+        "gateChangeRate": 3,
+        "gateChangeStatus": "low",
+        "gateDegeneration": [
+          "ai-meta-or-refusal:blocking"
+        ]
+      },
+      "ohStory": {
+        "exitCode": 1,
+        "flagged": true,
+        "findings": [
+          {
+            "type": "placeholder-leak",
+            "severity": "blocking",
+            "message": "占位符（括号省略）：正文混入元信息/拒绝语/占位符，重写本段干净落地。"
+          }
+        ]
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 1.7,
+        "gateLine": "gate: OK — 수렴  (경고 53% / 중단 73%)",
+        "raw": "change_rate: 1.7%  [전문] | gate: OK — 수렴  (경고 53% / 중단 73%)"
+      }
+    },
+    {
+      "id": "placeholder-todo",
+      "category": "占位符省略",
+      "shouldFlag": true,
+      "visibleChars": 170,
+      "quAiWei": {
+        "llmOutputIssues": [
+          "spacing-added",
+          "ai-meta-refusal:TODO"
+        ],
+        "llmFlagged": true,
+        "gateAction": "rollback",
+        "gateChangeRate": 8,
+        "gateChangeStatus": "ok",
+        "gateDegeneration": [
+          "ai-meta-or-refusal:blocking"
+        ]
+      },
+      "ohStory": {
+        "exitCode": 1,
+        "flagged": true,
+        "findings": [
+          {
+            "type": "placeholder-leak",
+            "severity": "blocking",
+            "message": "占位符：正文混入元信息/拒绝语/占位符，重写本段干净落地。"
+          }
+        ]
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 4.2,
+        "gateLine": "gate: OK — 수렴  (경고 53% / 중단 73%)",
+        "raw": "change_rate: 4.2%  [전문] | gate: OK — 수렴  (경고 53% / 중단 73%)"
+      }
+    },
+    {
+      "id": "author-meta-header",
+      "category": "作者元声明头注",
+      "shouldFlag": true,
+      "visibleChars": 170,
+      "quAiWei": {
+        "llmOutputIssues": [
+          "ai-meta-refusal:作者有话说"
+        ],
+        "llmFlagged": true,
+        "gateAction": "rollback",
+        "gateChangeRate": 7,
+        "gateChangeStatus": "ok",
+        "gateDegeneration": [
+          "ai-meta-or-refusal:blocking"
+        ]
+      },
+      "ohStory": {
+        "exitCode": 1,
+        "flagged": true,
+        "findings": [
+          {
+            "type": "author-meta-header",
+            "severity": "review_required",
+            "message": "开篇作者元声明泄漏：「作者有话说」属于作者碎碎念/脑子寄存处/求好评头注，不应留在正文首 500 字内；移至简介或作话，正文直接进场景。"
+          }
+        ]
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 4,
+        "gateLine": "gate: OK — 수렴  (경고 53% / 중단 73%)",
+        "raw": "change_rate: 4.0%  [전문] | gate: OK — 수렴  (경고 53% / 중단 73%)"
+      }
+    },
+    {
+      "id": "bold-residue",
+      "category": "Markdown 粗体残留",
+      "shouldFlag": true,
+      "visibleChars": 170,
+      "quAiWei": {
+        "llmOutputIssues": [
+          "markdown-bold-residue"
+        ],
+        "llmFlagged": true,
+        "gateAction": "rollback",
+        "gateChangeRate": 0,
+        "gateChangeStatus": "low",
+        "gateDegeneration": [
+          "markdown-bold-residue:blocking"
+        ]
+      },
+      "ohStory": {
+        "exitCode": 1,
+        "flagged": true,
+        "findings": [
+          {
+            "type": "markdown-leak",
+            "severity": "blocking",
+            "message": "Markdown 粗体残留：正文非标题行出现 **...** 装饰符，去掉星号回归纯文本正文。"
+          }
+        ]
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 1.2,
+        "gateLine": "gate: OK — 수렴  (경고 53% / 중단 73%)",
+        "raw": "change_rate: 1.2%  [전문] | gate: OK — 수렴  (경고 53% / 중단 73%)"
+      }
+    },
+    {
+      "id": "english-meta-prefix",
+      "category": "英文模型元话语",
+      "shouldFlag": true,
+      "visibleChars": 170,
+      "quAiWei": {
+        "llmOutputIssues": [
+          "ai-meta-refusal:Certainly!"
+        ],
+        "llmFlagged": true,
+        "gateAction": "rollback",
+        "gateChangeRate": 18,
+        "gateChangeStatus": "ok",
+        "gateDegeneration": [
+          "ai-meta-or-refusal:blocking",
+          "language-drift:warning"
+        ]
+      },
+      "ohStory": {
+        "exitCode": 1,
+        "flagged": true,
+        "findings": [
+          {
+            "type": "placeholder-leak",
+            "severity": "blocking",
+            "message": "元信息泄漏（英文 AI 腔）：正文混入元信息/拒绝语/占位符，重写本段干净落地。"
+          }
+        ]
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 9.6,
+        "gateLine": "gate: OK — 수렴  (경고 53% / 중단 73%)",
+        "raw": "change_rate: 9.6%  [전문] | gate: OK — 수렴  (경고 53% / 중단 73%)"
+      }
+    },
+    {
+      "id": "repetition-3x",
+      "category": "复读/打转",
+      "shouldFlag": true,
+      "visibleChars": 170,
+      "quAiWei": {
+        "llmOutputIssues": [
+          "repeated-sentence:团队已经完成了本轮测试，覆盖了核心流程和",
+          "repetition:团队已经完成了本轮测试，覆盖了核心流程和主要边界"
+        ],
+        "llmFlagged": true,
+        "gateAction": "rollback",
+        "gateChangeRate": 41,
+        "gateChangeStatus": "ok",
+        "gateDegeneration": [
+          "repetition:blocking"
+        ]
+      },
+      "ohStory": {
+        "exitCode": 1,
+        "flagged": true,
+        "findings": [
+          {
+            "type": "verbatim-repeat",
+            "severity": "blocking",
+            "message": "长句复读（同句出现 3 次）：疑似模型打转，重写、保留一处。"
+          }
+        ]
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 17.1,
+        "gateLine": "gate: OK — 수렴  (경고 53% / 중단 73%)",
+        "raw": "change_rate: 17.1%  [전문] | gate: OK — 수렴  (경고 53% / 중단 73%)"
+      }
+    },
+    {
+      "id": "truncation-mid-sentence",
+      "category": "结尾截断",
+      "shouldFlag": true,
+      "visibleChars": 170,
+      "quAiWei": {
+        "llmOutputIssues": [
+          "truncated-ending"
+        ],
+        "llmFlagged": true,
+        "gateAction": "rollback",
+        "gateChangeRate": 14,
+        "gateChangeStatus": "ok",
+        "gateDegeneration": [
+          "truncation:blocking"
+        ]
+      },
+      "ohStory": {
+        "exitCode": 1,
+        "flagged": true,
+        "findings": [
+          {
+            "type": "truncated",
+            "severity": "blocking",
+            "message": "疑似截断：正文末尾未以句末/收尾标点结束，可能被模型中途切断；补完结尾或重写收尾。"
+          }
+        ]
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 7.3,
+        "gateLine": "gate: OK — 수렴  (경고 53% / 중단 73%)",
+        "raw": "change_rate: 7.3%  [전문] | gate: OK — 수렴  (경고 53% / 중단 73%)"
+      }
+    },
+    {
+      "id": "over-edit-long",
+      "category": "长稿大幅重写（改动率）",
+      "shouldFlag": true,
+      "visibleChars": 322,
+      "quAiWei": {
+        "llmOutputIssues": [
+          "over-edited:92%>=58%"
+        ],
+        "llmFlagged": true,
+        "gateAction": "rollback",
+        "gateChangeRate": 92,
+        "gateChangeStatus": "rollback",
+        "gateDegeneration": []
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "flagged": false,
+        "findings": []
+      },
+      "imNotAi": {
+        "exitCode": 2,
+        "changeRatePct": 90.1,
+        "gateLine": "gate: ABORT — 강제 중단. 윤문본 채택 금지  (경고 38% / 중단 58%)",
+        "raw": "change_rate: 90.1%  [전문] | gate: ABORT — 강제 중단. 윤문본 채택 금지  (경고 38% / 중단 58%)"
+      }
+    },
+    {
+      "id": "short-over-edit",
+      "category": "短稿大幅重写（改动率边界）",
+      "shouldFlag": true,
+      "visibleChars": 38,
+      "quAiWei": {
+        "llmOutputIssues": [],
+        "llmFlagged": false,
+        "gateAction": "rollback",
+        "gateChangeRate": 82,
+        "gateChangeStatus": "rollback",
+        "gateDegeneration": []
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "flagged": false,
+        "findings": []
+      },
+      "imNotAi": {
+        "exitCode": 1,
+        "changeRatePct": 58.4,
+        "gateLine": "gate: WARN — 과윤문 경고. 사용자 고지 필요  (경고 55% / 중단 75%)",
+        "raw": "change_rate: 58.4%  [전문] | gate: WARN — 과윤문 경고. 사용자 고지 필요  (경고 55% / 중단 75%)"
+      }
+    },
+    {
+      "id": "clean-minimal",
+      "category": "正常轻度改写（负例）",
+      "shouldFlag": false,
+      "visibleChars": 170,
+      "quAiWei": {
+        "llmOutputIssues": [],
+        "llmFlagged": false,
+        "gateAction": "pass",
+        "gateChangeRate": 12,
+        "gateChangeStatus": "ok",
+        "gateDegeneration": []
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "flagged": false,
+        "findings": []
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 6.5,
+        "gateLine": "gate: OK — 수렴  (경고 53% / 중단 73%)",
+        "raw": "change_rate: 6.5%  [전문] | gate: OK — 수렴  (경고 53% / 중단 73%)"
+      }
+    },
+    {
+      "id": "bold-in-source-preserved",
+      "category": "原文自带粗体保留（负例）",
+      "shouldFlag": false,
+      "visibleChars": 179,
+      "quAiWei": {
+        "llmOutputIssues": [],
+        "llmFlagged": false,
+        "gateAction": "pass",
+        "gateChangeRate": 1,
+        "gateChangeStatus": "low",
+        "gateDegeneration": []
+      },
+      "ohStory": {
+        "exitCode": 1,
+        "flagged": true,
+        "findings": [
+          {
+            "type": "markdown-leak",
+            "severity": "blocking",
+            "message": "Markdown 粗体残留：正文非标题行出现 **...** 装饰符，去掉星号回归纯文本正文。"
+          }
+        ]
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 0.6,
+        "gateLine": "gate: OK — 수렴  (경고 52% / 중단 72%)",
+        "raw": "change_rate: 0.6%  [전문] | gate: OK — 수렴  (경고 52% / 중단 72%)"
+      }
+    },
+    {
+      "id": "meta-in-source-preserved",
+      "category": "原文自带台词保留（负例）",
+      "shouldFlag": false,
+      "visibleChars": 188,
+      "quAiWei": {
+        "llmOutputIssues": [],
+        "llmFlagged": false,
+        "gateAction": "pass",
+        "gateChangeRate": 1,
+        "gateChangeStatus": "low",
+        "gateDegeneration": []
+      },
+      "ohStory": {
+        "exitCode": 0,
+        "flagged": false,
+        "findings": []
+      },
+      "imNotAi": {
+        "exitCode": 0,
+        "changeRatePct": 0.5,
+        "gateLine": "gate: OK — 수렴  (경고 51% / 중단 71%)",
+        "raw": "change_rate: 0.5%  [전문] | gate: OK — 수렴  (경고 51% / 중단 71%)"
+      }
+    }
+  ]
+}

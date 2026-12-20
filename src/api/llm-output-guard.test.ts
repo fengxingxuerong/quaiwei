@@ -236,7 +236,9 @@ describe("LLM 客观保真门禁", () => {
   it("去模板化过度压缩：仅显式传入下限时拦截 excessive-shrink，默认 40% 口径不变", () => {
     const original = "这是一段足够长的正文，用于验证过度压缩守卫不会被短文本误触发。".repeat(4);
     const compressed = original.slice(0, 58); // 去空白 59/124 ≈ 0.48：落在 40%~50% 之间
-    expect(llmOutputIssues(original, compressed)).toEqual([]);
+    const defaultIssues = llmOutputIssues(original, compressed);
+    expect(defaultIssues).not.toContain("excessive-shrink");
+    expect(defaultIssues).toContain("truncated-ending"); // 截图式截断由新门禁拦截，不改缩水下限口径
     expect(llmOutputIssues(original, compressed, { minLengthRatio: 0.5 })).toContain(
       "excessive-shrink",
     );
@@ -363,5 +365,60 @@ describe("LLM 输出完整性守卫（控制符 / 乱码 / 重复残片）", () 
         x.startsWith("repeated-fragment:"),
       ),
     ).toBe(false);
+  });
+});
+
+describe("改写后质量门禁接入 LLM 守卫（v0.9.99）", () => {
+  const base = "团队已经完成了本轮测试，覆盖了核心流程和主要边界。接下来会整理结果并安排复核。";
+
+  it("新增 AI 元话语/拒答必须拦截；原文自带同样表述不误报", () => {
+    const withMeta = "作为AI，我无法完成这个请求。\n" + base;
+    expect(llmOutputIssues(base, withMeta).some((x) => x.startsWith("ai-meta-refusal:"))).toBe(
+      true,
+    );
+    expect(llmOutputIssues(withMeta, withMeta)).toEqual([]);
+  });
+
+  it("新增 Markdown 粗体残留必须拦截；原文自带粗体不误报", () => {
+    const withBold =
+      "团队已经完成了**本轮测试**，覆盖了核心流程和主要边界。接下来会整理结果并安排复核。";
+    expect(llmOutputIssues(base, withBold)).toContain("markdown-bold-residue");
+    expect(llmOutputIssues(withBold, withBold)).toEqual([]);
+  });
+
+  it("结尾悬空标点/疑似截断必须拦截", () => {
+    expect(
+      llmOutputIssues(base, "团队已经完成了本轮测试，覆盖了核心流程和主要边界。接下来会整理结果，"),
+    ).toContain("truncated-ending");
+  });
+
+  it("相对原文大幅重写越过回退线必须拦截", () => {
+    const orig =
+      "第一项工作核对了项目进度和人员安排，并记录了发现的问题。" +
+      "第二项工作检查了预算执行和采购流程，并补充了缺失的凭证。" +
+      "第三项工作梳理了客户反馈和服务记录，并整理出改进的方向。" +
+      "第四项工作评估了系统运行和备份状态，并确认了容量规划。" +
+      "第五项工作复核了合同条款和付款节点，并标注了风险提示。" +
+      "第六项工作走访了试点地区和合作单位，并形成了调研纪要。" +
+      "第七项工作复盘了活动组织和宣传效果，并提出了优化建议。" +
+      "第八项工作抽查了文档归档和权限设置，并记录了整改要求。";
+    const out =
+      "第一项工作核对了项目进度和人员安排，并记录了发现的问题。" +
+      "第二项工作检查了预算执行和采购流程，并补充了缺失的凭证。" +
+      "第三项工作梳理了客户反馈和服务记录，并整理出改进的方向。" +
+      "随后团队集中讨论了后续安排，明确了时间节点和责任人，并同意按计划推进。" +
+      "会议还听取了外部专家的意见，对方案中的重点环节进行了补充说明。" +
+      "相关材料已经同步给各参与部门，要求在本周内完成确认并反馈结果。" +
+      "下一步将根据反馈意见调整细节，择期公布最终版本和具体执行方式。" +
+      "最后提醒各环节负责人做好记录，确保整个过程可以追溯和检查。";
+    expect(llmOutputIssues(orig, out).some((x) => x.startsWith("over-edited:"))).toBe(true);
+  });
+
+  it("短稿正常改写只到预警线、不误拦 over-edited", () => {
+    const issues = llmOutputIssues(
+      "这套方案稳定可靠、快速响应、易于维护。",
+      "这套方案运行稳定，响应快，维护起来也方便。",
+    );
+    expect(issues.filter((x) => x.startsWith("over-edited:"))).toEqual([]);
   });
 });

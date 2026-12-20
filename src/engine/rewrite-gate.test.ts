@@ -102,6 +102,54 @@ describe("退化检查", () => {
     expect(degenerationIssues(base, out).some((i) => i.code === "ai-meta-or-refusal")).toBe(true);
   });
 
+  it("新增括号省略占位符与 TODO 标记：阻断；原文自带不误报（对标 oh-story）", () => {
+    const omitted = base.replace("内容没有异常。", "内容没有异常（此处省略）。");
+    expect(
+      degenerationIssues(base, omitted).some(
+        (i) => i.code === "ai-meta-or-refusal" && i.severity === "blocking",
+      ),
+    ).toBe(true);
+    const todo = base + "\nTODO 补充结论。";
+    expect(degenerationIssues(base, todo).some((i) => i.code === "ai-meta-or-refusal")).toBe(true);
+    // 原文本来就带占位说明且原样保留 → 不新增、不判罪
+    expect(degenerationIssues(omitted, omitted).some((i) => i.code === "ai-meta-or-refusal")).toBe(
+      false,
+    );
+  });
+
+  it("新增作者元声明头注：阻断；原文自带不误报（对标 oh-story）", () => {
+    const authored = "作者有话说：求收藏求追读。\n" + base;
+    expect(degenerationIssues(base, authored).some((i) => i.code === "ai-meta-or-refusal")).toBe(
+      true,
+    );
+    expect(
+      degenerationIssues(authored, authored).some((i) => i.code === "ai-meta-or-refusal"),
+    ).toBe(false);
+  });
+
+  it("新增英文模型开场/拒答：阻断；原文自带不误报（对标 oh-story）", () => {
+    const withPrefix = "Certainly! Here's the revised text:\n" + base;
+    expect(
+      degenerationIssues(base, withPrefix).some(
+        (i) => i.code === "ai-meta-or-refusal" && i.severity === "blocking",
+      ),
+    ).toBe(true);
+    const refusal = base + "\nAs an AI language model, I cannot rewrite this request.";
+    expect(degenerationIssues(base, refusal).some((i) => i.code === "ai-meta-or-refusal")).toBe(
+      true,
+    );
+    // 原文自带英文模型开场且原样保留 → 不新增、不判罪
+    expect(
+      degenerationIssues(withPrefix, withPrefix).some((i) => i.code === "ai-meta-or-refusal"),
+    ).toBe(false);
+    // 普通英文句子（非模型开场）不误报
+    expect(
+      degenerationIssues(base, base + "\nThe team reviewed the report and fixed the issue.").some(
+        (i) => i.code === "ai-meta-or-refusal",
+      ),
+    ).toBe(false);
+  });
+
   it("新增 Markdown 粗体残留：阻断", () => {
     const out = "这是一段**普通的中文说明文字**，内容没有异常。";
     expect(degenerationIssues(base, out).some((i) => i.code === "markdown-bold-residue")).toBe(
