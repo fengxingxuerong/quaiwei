@@ -1,0 +1,30 @@
+{
+  "tag": "strict",
+  "id": "C16-prospectus-risk",
+  "title": "招股书风险因素（密集金额·百分点·同比）",
+  "style": "plain",
+  "model": "DeepSeek-V4.1-Flash",
+  "judgeModel": null,
+  "strict": true,
+  "deep": false,
+  "ms": 39734,
+  "engine": "local",
+  "usedApi": false,
+  "degrade": [
+    "API 调用失败，整稿由本地引擎产出（非 LLM）"
+  ],
+  "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：模型返回空内容（网关失败：API 返回 429（网关限流，已轮换 Key 并退避重试仍失败，稍后再试或回退本地引擎）：{\"message\":\"Rate limit exceeded: maximum 4 requests per minute for this OneClick user. Please retry in 5 seconds. 请 5 秒后重试。 未兑换积分时，速率和额度可能按用户量和资源调整；兑换积分可获；也可能是思考型模型 token 预算耗尽，可重试或换非思考型模型）",
+  "aiBefore": 36,
+  "aiAfter": 20,
+  "lenBefore": 209,
+  "lenAfter": 210,
+  "shrinkRatio": null,
+  "roundScores": [],
+  "localFidelity": {
+    "pass": true,
+    "problems": []
+  },
+  "guardIssues": [],
+  "before": "受益于下游新能源汽车行业的持续高景气，公司主营业务收入实现较快增长。2025 年度，公司实现营业收入 32.68 亿元，同比增长 21.4%；实现归属于母公司股东的净利润 4.27 亿元，同比增长 15.8%。报告期末，公司应收账款账面价值为 6.92 亿元，占当期营业收入的比例为 21.18%，存在一定的坏账风险。综上所述，公司所处行业竞争日趋激烈，若未来主要产品价格出现大幅波动，将对公司的经营业绩产生不利影响。",
+  "after": "受益于下游新能源汽车行业的持续高景气，公司主营业务收入保持较快增长。2025 年度，公司实现营业收入 32.68 亿元，同比增长 21.4%；实现归属于母公司股东的净利润 4.27 亿元，同比增长 15.8%。报告期末，公司应收账款账面价值为 6.92 亿元，占当期营业收入的比例为 21.18%，存在一定的坏账风险。总的来看，公司所处行业竞争越来越激烈。若未来主要产品价格出现大幅波动，将对公司的经营业绩产生不利影响。"
+}

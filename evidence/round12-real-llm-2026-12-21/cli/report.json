@@ -1,0 +1,299 @@
+{
+  "ts": "2026-12-20T19:05:21.120Z",
+  "args": {
+    "input": "EvidenceOut\\_llm-cli\\in",
+    "out": "EvidenceOut\\_llm-cli\\out",
+    "intensity": 0.6,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "interview": false,
+    "notes": "",
+    "answersFile": "",
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": false,
+    "suffix": ".humanized",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+    "model": "DeepSeek-V4.1-Flash",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": false,
+    "contest": 1,
+    "priorityPreamble": false,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": false,
+    "structural": false,
+    "longAggressive": false,
+    "sentenceBoundary": "legacy",
+    "editScope": "structural",
+    "skipLowRisk": true,
+    "persona": "default",
+    "report": "EvidenceOut\\_llm-cli\\report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 2,
+    "ok": 2,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 0,
+    "skippedLowRisk": 0,
+    "rewriteGateRollback": 0,
+    "rewriteGateReview": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 0,
+      "byReason": {}
+    },
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 527,
+    "charsOut": 478,
+    "msTotal": 7213
+  },
+  "reports": [
+    {
+      "file": "C1-work-summary.txt",
+      "ms": 2963,
+      "charsIn": 274,
+      "charsOut": 236,
+      "detectBefore": 33,
+      "detectAfter": 21,
+      "templateMarkersBefore": 5,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "",
+      "degrade": [],
+      "factLock": {
+        "items": [
+          {
+            "kind": "qualifier",
+            "value": "qualifier:hedge",
+            "from": "部分",
+            "to": "部分",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:我们将",
+            "from": "我们将",
+            "to": "我们将",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 2,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 1,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "EvidenceOut\\_llm-cli\\out\\C1-work-summary.humanized.txt"
+    },
+    {
+      "file": "C14-finance-flash.txt",
+      "ms": 4250,
+      "charsIn": 253,
+      "charsOut": 242,
+      "detectBefore": 29,
+      "detectAfter": 28,
+      "templateMarkersBefore": 2,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:48.62",
+            "from": "48.62",
+            "to": "48.62",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:12.7%",
+            "from": "12.7%",
+            "to": "12.7%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:5.34",
+            "from": "5.34",
+            "to": "5.34",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:8.9%",
+            "from": "8.9%",
+            "to": "8.9%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:126.75",
+            "from": "126.75",
+            "to": "126.75",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:6.3%",
+            "from": "6.3%",
+            "to": "6.3%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:41.2%",
+            "from": "41.2%",
+            "to": "41.2%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:58.4%",
+            "from": "58.4%",
+            "to": "58.4%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:3.2",
+            "from": "3.2",
+            "to": "3.2",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:10",
+            "from": "10",
+            "to": "10",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:3.87",
+            "from": "3.87",
+            "to": "3.87",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:7.96%",
+            "from": "7.96%",
+            "to": "7.96%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 12,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 1,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 91,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "EvidenceOut\\_llm-cli\\out\\C14-finance-flash.humanized.txt"
+    }
+  ]
+}
