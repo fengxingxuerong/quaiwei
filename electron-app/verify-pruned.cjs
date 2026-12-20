@@ -25,6 +25,7 @@ const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
 const { createRequire } = require("module");
+const { inspectLowIntegrity } = require("./integrity-guard.cjs");
 
 const args = process.argv.slice(2);
 const di = args.indexOf("--dist");
@@ -72,6 +73,20 @@ const mustKeep = [
 ];
 for (const p of mustKeep) {
   fs.existsSync(p) ? ok(`存在：${path.relative(DIST, p)}`) : bad(`缺失：${path.relative(DIST, p)}`);
+}
+
+console.log("\n[2b] 可执行文件完整性标签");
+const exePath = path.join(DIST, "QuAiWei.exe");
+if (fs.existsSync(exePath)) {
+  const acl = inspectLowIntegrity(exePath);
+  if (acl.low) {
+    bad(
+      "QuAiWei.exe 带 Low Mandatory Level（低完整性标签）：Chromium 沙箱会启动即退 0x80000003；" +
+        "把产物输出到普通目录后重打，不要用 --no-sandbox 掩盖",
+    );
+  } else if (acl.checked) {
+    ok("QuAiWei.exe 不是低完整性标签（可直接双击启动）");
+  }
 }
 
 /* 4. 随包文档与版本一致性 */

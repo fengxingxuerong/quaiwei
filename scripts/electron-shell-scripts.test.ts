@@ -47,13 +47,13 @@ interface ShellRun {
 }
 
 /** 起子进程跑壳层脚本；不 reject，退出码与 stdout+stderr 一起返回 */
-async function runScript(file: string, argv: string[]): Promise<ShellRun> {
+async function runScript(file: string, argv: string[], cwd = ROOT): Promise<ShellRun> {
   // ⚠️ 输出里的路径必须归一：脚本用 `path.relative()` 打印，Windows 下是反斜杠
   // （`resources\app\main.js`），直接按 POSIX 形式断言会永远匹配不上。
   const norm = (s: string) => s.replace(/\\/g, "/");
   try {
     const { stdout, stderr } = await execFileAsync(NODE, [path.join(APP_DIR, file), ...argv], {
-      cwd: ROOT,
+      cwd,
       timeout: 90_000,
       maxBuffer: 16 * 1024 * 1024,
     });
@@ -290,7 +290,6 @@ describe("verify-pruned.cjs", () => {
         { rel: "resources.pak" },
       ],
       "QuAiWei-win32-x64",
-      ROOT,
     );
     fs.copyFileSync(path.join(APP_DIR, "使用说明.txt"), path.join(dist, "使用说明.txt"));
     fs.copyFileSync(path.join(APP_DIR, "启动 QuAiWei.bat"), path.join(dist, "启动 QuAiWei.bat"));
@@ -309,9 +308,12 @@ describe("verify-pruned.cjs", () => {
     );
 
     try {
-      const relativeDist = path.relative(ROOT, dist);
+      // 以临时目录为 cwd 传相对 --dist：既覆盖相对路径解析，又不把夹具建在仓库根下
+      // （2026-12-20：本机仓库根带 Low Mandatory Level，建在下面的假 exe 会被
+      // integrity-guard 正确判红，反过来验证了守卫；但这不是这条用例要测的东西）
+      const relativeDist = path.basename(dist);
       expect(path.isAbsolute(relativeDist)).toBe(false);
-      const r = await runScript("verify-pruned.cjs", ["--dist", relativeDist]);
+      const r = await runScript("verify-pruned.cjs", ["--dist", relativeDist], path.dirname(dist));
 
       expect(r.code, r.out).toBe(0);
       expect(r.out).toContain("结果：✅ 全部通过");
@@ -338,6 +340,93 @@ describe("rebuild-app.cjs 前置检查", () => {
     expect(r.code, r.out).toBe(1);
     // 只断言第一条即可：三条缺文件检查是同一个循环，逐条点名没必要
     expect(r.out).toContain("运行时文件缺失：QuAiWei.exe");
+  });
+});
+
+describe("integrity-guard.cjs（低完整性目录导致 0x80000003）", () => {
+  const { inspectLowIntegrity, isLowIntegrityText } = createRequire(import.meta.url)(
+    path.join(APP_DIR, "integrity-guard.cjs"),
+  ) as {
+    isLowIntegrityText: (text: string) => boolean;
+    inspectLowIntegrity: (
+      target: string,
+      options?: {
+        platform?: string;
+        spawnSync?: (
+          cmd: string,
+          args: string[],
+          opts: Record<string, unknown>,
+        ) => { status: number | null; stdout?: string; stderr?: string };
+      },
+    ) => { low: boolean; checked: boolean; raw: string };
+  };
+
+  const fakeRunner = (result: { status: number | null; stdout?: string; stderr?: string }) => () =>
+    result;
+
+  it("识别 icacls 的 Low Mandatory Level 输出与低完整性 SID", () => {
+    const sample = [
+      "D:\\demo\\QuAiWei.exe BUILTIN\\Administrators:(I)(F)",
+      "                    BUILTIN\\Users:(I)(RX)",
+      "                    Mandatory Label\\Low Mandatory Level:(I)(NW)",
+    ].join("\n");
+    expect(isLowIntegrityText(sample)).toBe(true);
+    expect(isLowIntegrityText("Mandatory Label\\S-1-16-4096:(I)(NW)")).toBe(true);
+  });
+
+  it("普通目录（无低完整性标签）不误报", () => {
+    const sample = [
+      "D:\\demo\\QuAiWei.exe BUILTIN\\Administrators:(I)(F)",
+      "                    NT AUTHORITY\\Authenticated Users:(I)(M)",
+      "                    BUILTIN\\Users:(I)(RX)",
+    ].join("\n");
+    expect(isLowIntegrityText(sample)).toBe(false);
+    expect(isLowIntegrityText("")).toBe(false);
+  });
+
+  it("inspectLowIntegrity：命中低完整性标签 / 普通标签 / 非 Windows", () => {
+    const low = inspectLowIntegrity("x.exe", {
+      platform: "win32",
+      spawnSync: fakeRunner({
+        status: 0,
+        stdout: "Mandatory Label\\Low Mandatory Level:(I)(NW)",
+        stderr: "",
+      }),
+    });
+    expect(low).toMatchObject({ low: true, checked: true });
+
+    const clean = inspectLowIntegrity("x.exe", {
+      platform: "win32",
+      spawnSync: fakeRunner({ status: 0, stdout: "BUILTIN\\Users:(I)(RX)", stderr: "" }),
+    });
+    expect(clean).toMatchObject({ low: false, checked: true });
+
+    expect(inspectLowIntegrity("x.exe", { platform: "linux" })).toEqual({
+      low: false,
+      checked: false,
+      raw: "",
+    });
+  });
+
+  it("inspectLowIntegrity：icacls 失败时判为未检查，不误报低完整性", () => {
+    const denied = inspectLowIntegrity("missing.exe", {
+      platform: "win32",
+      spawnSync: fakeRunner({ status: 1, stderr: "Access is denied." }),
+    });
+    expect(denied).toMatchObject({ low: false, checked: false });
+    expect(denied.raw).toContain("Access is denied.");
+
+    const noOutput = inspectLowIntegrity("missing.exe", {
+      platform: "win32",
+      spawnSync: fakeRunner({ status: 1 }),
+    });
+    expect(noOutput).toMatchObject({ low: false, checked: false, raw: "\n" });
+  });
+
+  it("inspectLowIntegrity：默认参数走真实系统检查，当前源文件不应带低完整性标签", () => {
+    const real = inspectLowIntegrity(path.join(APP_DIR, "integrity-guard.cjs"));
+    expect(real.low).toBe(false);
+    expect(real.checked).toBe(process.platform === "win32");
   });
 });
 

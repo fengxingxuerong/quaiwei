@@ -23,6 +23,7 @@
 const fs = require("fs");
 const path = require("path");
 const { execSync, spawnSync } = require("child_process");
+const { inspectLowIntegrity } = require("./integrity-guard.cjs");
 
 const args = process.argv.slice(2);
 const di = args.indexOf("--dist");
@@ -82,6 +83,20 @@ for (const f of ["QuAiWei.exe", "icudtl.dat", "resources.pak"]) {
 }
 console.log(`运行时底座：${DIST}`);
 console.log(`已有运行时文件校验通过（QuAiWei.exe / icudtl.dat / resources.pak）\n`);
+
+const exePath = path.join(DIST, "QuAiWei.exe");
+const acl = inspectLowIntegrity(exePath);
+if (acl.low) {
+  console.error(`✗ ${exePath} 带 Low Mandatory Level（低完整性标签）`);
+  console.error("  Chromium 沙箱会在启动阶段直接以 0x80000003（STATUS_BREAKPOINT）退出；");
+  console.error("  加 --no-sandbox 只能绕过，不能修复。");
+  console.error(`  检查：icacls "${exePath}"`);
+  console.error(
+    "  处理：把产物输出到不带低完整性标签的普通目录（不要放在带该标签的父目录下），",
+  );
+  console.error("  再对该目录跑 rebuild-app --dist；项目内可用目录联接（junction）指向干净产物。");
+  process.exit(1);
+}
 
 /* 1. 取生产依赖树 */
 console.log("[1] 解析生产依赖树（npm ls --omit=dev）");

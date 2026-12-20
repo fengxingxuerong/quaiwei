@@ -11,6 +11,9 @@
   若双击后出现 0x80000003 / 闪退 / 白屏（少数机器 GPU 沙箱不兼容），
   改用同目录「启动 QuAiWei.bat」：它带 --no-sandbox --disable-gpu
   --use-gl=swiftshader 等兼容参数启动同一个 exe，功能完全一样。
+  注意：若双击立刻 0x80000003 而 bat 能启动，也可能是所在目录带 Windows 低完整性
+  标签（终端运行 `icacls QuAiWei.exe` 若见 `Low Mandatory Level`）——把整个目录
+  复制到普通文件夹（如 D:\QuAiWei）再双击即可，不用改任何设置。
 
 【两个核心按钮】
   去味    —— 把左侧原文改成人写感；默认开 8 稿择优（多候选择优）。
@@ -59,6 +62,7 @@ API Key（含多 Key 池）经系统级加密（safeStorage）存到 userData/se
 
 【故障排查】
   · 双击 exe 闪退 / 白屏 / 0x80000003：用「启动 QuAiWei.bat」启动（GPU 兼容参数）；
+    若 bat 能起、双击不能，按上文检查目录是否带 `Low Mandatory Level` 并整目录移出；
   · 窗口空白：本目录是便携版，别把 exe 单独拷出去跑，整目录一起拷；
   · LLM 报错 429：Key 池自动轮换重试，稍候即可；仍失败自动回退本地引擎；
   · 「填入 SenseNova 常驻通道」点不动：见上文【LLM 增强】，桌面版本就不带 Key；
