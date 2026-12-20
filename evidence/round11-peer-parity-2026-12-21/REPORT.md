@@ -99,6 +99,13 @@
 
 ## 六、证据文件
 
-- `corpus-peer-compare.json`：70 篇 × 2 档改前/改后汇总（含同行检查器各项计数與逐档明细）
+- `corpus-peer-compare.json`：70 篇 × 2 档改前/改后汇总（含同行检查器各项计数与逐档明细）
 - `rule-cases.json`：16 个规则样例（输入 / 输出 / 说明）
 - `corpus-examples.json`：三篇真实语料改前/改后片段
+
+## 七、桌面端重打与启动验证（2026-12-21）
+
+- `npm run build:electron` 通过，`electron-app/build-info.json`：`head=b5e5683`、`dirty=false`、`version=0.9.97`、`fingerprintFiles=264`、`combined=e1099c691163f5742ff4dc5414e00ba565e630ca4727a25086c7e07f28dd23b8`、`builtAt=2026-12-20T18:52:37.893Z`。
+- `rebuild-app.cjs` → `prune-dist.cjs` → `verify-pruned.cjs` 全过：裁剪后 510.4 MB，源码指纹一致（HEAD=b5e5683），必须保留项、随包文档/版本、依赖链加载均通过。
+- `npm run smoke:desktop`：进程启动后存活 ≥5s，主进程未立即崩溃。
+- 人工启动验证：启动前 QuAiWei 进程 0；`Start-Process` 8 秒后进程 4 个；主窗口标题 `趣AI味 · QuAiWei`、`Responding=True`；`CloseMainWindow` 后 5 秒残留进程 0。
