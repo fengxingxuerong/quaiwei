@@ -742,6 +742,41 @@ export function reframePivotClauses(text: string): string {
     );
 }
 
+/**
+ * 2026-12-20 竞品对照优化：删除**独立成句的空泛赞美**。
+ *
+ * 竞品 Humanizer-zh 的 31 个检查点把「充分彰显了团队的创新精神」这类无信息增量的
+ * 升华句列为典型 AI 痕迹；本地词表把「彰显」列入正式体冻结（避免「显出/透着」造成
+ * 搭配病句），结果整句原样残留。这里不换词，只在**句级**删掉整句空泛评价：
+ *   「这次更新充分彰显了团队的创新精神。它新增导出、搜索和批量重命名。」
+ * → 「它新增导出、搜索和批量重命名。」
+ *
+ * 保守边界（宁可不删）：
+ *  · 只认指示代词主语（这次/此次/本次/该/此/这一/这些/上述）+ 评价动词 + 抽象对象；
+ *  · 句长 ≤48 字，且不含数字/拉丁字母（避免带走事实、版本号、产品名）；
+ *  · 含否定/存疑/归因词（未必/不一定/是否/不能/并非/所谓/没有/尚未）不动；
+ *  · 删除后整行不足 4 个实义字符（即独立成段/唯一一句）不动，防止清空段落。
+ * 调用方另加体裁/强度门控（见 humanizeSingle 的 cliche 收尾层）。
+ */
+const VACUOUS_PRAISE_RE =
+  /^(?:这次|此次|本次|该|此|这一|这些|上述)[^，,。！？!?\n]{1,16}?(?:充分|生动|有力|集中|全面|深刻|极大(?:地)?)?(?:彰显|体现|展现|展示)了[^，,。！？!?\n]{1,24}?(?:创新精神|奋斗精神|团队精神|工匠精神|企业精神|精神风貌|时代风采|责任担当|使命担当|初心使命|初心|使命|追求|情怀|决心|担当|作为)[。！？!?]?$/;
+
+export function stripVacuousPraiseSentences(text: string): string {
+  return text.replace(/[^\n。！？!?]+[。！？!?]?/g, (sentence, offset: number, whole: string) => {
+    const trimmed = sentence.trim();
+    if (!trimmed || trimmed.replace(/\s/g, "").length > 48) return sentence;
+    if (!VACUOUS_PRAISE_RE.test(trimmed)) return sentence;
+    if (/[\d０-９A-Za-z]/.test(trimmed)) return sentence;
+    if (/(?:未必|不一定|是否|不能|并非|所谓|否认|质疑|没有|尚未)/.test(trimmed)) return sentence;
+    const lineStart = whole.lastIndexOf("\n", offset) + 1;
+    const nextNl = whole.indexOf("\n", offset);
+    const lineEnd = nextNl === -1 ? whole.length : nextNl;
+    const rest = whole.slice(lineStart, offset) + whole.slice(offset + sentence.length, lineEnd);
+    if (rest.replace(/[\s，,。！？!?；;：:、]/g, "").length < 4) return sentence;
+    return "";
+  });
+}
+
 /** 处理带"……"通配的套话模板 */
 export function replaceTemplates(
   text: string,
