@@ -294,10 +294,35 @@ function normalizeOutputLineEndings(output: string): string {
   return output.replace(/\r\n?/g, "\n");
 }
 
+/**
+ * 低强度保边界路径只服务「纯文字散文」：Markdown 结构（列表/表格/标题/引用）、
+ * 围栏代码、缩进块、frontmatter、HTML 注释、公式、HTML 标签、链接、粗体/行内代码
+ * 等一律交回原有 legacy 管线（它带 chunk 冻结与格式守卫）。
+ * 原因：humanizePreserve 按整篇文本逐句处理，不走 chunk 冻结；实测 0.3 档直接
+ * 套到 Markdown 样例会把 setext 下划线、列表续行缩进和表格结构改坏。
+ */
+function isPlainProseForLowIntensity(text: string): boolean {
+  if (/```|~~~|<\/?[a-zA-Z][^>]*>|\[[^\]]+\]\([^)]+\)|\*\*|__|`[^`\n]+`/.test(text)) return false;
+  return !splitParagraphChunks(text).some(
+    (c) => isProtectedBlock(c.text) || /^[ \t]*#{1,6}[ \t]/.test(c.text),
+  );
+}
+
 /** 入口：按段落拆分逐段处理、保留原文分段 */
 export function humanize(text: string, opts: HumanizeOptions = {}): string {
   const onStage = opts.onStage;
-  const preserveBoundaries = opts.sentenceBoundary === "preserve";
+  const rawIntensity = opts.intensity ?? 0.6;
+  // 2026-12-20 第三轮优化（SCORECARD「强度滑块不控制改动幅度」的窄修复）：
+  // 0 < intensity < 0.35 且调用方没有显式指定 sentenceBoundary 时，默认走逐句保边界
+  // 润色（humanizePreserve）。实测 21 篇真人书面稿 0.3 档：旧路径只有 2/21 保持句末
+  // 标点总数（3787→3908，平均多切 5.8 句，真人长句被碎句化）；保边界路径 21/21 保持
+  // 且 21/21 仍有词汇级改写（不是原样透传）。显式 sentenceBoundary:"legacy" 仍走旧路径。
+  const lowIntensityBoundaryPreserve =
+    opts.sentenceBoundary === undefined &&
+    rawIntensity > 0 &&
+    rawIntensity < 0.35 &&
+    isPlainProseForLowIntensity(text);
+  const preserveBoundaries = opts.sentenceBoundary === "preserve" || lowIntensityBoundaryPreserve;
   if (!text || !text.trim()) {
     if (onStage)
       emitStage(
@@ -338,7 +363,6 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // clampAvgSentenceLenUnder25 / replaceGuardedFormulaicDerivs 等）不关心强度，
   // 会删掉"值得注意的是/然而/因此"这类连接词、切长句、替换"有效性→实际效果"，
   // 导致用户选 0 时原文仍被改写。在入口直接短路，语义最直观。
-  const rawIntensity = opts.intensity ?? 0.6;
   if (rawIntensity <= 0) {
     if (onStage)
       emitStage(

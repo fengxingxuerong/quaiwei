@@ -15,22 +15,28 @@ import {
   fencedCodeSpans,
   frontmatterSpans,
   isSetextUnderline,
-  spanGuard,
+  structuredSpans,
 } from "./text-shield";
 
 export function humanizePreserve(text: string, opts: HumanizeOptions): string {
   const spans = splitSentenceSpans(text);
   if (!spans.length) return text;
-  const guard = spanGuard(
-    fencedCodeSpans(text).concat(frontmatterSpans(text)).concat(bareCodeSpans(text)),
-  );
+  // 代码 / frontmatter / 裸代码 / URL / 邮箱与代码同属事实性内容，不能进逐句改写。
+  // 用「句子区间与保护区间是否相交」判定，而不是只看句首：URL 常在句中出现
+  // （如 `……正文【URL】https://…`），只看句首会漏掉。
+  const protectedSpans = fencedCodeSpans(text)
+    .concat(frontmatterSpans(text))
+    .concat(bareCodeSpans(text))
+    .concat(structuredSpans(text));
+  const overlapsProtected = (start: number, end: number): boolean =>
+    protectedSpans.some((s) => s.start < end && s.end > start);
 
   let out = "";
   let cursor = 0;
   for (const sp of spans) {
     out += text.slice(cursor, sp.start);
     const protectedSentence =
-      guard(sp.start) ||
+      overlapsProtected(sp.start, sp.end) ||
       /^(?: {4,}|\t)/.test(sp.text) ||
       /^\s*\|/.test(sp.text) ||
       isSetextUnderline(sp.text.trim());

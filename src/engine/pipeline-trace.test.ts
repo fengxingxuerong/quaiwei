@@ -268,6 +268,8 @@ describe("pipeline-trace · 旁路分支也留真记录", () => {
       seed: 1,
       enhancementMode: true,
       genre: "narrative",
+      // 0.3 档纯散文默认走保边界路径；这里显式 legacy 继续验证增强层「强度不足」跳过原因。
+      sentenceBoundary: "legacy",
     });
     const zqB = b.trace.stages.find((s) => s.id === "enhancement")!;
     expect(zqB.skipped).toBe(true);

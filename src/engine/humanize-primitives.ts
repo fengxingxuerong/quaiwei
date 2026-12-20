@@ -37,6 +37,8 @@ export interface HumanizeOptions {
   /**
    * 句子边界策略：
    * - legacy（默认）：保持原有切句、并句、结构重切与标点清理行为；
+   *   但 0 < intensity < 0.35 且未显式传 sentenceBoundary 时，humanize() 会自动走
+   *   preserve 逐句保边界路径（2026-12-20 起，避免低强度把真人长句碎句化）；
    * - preserve：不新增或删除有效句末边界，只做不改变句界的词汇/套话/搭配修改。
    *
    * preserve 会同时跳过表达增强、结构重排、长短句合并、语气整句删除和
