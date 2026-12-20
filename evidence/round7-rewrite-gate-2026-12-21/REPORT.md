@@ -168,7 +168,22 @@ CLI 汇总：`rewriteGateRollback=1`、`rewriteGateReview=0`。stdin 同稿同�
      `markdown-bold-residue` 与改动率预算并入其守卫/修复提示；
   4. 门禁只决定「是否回退」，不提高输出文本本身的人味上限。
 
-## 5. 复现
+## 6. 桌面端重打与启动验证
+
+- 源码提交：`965aee7 feat(engine): 新增改写后质量门禁（改动率预算+退化检查）`（干净树）。
+- 按该提交重打桌面产物到 `D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64`
+  （Junction：`D:\projects\quaiwei\electron-dist\QuAiWei-win32-x64`）。
+- `electron-app/build-info.json`：`head=965aee7`、`dirty=false`、`version=0.9.97`、
+  `fingerprintFiles=260`、
+  `combined=9e6ac4a9f2a3d99461b99fb9da1f17236f8c59d0aa16b88951465ecb6e406c84`、
+  `builtAt=2026-12-20T17:04:20.274Z`（本地 2026-12-21 01:04）。
+- `npm run build:electron` 通过；`rebuild-app.cjs` / `prune-dist.cjs` /
+  `verify-pruned.cjs` 均退出 0；`npm run smoke:desktop` 退出 0（启动存活 ≥5s）。
+- 人工启动核对：4 个 `QuAiWei` 进程，主窗口标题 `趣AI味 · QuAiWei`、
+  `Responding=True`；关闭主窗口 4 秒后残留进程 0。
+- `prune` 后目录体积 510.4 MB（`resources/app` 197.9 MB），语言包保留 zh-CN / en-US。
+
+## 7. 复现
 
 ```powershell
 cd D:\projects\quaiwei
@@ -177,5 +192,3 @@ npx tsx EvidenceOut\_gen-gate-stats.ts   # 生成/覆盖 corpus-gate-stats.json�
 npm test
 npm run test:cov
 ```
-
-桌面重打包与启动验证见下节（重打后补充）。
