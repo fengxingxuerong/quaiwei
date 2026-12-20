@@ -61,19 +61,37 @@ export interface LowYieldSignals {
   /** 长度归一后的书面标记密度 */
   formalPer1k: number;
   thresholdPer1k: number;
+  /** 是否出现明确的 AI 套话签名（有则即使密度低也不跳过） */
+  strongAISignature: boolean;
   /** 是否判为低收益风险 */
   hit: boolean;
 }
 
+/**
+ * 2026-12-20 第五轮：密度判据只看书面连接词，对「短稿 + 少量套话」会漏。
+ * 实测 C4 产品文案（含「值得一提的是」）、C20 大会致辞（首先/最后 + 展望未来 + 对举）
+ * 都被判为低收益而原样跳过——用户看到的直接结果是「按了去味没变化」。
+ * 这里只列**没有歧义的套话签名**；命中任一即不跳过，交给引擎做保格式润色。
+ */
+const STRONG_AI_SIGNATURE_RE =
+  /众所周知[，,]|值得注意的是|值得一提的是|需要注意的是|需要说明的是|综上所述|总而言之|由此可见|展望未来|不是[^。！？\n]{1,30}而是|并非[^。！？\n]{1,30}而是|首先[，,][\s\S]{0,160}?(?:其次|最后)[，,]|一方面[，,][\s\S]{0,100}?另一方面[，,]/;
+
+export function hasStrongAISignatures(text: string): boolean {
+  return STRONG_AI_SIGNATURE_RE.test(text);
+}
+
 export function lowYieldSignals(text: string): LowYieldSignals {
   const reg = registerIndex(text);
+  const densityHit = reg.formalPer1k <= LOW_YIELD_FORMAL_PER_1K;
+  const strongAISignature = hasStrongAISignatures(text);
   return {
     chars: text.length,
     cjkChars: reg.countedChars,
     formalHits: reg.formalHits,
     formalPer1k: reg.formalPer1k,
     thresholdPer1k: LOW_YIELD_FORMAL_PER_1K,
-    hit: reg.formalPer1k <= LOW_YIELD_FORMAL_PER_1K,
+    strongAISignature,
+    hit: densityHit && !strongAISignature,
   };
 }
 

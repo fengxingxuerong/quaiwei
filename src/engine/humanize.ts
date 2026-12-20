@@ -245,11 +245,12 @@ export function getGenreKnobs(genre: EffectiveGenre): GenreKnobs {
   }
 }
 
-const QUOTED_SPAN_RE = /“[^”]*”|"[^"]*"/g;
+const QUOTED_SPAN_RE = /“[^”]*”|"[^"]*"|「[^」]*」|『[^』]*』/g;
+const INLINE_CODE_SPAN_RE = /`[^`\n]+`/g;
 
-function restoreQuotedSpans(original: string, rewritten: string): string {
-  const before = [...original.matchAll(QUOTED_SPAN_RE)].map((match) => match[0]);
-  const after = [...rewritten.matchAll(QUOTED_SPAN_RE)];
+function restoreSpanMatches(original: string, rewritten: string, re: RegExp): string {
+  const before = [...original.matchAll(re)].map((match) => match[0]);
+  const after = [...rewritten.matchAll(re)];
   if (!before.length || before.length !== after.length) return rewritten;
   let cursor = 0;
   let restored = "";
@@ -259,6 +260,18 @@ function restoreQuotedSpans(original: string, rewritten: string): string {
     cursor = match.index + match[0].length;
   }
   return restored + rewritten.slice(cursor);
+}
+
+function restoreQuotedSpans(original: string, rewritten: string): string {
+  return restoreSpanMatches(original, rewritten, QUOTED_SPAN_RE);
+}
+
+function restoreInlineCodeSpans(original: string, rewritten: string): string {
+  return restoreSpanMatches(original, rewritten, INLINE_CODE_SPAN_RE);
+}
+
+function restoreProtectedSpans(original: string, rewritten: string): string {
+  return restoreInlineCodeSpans(original, restoreQuotedSpans(original, rewritten));
 }
 
 function restoreNumericSeparators(original: string, rewritten: string): string {
@@ -383,12 +396,47 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     );
   }
   const knobs = getGenreKnobs(effectiveGenre);
+  // 2026-12-20 第五轮全项目实测（C7 叙事小说）：带大段引号外叙述的对话稿
+  // （小说/故事）不是纯剧本。原流程按 dialogue 处理，会把叙述段切碎并在叙述
+  // 句尾加「呢/嘛」（「把凉茶倒进水池呢。那一刻，她忽然觉得。…东西嘛。」）。
+  // 判据：引号外、非台词标签、≥12 汉字的叙述段 ≥2 段，且有成对引语（≥20 字符）；
+  // 纯剧本台词行带冒号，不计；正式公文/步骤说明不触发。
+  // 分类可能是 dialogue（C7 原稿）也可能是 main（短篇故事），所以不按体裁名限定。
+  const narrativeParagraphs = text.split(/\n+/).reduce((n, p) => {
+    const outside = p.replace(/“[^”]*”|「[^」]*」|『[^』]*』|"[^"]*"/g, "").trim();
+    const cjk = (outside.match(/[\u4e00-\u9fff]/g) ?? []).length;
+    const isCue = /^[^，。！？\n]{1,16}[：:]/.test(outside) || /^【/.test(outside);
+    return n + (cjk >= 12 && !isCue ? 1 : 0);
+  }, 0);
+  const quotedChars = (text.match(/“[^”]*”|「[^」]*」|『[^』]*』|"[^"]*"/g) ?? []).reduce(
+    (n, q) => n + q.length,
+    0,
+  );
   // v0.9.49：自问自答的体裁门控。C1 工作总结与 C6 学术摘要的自动体裁都是 main，
   // getGenreKnobs 的体裁旋钮分不开它们（实测 C1/C2/C4/C6/C9 全判 main），
   // 而 C2 观点文的自问自答是设计意图、C1/C6 的是语体崩 ⇒ 用文档签名补一层判据。
   // 判据取原始输入 text：签名词理论上可能被管线中途改写，且注入决策本就该看
   // "用户给的是什么稿"。实测分离见 classify-genre.ts 两个签名的注释。
   const officialDoc = suppressSelfQA(text);
+  // 2026-12-20 全项目黑盒实测（C13 操作步骤）：含「第一步，…」「第二步，…」的步骤说明，
+  // 句读承载操作顺序；切句/并句会把第二步的后半截变成无编号独立句，读者不知道
+  // 「点击首页…」属于哪一步。与正式公文同样锁句界，只做词句润色。
+  const procedureDoc = /第[一二三四五六七八九十百\d]+步[，、：:.\s]/.test(text);
+  // 只接管原本会被判成 dialogue/main 的混合稿；已经是 narrative 的走既有叙事管线，
+  // 不再额外锁句界（否则纯人写日记 H0 的节奏层被跳过，回归棘轮 H1 0→4.4）。
+  const narrativeHybrid =
+    effectiveGenre !== "narrative" &&
+    effectiveGenre !== "humanHand" &&
+    !officialDoc &&
+    !procedureDoc &&
+    narrativeParagraphs >= 2 &&
+    quotedChars >= 20;
+  const workGenre: EffectiveGenre = narrativeHybrid ? "narrative" : effectiveGenre;
+  const boundaryLocked = officialDoc || procedureDoc || narrativeHybrid;
+  // 2026-12-20 回归门禁（scan-bugs v9.0）：officialDoc 仍需结构层打散「一、二、三、」
+  // 编号骨架，不能整层跳过；只有步骤说明锁结构，避免拆散步骤编号。句读保护由后续
+  // boundaryLocked 的节奏/切句/合句守卫负责。
+  const structureBlocked = preserveBoundaries || procedureDoc;
   // 自动识别为对话时用文档特征纠偏。手选对话体时，正文里的零散公文词不能冻结整篇。
   const formalRegister =
     effectiveGenre === "main" ||
@@ -407,7 +455,10 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       structural: false,
       convergence: false,
     });
-    const preservedWithSpans = restoreQuotedSpans(text, restoreNumericSeparators(text, preserved));
+    const preservedWithSpans = restoreProtectedSpans(
+      text,
+      restoreNumericSeparators(text, preserved),
+    );
     if (!sameSentenceBoundaries(text, preservedWithSpans)) {
       if (opts.boundaryLedger) {
         (opts.boundaryLedger.rejectedStages ??= []).push("preserve-final-guard");
@@ -492,8 +543,8 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       : humanizeSingle(text, {
           ...opts,
           intensity,
-          genre: effectiveGenre,
-          officialDoc,
+          genre: workGenre,
+          officialDoc: officialDoc || procedureDoc,
           formalRegister,
         });
   } else {
@@ -503,9 +554,9 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       const out = humanizeSingle(p, {
         ...opts,
         intensity,
-        genre: effectiveGenre,
+        genre: workGenre,
         para: i,
-        officialDoc,
+        officialDoc: officialDoc || procedureDoc,
         formalRegister,
         seed: baseSeed === undefined ? undefined : (baseSeed + i * 2654435761) >>> 0,
       });
@@ -614,10 +665,11 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   //
   // 代价评估：跳过结构层会少一个"骨架打散"手段，但叙事/人写本来就不靠这个——
   //   实测叙事全档位 aiScore 已是 0~17（低于判定线 29），去掉后不产生新缺口。
-  const structuralAllowedGenre = effectiveGenre !== "narrative" && effectiveGenre !== "humanHand";
+  const structuralAllowedGenre =
+    effectiveGenre !== "narrative" && effectiveGenre !== "humanHand" && !narrativeHybrid;
   const tStruct = nowMs();
   const beforeStructure = result;
-  if (intensity >= 0.55 && structuralAllowedGenre && !preserveBoundaries) {
+  if (intensity >= 0.55 && structuralAllowedGenre && !structureBlocked) {
     const structRng = makeRng(opts.seed, 5555);
     // P7-B：论说文 + 强度≥0.75 → 强制开启 P3 结构增强（覆盖 expoScore 略低于 0.55 的边缘论说文）
     // P7-E：对话体 → 剧本【场景/人物/背景】块跳过自问自答注入
@@ -708,7 +760,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
             : intensity < 0.55
               ? `强度 ${intensity.toFixed(2)} < 0.55，不动结构`
               : `体裁 ${effectiveGenre} 按设计跳过结构层`,
-        skipped: !(intensity >= 0.55 && structuralAllowedGenre && !preserveBoundaries),
+        skipped: !(intensity >= 0.55 && structuralAllowedGenre && !structureBlocked),
       },
       tStruct,
       result,
@@ -752,7 +804,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 全文级句长节奏兜底
   const tRhythm = nowMs();
   const beforeRhythm = result;
-  if (intensity > 0.4 && !preserveBoundaries) {
+  if (intensity > 0.4 && !preserveBoundaries && !boundaryLocked) {
     // v0.9.8 P0 修复：废除 boostBurstiness 的「短碎片句」注入（boostBurstinessFragments）。
     //
     // 原因（第七阶段剥夺实验，scripts/_c_diag.ts）：
@@ -782,22 +834,31 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
           // 三处切句兜底的触发条件（强度阈值 / CV 红线）各不相同，不该只赌其中一处。
           .map((p) => (isProtectedBlock(p) ? p : burstCut(p, 0.55, 8)))
           .join("\n\n")
-      : burstCut(result, 0.55, 8);
+      : isProtectedBlock(result)
+        ? result
+        : burstCut(result, 0.55, 8);
   }
   if (onStage)
     emitStage(
       onStage,
       {
         id: "rhythm",
-        name: intensity > 0.4 && !preserveBoundaries ? "句长节奏兜底" : "句长节奏兜底（跳过）",
+        name:
+          intensity > 0.4 && !preserveBoundaries && !boundaryLocked
+            ? "句长节奏兜底"
+            : "句长节奏兜底（跳过）",
         why: "AI 文本最稳的 statistical 痕迹之一是句长过于均匀。这里只切长句、零注入——靠长短句交错补方差，不引任何新的人造痕迹。",
         charsBefore: text.length,
-        metric: preserveBoundaries
-          ? "preserve：不新增句子边界，跳过节奏切句"
-          : intensity > 0.4
-            ? `逐段切长句（目标 CV 0.55）· 原句数 ${splitSentences(result).length}`
-            : `强度 ${intensity.toFixed(2)} ≤ 0.4，不动节奏`,
-        skipped: !(intensity > 0.4 && !preserveBoundaries),
+        metric: boundaryLocked
+          ? procedureDoc
+            ? "步骤说明：保留步骤句读，跳过节奏切句"
+            : "正式文档：保留原句读，跳过节奏切句"
+          : preserveBoundaries
+            ? "preserve：不新增句子边界，跳过节奏切句"
+            : intensity > 0.4
+              ? `逐段切长句（目标 CV 0.55）· 原句数 ${splitSentences(result).length}`
+              : `强度 ${intensity.toFixed(2)} ≤ 0.4，不动节奏`,
+        skipped: !(intensity > 0.4 && !preserveBoundaries && !boundaryLocked),
       },
       tRhythm,
       result,
@@ -844,7 +905,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     .replace(/([哦呵啧呣诶呀嘛呢吧啊嗯])\1+/g, "$1")
     .replace(/([哦呵啧呣诶呀嘛呢吧啊嗯])[哦呵啧呣诶呀嘛呢吧啊嗯]+(?=[。，！？；、\n]|$)/g, "$1");
   //  C) 残句开头守卫：句首独词连接词（并/而/且/但/亦/另）修复
-  if (intensity >= 0.55 && !preserveBoundaries) {
+  if (intensity >= 0.55 && !preserveBoundaries && !boundaryLocked) {
     result = fixOrphanConnectiveLeads(result);
   }
   if (onStage)
@@ -872,7 +933,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 混在同一决策里（混合稿件极少，保守方向是少切）。
   const tClamp0 = nowMs();
   const beforeClamp = result;
-  if (!isSpecTableParagraph(result) && !preserveBoundaries) {
+  if (!isSpecTableParagraph(result) && !preserveBoundaries && !boundaryLocked) {
     result = clampAvgSentenceLenUnder25(result, knobs.avgLenTarget, 8, opts.boundaryLedger);
   }
   // P7-C + P4-B（P5 增强版）：按体裁拉 burstiness CV（论说0.63 / 叙事0.59 / 对话0.57 / 人写0.50）
@@ -880,7 +941,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // P4-A：最终保险整篇破折号/省略号硬上限，解决指纹自检"破折号超标×2/×3"红项
   result = ensureEmDashCountHardCap(result, 1);
   // …… → 。会新增句末边界；preserve 下只保留不改变句界的破折号处理。
-  if (!preserveBoundaries) result = limitPunctuation(result, "……", 1, "。");
+  if (!preserveBoundaries && !boundaryLocked) result = limitPunctuation(result, "……", 1, "。");
   result = limitPunctuation(result, "——", 1, "，");
   if (onStage)
     emitStage(
@@ -899,13 +960,13 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // v0.8.8：独立极短语气句密度收口（每段 ≤1）——v0.9 专家修复 P3：门槛 0.75→0.5。
   // 实测 0.5/0.6 档输出同样出现段尾「嗯。啧。」成串（多注入器叠加不分档位），
   // 收口只删超额语气句、不动正常短句，低强度下也安全。
-  if (intensity >= 0.5 && !preserveBoundaries) {
+  if (intensity >= 0.5 && !preserveBoundaries && !boundaryLocked) {
     result = capParticleSentenceDensity(result);
   }
   // v0.9-CV：capParticle 丢弃超额极短语气句会拉低 CV（对话 0.9 实测指纹"句长节奏过平"），
   // boost 兜底必须放最后，删完极短句后再按体裁目标拉 CV
   const beforeBurst = result;
-  if (intensity >= 0.4 && !preserveBoundaries) {
+  if (intensity >= 0.4 && !preserveBoundaries && !boundaryLocked) {
     // v0.9.8 P0 修复：废除 boostBurstinessIfLow 的「极短语气锚」机制。
     //
     // 原因（第七阶段剥夺实验，scripts/_converge_probe.ts）：
@@ -934,7 +995,9 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
           // 保留作纵深防御——三处切句兜底走的是不同阈值与触发条件，不该只赌其中两处。
           .map((p) => (isProtectedBlock(p) ? p : burstCut(p, knobs.burstTarget, 8, "final-cv")))
           .join("\n\n")
-      : burstCut(result, knobs.burstTarget, 8, "final-cv");
+      : isProtectedBlock(result)
+        ? result
+        : burstCut(result, knobs.burstTarget, 8, "final-cv");
   }
   // v0.9 专家修复 P3（补刀）：capParticle 必须在最终 boost 之后再次收口——
   // boost 的 P5-B 尾挂会回填新的极短语气句，先 cap 后 boost 会漏掉这批。
@@ -942,7 +1005,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 死结在于「boost 灌锚拉 CV ↔ cap 删锚防指纹」互相拉锯。解法：cap2 之后改用
   // 「纯切句」兜底（boostBurstinessByCutting：只切长句、零注入），锚该删删、
   // 方差由长短句交错补足，两个目标不再冲突。
-  if (intensity >= 0.5 && !preserveBoundaries) {
+  if (intensity >= 0.5 && !preserveBoundaries && !boundaryLocked) {
     result = capParticleSentenceDensity(result, 1, false);
     // v0.9.2：兜底触发线用「指纹红线 + 余量」而非体裁目标——cv 0.44~0.46 的
     // 边缘卡线（差 0.01）在探针阈值下仍红，但把切句目标拉到体裁目标会过度切分。
@@ -958,7 +1021,9 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
             // v0.9.54：同上（CV 红线触发的最后一刀切句兜底），同属纵深防御
             .map((p) => (isProtectedBlock(p) ? p : burstCut(p, 0.55, 8, "final-cv")))
             .join("\n\n")
-        : burstCut(result, 0.55, 8, "final-cv");
+        : isProtectedBlock(result)
+          ? result
+          : burstCut(result, 0.55, 8, "final-cv");
     }
   }
   if (onStage)
@@ -982,8 +1047,8 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 落到代码块里就是把代码改坏（同 capLongTemplateRepetition 那个吞 `??` 的缺陷一族）。
   const finalMask = maskCodeSpans(result);
   const finalText = finalMask.text
-    .replace(/(^|\n)\s*[，、；：]+/g, "$1")
-    .replace(/([。！？])\s*([，、；：]+)/g, "$1");
+    .replace(/(^|\n)\s*[，、；：,;:]+/g, "$1")
+    .replace(/([。！？])\s*([，、；：,;:]+)/g, "$1");
 
   // v0.9.22 裸骨架独句修复：提纲骨架词被替换后**独立成句**是机器痕迹。
   //
@@ -1013,7 +1078,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   if (opts.convergence === true) {
     result = convergeSentenceDensity(text, result).text;
   }
-  result = restoreQuotedSpans(text, result);
+  result = restoreProtectedSpans(text, result);
   result = restoreNumericSeparators(text, result);
   if (onStage)
     emitStage(

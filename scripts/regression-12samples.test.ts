@@ -148,7 +148,7 @@ describe("regression-12samples：D 组评分器漂移棘轮会拦", () => {
 describe("regression-12samples：E 组引擎退化棘轮会拦", () => {
   it("当前引擎产物分数高于基线 → 红", () => {
     lockTweaked((l) => {
-      l.e2e["N1"].score = 3; // 实测 8，基线写 3 就是在说"上次引擎只有 3 分"
+      l.e2e["N1"].score = 0; // 2026-12-20 实测均值 0.8（R3 守卫后降为 0.8），基线写 0 仍表示"上次引擎更低"
     });
     expect(main(["--lock", lock])).toBe(1);
   });

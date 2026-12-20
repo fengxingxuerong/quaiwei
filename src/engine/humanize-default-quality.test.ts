@@ -192,7 +192,8 @@ describe("默认档 0.6 / plain 的用户可见质量（2026-10-22）", () => {
     for (const seed of [...SEEDS, 20261015]) {
       for (const intensity of [0.9, 1]) {
         const money = humanize(finance, { intensity, seed, style: "plain" });
-        expect(money, `seed=${seed} i=${intensity}\n${money}`).toMatch(/持续|连续/);
+        // 「持续加大」在书面语境统一降为搭配自然的「继续加大」（不再产出病句「连续加大」）
+        expect(money, `seed=${seed} i=${intensity}\n${money}`).toMatch(/持续|继续/);
         expect(money).not.toMatch(/一贯|始终|一直/);
         const law = humanize(legal, { intensity, seed, style: "plain" });
         expect(law, `seed=${seed} i=${intensity}\n${law}`).toContain("停业、关闭");

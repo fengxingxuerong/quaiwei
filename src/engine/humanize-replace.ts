@@ -182,16 +182,25 @@ export function replaceVocab(
           rep = "组合";
         }
         if (research && style !== "casual" && from === "不仅" && rep === "不光") rep = "不但";
-        // 「持续优化」表达动作延续，「连续优化」则有多次操作的含义。
-        // 2026-12-18：补「完善/健全/提升/提高/增强/加强/强化/深化/拓展/丰富/夯实/巩固/规范/升级/激发/培育/发展」——
-        // 真实样本「持续完善服务体系」曾被换成「连续完善服务体系」（搭配不当）。
-        if (
-          from === "持续" &&
-          /^(?:优化|改进|改善|完善|健全|提升|提高|增强|加强|强化|深化|推进|推动|助力|赋能|积累|总结|沉淀|拓展|壮大|丰富|夯实|巩固|规范|升级|激发|培育|发展)/.test(
-            base.slice(end, end + 2),
-          )
-        ) {
-          rep = style === "casual" ? "继续" : from;
+        // 2026-12-20 全项目黑盒实测：此前只保护「持续优化/完善…」等 26 个动词，
+        // 「持续投入/探索/关注/增长/跟进/学习」仍被换成「连续投入/连续探索…」——
+        // 现代汉语里「连续」强调次数相接，不能通用修饰持续动作（搭配病句）。
+        // 既有 26 个趋势动词在书面体继续保留「持续」（既有产品口径与语料实测）；
+        // 其余搭配改「继续」（搭配自然、非 VOCAB 源词、不触发套话计分）；academic
+        // 全保留原词；「持续地/持续性/持续了」及天气/状态形容词（持续高温）保留原词。
+        if (from === "持续") {
+          const next = base.slice(end, end + 2);
+          const protectedVerb =
+            /^(?:优化|改进|改善|完善|健全|提升|提高|增强|加强|强化|深化|推进|推动|助力|赋能|积累|总结|沉淀|拓展|壮大|丰富|夯实|巩固|规范|升级|激发|培育|发展)/.test(
+              next,
+            );
+          const keepOriginal =
+            style === "academic" ||
+            (protectedVerb && style !== "casual") ||
+            /^(?:地|性|了|过|着|高温|低温|干旱|降雨|降水|大风|大雾|阴雨|高湿|紧张|繁荣|低迷|稳定|健康|快速|平稳|高速)/.test(
+              next,
+            );
+          rep = keepOriginal ? from : "继续";
         }
         // 「稳步达成/稳步推进」换成「一步步达成」搭配生硬；书面体保留「稳步」。
         if (
@@ -386,6 +395,24 @@ export function replaceOpener(
 const RELAX_REDUNDANT_RES = ["进行", "予以", "加以"].map(
   (pre) => new RegExp("(?<![正在未不没有])" + pre + "(?![了到下])([\\u4e00-\\u9fa5]{2,4})", "g"),
 );
+
+/**
+ * 2026-12-20 第四轮竞品横比（human-writing check_prose 名词化项）：
+ * 只收「报告/摘要里高频且改写后语义等价」的两类固定名词化结构：
+ *   - 实现稳健增长 → 保持稳健增长（把空壳动词「实现」还原为实义动词）
+ *   - 进行联合优化 → 联合优化（去掉冗余「进行」）
+ * 不做「实现+任意名词」泛化，避免改到「实现营收」这类正确搭配。
+ */
+const DE_NOMINALIZE_RULES: [RegExp, string][] = [
+  [/(实现)(稳健|较快|平稳|快速|持续|健康|良性)(增长|发展)/g, "保持$2$3"],
+  [/进行(联合|协同)(优化|训练|建模|分析|研究|评估|开发|攻关)/g, "$1$2"],
+];
+
+export function denominalize(text: string): string {
+  let out = text;
+  for (const [re, to] of DE_NOMINALIZE_RULES) out = out.replace(re, to);
+  return out;
+}
 
 export function relaxRedundantVerb(text: string, rng: () => number, p: number): string {
   for (const re of RELAX_REDUNDANT_RES) {
@@ -676,6 +703,34 @@ const TEMPLATE_RULES: { re: RegExp; tos: string[]; written?: string | null }[] =
   // 不删「关于…的研究表明」等归因。研究结论不能变成作者的断言。
   { re: /充分发(挥了|挥)/g, tos: ["用足了", "用足"], written: null },
 ];
+
+/**
+ * 2026-12-20 第五轮全项目实测：把禁用的「不是 A，而是 B」翻案句改成
+ * 「是 B，不是 A」的正向陈述。只改否定对比的语序，保留全部命题与否定关系：
+ *   「成长不是一场百米冲刺，而是一场旷日持久的马拉松。」
+ * → 「成长是一场旷日持久的马拉松，不是一场百米冲刺。」
+ *
+ * 为什么放确定性收尾而不是 continue 依赖概率的 TEMPLATE_RULES：
+ * 外部检查器把「不是…而是」「并非…而是」「不是…是」列为硬翻案句；
+ * 概率规则在 0.6 档经常漏掉，漏掉就等于硬问题原样留在输出里。
+ * 调用方只在非正式、非叙事/对话的论说类稿件里启用（见 humanizeSingle），
+ * 避免改动法律/公文/小说里对否定关系的刻意强调。
+ */
+export function reframePivotClauses(text: string): string {
+  return text
+    .replace(
+      /((?:并)?(?:不是|并非))([^，,。；;！？!?\n]{1,24})[，,]\s*(?:而是|是)([^，。；;！？!?\n]{1,30})(?=[，。；;！？!?]|$)/g,
+      (_m, _neg: string, a: string, b: string) => {
+        const cleanB = b.replace(/^是/, "");
+        const lead = /^(?:源于|由于|因为|由)/.test(cleanB) ? "" : "是";
+        return `${lead}${cleanB}，而非${a}`;
+      },
+    )
+    .replace(
+      /不在于([^，,。；;！？!?\n]{1,24})[，,]\s*而在于([^，。；;！？!?\n]{1,30})(?=[，。；;！？!?]|$)/g,
+      (_m, a: string, b: string) => `在于${b}，不在于${a}`,
+    );
+}
 
 /** 处理带"……"通配的套话模板 */
 export function replaceTemplates(

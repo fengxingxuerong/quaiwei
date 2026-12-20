@@ -65,6 +65,9 @@ const PAD_SENTENCE_WORDS = new Set([
  */
 const ALL_FORMULAIC = Array.from(new Set([...FORMULAIC, ...FORMULAIC_EXTRA]));
 const ALL_FORMULAIC_SET = new Set(ALL_FORMULAIC);
+// 2026-12-20 新外部语料：示范/叙事 从 VOCAB 移除替换（避免「示范→表率」
+// 「叙事→讲法」等错换），但保留原计分贡献，保证 aiScore 对既有样本不漂移。
+const SCORE_ONLY_VOCAB_WORDS = ["示范", "叙事"];
 /** fingerprintCheck 的硬签名补充表（v0.9.54：从函数体内提到模块级，同上） */
 const FP_EXTRA_HARD = [
   "展望未来",
@@ -272,6 +275,9 @@ export function aiScore(text: string): ScoreBreakdown {
   for (const from of Object.keys(VOCAB)) {
     if (SCORING_EXCLUDE.has(from)) continue; // v0.9.6：正常书面语不再计分
     if (haystack.includes(from)) hits++;
+  }
+  for (const w of SCORE_ONLY_VOCAB_WORDS) {
+    if (haystack.includes(w)) hits++;
   }
 
   // ---- 2) 病词惩罚（v0.9.6 新增）----

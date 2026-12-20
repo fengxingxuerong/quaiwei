@@ -1,0 +1,32 @@
+[
+  {
+    "id": "AI-LONG-gov-600",
+    "model": "minimax/MiniMax-M3.1-Flash",
+    "engine": "local",
+    "usedApi": true,
+    "degrade": [
+      "LLM 保真否决：repeated-fragment:健全长效管理机制；定向修复失败（语义保真复核未能完成，严格模式拒绝交付） —— 整稿改由本地引擎产出"
+    ],
+    "note": "⚠️ LLM 保真否决：repeated-fragment:健全长效管理机制；定向修复失败（语义保真复核未能完成，严格模式拒绝交付） —— 整稿改由本地引擎产出。LLM 稿未通过保真门禁（repeated-fragment:健全长效管理机制；spacing-added；headings-changed；step-markers-changed；inflation；semantic-review-error:编造复核：模型未返回有效 JSON），严格模式已回退本地引擎稿",
+    "aiBefore": 45,
+    "aiAfter": 27,
+    "lenBefore": 660,
+    "lenAfter": 664,
+    "ms": 61619
+  },
+  {
+    "id": "AI-LONG-mkt-600",
+    "model": "minimax/MiniMax-M3.1-Flash",
+    "engine": "local",
+    "usedApi": false,
+    "degrade": [
+      "API 调用失败，整稿由本地引擎产出（非 LLM）"
+    ],
+    "note": "⚠️ API 调用失败，整稿由本地引擎产出（非 LLM）。API 调用失败，已回退本地引擎：自动保真标记未通过：缺失 4，重复 0",
+    "aiBefore": 12,
+    "aiAfter": 8,
+    "lenBefore": 516,
+    "lenAfter": 516,
+    "ms": 180755
+  }
+]

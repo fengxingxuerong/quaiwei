@@ -1,0 +1,12 @@
+{
+  "model": "minimax/MiniMax-M3.1-Flash",
+  "ms": 4113,
+  "pending": [
+    "上线后首周的失败率"
+  ],
+  "skippedQuestions": [
+    "上线后首周的失败率是多少？"
+  ],
+  "hasPending": true,
+  "len": 152
+}

@@ -185,6 +185,18 @@ export function classifyGenre(text: string): GenreResult {
   //    刻意不收裸「项目：」——对话里真有人说「项目：预算批了」，字段名必须带
   //    「名称/编号」这类确定性后缀。
   const FIELD_LABEL_RE = /(?:项目名称|项目编号|招标编号|标的|工期|开标时间|投标文件|招标文件)$/;
+  // ⑥ 书信称呼/落款（「尊敬的陈教授：」「学生：李明」）——2026-12-20 外部语料实测：
+  //    sgaofen 300a__zh_email_16_glm、300b__zh_email_09_sonnet 因称呼+落款两个冒号
+  //    被判 dialogue，正式语体门控失效；称呼和落款不是台词标签。
+  const LETTER_SALUTATION_RE = /^(?:尊敬的|亲爱的|敬爱的|各位|全体)/;
+  const LETTER_SIGN_RE =
+    /^(?:学生|申请人|汇报人|报告人|联系人|写信人|姓名|联系电话|电话|邮箱|日期|时间|地址|账号|户名|单位|部门|老师|教授|先生|女士)$/;
+  const LETTER_GREETING_RE = /(?:您好|你好)$/;
+  // ⑦ YAML frontmatter 元数据字段（「title:」「date:」）——文档元信息不是台词标签。
+  //    2026-12-20 真实语料 C23 实测：两行 frontmatter 的冒号把一篇 Markdown 说明文
+  //    判成 dialogue，formalRegister 整层失效，产出「全面重构→全重构」「补句尾嘛」。
+  const FRONTMATTER_LABEL_RE =
+    /^(?:title|date|tags|author|created|updated|draft|slug|layout|description|keywords|categories|category|summary)$/i;
 
   for (const s of sents) {
     const trimmed = s.trimStart();
@@ -194,6 +206,15 @@ export function classifyGenre(text: string): GenreResult {
     // ② URL scheme：整句里出现协议分隔符就整句不计（技术文档的 scheme 冒号密度极高）
     if (URL_SCHEME_RE.test(trimmed)) continue;
     const head = upto.slice(0, -1).trim(); // 去掉冒号本身
+    // ⑦ YAML frontmatter 元数据字段（frontmatter 与正文可能被分句器并进同一「句」，
+    //    所以取最后一个换行段的去装饰文本再判字段名）
+    const headLine =
+      head
+        .split(/\r?\n/)
+        .pop()
+        ?.replace(/^[\s>#*-]+/, "")
+        .trim() ?? head;
+    if (FRONTMATTER_LABEL_RE.test(headLine)) continue;
     // ① 转述动词收尾（"某某表示："这类新闻陈述）
     if (REPORT_VERB_RE.test(head)) continue;
     // ③ 说明性标签收尾（"升级说明如下："、"调用示例："）
@@ -202,6 +223,13 @@ export function classifyGenre(text: string): GenreResult {
     if (LITIGATION_LABEL_RE.test(head)) continue;
     // ⑤ 条目字段标签（"项目名称："、"招标编号："）
     if (FIELD_LABEL_RE.test(head)) continue;
+    // ⑥ 书信称呼/落款/问候语
+    if (
+      (LETTER_SALUTATION_RE.test(head) && head.length <= 18) ||
+      LETTER_SIGN_RE.test(head) ||
+      (LETTER_GREETING_RE.test(head) && head.length <= 12)
+    )
+      continue;
     colonHits++;
   }
   f.dlgColonRatio = colonHits / Math.max(1, sents.length);
@@ -230,7 +258,7 @@ export function classifyGenre(text: string): GenreResult {
   // 场景指示：以「在 / 到 / 从 / 来到」+ 地点结尾词 为骨架
   // v0.9.1：补"边/处/头/角"等常见位置词，并放宽字符上限 12→14（"在客厅里"4字、"在办公室里"5字都应匹配）
   const sceneRe =
-    /(?:在|到|从|来到|去到|去了|回了)[\u4e00-\u9fa5A-Za-z0-9]{1,14}?(?:里|外|旁|中|上|下|家|学校|教室|公司|办公室|房间|客厅|卧室|厨房|路上|街|城市|小镇|村庄|国|省|市|区|机场|车站|码头|医院|商店|餐厅|公园|山|河|海边|森林|草原|沙漠|楼|门|口|前|后|边|处|头|角)/g;
+    /(?:(?<!旨)在|到|从|来到|去到|去了|回了)[\u4e00-\u9fa5A-Za-z0-9]{1,14}?(?:里|外|旁|中|上|下|家|学校|教室|公司|办公室|房间|客厅|卧室|厨房|路上|街|城市|小镇|村庄|国|省|市|区|机场|车站|码头|医院|商店|餐厅|公园|山|河|海边|森林|草原|沙漠|楼|门|口|前|后|边|处|头|角)/g;
   const sceneHits = (text.match(sceneRe) ?? []).length;
   f.narSceneRatio = sceneHits / Math.max(1, pure);
 
@@ -239,19 +267,22 @@ export function classifyGenre(text: string): GenreResult {
   //   · 【剧本场景块】出现 → 对话概率极高（只有剧本/访谈才写【场景：X】【人物：Y】）
   //   · 冒号开头 ≥ 6% 或 引号 ≥ 5%（单特征足够）
   //   · 综合得分：四个对话特征累积加权 ≥ 0.28 也判对话（覆盖短对话碎片）
+  // 2026-12-19：单句里的一个冒号不是对话证据。B-46 技术短文
+  // 「控制器采用闭环反馈：传感器…」只有 1 句，冒号占比 1.0，
+  // 旧逻辑把它判成 dialogue，进而关闭正式语体门控、把「闭环」换成
+  // 「完整回路」。冒号信号至少要求文本有 2 句可比较（或另有引号/场景等强信号）。
+  const colonSignal = f.dlgColonRatio >= 0.06 && f.sentCount >= 2;
+  // 2026-12-20：冒号未过 0.06 门槛时不再按比例给「综合分」——接近阈值的单个冒号
+  // 加上一个 5 字短句（sgaofen essay_16：colon=0.0588、shortTurn=0.0588）会把
+  // 正式评论误判成 dialogue，进而注入「嘛」。冒号信号只有过线才计入综合分。
   const dlgComboScore = Math.min(
     1,
     (f.dlgSceneBlockRatio > 0 ? 0.35 : 0) +
-      (f.dlgColonRatio >= 0.06 ? 0.3 : (f.dlgColonRatio / 0.06) * 0.3) +
+      (colonSignal ? 0.3 : 0) +
       (f.dlgQuoteRatio >= 0.05 ? 0.25 : (f.dlgQuoteRatio / 0.05) * 0.25) +
       (f.dlgShortTurn >= 0.25 ? 0.12 : (f.dlgShortTurn / 0.25) * 0.12),
   );
-  if (
-    f.dlgSceneBlockRatio > 0 ||
-    f.dlgQuoteRatio >= 0.05 ||
-    f.dlgColonRatio >= 0.06 ||
-    dlgComboScore >= 0.28
-  ) {
+  if (f.dlgSceneBlockRatio > 0 || f.dlgQuoteRatio >= 0.05 || colonSignal || dlgComboScore >= 0.28) {
     // （入口四条条件（场景块>0 / 引号≥5% / 冒号≥6% / 综合≥0.28）都蕴含
     //   dlgComboScore>0 ⇒ 旧代码 `: 0.6` 兜底不可达，工程卫生（八）已删）
     const conf = Math.min(0.95, 0.45 + dlgComboScore * 0.55);
@@ -297,7 +328,18 @@ export function classifyGenre(text: string): GenreResult {
   const OFFICIAL_RE =
     /(现将|根据[《\w]|按照|为了|关于|特此|各单位|各部门|上级部门|认真贯彻|工作目标|工作总结|总结如下|汇报如下|报告如下|主责主业|狠抓|筑牢|下一步|工作总基调|在肯定成绩的同时|清醒地认识到)/g;
   const officialRatio = (text.match(OFFICIAL_RE) ?? []).length / Math.max(1, pure);
-  const fallNarrative = f.expoScore < 0.35 && f.narPastRatio >= 0.012 && officialRatio < 0.006;
+  // 2026-12-19：短备忘/说明文里 1~2 个「了」就会让 narPastRatio 过线，
+  // 被误判 narrative 后会关闭正式语体门控（「全面取消→方方面面取消」）。
+  // 回落叙事需要足够篇幅支撑统计意义；短文本默认 main 是更安全的语体。
+  // 2026-12-20：回落叙事也必须有最低场景密度。此前只要「了/过」密度过线就判 narrative，
+  // 881 字的政策评论（sgaofen essay_16，场景密度 0.0011）因几个「了」被判叙事，
+  // 关闭正式语体门控后出现「打卡嘛」。真正叙事文的场景指示远高于此门槛。
+  const fallNarrative =
+    f.pureChars >= 200 &&
+    f.expoScore < 0.35 &&
+    f.narPastRatio >= 0.012 &&
+    f.narSceneRatio >= 0.003 &&
+    officialRatio < 0.006;
   const genre: AutoGenre = fallNarrative ? "narrative" : "main";
   const confBase =
     genre === "main"

@@ -131,24 +131,30 @@ export function breakEnumerationStructure(
   // ⚠️ 阿拉伯编号要带 (?!\d) 负向前瞻：「1.5 个百分点」不是枚举头。
   // ⚠️ 顿号/数字编号分支**不能**套 (?:[，、]|$) 后缀——「一、加强」的
   //    顿号后直接跟内容，没有第二个标点，套了永远匹配不上。
+  // 2026-12-20 第五轮全项目实测：补「首先是/其次是/最后是」形态。
+  // C1 工作总结通篇「首先是……其次是……」因为后面直接跟「是」而非逗号，
+  // 旧正则完全识别不到，骨架原样留在稿里；同时「最后，也是最关键的一点」
+  // 删词后要处理悬空「也」，见下方 rest 归一。
   const NUM_HEAD = "(?:[一二三四五六七八九十]+、|\\d+[.、](?!\\d))";
   const enumStart = new RegExp(
-    "^(?:首先|第一[点条个]?|一方面|头一件|一来|先说|头一个|一上来|头一条)(?:[，、]|$)" +
+    "^(?:首先|第一[点条个]?|一方面|头一件|一来|先说|头一个|一上来|头一条)(?:是|[，、]|$)" +
       "|^" +
       NUM_HEAD,
   );
   const startIdx = sentences.findIndex((s) => enumStart.test(s));
   if (startIdx === -1) return sentences;
   const memberRe = new RegExp(
-    "^(?:其次|再者|此外|另外|而且|并且|最后|末了|收个尾|最后说一句|二来|再说|接着|第二[点条个]?|第三[点条个]?|另一方面|再一头|那头|从另一头|还有)(?:[，、]|$)" +
+    "^(?:其次|再者|此外|另外|而且|并且|最后|末了|收个尾|最后说一句|二来|再说|接着|第二[点条个]?|第三[点条个]?|另一方面|再一头|那头|从另一头|还有)(?:是|[，、]|$)" +
       "|^" +
       NUM_HEAD,
   );
   const members: number[] = [startIdx];
-  for (let i = startIdx + 1; i < sentences.length; i++) {
+  // 枚举成员可以隔着非枚举句（C20 致辞：首先→回顾→展望→最后），
+  // 旧实现遇到第一句非成员就 break，导致「领导致辞」的 首先/最后 永远打不散。
+  // 只在后续 10 句窗口内搜索成员，避免把文末无关的「另外/还有」也吞进来。
+  const memberWindow = Math.min(sentences.length, startIdx + 10);
+  for (let i = startIdx + 1; i < memberWindow; i++) {
     if (memberRe.test(sentences[i])) members.push(i);
-    else if (sentences[i].trim().length < 3) continue;
-    else break;
   }
   if (members.length < 2) return sentences;
   const out = sentences.slice();
@@ -167,15 +173,22 @@ export function breakEnumerationStructure(
       "换个角度，",
       "",
     ],
-    plain: ["再者，", "同时，", "此外，", "从另一个角度看，", ""],
-    academic: ["此外，", "在此基础上，", "进一步看，", "另一层面，", ""],
+    // 2026-12-20 第五轮：不得再用「此外，」当承接头——scan-bugs v5.2 把句首
+    // 「然而/因此/此外/与此同时/更重要的是」列为回归违规，实测 14 次违规全来自这里。
+    plain: ["再者，", "同时，", "从另一个角度看，", ""],
+    academic: ["在此基础上，", "进一步看，", "另一层面看，", ""],
   };
   for (const mi of members) {
     for (const pat of [enumStart, memberRe]) {
       const m = out[mi].match(pat);
       if (m && m.index === 0) {
         const cut = m[0].length;
-        const rest = out[mi].slice(cut).replace(/^[，、]/, "");
+        // 删掉「最后，」后留下的悬空「也」：「最后，也是最关键的一点，是…」
+        // →「最关键的一点，是…」。只处理「也+最+关键/重要/核心」，不碰普通「也是」。
+        const rest = out[mi]
+          .slice(cut)
+          .replace(/^[，、]/, "")
+          .replace(/^也?(?:是)?(?=最(?:关键|重要|核心))/, "");
         if (rng() < 0.4 + 0.3 * intensity) {
           // v0.9.34：承接头去重。pick(rng) 纯随机会连出两个「再者，」
           // （实测 enum.txt plain 0.9：`再者，完善制度体系。再者，强化监督考核`）——
@@ -187,6 +200,15 @@ export function breakEnumerationStructure(
           let guard = 0;
           while (usedHeads.has(head) && guard++ < 3) head = pick(rng, heads);
           usedHeads.add(head);
+          // 最后一项用「最后/末了」收尾时，删词后不再硬塞「再者，」；
+          // 「X 方面，…」这类话题句本身就是承接头，也不需要「同时/再者」。
+          if (
+            style !== "casual" &&
+            (/^(?:最后|末了|收个尾|最后说一句)/.test(m[0]) ||
+              /^[^，。！？]{1,10}(?:方面|层面|上)[，,]/.test(rest))
+          ) {
+            head = "";
+          }
           // 第一个列举项没有前项可承接，不能以「再者」或「同时」起句。
           out[mi] = mi === startIdx && style !== "casual" ? rest : head + rest;
         } else {
@@ -333,6 +355,15 @@ export function resegmentParagraphsAggressive(
       ps.chars >= 80 &&
       ps.chars <= 220 &&
       ps.sentences >= 3 &&
+      // 2026-12-20：「第五遍新增…。新增…。绝对禁词…。」「修复…。新增警告层…。新增统计层…。」
+      // 是修订日志/规则条目（编号式开头，或一段里 ≥3 个变更动词），整条同属一个变更单元；
+      // 自动腰斩成两段会打断条目（自然成稿 n02 实测）。
+      !/^第[一二三四五六七八九十百零两\d]+(?:遍|版|次|章|节|条)/.test(cur.trim()) &&
+      (
+        cur.match(
+          /(?:新增|修复|调整|更新|优化|删除|删去|补充|移除|重写|升级|改进|重构|引入|禁用|启用)/g,
+        ) ?? []
+      ).length < 3 &&
       // v0.9.55 拆段门控：原文该段本就 ≥3 句才拆——不因自家切句（逗号→句号）而拆，见函数头注释
       // （origGate 在 L246 已归一为「长度对齐才启用」⇒ i 恒在界内、origGate[i] 必有值，
       //   `?? 99` 兜底不可达，工程卫生（八）已删）
@@ -498,6 +529,7 @@ export function injectSelfQA(
   intensity: number,
   style: RewriteStyle = "casual",
   usedPairs?: Set<string>,
+  claimGate = false,
 ): string[] {
   if (intensity < 0.65) return sentences;
   if (sentences.length < 5) return sentences;
@@ -536,6 +568,11 @@ export function injectSelfQA(
   for (let attempt = 0; attempt < 6 && done < budget; attempt++) {
     const pos = 1 + Math.floor(rng() * (out.length - 2));
     if (!sentenceIsFreestanding(out[pos])) continue;
+    // 2026-12-20 全项目黑盒实测（0.9/plain）：在「数字化转型还能够增强企业的市场竞争力。」
+    // 后面硬塞「是不是只有这一种解释？未必，但这一种最直接。」——前后毫无论证关系，
+    // 读者只会更觉得是机器拼贴。生产调用点开启 claimGate：只允许在带有解释/判断/
+    // 转折语义的句子后追问，纯事实陈述后不追问；直接调用 helper 的测试默认不变。
+    if (claimGate && !SELF_QA_CLAIM_RE.test(out[pos])) continue;
     // 优先从"没用过"的子池里选；子池空了才回到整池（见 usedPairs 的说明）
     const fresh = usedPairs ? pool.filter((qa) => !usedPairs.has(qa[0])) : pool;
     const qa = pick(rng, fresh.length > 0 ? fresh : pool);
@@ -545,6 +582,10 @@ export function injectSelfQA(
   }
   return out;
 }
+
+/** 自问自答只能挂在这种「可追问」的句子后（解释/判断/转折），不能挂纯事实句。 */
+const SELF_QA_CLAIM_RE =
+  /(?:真正|其实|本质|关键|核心|原因|为什么|不是[^。！？]{0,18}而是|并非|意味着|表明|说明|往往|看起来|似乎|可能|未必|难点|问题在于|究竟|到底|凭什么|误区|代价|风险|挑战|困境|矛盾|至关重要|具体来说|战略布局|三个方面)/;
 
 /* =========================================================
    结构级段落主入口（被主引擎 + mechanicalShuffle 调用）
@@ -613,7 +654,7 @@ export function structuralShuffleParagraph(
     // v0.9.28 P0：同 applyExpressionFeatures 那一处，注入也要"换到分"才留。
     // 只关掉本地模式时本处是唯一的自问自答入口，不一起加就漏掉半条路径。
     const beforeQA = working.join("");
-    const injectedQA = injectSelfQA(working, rng, intensity, style);
+    const injectedQA = injectSelfQA(working, rng, intensity, style, undefined, true);
     working =
       keepOnlyIfDetectDrops(beforeQA, injectedQA.join("")) === beforeQA ? working : injectedQA;
   }
@@ -826,7 +867,10 @@ export function replaceGuardedFormulaicDerivs(text: string): string {
     .replace(/针对性(?!词汇|治疗|培训|训练|广告)/g, "专门方向")
     .replace(/系统性的(?!风险|问题|隐患|矛盾|危机)/g, "全盘的")
     .replace(/系统性地(?=[\u4e00-\u9fa5])/g, "从头到脚地")
-    .replace(/系统性(?!改革|工程|风险|问题|隐患|矛盾|危机)/g, "完整体系")
+    .replace(
+      /系统性(?!改革|工程|风险|问题|隐患|矛盾|危机|升级|重塑|变革|转型|创新|优化|建设|治理|推进|提升|转变)/g,
+      "完整体系",
+    )
     .replace(/有效性/g, "实际效果")
     .replace(/持续性的/g, "长期的")
     .replace(/持续性地/g, "长时间地")

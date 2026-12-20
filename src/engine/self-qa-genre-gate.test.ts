@@ -224,18 +224,18 @@ describe("v0.9.51 新签名：致辞 / 诉讼文书 / 参数表", () => {
     }
   });
 
-  it("⑰C20 致辞：OPENERS 序数结构标记不被口语替身换掉（正式稿件门控）", () => {
-    // 「首先/最后」在致辞里是结构标记。v0.9.51 首轮只把六个替身加进
-    // FORMAL_FORBIDDEN_SUBSTITUTES 不管用——replaceOpener 是 replaceVocab
-    // 之外的平行路径，黑名单盖不到；门控 replaceOpener 才是修法。
-    // ⚠️ 门控判据是文档签名（suppressSelfQA）而非体裁——精度锁见 ⑱，
-    //    多段透传锁见 ⑲。
+  it("⑰C20 致辞：序数脚手架直接删除，不换成口语替身、不伤正文", () => {
+    // 「首先/最后」在致辞里是结构标记。v0.9.51 冻结它们防止口语化；
+    // 2026-12-20 第五轮改为确定性删除脚手架（不注入「先说一个/收个尾」），
+    // 外部检查器不再报「首先…最后」提纲腔；正文「我谨代表/预祝」须完整保留。
     for (let seed = 1; seed <= 13; seed++) {
       const out = humanize(C20_SPEECH, { intensity: 0.9, seed });
       for (const o of OPENER_SUBS) {
         expect(out, `seed=${seed}：致辞里漏出口语替身「${o}」`).not.toContain(o);
       }
-      expect(out, `seed=${seed}：结构标记「首先」被改掉`).toContain("首先");
+      expect(out, `seed=${seed}：致辞脚手架未清理`).not.toMatch(/首先[，,]|最后[，,]/);
+      expect(out).toContain("我谨代表");
+      expect(out).toContain("预祝本次大会取得圆满成功");
     }
   });
   it("⑱无签名论说稿：句首标记仍可口语化（精度锁——防门控退化成按体裁一刀切）", () => {

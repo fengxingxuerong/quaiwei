@@ -179,7 +179,11 @@ describe("保真门禁", () => {
     ).toEqual([]);
   });
 
-  it("汉字净数不得减少（少了就是真丢字）", () => {
+  it("汉字净数不得减少（少了就是真丢字；枚举脚手架除外）", () => {
+    // 2026-12-20 第五轮：句首「首先/其次/最后」脚手架按设计直接删除（不改写正文内容），
+    // 保真口径先剥掉两侧的枚举脚手架，任何其它汉字净减少仍判失败。
+    const stripScaffold = (s: string) =>
+      s.replace(/(^|[。！？!?\n])\s*(?:首先|其次|再次|最后)(?:[，,]\s*|是)/g, "$1");
     const hits: string[] = [];
     for (const [label, text] of CORPUS) {
       for (const intensity of INTENSITIES) {
@@ -188,8 +192,8 @@ describe("保真门禁", () => {
             ["humanize", humanize(text, { intensity, seed })],
             ["shuffle", mechanicalShuffle(text, { intensity, seed })],
           ] as const) {
-            const oc = (text.match(CJK_RE) ?? []).length;
-            const nc = (out.match(CJK_RE) ?? []).length;
+            const oc = (stripScaffold(text).match(CJK_RE) ?? []).length;
+            const nc = (stripScaffold(out).match(CJK_RE) ?? []).length;
             if (nc < oc) hits.push(`${pipe}/${label}/i${intensity}/s${seed}: ${oc} → ${nc}`);
           }
         }

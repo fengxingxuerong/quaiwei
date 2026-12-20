@@ -164,7 +164,7 @@ export function mechanicalShuffle(text: string, opts: HumanizeOptions = {}): str
   return working
     .replace(/—{3,}/g, "——")
     .replace(/——(?=[。！？!?])/g, "")
-    .replace(/(^|\n)\s*[。，、；：]+/g, "$1")
+    .replace(/(^|\n)\s*[。，、；：,;:]+/g, "$1")
     .replace(/但，/g, "但")
     .replace(/([，、])\1+/g, "$1")
     .replace(/，。/g, "。")

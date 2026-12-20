@@ -47,10 +47,12 @@ import {
   relaxIntensifierVerb,
   relaxLe,
   relaxRedundantVerb,
+  denominalize,
   replaceOpener,
   replaceTemplates,
   replaceVocab,
   replaceWithDevelopment,
+  reframePivotClauses,
   softenPassive,
 } from "./humanize-replace.ts";
 
@@ -78,6 +80,8 @@ import {
   splitOnConnectors,
   stripAICliches,
   stripCJKEdgeSpaces,
+  stripEnumerativeLead,
+  stripEraOpeners,
   stripLeadingConnectivesHard,
 } from "./humanize-shuffle.ts";
 
@@ -250,7 +254,7 @@ export function applyExpressionFeatures(
           return p;
         const sents = splitSentences(p);
         if (sents.length < 5) return p;
-        return injectSelfQA(sents, qrng, intensity, style, usedQA).join("");
+        return injectSelfQA(sents, qrng, intensity, style, usedQA, true).join("");
       })
       .join("\n\n");
     // v0.9.28 P0：效果回滚——加噪必须换来 detectAI 下降，否则把这一轮整个撤掉。
@@ -269,7 +273,11 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       const leading = /^[\s，。！？；、：,;!?]*/.exec(piece)?.[0] ?? "";
       if (leading.length === piece.length) return piece;
       const trailing = /\s*$/.exec(piece)?.[0] ?? "";
-      return leading + humanizeSingle(piece.slice(leading.length).trim(), opts) + trailing;
+      // 对话体里的引号外内容是叙述，不是台词：按叙事处理，否则会在叙述段
+      // 注入「呢/嘛」等句尾语气词并合并短句（C7 小说实测污染源）。
+      const outsideOpts =
+        opts.genre === "dialogue" ? { ...opts, genre: "narrative" as const } : opts;
+      return leading + humanizeSingle(piece.slice(leading.length).trim(), outsideOpts) + trailing;
     };
     let cursor = 0;
     let protectedText = "";
@@ -296,7 +304,17 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   // ——三条路分别在逐句劈句（下方）、结构层与节奏兜底，同判据一起堵。
   // 判据与注释见 anti-fingerprint.ts 的 isSpecTableParagraph。
   const specTablePara = isSpecTableParagraph(text);
-  const orderedStepPara = /^\s*\d+[.)]\s/.test(text);
+  const orderedStepPara = /^\s*(?:\d+[.)]|第[一二三四五六七八九十百\d]+步)[，、:：.\s]/.test(text);
+  // 沿用整篇书面语体判定（humanize 会透传），放到前面供句界保护使用。
+  const writtenDocument = opts.officialDoc ?? suppressSelfQA(text);
+  const formalRegister = opts.formalRegister ?? (opts.genre === "main" || isAcademic);
+  // 正式公文/法律文书/学术摘要/逐条操作步骤：只做词句润色，不劈句、不并句、不改
+  // 句界。2026-12-20 全项目黑盒实测：C11 通知被 clamp 在冒号处切成
+  // 「各有关单位。现将…」，C17 判决书「事实和理由：」被松成逗号，C13 步骤
+  // 「第二步，打开 App，点击…」被劈成两句丢失步骤作用域——正式文档的句读
+  // 本身承载法律/操作语义，不能为了长短句节奏而破坏。
+  const preserveBoundaries = opts.sentenceBoundary === "preserve";
+  const docPreserve = preserveBoundaries || writtenDocument || orderedStepPara;
 
   if (!text || !text.trim()) return "";
 
@@ -305,7 +323,6 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   // ⚠️ 未传 onStage 时 `t0` 连算都不算（三元短路），只多一层函数调用，输出逐字不变。
   const on = opts.onStage;
   const para = opts.para;
-  const preserveBoundaries = opts.sentenceBoundary === "preserve";
   let prev = text;
   // fn 刻意做成**无参**thunk：调用处直接读外层 working，
   // 这样每一步的赋值都是"下一步真会读"的活值（而不是被 eslint 判成死存储的中间量）。
@@ -314,7 +331,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     const b = beforeText;
     const t0 = on ? nowMs() : 0;
     let after = fn();
-    if (preserveBoundaries && !sameSentenceBoundaries(beforeText, after)) {
+    if (docPreserve && !sameSentenceBoundaries(beforeText, after)) {
       after = beforeText;
       if (opts.boundaryLedger) {
         (opts.boundaryLedger.rejectedStages ??= []).push(id);
@@ -364,6 +381,14 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     "「然而 / 因此 / 与此同时」这类句首连接词是 AI 论说文最稳定的痕迹——真人起句多半直入正题，不垫过渡。",
     () => dropLeadingConnectives(text, rng, intensity),
   );
+  // 2026-12-20 第四轮竞品横比：先做窄口径名词化还原（实现稳健增长→保持稳健增长、
+  // 进行联合优化→联合优化），放在删冗余动词之前，避免「进行」被泛化概率处理漏掉。
+  working = step(
+    "denominal",
+    "名词化还原",
+    "把「实现稳健增长 / 进行联合优化」这类报告体名词化还原为直接动词表达；只收固定安全搭配，不做泛化。",
+    () => outsideProtected(working, (part) => denominalize(part)),
+  );
   working = step(
     "redundant",
     "精简冗余表达",
@@ -390,13 +415,6 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     // v0.9.50：正式语体下不补。
     () => relaxLe(working, rng, 0.6 * intensity), // 补"了"概率从 0.4 提到 0.6，人味更强
   );
-  // 沿用整篇书面语体判定，避免邮件称呼和正文走不同词表。
-  // 被动改主动也要吃这道门控：C12 学术摘要实测「受到广泛关注」→「被不少人盯着看」，
-  // 正式体里的口语替身是语体崩，改用「广受关注」这类正式变体。
-  const writtenDocument = opts.officialDoc ?? suppressSelfQA(text);
-  const formalRegister = opts.formalRegister ?? (opts.genre === "main" || isAcademic);
-  // 必须排在 replaceVocab 之前：否则"受到广泛关注"的"关注"先被换成"留意"，
-  // 这里再也匹配不到，实测会留下"受到广泛留意"这种搭配病句。
   working = step(
     "passive",
     "被动改主动",
@@ -418,7 +436,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     const t0 = on ? nowMs() : 0;
     const before = on ? countVocabTokens(b) : 0;
     working = replaceVocab(b, rng, intensity, style, formalRegister);
-    if (preserveBoundaries && !sameSentenceBoundaries(b, working)) {
+    if (docPreserve && !sameSentenceBoundaries(b, working)) {
       working = b;
       if (opts.boundaryLedger) (opts.boundaryLedger.rejectedStages ??= []).push("vocab");
     }
@@ -451,8 +469,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     "concessive",
     "让步结构重构",
     "「虽然…但是」的让步结构换写法，避免通篇一种句式。",
-    () =>
-      reframeConcessives(working, rng, preserveBoundaries ? 0 : Math.min(1, 0.5 + 0.5 * intensity)),
+    () => reframeConcessives(working, rng, docPreserve ? 0 : Math.min(1, 0.5 + 0.5 * intensity)),
   );
   working = step(
     "punct",
@@ -464,9 +481,10 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       // v0.9.51：参数表段不松冒号——「三、软件平台：支持不少于……」的条目冒号
       // 被 relaxColon 换成逗号后，字段分隔符消失（C18 实测）。其余三项对
       // 参数表无害（顿号已有编号守卫，破折号/引号参数表基本不出现）。
-      // ⚠️ 跳过会少消耗一次 rng——只影响参数表段的随机序列，其余篇目逐字不变
-      //    （多种子验收基线不受影响，因为参数表语料是本轮新增的）。
-      if (!specTablePara) r = relaxColon(r, rng, 0.4 * intensity);
+      // 2026-12-20：正式公文/法律文书同样不松冒号——C11「各有关单位：」、
+      // C17「事实和理由：」被换成逗号/句号，公文称谓与判项标签语义被破坏。
+      // ⚠️ 跳过会少消耗一次 rng——只影响参数表/正式稿的随机序列，其余篇目逐字不变。
+      if (!specTablePara && !writtenDocument) r = relaxColon(r, rng, 0.4 * intensity);
       return relaxQuotes(r, rng, 0.3 * intensity);
     },
   );
@@ -474,13 +492,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     "splitconn",
     "连接词处切句",
     "长句里的连接词处按概率断开成两句，制造长短交错——这是句长方差的主要来源之一。",
-    () =>
-      splitOnConnectors(
-        working,
-        rng,
-        preserveBoundaries ? 0 : 0.3 * intensity,
-        opts.boundaryLedger,
-      ),
+    () => splitOnConnectors(working, rng, docPreserve ? 0 : 0.3 * intensity, opts.boundaryLedger),
   );
 
   // 2) 切句，逐句处理
@@ -582,8 +594,8 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       s.length > SPLIT_SENTENCE_THRESHOLD &&
       rng() < SPLIT_SENTENCE_RATE * intensity
     ) {
-      // preserve 仍消耗上面的随机数，避免影响后续换词/语气词的随机序列。
-      if (!preserveBoundaries) {
+      // preserve / 正式文档仍消耗上面的随机数，避免影响后续换词/语气词的随机序列。
+      if (!docPreserve) {
         const mid = findSplitPoint(s, SPLIT_SENTENCE_THRESHOLD + 1);
         if (mid !== -1) {
           const tail = s.slice(mid + 1).trim();
@@ -641,7 +653,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       out[out.length - 1].length < MERGE_SENTENCE_PREV_MAX &&
       rng() < MERGE_SENTENCE_RATE * eff
     ) {
-      if (!preserveBoundaries) {
+      if (!docPreserve) {
         const prev = out.pop()!;
         out.push(prev.replace(/[。！？!?]+$/, "") + "，" + s);
         continue;
@@ -793,6 +805,17 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   const tCliche = on ? nowMs() : 0;
   result = stripAICliches(result);
   result = stripLeadingConnectivesHard(result);
+  // 行首枚举脚手架：正式稿只删「首先/其次/最后」骨架，不换成口语承接头。
+  if (opts.genre !== "dialogue" && opts.genre !== "narrative")
+    result = stripEnumerativeLead(result);
+  if (!writtenDocument && !isAcademic) result = stripEraOpeners(result);
+  // 论说文/观点文：把「不是A，而是B」翻案句改成「是B，不是A」的正向语序；
+  // 公文/法律/学术/叙事/对话不动否定语气。
+  if (!writtenDocument && !isAcademic && opts.genre !== "dialogue" && opts.genre !== "narrative") {
+    result = reframePivotClauses(result);
+    // 外部检查器把「从来不是」列为翻案腔变形；论说文里「并不是」语义等价且更平实。
+    result = result.replace(/从来都不是|从来不是/g, "并不是");
+  }
   result = dedupePadWords(result);
   if (on) {
     emitStage(
@@ -816,7 +839,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     "halfwidth",
     "半角逗号微混入",
     "按 4%×强度 把全角逗号换成半角。真人手写中英混排时标点并不统一，这一点点不一致反而是人味。",
-    () => injectHalfWidth(result, rng, 0.04 * intensity),
+    () => (docPreserve ? result : injectHalfWidth(result, rng, 0.04 * intensity)),
   );
 
   // 5) 句长节奏兜底
@@ -825,7 +848,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   // （「配置不少于 2 颗 32 核处理器，内存容量不低于 512GB，硬盘容量不低于
   //   4TB NVMe SSD，支持 RAID 0/1/5/6」）被 findGuardedCutNear 在每个逗号处
   // 劈开，规格表述碎成散文。参数表的节奏就是枚举节奏，不需要句长方差。
-  if (intensity > 0.4 && !specTablePara && !preserveBoundaries) {
+  if (intensity > 0.4 && !specTablePara && !preserveBoundaries && !docPreserve) {
     const rng2 = makeRng(opts.seed, 3333);
     result = boostBurstinessSingle(result, rng2, 0.5 * intensity, opts.boundaryLedger);
   }
@@ -834,14 +857,14 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       on,
       {
         id: "burst-single",
-        name: intensity > 0.4 ? "段内节奏兜底" : "段内节奏兜底（跳过）",
+        name: intensity > 0.4 && !docPreserve ? "段内节奏兜底" : "段内节奏兜底（跳过）",
         why: "段一级再补一次句长方差：只劈长句、不注入任何新词。全文级那道兜底在 humanize() 末尾，这里管段内。",
         charsBefore: prev.length,
         metric:
           intensity > 0.4
             ? `劈句概率 ${(0.5 * intensity).toFixed(2)}`
             : `强度 ${intensity.toFixed(2)} ≤ 0.4，段内不切`,
-        skipped: !(intensity > 0.4),
+        skipped: !(intensity > 0.4 && !docPreserve),
         ...(para === undefined ? {} : { para }),
       },
       tBurst,
@@ -859,7 +882,10 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   //    injectHalfWidth 掺的是半角「,」，这里只收全角相撞形态，不会互相抵消。
   result = result.replace(/([，、])\1+/g, "$1").replace(/，。|。，/g, "。");
   if (!preserveBoundaries) result = result.replace(/。{2,}/g, "。");
-  result = result.replace(preserveBoundaries ? /(^|\n)[，、：]+/g : /(^|\n)[，、。；：]+/g, "$1");
+  result = result.replace(
+    preserveBoundaries ? /(^|\n)[，、：,;:]+/g : /(^|\n)[，、。；：,;:]+/g,
+    "$1",
+  );
 
   return result;
 }

@@ -1,0 +1,14 @@
+{
+  "model": "minimax/MiniMax-M3.1-Flash",
+  "strict": false,
+  "engine": "llm",
+  "usedApi": true,
+  "degrade": [],
+  "note": "保真修复 1 次（headings-changed）",
+  "aiBefore": 45,
+  "aiAfter": 47,
+  "lenBefore": 660,
+  "lenAfter": 702,
+  "shrinkRatio": 1.05,
+  "ms": 16521
+}

@@ -120,7 +120,7 @@ export function spanGuard(spans: TextSpan[] | null | undefined): (idx: number) =
  * 书名号与引号里都可能是作品名、文件标题或直接引语；改动字面内容属于事实失真。
  */
 const CITED_TITLE_RE = /《[^》]*》/g;
-const QUOTED_RE = /“[^”]*”|"[^"]*"/g;
+const QUOTED_RE = /“[^”]*”|"[^"]*"|「[^」]*」|『[^』]*』/g;
 
 export function citedTitleSpans(text: string): TextSpan[] {
   if (!text) return [];

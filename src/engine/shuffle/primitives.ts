@@ -69,6 +69,31 @@ export function relaxDunhao(text: string, rng: () => number, p: number): string 
         return run;
       // 并列修饰语共用后面的中心词。改逗号后，后续切句可能将二者拆成两句。
       const right = run.slice(last + 1);
+      // 2026-12-20 新外部语料：三项以上并列（≥2 个顿号）与「…等」收尾的列举
+      // 改逗号会直接破坏枚举（「安放、抵达、微光、褶皱等」→「…微光，褶皱等」，
+      // 再被句长钳制切成残句）。只放松两项并列，保留「制度建设、能力建设和作风建设」行为。
+      // ⚠️ 不能只看 run：run 单段上下限 14 字，长条目会把三项列表拆成两段，
+      // 第二段只剩一个顿号（「…抒情借喻、动词名词化」）而躲过计数；要看所在整句/分句。
+      {
+        const delim = "，。；！？\n";
+        let cs = offset;
+        while (cs > 0 && !delim.includes(text[cs - 1])) cs--;
+        let ce = offset + run.length;
+        while (ce < text.length && !delim.includes(text[ce])) ce++;
+        const clause = text.slice(cs, ce);
+        if ((clause.match(/、/g) ?? []).length >= 2) return run;
+        if (/等(?:等|之类|[）)]|$)/.test(clause)) return run;
+        // 2026-12-20：「句长变异系数过低警告、连词密度过高警告」是并列的规则/指标名，
+        // 只有一项顿号（两项列举），改逗号会把术语清单变成普通分句。
+        if (
+          /(?:警告|提示|检查|规则|阈值|禁令|清单|指标)[、][^，。；！？\n]{0,18}(?:警告|提示|检查|规则|阈值|禁令|清单|指标)/.test(
+            clause,
+          )
+        )
+          return run;
+        // 「A、B及C」是标准三项列举；「及」在词内（普及/及时）不触发。
+        if (/(?:^|[^普])及(?!时)/.test(clause)) return run;
+      }
       // 「二层、三层连廊」「第2组、第3组成员」等编号共用中心词。
       if (
         /[一二三四五六七八九十百千零两\d]([层楼组号班期次年月日章节目页项])、第?[一二三四五六七八九十百千零两\d]+\1/.test(
@@ -82,13 +107,23 @@ export function relaxDunhao(text: string, rng: () => number, p: number): string 
         /^[\u4e00-\u9fff]{2,5}(?:和|与|及)/.test(right)
       )
         return run;
+      // 2026-12-20：「由应试型、学科型向多样化、素养型转变」——「X型/X化」并列定语
+      // 共用中心词「转变」，顿号改逗号会被后续切句拆成「多样化，素养型转变」残句。
       if (
-        (prevSeg.endsWith("化") && /^[\u4e00-\u9fff]{1,5}化/.test(right)) ||
+        (/[化型式]$/.test(prevSeg) && /^[\u4e00-\u9fff]{1,5}[型化式]/.test(right)) ||
         /^[\u4e00-\u9fff]{1,5}的/.test(right)
       )
         return run;
-      // 法律列举的顿号承载并列关系，换成「以及」会改变法条表述。
+      // 法条列举的顿号承载并列关系，换成「以及」会改变法条表述。
       if (/停业|关闭|吊销|罚款|处罚|责令|有期徒刑|拘役|罚金/.test(run)) return run;
+      // 2026-12-20：「而不是台账是否齐全、打卡是否连续」——「不是/而非/并非」后接
+      // 并列谓语宾语，顿号改逗号会被后续句长钳制拆成「…齐全。打卡是否连续」残句。
+      if (
+        /(?:不是|而非|而不是|不再是|不只是|不仅是|并非)[^，。；！？、]{0,10}$/.test(
+          text.slice(Math.max(0, offset - 16), offset + last),
+        )
+      )
+        return run;
       // v0.8.5 去掉"跟"：「X拓宽跟搭台子」式连读拗口且命中接跟探针
       const joint = hasConj || verbish ? "，" : pick(rng, ["以及", "和", "，"]);
       return run.slice(0, last) + joint + run.slice(last + 1);
@@ -177,9 +212,34 @@ export function limitPunctuation(
   limit: number,
   replacement: string,
 ): string {
+  // 2026-12-20 新外部语料：括号/引号内的省略号多为例句或模式引用
+  // （「翻案腔变形族（以为……其实…、从来都与……无关…）」），整篇限额不能动它们。
+  const protectedAt = (s: string, pos: number): boolean => {
+    let paren = 0;
+    let corner = 0;
+    let curly = 0;
+    let straight = 0;
+    for (let k = 0; k < pos; k++) {
+      const ch = s[k];
+      if (ch === "（" || ch === "(") paren++;
+      else if (ch === "）" || ch === ")") paren = Math.max(0, paren - 1);
+      else if (ch === "「") corner++;
+      else if (ch === "」") corner = Math.max(0, corner - 1);
+      else if (ch === "“") curly++;
+      else if (ch === "”") curly = Math.max(0, curly - 1);
+      else if (ch === '"') straight = straight ? 0 : 1;
+    }
+    // 「」/『』 与弯引号用嵌套深度；直引号在中文文本基本成对出现，用开关即可。
+    void corner;
+    return paren > 0 || corner > 0 || curly > 0 || straight > 0;
+  };
   let count = 0;
   let idx = 0;
   while ((idx = text.indexOf(mark, idx)) !== -1) {
+    if (protectedAt(text, idx)) {
+      idx += mark.length;
+      continue;
+    }
     count++;
     if (count > limit) {
       text = text.slice(0, idx) + replacement + text.slice(idx + mark.length);
@@ -362,12 +422,52 @@ function stripMarkdownFillers(text: string): string {
       if (!prefix) return line;
       const body = line
         .slice(prefix.length)
-        .replace(MARKDOWN_ENUM_FILLER, "$1，")
+        .replace(MARKDOWN_ENUM_FILLER, "")
         .replace(MARKDOWN_FILLER, "")
         .replace(MARKDOWN_OPENER, "");
       return prefix + body;
     })
     .join("\n");
+}
+
+/**
+ * 2026-12-20 第五轮全项目实测：行首枚举脚手架删除。
+ *
+ * 「首先/其次/最后」在提纲、致辞、Markdown 列表里常以「首先，……」或「首先是……」
+ * 出现；结构层只处理同一段内连续的列举句，跨代码块/列表项/独立段时抓不到，
+ * 上一轮还出现过只删「最后」留下「也是最关键的一点」的病句。
+ * 这里只做最保守的动作：删掉行首（含列表/引用前缀）的枚举词本身，保留后面的
+ * 全部内容；并在删后紧跟「也是最关键/最重要/最核心」时去掉悬空「也」。
+ * 不替换成「先说一个/收个尾」这类口语，避免正式稿语体崩。
+ */
+export function stripEnumerativeLead(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      const m =
+        /^(\s*(?:>\s*|[-*+]\s+|\d+[.、]\s+)?)(?:首先|其次|最后|再次)(?:[，,]\s*|是\s*)/.exec(line);
+      if (!m) return line;
+      const rest = line.slice(m[0].length).replace(/^也是?(?=最(?:关键|重要|核心))/, "");
+      return m[1] + rest;
+    })
+    .join("\n");
+}
+
+/**
+ * 2026-12-20 第五轮：时代套话开头的确定性重写。
+ * 删除「众所周知，」后，原本被它挡在句中的「在这个瞬息万变的时代里，」会
+ * 暴露成句首，正撞外部检查器的「时代套话开头」。这里统一压成「如今，」，
+ * 保留原文的时间落点（不变成「现在」这种更强的今昔对比）。
+ */
+const ERA_OPENER_RES: RegExp[] = [
+  /(^|[。！？!?\n]\s*)在当今[^，。！？!?\n]{0,16}?(?:时代|社会|世界)(?:里|中|下|背景下)?[，,]\s*/g,
+  /(^|[。！？!?\n]\s*)在这个[^，。！？!?\n]{0,16}?的(?:时代|年代)(?:里|中|下)?[，,]\s*/g,
+];
+
+export function stripEraOpeners(text: string): string {
+  let out = text;
+  for (const re of ERA_OPENER_RES) out = out.replace(re, "$1如今，");
+  return out;
 }
 
 export function stripAICliches(text: string): string {

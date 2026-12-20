@@ -75,6 +75,9 @@ endpoints.local.json
 scripts/_*.ts
 scripts/eval/
 
+# 临时测试/诊断日志与调试脚本（本机产出，非可复现证据；正式证据落 evidence/*）
+EvidenceOut/
+
 # 覆盖率产物
 coverage/
 # 单文件覆盖率复测的私有输出（--coverage.reportsDirectory 指定）：

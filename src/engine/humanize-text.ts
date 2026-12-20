@@ -249,6 +249,11 @@ export const MECH_CLICHE_REWRITE: Record<string, string> = {
 
 // 机械层专用套话清除
 export const MECH_CLICHES = [
+  // 2026-12-20 第五轮：众所周知 经 VOCAB 替换后常留下「人们普遍知道，」，
+  // 在观点文里仍是机械开场；整块删掉比换成书面腔译词更自然。
+  "众所周知，",
+  "人们普遍知道，",
+  "需要注意的是，",
   "需要说明的是，",
   "需要说明的是",
   "值得注意的是，",
