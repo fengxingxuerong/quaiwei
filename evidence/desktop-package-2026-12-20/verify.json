@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-20",
+  "fixCommit": "259a20b",
+  "symptom": "desktop package default sandbox exits 0x80000003 on launch",
+  "rootCause": "D:\\projects\\quaiwei inherits Low Mandatory Level:(OI)(CI)(NW), electron-dist child inherits low integrity label; Chromium sandbox exits before main.js",
+  "sourceChanges": [
+    "electron-app/integrity-guard.cjs",
+    "electron-app/rebuild-app.cjs",
+    "electron-app/verify-pruned.cjs",
+    "electron-app/使用说明.txt",
+    "scripts/smoke-desktop.mjs",
+    "scripts/electron-shell-scripts.test.ts"
+  ],
+  "runtimeFix": {
+    "repoEntry": "D:\\projects\\quaiwei\\electron-dist\\QuAiWei-win32-x64",
+    "entryType": "junction",
+    "cleanTarget": "D:\\projects\\quaiwei-desktop-dist\\QuAiWei-win32-x64",
+    "exeSha256": "E7B5DF23DFF313775EC9CC54924A344022AD8F6C4B298C92878834BF367712A5",
+    "buildInfo": {
+      "builtAt": "2026-12-20T15:00:10.294Z",
+      "head": "259a20b",
+      "dirty": false,
+      "version": "0.9.97",
+      "fingerprintFiles": 251,
+      "combined": "cce3c84bcf9ee10d7ac6097b38114df0e772020e2937a05c118fc3231860e492"
+    }
+  },
+  "desktopVerification": {
+    "verifyPrunedExit": 0,
+    "smokeDesktopExit": 0,
+    "defaultSandboxAlive": true,
+    "mainWindowTitle": "趣AI味 · QuAiWei",
+    "responding": true,
+    "processCount": 4,
+    "lowLabelGuardExit": 3,
+    "lowLabelRebuildExit": 1
+  },
+  "gates": {
+    "npmTest": { "files": 159, "tests": 2942, "passed": true },
+    "coverage": { "stmt": 94.4, "branch": 91.1, "func": 96.6, "lines": 95.4, "passed": true },
+    "regress": { "violations": 0, "passed": true },
+    "regress12": { "D": "10/10", "E": "8/8", "passed": true },
+    "realcase": { "hardDefects": 0, "softHints": 0, "passed": true },
+    "quality": { "passed": true },
+    "improve": { "cases": 4, "passed": 4 },
+    "openSource": { "samples": 121, "runs": 2420, "failedRuns": 0 },
+    "sweepFormat": { "exit": 0, "knownBoundary": 3401 },
+    "smokePack": { "passed": 7, "total": 7 },
+    "smokeMcp": { "passed": 17, "total": 17 },
+    "buildCli": { "passed": true },
+    "buildElectron": { "passed": true, "head": "259a20b", "dirty": false }
+  }
+}
