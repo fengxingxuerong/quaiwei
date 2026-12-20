@@ -1,0 +1,594 @@
+{
+  "date": "2026-12-20",
+  "engine": "local + CLI backend",
+  "seed": 20261220,
+  "fixtures": 52,
+  "engineSweep": {
+    "runs": 156,
+    "fixtures": 52,
+    "configs": 3,
+    "changed": 146,
+    "avgScoreDelta": -5.3,
+    "anomalies": 0,
+    "rows": [
+      {
+        "code": "R01",
+        "id": "C1-work-summary",
+        "label": "季度工作总结（公文体·弱标点陷阱）",
+        "group": "真实案例",
+        "chars": 274,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R02",
+        "id": "C2-opinion-wechat",
+        "label": "公众号观点文（营销腔·套话密集）",
+        "group": "真实案例",
+        "chars": 213,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R03",
+        "id": "C3-tech-popular",
+        "label": "技术科普（英中混排·版本号·专名）",
+        "group": "真实案例",
+        "chars": 282,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R04",
+        "id": "C4-product-copy",
+        "label": "产品介绍（数字·货币·规格）",
+        "group": "真实案例",
+        "chars": 267,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R05",
+        "id": "C5-news-release",
+        "label": "新闻通稿（机构名·日期·引语）",
+        "group": "真实案例",
+        "chars": 198,
+        "changedConfigs": 1
+      },
+      {
+        "code": "R06",
+        "id": "C6-academic-abstract",
+        "label": "学术论文摘要（术语密集·不宜动）",
+        "group": "真实案例",
+        "chars": 226,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R07",
+        "id": "C7-story-dialogue",
+        "label": "叙事短文（对话体·引号）",
+        "group": "真实案例",
+        "chars": 208,
+        "changedConfigs": 0
+      },
+      {
+        "code": "R08",
+        "id": "C8-social-post",
+        "label": "社媒短贴（口语·网络体·极短句）",
+        "group": "真实案例",
+        "chars": 118,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R09",
+        "id": "C9-mixed-links",
+        "label": "混合文本（URL·邮箱·代码块·极易被误伤）",
+        "group": "真实案例",
+        "chars": 334,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R10",
+        "id": "C10-tiny-input",
+        "label": "极短输入（边界·少于 100 字）",
+        "group": "真实案例",
+        "chars": 53,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R11",
+        "id": "C11-admin-notice",
+        "label": "行政通知（条编号·发文字号·成文日期）",
+        "group": "真实案例",
+        "chars": 292,
+        "changedConfigs": 2
+      },
+      {
+        "code": "R12",
+        "id": "C12-paper-abstract",
+        "label": "论文摘要（引用标记·英文缩写· LaTeX 残迹）",
+        "group": "真实案例",
+        "chars": 244,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R13",
+        "id": "C13-manual-steps",
+        "label": "产品使用说明（步骤序号·按钮名·键盘符号）",
+        "group": "真实案例",
+        "chars": 224,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R14",
+        "id": "C14-finance-flash",
+        "label": "业绩快报（金额·同比·百分点）",
+        "group": "真实案例",
+        "chars": 253,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R15",
+        "id": "C15-policy-qa",
+        "label": "政策问答（法规体·条号引用）",
+        "group": "真实案例",
+        "chars": 216,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R16",
+        "id": "C16-prospectus-risk",
+        "label": "招股书风险因素（密集金额·百分点·同比）",
+        "group": "真实案例",
+        "chars": 209,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R17",
+        "id": "C17-verdict-labor",
+        "label": "民事判决书（案号·法条·判项·极易误判对话体）",
+        "group": "真实案例",
+        "chars": 291,
+        "changedConfigs": 1
+      },
+      {
+        "code": "R18",
+        "id": "C18-tender-spec",
+        "label": "招标参数表（条目冒号·技术规格·易误判对话体）",
+        "group": "真实案例",
+        "chars": 273,
+        "changedConfigs": 1
+      },
+      {
+        "code": "R19",
+        "id": "C19-kids-essay",
+        "label": "小学作文（童趣·叠词·简单句·低置信叙事）",
+        "group": "真实案例",
+        "chars": 146,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R20",
+        "id": "C20-speech-opening",
+        "label": "大会致辞（开场套话·短句·极高频 AI 场景）",
+        "group": "真实案例",
+        "chars": 233,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R21",
+        "id": "C21-fenced-code-doc",
+        "label": "技术文档（Markdown 围栏代码块 · 中文注释）",
+        "group": "真实案例",
+        "chars": 453,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R22",
+        "id": "C22-markdown-struct",
+        "label": "技术文档（GFM 表格 + 紧凑列表 + 引用块）",
+        "group": "真实案例",
+        "chars": 248,
+        "changedConfigs": 3
+      },
+      {
+        "code": "R23",
+        "id": "C23-frontmatter-indent",
+        "label": "技术文档（YAML frontmatter + 列表续行 + 缩进代码块）",
+        "group": "真实案例",
+        "chars": 252,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T01",
+        "id": "contract",
+        "label": "商业合同/协议条款",
+        "group": "商务法律",
+        "chars": 224,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T02",
+        "id": "health-science",
+        "label": "医疗健康科普",
+        "group": "科普说明",
+        "chars": 145,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T03",
+        "id": "civil-code",
+        "label": "法律法规/民法典节选",
+        "group": "法律公文",
+        "chars": 102,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T04",
+        "id": "history-wiki",
+        "label": "历史百科/百科词条",
+        "group": "知识百科",
+        "chars": 166,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T05",
+        "id": "essay-prose",
+        "label": "抒情散文/随笔",
+        "group": "文学叙事",
+        "chars": 156,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T06",
+        "id": "xiaohongshu-copy",
+        "label": "小红书种草/带货文案",
+        "group": "营销文案",
+        "chars": 147,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T07",
+        "id": "work-email",
+        "label": "职场邮件",
+        "group": "职场办公",
+        "chars": 184,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T08",
+        "id": "meeting-minutes",
+        "label": "会议纪要",
+        "group": "职场办公",
+        "chars": 198,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T09",
+        "id": "okr-plan",
+        "label": "OKR/季度工作计划",
+        "group": "职场办公",
+        "chars": 208,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T10",
+        "id": "speech-debate",
+        "label": "演讲稿/辩论陈词",
+        "group": "演讲表达",
+        "chars": 214,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T11",
+        "id": "resume-statement",
+        "label": "简历/个人陈述",
+        "group": "职场办公",
+        "chars": 206,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T12",
+        "id": "children-fairy-tale",
+        "label": "儿童童话/睡前故事",
+        "group": "文学叙事",
+        "chars": 176,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T13",
+        "id": "modern-poem",
+        "label": "现代诗/自由诗",
+        "group": "文学叙事",
+        "chars": 107,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T14",
+        "id": "classical-chinese",
+        "label": "文言文/古文",
+        "group": "文学叙事",
+        "chars": 103,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T15",
+        "id": "traditional-chinese",
+        "label": "繁体中文技术稿",
+        "group": "技术文档",
+        "chars": 182,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T16",
+        "id": "bilingual-update",
+        "label": "中英双语更新说明",
+        "group": "技术文档",
+        "chars": 279,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T17",
+        "id": "html-rich-text",
+        "label": "HTML/网页富文本片段",
+        "group": "技术文档",
+        "chars": 222,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T18",
+        "id": "academic-review-math",
+        "label": "学术综述（LaTeX公式+Pandoc引用）",
+        "group": "学术论文",
+        "chars": 277,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T19",
+        "id": "news-editorial",
+        "label": "新闻评论/社论",
+        "group": "新闻传媒",
+        "chars": 217,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T20",
+        "id": "tender-announcement",
+        "label": "招标公告/采购公告",
+        "group": "法律公文",
+        "chars": 216,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T21",
+        "id": "prd-markdown",
+        "label": "产品需求文档 PRD（Markdown+表格+代码块）",
+        "group": "技术文档",
+        "chars": 356,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T22",
+        "id": "faq-customer-service",
+        "label": "客服FAQ/问答",
+        "group": "说明问答",
+        "chars": 168,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T23",
+        "id": "travel-guide",
+        "label": "旅游攻略/行程单",
+        "group": "生活服务",
+        "chars": 171,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T24",
+        "id": "short-video-script",
+        "label": "短视频口播稿/直播话术",
+        "group": "新媒体",
+        "chars": 186,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T25",
+        "id": "brand-manifesto",
+        "label": "品牌宣言/短文案",
+        "group": "营销文案",
+        "chars": 126,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T26",
+        "id": "novel-chapter",
+        "label": "小说章节（悬疑叙事）",
+        "group": "文学叙事",
+        "chars": 221,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T27",
+        "id": "feasibility-report",
+        "label": "项目可行性报告/申报书",
+        "group": "商业报告",
+        "chars": 187,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T28",
+        "id": "profile-feature",
+        "label": "人物通讯/人物报道",
+        "group": "新闻传媒",
+        "chars": 183,
+        "changedConfigs": 3
+      },
+      {
+        "code": "T29",
+        "id": "policy-interpretation",
+        "label": "政策解读/实施细则",
+        "group": "法律公文",
+        "chars": 168,
+        "changedConfigs": 3
+      }
+    ]
+  },
+  "idempotence": {
+    "runs": 52,
+    "changedOnSecondPass": 13,
+    "anomalies": 0
+  },
+  "cliBatch": {
+    "forceLowRisk": {
+      "exit": 0,
+      "engine": "local",
+      "count": 52,
+      "changed": 47,
+      "skippedLowRisk": 0
+    },
+    "default": {
+      "exit": 0,
+      "engine": "local",
+      "count": 52,
+      "changed": 27,
+      "skippedLowRisk": 24
+    }
+  },
+  "cliDirectory": {
+    "exit": 0,
+    "inputFiles": 52,
+    "outputFiles": 52,
+    "missingFiles": 0,
+    "reportWritten": true,
+    "reportPath": "D:\\projects\\quaiwei\\EvidenceOut\\alltypes-backend-20261220-work\\cli-report.json",
+    "reportSummary": {
+      "keys": ["ts", "args", "totals", "reports"],
+      "totals": {
+        "files": 52,
+        "ok": 52,
+        "fail": 0,
+        "skippedSuffix": 0,
+        "lowYieldRisk": 24,
+        "skippedLowRisk": 0,
+        "structuralApplied": 0,
+        "boundaryCuts": {
+          "totalCuts": 60,
+          "byReason": {
+            "global-rhythm": 31,
+            "avg-length": 10,
+            "long-sentence": 1,
+            "segment-rhythm": 17,
+            "final-cv": 1
+          }
+        },
+        "pinApplied": 0,
+        "pinFallback": 0,
+        "pinRetried": 0,
+        "charsIn": 11002,
+        "charsOut": 10843,
+        "msTotal": 156
+      }
+    }
+  },
+  "cliStdin": {
+    "cases": 7,
+    "rows": [
+      {
+        "code": "R01",
+        "label": "季度工作总结（公文体·弱标点陷阱）",
+        "exit": 0,
+        "outChars": 262,
+        "changed": true
+      },
+      {
+        "code": "R06",
+        "label": "学术论文摘要（术语密集·不宜动）",
+        "exit": 0,
+        "outChars": 223,
+        "changed": true
+      },
+      {
+        "code": "R18",
+        "label": "招标参数表（条目冒号·技术规格·易误判对话体）",
+        "exit": 0,
+        "outChars": 274,
+        "changed": true
+      },
+      {
+        "code": "T13",
+        "label": "现代诗/自由诗",
+        "exit": 0,
+        "outChars": 118,
+        "changed": true
+      },
+      {
+        "code": "T18",
+        "label": "学术综述（LaTeX公式+Pandoc引用）",
+        "exit": 0,
+        "outChars": 275,
+        "changed": true
+      },
+      {
+        "code": "T21",
+        "label": "产品需求文档 PRD（Markdown+表格+代码块）",
+        "exit": 0,
+        "outChars": 352,
+        "changed": true
+      },
+      {
+        "code": "T26",
+        "label": "小说章节（悬疑叙事）",
+        "exit": 0,
+        "outChars": 226,
+        "changed": true
+      }
+    ]
+  },
+  "corpus": {
+    "samples": 342,
+    "groups": {
+      "AI长稿": {
+        "n": 32,
+        "changed": 32,
+        "anomaly": 0
+      },
+      "真人稿": {
+        "n": 21,
+        "changed": 21,
+        "anomaly": 0
+      },
+      "外部同类": {
+        "n": 7,
+        "changed": 7,
+        "anomaly": 0
+      },
+      "HC3真人": {
+        "n": 126,
+        "changed": 121,
+        "anomaly": 0
+      },
+      "HC3-AI": {
+        "n": 134,
+        "changed": 128,
+        "anomaly": 0
+      },
+      "真实case": {
+        "n": 22,
+        "changed": 17,
+        "anomaly": 0
+      }
+    },
+    "changed": 326,
+    "anomalies": 0
+  },
+  "anomalies": [],
+  "totals": {
+    "fixtureCount": 52,
+    "engineRuns": 156,
+    "idempotenceRuns": 52,
+    "cliBatchRuns": 104,
+    "cliDirectoryRuns": 52,
+    "cliStdinRuns": 7,
+    "corpusSamples": 342,
+    "totalRewrites": 765,
+    "anomalies": 0,
+    "byType": {},
+    "byScope": {}
+  }
+}

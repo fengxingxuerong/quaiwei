@@ -89,3 +89,60 @@
 
 - 专业文本诊断发现 3 类真实缺陷并修复：① `$...$` / `$$…$$` / `\[…\]` / `\(...\)` / `\begin{equation}` 环境未保护，`\text{中文}` 被词表与标点改写、括号公式后空格被吞；② 多行公式环境在前置行内前缀（如「由 \begin{equation}」）下未冻结起始行，被插入空行；③ Pandoc 引用 `[@smith2020; @lee2021]` 分号后空格被吞。新增 `displayMathSpans` / `inlineMathSpans` / `mathSpans` / `citationSpans`，纳入 `codeSpans`、`isProtectedBlock`、`splitParasOutsideFences`、`humanizeSingle` 孤岛与段落冻结；货币 `$5 and $10`、`$100` 等不误判为数学。
 - 复测：16 组专业文本 fixture × 4 配置 = 64 次 0 异常；边界形态 24 / docs 99 / 根文档 14 / 小说 30 / 幂等 1026 / 矩阵 2736 / 扩展 1650 / README 114 / 全类型 2052 / 竞品 1080 / DetectRL 5600 全部 0 异常；CLI 含公式与引用端到端退出码 0、机器校验全部保真；`npm test` 159 文件 / 2937 测试全过，其余门禁全过（详见 `evidence/competitor-tests-2026-12-20/REPORT.md` 追加 10）。
+
+## 追加 7（2026-12-20 23:15）：全类型文章 + 后台 CLI 综合测试与书名号冒号修复
+
+用户要求「所有类型的文章都要测试，后台运行并给出结果」。本次在后台运行了显式类型套件、CLI 后端端到端套件和全部既有压测套件。
+
+### 覆盖范围（显式 52 类 + 既有 342 篇）
+
+- 真实案例 C1~C23（23 类）：工作总结、公众号观点、技术科普、产品文案、新闻通稿、学术摘要、叙事对话、社媒短贴、混合链接、极短输入、行政通知、LaTeX 论文摘要、操作步骤、财经快报、政策问答、招股书风险、民事判决、招标参数、小学作文、大会致辞、围栏代码文档、GFM 表格/列表/引用、frontmatter/缩进代码。
+- 新增 29 类 fixture（T01~T29）：商业合同、医疗健康科普、民法典节选、历史百科、抒情散文、小红书文案、职场邮件、会议纪要、OKR 计划、演讲稿/辩论、简历个人陈述、儿童童话、现代诗、文言文、繁体技术稿、中英双语更新说明、HTML 富文本、学术综述（LaTeX+Pandoc 引用）、新闻评论、招标公告、PRD（Markdown+表格+SQL 代码块）、客服 FAQ、旅游攻略、短视频口播、品牌短文案、小说章节、可行性报告、人物通讯、政策解读。
+- 既有 342 篇语料：AI 长稿 32、真人稿 21、外部同类 7、HC3 真人 126、HC3-AI 134、真实 case 22。
+
+### 机器结果（`backend-alltypes-2026-12-20.json`）
+
+| 测试层                                            | 运行数      | 结果                                                 |
+| ------------------------------------------------- | ----------- | ---------------------------------------------------- |
+| 引擎 3 配置（plain 0.6 / plain 0.9 / casual 0.9） | 52×3=156    | 改写 146，异常 **0**，平均 aiScore Δ −5.3            |
+| 两次改写幂等                                      | 52×2 次改写 | 二次仍变 13，异常 **0**                              |
+| CLI batch `--force-low-risk`                      | 52          | 退出 0，改写 47，跳过 0，异常 **0**                  |
+| CLI batch 默认（低收益跳过）                      | 52          | 退出 0，改写 27，跳过 24，异常 **0**                 |
+| CLI 目录批量 + `--report`                         | 52          | 退出 0，输出 52/52、缺文件 0、报告已生成，异常 **0** |
+| CLI stdin 管道（7 个代表类型）                    | 7           | 全部退出 0，异常 **0**                               |
+| 342 篇既有语料（产品默认档）                      | 342         | 改写 326，异常 **0**                                 |
+| **本次套件合计**                                  | **765**     | **异常 0**                                           |
+
+342 篇分组结果：AI 长稿 32/32 改写、真人稿 21/21、外部同类 7/7、HC3 真人 121/126、HC3-AI 128/134、真实 case 17/22；所有分组异常均为 0。
+
+### 本轮发现并修复的真实缺陷
+
+- **缺陷**：书名号内的冒号被 `relaxColon` 当普通句内冒号松弛成逗号。初始后台测试在 `人物-科学家-钱学森.txt` 抓到 1 条 ANCHOR 异常：`《蠶絲：錢學森傳》` → `《蠶絲，錢學森傳》`。
+- **修复**（commit `416dcf4`）：`src/engine/shuffle/primitives.ts` 的 `relaxColon` 增加书名号区间守卫（全角/半角冒号都按原规则消耗 rng 后丢弃替换结果，不漂移随机序列）；补 `shuffle/primitives.test.ts` 原语测试与 `external-hot-corpus-regressions.test.ts` 跨配置/多种子综合回归各 1 条。
+- **复测**：修复后同一后台套件 765 次改写 **0 异常**；342 篇中该书名逐字保留。
+
+### 既有压测套件后台复跑（全部 0 异常）
+
+| 套件                      | runs      | anomalies |
+| ------------------------- | --------- | --------- |
+| stress-math               | 64        | 0         |
+| stress-md-edges           | 24        | 0         |
+| stress-docs-markdown      | 99        | 0         |
+| stress-rootdocs           | 14        | 0         |
+| stress-novels             | 30        | 0         |
+| stress-idempotence        | 1026      | 0         |
+| stress-matrix             | 2736      | 0         |
+| stress-extended           | 1650      | 0         |
+| stress-markdown（README） | 114       | 0         |
+| stress-alltypes（6 配置） | 2052      | 0         |
+| stress-competitor         | 1080      | 0         |
+| stress-detectrl           | 5600      | 0         |
+| **合计**                  | **14489** | **0**     |
+
+加上新套件 765 次，本轮后台合计 15,254 次运行/改写，机械异常 0。
+
+### 全量门禁（commit `416dcf4` 后）
+
+- `npm test`：159 文件 / 2944 测试全过；覆盖率 Stmt 94.4% / Branch 91.1% / Func 96.6% / Lines 95.4% 全部达阈值。
+- `test:regress` 0 违规；`test:regress12` D 10/10 · E 8/8；`test:realcase` 硬缺陷 0、软提示 0；`test:quality` 通过；`test:improve` 4/4；`test:open-source` 2420 runs / 0 失败（已还原 rows/summary 换行噪声）；`sweep:format` 退出 0（3401 处已知边界未接产品路径）；`smoke:pack` 7/7；`smoke:mcp` 17/17；`build:cli` 通过。
+- 复现脚本（ignored）：`EvidenceOut/alltypes-backend-20261220.ts`；日志：`EvidenceOut/alltypes-backend-20261220-run.log`、`EvidenceOut/alltypes-stress-suite-20261220.log`。
