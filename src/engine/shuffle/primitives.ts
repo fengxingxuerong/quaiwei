@@ -286,6 +286,18 @@ export function relaxColon(text: string, rng: () => number, p: number): string {
       if (next === '"' || next === "\u201c" || next === "\u201d") return _m;
       if ((pre === "问" || pre === "答") && (offset === 0 || /[\n。！？]/.test(text[offset - 1])))
         return _m;
+      // 第三十一轮：段首标签「背景：/目标：/方案：…」里的冒号是条目分隔符，
+      // 换成逗号会把结构化文档改成「背景，近 30 天内…」。只保护行首短标签，
+      // 不影响「他说：继续吧」等普通叙述句。
+      const lineStart = text.lastIndexOf("\n", offset - 1) + 1;
+      const label = text.slice(lineStart, offset + 1).trim();
+      if (
+        label.length <= 8 &&
+        /^(?:背景|目标|方案|原因|结论|注意|说明|备注|提示|问题|答案|步骤|计划|现状|风险|建议|范围|条件|要求|材料|费用|时间|地点)$/.test(
+          label,
+        )
+      )
+        return _m;
       const rep = rng() < p ? pre + pick(rng, ["，", "，", "："]) : _m;
       if (inTitle(offset)) return _m;
       return rep;

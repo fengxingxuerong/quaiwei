@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-22",
+  "status": "heldout-fresh-authored-round32",
+  "note": "第三十一轮结束后新写的 24 条独立语料（HE3-01…HE3-24），写完先冻结跑基线，未参与前 31 轮调参；用于检验真实泛化能力，不用同类检查器分数代替人评。",
+  "items": [
+    {
+      "id": "HE3-01",
+      "genre": "电商退换货客服回复",
+      "channel": "在线客服",
+      "focus": "客服套话/订单号与退款时效保真",
+      "chars": 146
+    },
+    {
+      "id": "HE3-02",
+      "genre": "小区停水通知",
+      "channel": "物业公告栏",
+      "focus": "通知事实/日期时段与电话保真",
+      "chars": 137
+    },
+    {
+      "id": "HE3-03",
+      "genre": "露营装备分享",
+      "channel": "小红书",
+      "focus": "营销腔/价格与数量保真",
+      "chars": 102
+    },
+    {
+      "id": "HE3-04",
+      "genre": "API 更新日志",
+      "channel": "开发者平台",
+      "focus": "Markdown 列表/版本号与接口名保真",
+      "chars": 192
+    },
+    {
+      "id": "HE3-05",
+      "genre": "技术选型对比",
+      "channel": "内部评审",
+      "focus": "Markdown 表格/性能指标保真",
+      "chars": 201
+    },
+    {
+      "id": "HE3-06",
+      "genre": "求职邮件",
+      "channel": "邮件",
+      "focus": "求职套话/经历数字保真",
+      "chars": 119
+    },
+    {
+      "id": "HE3-07",
+      "genre": "产品评审纪要",
+      "channel": "团队协作",
+      "focus": "Markdown 列表/负责人和时间保真",
+      "chars": 153
+    },
+    {
+      "id": "HE3-08",
+      "genre": "融资新闻稿",
+      "channel": "媒体发布",
+      "focus": "发布稿套话/金额与轮次保真",
+      "chars": 125
+    },
+    {
+      "id": "HE3-09",
+      "genre": "短视频口播文案",
+      "channel": "抖音",
+      "focus": "营销腔/价格与赠品保真",
+      "chars": 94
+    },
+    {
+      "id": "HE3-10",
+      "genre": "知乎回答",
+      "channel": "问答社区",
+      "focus": "解释型论述/经典开头与收尾",
+      "chars": 137
+    },
+    {
+      "id": "HE3-11",
+      "genre": "小说片段",
+      "channel": "叙事文学",
+      "focus": "第三人称有限视角/对话与场景",
+      "chars": 135
+    },
+    {
+      "id": "HE3-12",
+      "genre": "播客口播稿",
+      "channel": "音频节目",
+      "focus": "自然口语/时间与数字保真",
+      "chars": 138
+    },
+    {
+      "id": "HE3-13",
+      "genre": "简历自我评价",
+      "channel": "招聘平台",
+      "focus": "堆叠形容词/能力陈述",
+      "chars": 131
+    },
+    {
+      "id": "HE3-14",
+      "genre": "学术论文摘要",
+      "channel": "学术期刊",
+      "focus": "学术书面/方法与指标保真",
+      "chars": 153
+    },
+    {
+      "id": "HE3-15",
+      "genre": "产品需求文档",
+      "channel": "内部文档",
+      "focus": "Markdown 标题列表/指标保真",
+      "chars": 177
+    },
+    {
+      "id": "HE3-16",
+      "genre": "消费者投诉",
+      "channel": "投诉平台",
+      "focus": "事实陈述/日期与金额保真",
+      "chars": 138
+    },
+    {
+      "id": "HE3-17",
+      "genre": "朋友圈美食记录",
+      "channel": "私人社交",
+      "focus": "人写日常/克制不误改",
+      "chars": 80
+    },
+    {
+      "id": "HE3-18",
+      "genre": "工作群聊天",
+      "channel": "即时通讯",
+      "focus": "自然口语/低改动",
+      "chars": 77
+    },
+    {
+      "id": "HE3-19",
+      "genre": "Python 教程",
+      "channel": "技术社区",
+      "focus": "围栏代码块/命令与行内代码保真",
+      "chars": 214
+    },
+    {
+      "id": "HE3-20",
+      "genre": "活动复盘",
+      "channel": "运营周报",
+      "focus": "Markdown 表格/百分比与日期保真",
+      "chars": 180
+    },
+    {
+      "id": "HE3-21",
+      "genre": "长文·旧书店",
+      "channel": "个人随笔",
+      "focus": "长文自然叙事/书面套话",
+      "chars": 174
+    },
+    {
+      "id": "HE3-22",
+      "genre": "年会致辞",
+      "channel": "公司年会",
+      "focus": "正式演讲/致辞套话与数据",
+      "chars": 135
+    },
+    {
+      "id": "HE3-23",
+      "genre": "官方澄清声明",
+      "channel": "官方公告",
+      "focus": "公关声明/批次与检测结果保真",
+      "chars": 159
+    },
+    {
+      "id": "HE3-24",
+      "genre": "数码测评",
+      "channel": "社区测评",
+      "focus": "测评套话/优点缺点与价格保真",
+      "chars": 151
+    }
+  ]
+}

@@ -190,7 +190,9 @@ function rewritePlain(part: string): string {
     replace(/家人们[，,]?谁懂啊[！!。]?[ \t]*(?=\n|$)/g, "说个事。");
     replace(/家人们[！!，,]?/g, "");
     replace(/刚刚发现一个/g, "刚发现一个");
+    replace(/真的绝绝子/g, "真不错");
     replace(/绝绝子的?/g, "");
+    replace(/绝绝子/g, "不错");
     replace(/保姆级(?:干货|教程|指南)?(?:来了)?[！!，,]?/g, "");
     replace(/干货来了[！!，,]?/g, "");
     replace(/狠狠地?/g, "");

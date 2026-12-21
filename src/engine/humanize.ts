@@ -510,8 +510,13 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   const templateEssay = /众所周知|综上所述/.test(text);
   const rawAiScore = aiScore(text).score;
   const plainProse = isPlainProseIgnoringInlineCode(text);
+  // v0.9.98 第三十一轮补充：短中篇自然人写稿 / 结构稿的 aiScore 往往在 26–30
+  // （例如「总的来说…优点是…缺点是…」27 分、"先说结论…" 29 分、"背景：…目标：…" 结构稿
+  // 或含代码的教程 16 分），旧阈值 25 会把这类稿子交给 legacy 切句，出现 4→7 标点膨胀
+  // 和「预算有限的话。先买…」碎句。把保边界阈值放宽到 30，仍由场景/词汇层做去味，
+  // 只锁句界与段落结构；模板议论文仍由 templateEssay 排除。
   const lowRiskMarkdownDoc =
-    !plainProse && !denseScenarioDoc && rawAiScore <= 15 && isLowRiskMarkdownDoc(text);
+    !plainProse && !denseScenarioDoc && rawAiScore <= 30 && isLowRiskMarkdownDoc(text);
   const lowAIRiskBoundaryPreserve =
     opts.sentenceBoundary === undefined &&
     rawIntensity >= 0.7 &&
@@ -523,7 +528,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     !/^\s*【场景[：:]/m.test(text) &&
     !denseFictionDoc &&
     text.trim().length >= 60 &&
-    ((plainProse && (denseScenarioDoc || rawAiScore <= 25)) || lowRiskMarkdownDoc);
+    ((plainProse && (denseScenarioDoc || rawAiScore <= 30)) || lowRiskMarkdownDoc);
   const preserveBoundaries =
     editScope === "in-place" ||
     opts.sentenceBoundary === "preserve" ||

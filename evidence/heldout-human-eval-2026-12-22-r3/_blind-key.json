@@ -1,0 +1,127 @@
+{
+  "salt": "heldout-2026-12-22",
+  "intensity": 0.8,
+  "seed": 1,
+  "key": {
+    "HE3-01": {
+      "aIs": "original",
+      "originalChars": 147,
+      "rewrittenChars": 132
+    },
+    "HE3-02": {
+      "aIs": "rewritten",
+      "originalChars": 138,
+      "rewrittenChars": 138
+    },
+    "HE3-03": {
+      "aIs": "original",
+      "originalChars": 103,
+      "rewrittenChars": 90
+    },
+    "HE3-04": {
+      "aIs": "rewritten",
+      "originalChars": 193,
+      "rewrittenChars": 193
+    },
+    "HE3-05": {
+      "aIs": "original",
+      "originalChars": 202,
+      "rewrittenChars": 202
+    },
+    "HE3-06": {
+      "aIs": "rewritten",
+      "originalChars": 120,
+      "rewrittenChars": 120
+    },
+    "HE3-07": {
+      "aIs": "original",
+      "originalChars": 154,
+      "rewrittenChars": 154
+    },
+    "HE3-08": {
+      "aIs": "rewritten",
+      "originalChars": 126,
+      "rewrittenChars": 126
+    },
+    "HE3-09": {
+      "aIs": "original",
+      "originalChars": 95,
+      "rewrittenChars": 83
+    },
+    "HE3-10": {
+      "aIs": "original",
+      "originalChars": 138,
+      "rewrittenChars": 133
+    },
+    "HE3-11": {
+      "aIs": "rewritten",
+      "originalChars": 136,
+      "rewrittenChars": 136
+    },
+    "HE3-12": {
+      "aIs": "original",
+      "originalChars": 139,
+      "rewrittenChars": 139
+    },
+    "HE3-13": {
+      "aIs": "rewritten",
+      "originalChars": 132,
+      "rewrittenChars": 132
+    },
+    "HE3-14": {
+      "aIs": "original",
+      "originalChars": 154,
+      "rewrittenChars": 154
+    },
+    "HE3-15": {
+      "aIs": "rewritten",
+      "originalChars": 178,
+      "rewrittenChars": 177
+    },
+    "HE3-16": {
+      "aIs": "original",
+      "originalChars": 139,
+      "rewrittenChars": 139
+    },
+    "HE3-17": {
+      "aIs": "rewritten",
+      "originalChars": 81,
+      "rewrittenChars": 81
+    },
+    "HE3-18": {
+      "aIs": "original",
+      "originalChars": 78,
+      "rewrittenChars": 78
+    },
+    "HE3-19": {
+      "aIs": "rewritten",
+      "originalChars": 215,
+      "rewrittenChars": 215
+    },
+    "HE3-20": {
+      "aIs": "rewritten",
+      "originalChars": 181,
+      "rewrittenChars": 181
+    },
+    "HE3-21": {
+      "aIs": "original",
+      "originalChars": 175,
+      "rewrittenChars": 175
+    },
+    "HE3-22": {
+      "aIs": "rewritten",
+      "originalChars": 136,
+      "rewrittenChars": 136
+    },
+    "HE3-23": {
+      "aIs": "original",
+      "originalChars": 160,
+      "rewrittenChars": 160
+    },
+    "HE3-24": {
+      "aIs": "rewritten",
+      "originalChars": 152,
+      "rewrittenChars": 147
+    }
+  }
+}

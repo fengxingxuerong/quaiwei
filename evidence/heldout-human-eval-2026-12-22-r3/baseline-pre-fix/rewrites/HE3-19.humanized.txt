@@ -1,0 +1,8 @@
+先安装依赖，然后运行脚本导出 CSV：
+
+```bash
+pip install pandas==2.2.2
+python export_orders.py --date 2026-12-20 --out orders.csv
+```
+
+脚本会把结果写到 `orders.csv`。如果提示编码错误，在读取文件时加上 `encoding="utf-8-sig"` 即可。注意不要把 `token.txt` 提交到 Git 仓库。
