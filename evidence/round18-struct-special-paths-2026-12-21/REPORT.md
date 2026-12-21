@@ -151,3 +151,18 @@
 2. **深度模式收益有限**：三篇均 3 轮触 10 次调用上限，评委分未进 ≤30；受 AMD 限流与采样波动影响，深度多轮对短稿性价比低，不建议默认强推。
 3. **CLI 深度路径未单独重跑**：本轮 CLI 真 API 测的是 `--api --no-deep --strict`；深度路径本身由 `runHumanize` 真 LLM 覆盖，外部占位符在深度提示词里的注入由单测锁定。若要全链路确认，可下一轮补跑一次 CLI `--api`（默认深度）C21。
 4. 本轮仅修复结构保护与外部占位符集成，**不宣称整体去 AI 味能力显著提升**；代理指标变化按实际数值记录。
+
+---
+
+## 七、桌面端重打与启动验证
+
+- 源码提交：`7f0ef01`（`fix(api): 深度模式与CLI外部占位符接入Markdown结构保护`）；证据提交：`cd533f7`。
+- 构建流程：`npm run build:electron` → `node electron-app/rebuild-app.cjs --dist D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64` → `node electron-app/prune-dist.cjs ...` → `node electron-app/verify-pruned.cjs ...`。
+- 产物信息（`resources/app/build-info.json`）：
+  - `version=0.9.97`、`head=cd533f7`、`dirty=false`
+  - `fingerprintFiles=264`
+  - `combined=ad02cfa51349c7da3fcaf8e1ffd5471b68232d6eb2a161210e6459e375287bd6`
+  - `builtAt=2026-12-21T11:40:41.968Z`
+- 体积：裁剪前 513.1 MB → 裁剪后 **510.4 MB**（释放 2.7 MB）；`verify-pruned` 依赖链与产物指纹全部通过。
+- `npm run smoke:desktop`：通过（启动存活 ≥5s；`--version` 无可识别版本号输出，沿用存活判据）。
+- 人工启动检查：启动前 0 进程 → 启动后 4 进程，主窗口标题「趣AI味 · QuAiWei」，`Responding=True`，关闭后残留 0 进程。
