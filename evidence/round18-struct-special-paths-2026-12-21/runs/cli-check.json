@@ -1,0 +1,75 @@
+[
+  {
+    "id": "C21-fenced-code-doc",
+    "inputLen": 453,
+    "outputLen": 427,
+    "aiBefore": 26,
+    "aiAfter": 24,
+    "struct": {
+      "fenced": true,
+      "table": true,
+      "frontmatter": true,
+      "indented": true
+    },
+    "fidPass": true,
+    "fidProblems": [],
+    "guardIssues": [],
+    "pinFallback": false,
+    "pinMissing": [],
+    "detectBefore": 41,
+    "detectAfter": 34,
+    "templateBefore": 4,
+    "templateAfter": 1,
+    "markerResidue": false,
+    "engine": "llm",
+    "ms": 29547
+  },
+  {
+    "id": "C22-markdown-struct",
+    "inputLen": 248,
+    "outputLen": 195,
+    "aiBefore": 26,
+    "aiAfter": 20,
+    "struct": {
+      "fenced": true,
+      "table": true,
+      "frontmatter": true,
+      "indented": true
+    },
+    "fidPass": true,
+    "fidProblems": [],
+    "guardIssues": [],
+    "detectBefore": 54,
+    "detectAfter": 42,
+    "templateBefore": 7,
+    "templateAfter": 2,
+    "markerResidue": false,
+    "engine": "llm",
+    "ms": 15378
+  },
+  {
+    "id": "C23-frontmatter-indent",
+    "inputLen": 252,
+    "outputLen": 222,
+    "aiBefore": 12,
+    "aiAfter": 6,
+    "struct": {
+      "fenced": true,
+      "table": true,
+      "frontmatter": true,
+      "indented": true
+    },
+    "fidPass": true,
+    "fidProblems": [],
+    "guardIssues": [],
+    "pinFallback": false,
+    "pinMissing": [],
+    "detectBefore": 47,
+    "detectAfter": 28,
+    "templateBefore": 5,
+    "templateAfter": 2,
+    "markerResidue": false,
+    "engine": "llm",
+    "ms": 20981
+  }
+]

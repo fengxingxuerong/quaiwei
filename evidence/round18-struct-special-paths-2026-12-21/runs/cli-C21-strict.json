@@ -1,0 +1,192 @@
+{
+  "ts": "2026-12-21T11:26:01.027Z",
+  "args": {
+    "input": "EvidenceOut\\_r18-cli-in\\C21-fenced-code-doc.md",
+    "out": "EvidenceOut\\_r18-cli-out",
+    "intensity": 0.6,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "interview": false,
+    "notes": "",
+    "answersFile": "",
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": true,
+    "suffix": ".out",
+    "seed": 20260905,
+    "api": true,
+    "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+    "model": "DeepSeek-V4.1-Flash",
+    "apiKey": "",
+    "judgeModel": "GLM-5.3-Flash",
+    "altModel": "",
+    "deep": false,
+    "contest": 1,
+    "priorityPreamble": false,
+    "maxCalls": 8,
+    "maxWait": 180,
+    "llmTimeout": 120,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": true,
+    "structural": false,
+    "longAggressive": false,
+    "sentenceBoundary": "legacy",
+    "editScope": "structural",
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence\\round18-struct-special-paths-2026-12-21\\runs\\cli-C21-strict.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 1,
+    "ok": 1,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 0,
+    "skippedLowRisk": 0,
+    "rewriteGateRollback": 0,
+    "rewriteGateReview": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 0,
+      "byReason": {}
+    },
+    "pinApplied": 1,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 453,
+    "charsOut": 427,
+    "msTotal": 29547
+  },
+  "reports": [
+    {
+      "file": "C21-fenced-code-doc.md",
+      "ms": 29547,
+      "charsIn": 453,
+      "charsOut": 427,
+      "detectBefore": 41,
+      "detectAfter": 34,
+      "templateMarkersBefore": 4,
+      "templateColonBefore": 5,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "engine": "llm",
+      "usedApi": true,
+      "roundScores": [],
+      "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+      "degrade": [],
+      "pins": {
+        "requested": 2,
+        "applied": 2,
+        "unmatched": 0,
+        "fallbackToOriginal": false,
+        "missingTokens": []
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:3000",
+            "from": "3000",
+            "to": "3000",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:10",
+            "from": "10",
+            "to": "10",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:5",
+            "from": "5",
+            "to": "5",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:5",
+            "from": "5",
+            "to": "5",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:2",
+            "from": "2",
+            "to": "2",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:我们会",
+            "from": "我们会",
+            "to": "我们会",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 6,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 1,
+      "templateColonAfter": 5,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "EvidenceOut\\_r18-cli-out\\C21-fenced-code-doc.out.txt"
+    }
+  ]
+}

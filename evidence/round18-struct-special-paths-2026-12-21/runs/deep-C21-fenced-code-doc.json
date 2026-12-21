@@ -1,0 +1,44 @@
+{
+  "tag": "deep-C21-fenced-code-doc",
+  "id": "C21-fenced-code-doc",
+  "title": "技术文档（Markdown 围栏代码块 · 中文注释）",
+  "label": "深度模式（裁判 GLM-5.3-Flash）",
+  "model": "DeepSeek-V4.1-Flash",
+  "judgeModel": "GLM-5.3-Flash",
+  "deepMode": true,
+  "strictFidelity": false,
+  "contestSamples": 1,
+  "ms": 205935,
+  "engine": "llm",
+  "usedApi": true,
+  "degrade": [],
+  "note": "已达调用上限 10 次（实际 10 次），返回第 3 轮最优结果；仅完成 3 轮，未达目标 ≤30 分，结果可能仍偏 AI（可重试或换改写模型）：AI 味评分（越低越好）44 → 31 → 失败 · 质检 3/3 稿通过 （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+  "aiBefore": 26,
+  "aiAfter": 23,
+  "lenBefore": 453,
+  "lenAfter": 419,
+  "shrinkRatio": 0.91,
+  "roundScores": [
+    44,
+    31,
+    -1
+  ],
+  "progress": [
+    "round:44",
+    "round:31",
+    "round:-"
+  ],
+  "guardIssues": [],
+  "localFidelity": {
+    "pass": true,
+    "problems": []
+  },
+  "struct": {
+    "fenced": true,
+    "table": true,
+    "frontmatter": true,
+    "indented": true
+  },
+  "before": "本次 SDK 接入说明如下：\n\n首先，需要说明的是，本次升级对初始化流程做了调整，旧版写法仍然兼容，无需改动业务代码。\n\n初始化示例：\n\n```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst client = new Client({ appId: \"demo-app\", timeout: 3000 });\nawait client.connect(); // 建立长连接\n```\n\n其次，关于错误重试，建议采用指数退避；由于网关侧做了限流，连续失败三次后应暂停 10 秒再试。\n\n```python\n# 综上所述，重试策略如下（最多 5 次）\nfor i in range(5):\n    try:\n        client.ping()\n        break\n    except GatewayError:\n        time.sleep(2 ** i)\n```\n\n总的来看，本次调整不会破坏既有集成；此外，我们会在下个版本提供更细的观测指标与告警能力。",
+  "after": "SDK 接入说明如下：\n\n本次升级调整了初始化流程，旧版写法仍然兼容，业务代码无需改动。\n\n初始化示例：\n\n```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst client = new Client({ appId: \"demo-app\", timeout: 3000 });\nawait client.connect(); // 建立长连接\n```\n\n错误重试建议采用指数退避。网关侧做了限流，连续失败三次后应暂停 10 秒再试。\n\n```python\n# 综上所述，重试策略如下（最多 5 次）\nfor i in range(5):\n    try:\n        client.ping()\n        break\n    except GatewayError:\n        time.sleep(2 ** i)\n```\n\n本次调整不会破坏既有集成。下个版本将提供更细的观测指标与告警能力。"
+}

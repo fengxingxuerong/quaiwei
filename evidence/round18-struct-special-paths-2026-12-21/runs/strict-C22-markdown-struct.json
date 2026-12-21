@@ -1,0 +1,36 @@
+{
+  "tag": "strict-C22-markdown-struct",
+  "id": "C22-markdown-struct",
+  "title": "技术文档（GFM 表格 + 紧凑列表 + 引用块）",
+  "label": "严格保真",
+  "model": "DeepSeek-V4.1-Flash",
+  "judgeModel": "",
+  "deepMode": false,
+  "strictFidelity": true,
+  "contestSamples": 1,
+  "ms": 23510,
+  "engine": "llm",
+  "usedApi": true,
+  "degrade": [],
+  "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+  "aiBefore": 26,
+  "aiAfter": 20,
+  "lenBefore": 248,
+  "lenAfter": 195,
+  "shrinkRatio": null,
+  "roundScores": [],
+  "progress": [],
+  "guardIssues": [],
+  "localFidelity": {
+    "pass": true,
+    "problems": []
+  },
+  "struct": {
+    "fenced": true,
+    "table": true,
+    "frontmatter": true,
+    "indented": true
+  },
+  "before": "本次接入改造说明如下：\n\n| 参数 | 说明 |\n| --- | --- |\n| timeout | 此外，需要说明的是，单位为毫秒，默认三千 |\n| retry | 综上所述，最大重试次数为五，超限直接抛错 |\n\n改造要点如下：\n\n- 首先，需要说明的是，接口层做了全面重构。\n- 其次，需要说明的是，缓存策略也一并调整。\n- 最后，需要说明的是，监控指标已经补齐。\n\n> 此外，需要说明的是，本次方案在成本上具备优势。\n\n总的来说，本次改造风险可控，此外，我们会在下个版本提供更细的观测指标。",
+  "after": "本次接入改造说明如下：\n\n| 参数 | 说明 |\n| --- | --- |\n| timeout | 此外，需要说明的是，单位为毫秒，默认三千 |\n| retry | 综上所述，最大重试次数为五，超限直接抛错 |\n\n改造要点如下：\n\n- 接口层已重构。\n- 缓存策略一并调整。\n- 监控指标已补齐。\n\n> 本次方案在成本上具备优势。\n\n本次改造风险可控。我们会在下个版本提供更细的观测指标。"
+}

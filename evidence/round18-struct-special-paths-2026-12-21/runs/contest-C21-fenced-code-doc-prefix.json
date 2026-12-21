@@ -1,0 +1,38 @@
+{
+  "tag": "contest-C21-fenced-code-doc",
+  "id": "C21-fenced-code-doc",
+  "title": "技术文档（Markdown 围栏代码块 · 中文注释）",
+  "label": "单轮多候选 N=2",
+  "model": "DeepSeek-V4.1-Flash",
+  "judgeModel": "",
+  "deepMode": false,
+  "strictFidelity": false,
+  "contestSamples": 2,
+  "ms": 130905,
+  "engine": "local",
+  "usedApi": false,
+  "degrade": [
+    "多候选全部未通过质检（2 稿），单轮改写出不来；整稿改由本地引擎产出（非 LLM）"
+  ],
+  "note": "⚠️ 多候选全部未通过质检（2 稿），单轮改写出不来；整稿改由本地引擎产出（非 LLM）。多候选全部未通过质检（2 稿），单轮改写出不来，已回退本地引擎",
+  "aiBefore": 26,
+  "aiAfter": 22,
+  "lenBefore": 453,
+  "lenAfter": 440,
+  "shrinkRatio": null,
+  "roundScores": [],
+  "progress": [],
+  "guardIssues": [],
+  "localFidelity": {
+    "pass": true,
+    "problems": []
+  },
+  "struct": {
+    "fenced": true,
+    "table": true,
+    "frontmatter": true,
+    "indented": true
+  },
+  "before": "本次 SDK 接入说明如下：\n\n首先，需要说明的是，本次升级对初始化流程做了调整，旧版写法仍然兼容，无需改动业务代码。\n\n初始化示例：\n\n```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst client = new Client({ appId: \"demo-app\", timeout: 3000 });\nawait client.connect(); // 建立长连接\n```\n\n其次，关于错误重试，建议采用指数退避；由于网关侧做了限流，连续失败三次后应暂停 10 秒再试。\n\n```python\n# 综上所述，重试策略如下（最多 5 次）\nfor i in range(5):\n    try:\n        client.ping()\n        break\n    except GatewayError:\n        time.sleep(2 ** i)\n```\n\n总的来看，本次调整不会破坏既有集成；此外，我们会在下个版本提供更细的观测指标与告警能力。",
+  "after": "本次 SDK 接入说明如下：\n\n本次升级对初始化流程做了调整。旧版写法仍然兼容，无需改动业务代码。\n\n初始化示例：\n\n```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst client = new Client({ appId: \"demo-app\", timeout: 3000 });\nawait client.connect(); // 建立长连接\n```\n\n关于错误重试，建议采用指数退避；由于网关侧做了限流，连续失败三次后应暂停 10 秒再试。\n\n```python\n# 综上所述，重试策略如下（最多 5 次）\nfor i in range(5):\n    try:\n        client.ping()\n        break\n    except GatewayError:\n        time.sleep(2 ** i)\n```\n\n总的来看，本次调整不会破坏既有集成；另外，我们会在下个版本提供更细的观测指标与告警能力。"
+}

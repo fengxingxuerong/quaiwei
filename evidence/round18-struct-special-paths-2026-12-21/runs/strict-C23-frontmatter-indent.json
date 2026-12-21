@@ -1,0 +1,36 @@
+{
+  "tag": "strict-C23-frontmatter-indent",
+  "id": "C23-frontmatter-indent",
+  "title": "技术文档（YAML frontmatter + 列表续行 + 缩进代码块）",
+  "label": "严格保真",
+  "model": "DeepSeek-V4.1-Flash",
+  "judgeModel": "",
+  "deepMode": false,
+  "strictFidelity": true,
+  "contestSamples": 1,
+  "ms": 13308,
+  "engine": "llm",
+  "usedApi": true,
+  "degrade": [],
+  "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+  "aiBefore": 12,
+  "aiAfter": 12,
+  "lenBefore": 252,
+  "lenAfter": 224,
+  "shrinkRatio": null,
+  "roundScores": [],
+  "progress": [],
+  "guardIssues": [],
+  "localFidelity": {
+    "pass": true,
+    "problems": []
+  },
+  "struct": {
+    "fenced": true,
+    "table": true,
+    "frontmatter": true,
+    "indented": true
+  },
+  "before": "---\ntitle: 接入改造说明\ndate: 2026-10-18\n---\n\n本次改造要点如下：\n\n- 首先，需要说明的是，接口层做了全面重构。\n    此外，需要说明的是，旧接口保留一个版本的兼容期。\n- 其次，需要说明的是，监控指标已经补齐。\n\n缩进代码块示例：\n\n    const client = new Client();\n    await client.connect(); // 此外，需要说明的是，单位为毫秒\n\n总的来说，本次改造风险可控，此外，我们会在下个版本提供更细的观测指标。",
+  "after": "---\ntitle: 接入改造说明\ndate: 2026-10-18\n---\n\n本次改造要点如下：\n\n- 接口层做了全面重构。\n    此外，需要说明的是，旧接口保留一个版本的兼容期。\n- 监控指标已经补齐。\n\n缩进代码块示例：\n\n    const client = new Client();\n    await client.connect(); // 此外，需要说明的是，单位为毫秒\n\n本次改造风险可控。我们会在下个版本提供更细的观测指标。"
+}

@@ -1,0 +1,44 @@
+{
+  "tag": "deep-C23-frontmatter-indent",
+  "id": "C23-frontmatter-indent",
+  "title": "技术文档（YAML frontmatter + 列表续行 + 缩进代码块）",
+  "label": "深度模式（裁判 GLM-5.3-Flash）",
+  "model": "DeepSeek-V4.1-Flash",
+  "judgeModel": "GLM-5.3-Flash",
+  "deepMode": true,
+  "strictFidelity": false,
+  "contestSamples": 1,
+  "ms": 164425,
+  "engine": "llm",
+  "usedApi": true,
+  "degrade": [],
+  "note": "已达调用上限 10 次（实际 10 次），返回第 3 轮最优结果；仅完成 3 轮，未达目标 ≤30 分，结果可能仍偏 AI（可重试或换改写模型）：AI 味评分（越低越好）87 → 84 → 失败 · 质检 3/3 稿通过 （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+  "aiBefore": 12,
+  "aiAfter": 12,
+  "lenBefore": 252,
+  "lenAfter": 224,
+  "shrinkRatio": 0.87,
+  "roundScores": [
+    87,
+    84,
+    -1
+  ],
+  "progress": [
+    "round:87",
+    "round:84",
+    "round:-"
+  ],
+  "guardIssues": [],
+  "localFidelity": {
+    "pass": true,
+    "problems": []
+  },
+  "struct": {
+    "fenced": true,
+    "table": true,
+    "frontmatter": true,
+    "indented": true
+  },
+  "before": "---\ntitle: 接入改造说明\ndate: 2026-10-18\n---\n\n本次改造要点如下：\n\n- 首先，需要说明的是，接口层做了全面重构。\n    此外，需要说明的是，旧接口保留一个版本的兼容期。\n- 其次，需要说明的是，监控指标已经补齐。\n\n缩进代码块示例：\n\n    const client = new Client();\n    await client.connect(); // 此外，需要说明的是，单位为毫秒\n\n总的来说，本次改造风险可控，此外，我们会在下个版本提供更细的观测指标。",
+  "after": "---\ntitle: 接入改造说明\ndate: 2026-10-18\n---\n\n本次改造要点如下：\n\n- 接口层做了全面重构。\n    此外，需要说明的是，旧接口保留一个版本的兼容期。\n- 监控指标已经补齐。\n\n缩进代码块示例：\n\n    const client = new Client();\n    await client.connect(); // 此外，需要说明的是，单位为毫秒\n\n本次改造风险可控；我们会在下个版本提供更细的观测指标。"
+}
