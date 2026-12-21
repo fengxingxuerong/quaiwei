@@ -1,0 +1,193 @@
+{
+  "fetchedAt": "2026-12-21T20:24:48+08:00",
+  "source": "GitHub REST API /repos/{owner}/{repo} + local git HEAD",
+  "rows": [
+    {
+      "name": "blader-humanizer",
+      "repo": "blader/humanizer",
+      "stars": 83112,
+      "pushedAt": "2026-12-19",
+      "license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "localHead": "772ddef",
+      "trackedFiles": 23
+    },
+    {
+      "name": "Humanizer-zh",
+      "repo": "op7418/Humanizer-zh",
+      "stars": 25334,
+      "pushedAt": "2026-09-23",
+      "license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "localHead": "f4518a8",
+      "trackedFiles": 9
+    },
+    {
+      "name": "stop-slop",
+      "repo": "hardikpandya/stop-slop",
+      "stars": 19761,
+      "pushedAt": "2026-03-17",
+      "license": "MIT",
+      "archived": false,
+      "language": null,
+      "localHead": "8da1f03",
+      "trackedFiles": 7
+    },
+    {
+      "name": "no-ai-slop",
+      "repo": "petergyang/no-ai-slop",
+      "stars": 14356,
+      "pushedAt": "2026-09-02",
+      "license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "localHead": "000650b",
+      "trackedFiles": 14
+    },
+    {
+      "name": "Turnitout-Humanizer",
+      "repo": "AhmadHassan-BTed/Turnitout-Humanizer",
+      "stars": 13218,
+      "pushedAt": "2026-12-17",
+      "license": "NOASSERTION",
+      "archived": false,
+      "language": "HTML",
+      "localHead": "9bced83",
+      "trackedFiles": 87
+    },
+    {
+      "name": "lieflat-less-ai-tone",
+      "repo": "larashero3-dotcom/lieflat-less-ai-tone",
+      "stars": 11062,
+      "pushedAt": "2026-11-11",
+      "license": "NOASSERTION",
+      "archived": false,
+      "language": "Python",
+      "localHead": "fe77df0",
+      "trackedFiles": 25
+    },
+    {
+      "name": "oh-story-claudecode",
+      "repo": "zenstory-ai/oh-story-claudecode",
+      "stars": 9621,
+      "pushedAt": "2026-12-21",
+      "license": "MIT",
+      "archived": false,
+      "language": "JavaScript",
+      "localHead": "e3cee31",
+      "trackedFiles": 760
+    },
+    {
+      "name": "academic-humanizer",
+      "repo": "AIScientists-Dev/academic-humanizer",
+      "stars": 7868,
+      "pushedAt": "2026-12-10",
+      "license": "NOASSERTION",
+      "archived": false,
+      "language": null,
+      "localHead": "4055cde",
+      "trackedFiles": 11
+    },
+    {
+      "name": "im-not-ai",
+      "repo": "epoko77-ai/im-not-ai",
+      "stars": 7154,
+      "pushedAt": "2026-12-15",
+      "license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "localHead": "2b38e63",
+      "trackedFiles": 180
+    },
+    {
+      "name": "human-writing",
+      "repo": "KKKKhazix/human-writing",
+      "stars": 5052,
+      "pushedAt": "2026-11-15",
+      "license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "localHead": "288297b",
+      "trackedFiles": 24
+    },
+    {
+      "name": "sepia",
+      "repo": "Nanako0129/sepia",
+      "stars": 4126,
+      "pushedAt": "2026-12-07",
+      "license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "localHead": "c2d7c3d",
+      "trackedFiles": 67
+    },
+    {
+      "name": "humanize-text",
+      "repo": "lynote-ai/humanize-text",
+      "stars": 3418,
+      "pushedAt": "2026-12-18",
+      "license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "localHead": "3c137dd",
+      "trackedFiles": 127
+    },
+    {
+      "name": "shuorenhua",
+      "repo": "MrGeDiao/shuorenhua",
+      "stars": 3141,
+      "pushedAt": "2026-12-21",
+      "license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "localHead": "7e4f6e6",
+      "trackedFiles": 125
+    },
+    {
+      "name": "AIWriteX",
+      "repo": "iniwap/AIWriteX",
+      "stars": 2469,
+      "pushedAt": "2026-12-14",
+      "license": "Apache-2.0",
+      "archived": false,
+      "language": "Python",
+      "localHead": "19548cd",
+      "trackedFiles": 293
+    },
+    {
+      "name": "humanizer-local-model",
+      "repo": "sgaofen/humanizer-local-model",
+      "stars": 1375,
+      "pushedAt": "2026-10-19",
+      "license": "Apache-2.0",
+      "archived": false,
+      "language": "Python",
+      "localHead": "7dd4be9",
+      "trackedFiles": 569
+    },
+    {
+      "name": "ai-flavor-remover",
+      "repo": "hylarucoder/ai-flavor-remover",
+      "stars": 1223,
+      "pushedAt": "2025-04-02",
+      "license": "NOASSERTION",
+      "archived": false,
+      "language": null,
+      "localHead": "9193867",
+      "trackedFiles": 1
+    },
+    {
+      "name": "quaiwei",
+      "repo": "fengxingxuerong/quaiwei",
+      "stars": 6,
+      "pushedAt": "2026-12-20",
+      "license": "MIT",
+      "archived": false,
+      "language": "TypeScript",
+      "localHead": "5036ef8",
+      "trackedFiles": 2763
+    }
+  ]
+}
