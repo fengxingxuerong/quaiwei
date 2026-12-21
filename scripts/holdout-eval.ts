@@ -169,7 +169,7 @@ function extractCodeSpans(s: string): string[] {
 }
 
 function extractUrls(s: string): string[] {
-  return (s.match(/https?:\/\/[^\s）)。，,]+/g) ?? []).map((u) => u.replace(/[.,;]+$/, ""));
+  return (s.match(/https?:\/\/[^\s）)。，,、；;'"”]+/g) ?? []).map((u) => u.replace(/[.,;]+$/, ""));
 }
 
 function hasAllMulti(need: string[], got: string[]): string[] {
@@ -254,10 +254,20 @@ function findRewriteOutput(id: string, rewritesDir: string, rec: any): string {
   throw new Error(`找不到 ${id} 的改写产物（已查 ${tryPaths.join(", ")}）`);
 }
 
-export function commandPrepare(corpusDir: string, runDir: string): void {
+export interface CliRunResult {
+  status: number | null;
+  stdout?: string;
+  stderr?: string;
+}
+
+export function commandPrepare(
+  corpusDir: string,
+  runDir: string,
+  opts: { runCli?: (args: string[]) => CliRunResult } = {},
+): void {
   const meta = readMeta(corpusDir);
   const cli = path.join(ROOT, "dist-cli", "humanize-cli.mjs");
-  if (!fs.existsSync(cli)) {
+  if (!opts.runCli && !fs.existsSync(cli)) {
     throw new Error("dist-cli/humanize-cli.mjs 不存在：先跑 npm run build:cli");
   }
   const probesDir = path.join(corpusDir, "probes");
@@ -278,25 +288,28 @@ export function commandPrepare(corpusDir: string, runDir: string): void {
   const reportPath = path.join(runDir, "quaiwei-report.json");
   fs.rmSync(reportPath, { force: true });
   console.log("▶ 调用本地 CLI 生成改写稿（强度 0.8 / seed 1 / plain / --force-low-risk）…");
-  const run = spawnSync(
-    process.execPath,
-    [
-      cli,
-      probesDir,
-      "--out",
-      rewritesDir,
-      "--intensity",
-      String(INTENSITY),
-      "--force-low-risk",
-      "--seed",
-      String(SEED),
-      "--style",
-      "plain",
-      "--report",
-      reportPath,
-    ],
-    { cwd: ROOT, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
-  );
+  const cliArgs = [
+    cli,
+    probesDir,
+    "--out",
+    rewritesDir,
+    "--intensity",
+    String(INTENSITY),
+    "--force-low-risk",
+    "--seed",
+    String(SEED),
+    "--style",
+    "plain",
+    "--report",
+    reportPath,
+  ];
+  const run = opts.runCli
+    ? opts.runCli(cliArgs)
+    : spawnSync(process.execPath, cliArgs, {
+        cwd: ROOT,
+        encoding: "utf8",
+        maxBuffer: 32 * 1024 * 1024,
+      });
   if (run.status !== 0) {
     throw new Error(`CLI 生成失败（exit=${run.status}）：\n${run.stdout}\n${run.stderr}`);
   }
@@ -597,7 +610,7 @@ function argValue(args: string[], name: string): string | undefined {
   return i >= 0 ? args[i + 1] : undefined;
 }
 
-function main(): void {
+export function main(): void {
   const args = process.argv.slice(2);
   const cmd = args[0] ?? "help";
   const corpusDir = path.resolve(
