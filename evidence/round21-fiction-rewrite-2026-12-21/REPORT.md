@@ -118,4 +118,12 @@
 - 触发条件是“单句密集套式 ≥2 处”，只处理表内固定搭配；非表内网文腔、句间节奏、叙事视角/结构问题不处理。
 - 仅改了引号外叙述；若作者原文大量依赖这些套式塑造人物口癖，改写会变直白，需要作者复核。
 - 本轮只做了单篇短探针 + 规则尺子；下一轮若要证明网文垂类自然度，需要扩到多篇长短篇网文语料并加入人工/盲评，不能拿单篇 0 命中当整体能力结论。
-- 桌面端重打与启动验证见下节（完成后追加）。
+
+---
+
+## 七、桌面端重打与启动验证
+
+- 提交：源码/变更日志/证据为本地提交 `60f61c7`（`feat(engine): 网文密集套式本地自动改写与专用改动率预算`），未 push。
+- `npm run build:electron` → `node electron-app\rebuild-app.cjs --dist D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64` → `node electron-app\prune-dist.cjs ...`（裁剪后 510.4 MB）→ `node electron-app\verify-pruned.cjs ...`：**全部通过**（依赖链完整，随包文档/版本一致，产物指纹 `e4b5f242…`、`head=60f61c7`、`dirty=false`，与 `electron-dist` 产物一致）。
+- `npm run smoke:desktop`：启动后存活 ≥5s，主进程未立即崩溃（`--version` 无可识别输出属已知非阻断项）。
+- 人工启动检查（`D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64\QuAiWei.exe`）：启动前进程 0 → 启动后 4 个进程；主窗口标题「趣AI味 · QuAiWei」；`Responding=True`；`CloseMainWindow()` 后 4 秒残留进程 **0**。
