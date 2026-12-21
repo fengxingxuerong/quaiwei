@@ -34,6 +34,15 @@
 > - **测试与门禁**：全量 **175 文件 / 3140 用例全过**；覆盖率 Stmt 94.6% / Branch 91.0% / Func 96.6% / Lines 95.7%；`tsc --noEmit`、Prettier、ESLint、`check:version`、`check:regex`、`test:regress12`（D10/10、E8/8）、`test:realcase`（硬 0 软 0）、`test:quality`、`test:improve`（4/4）、`test:open-source`（121 样本/2420 runs/0 失败，跑后还原跟踪文件）、`sweep:format`（3401 已知边界）、`smoke:mcp` 17/17、`smoke:pack` 7/7、`smoke:desktop` 产物与解压发布包均通过。
 > - **重建发布**：源码与证据提交 `1f7782f`；构建指纹 combined `924e1fe0d7b6c8fa…`（270 文件，HEAD 1f7782f，dirty=false）；唯一发布包 `electron-dist/QuAiWei-win32-x64-v0.9.98.zip`（217,704,625 bytes，sha256 `b5581dfd38bfa63749cf27117abdf3dc8618f19fbaf6bc15d07af212d31e49e9`），旧包已清理；证据 `evidence/heldout-human-eval-2026-12-22-r2/REPORT.md`；`ratings.csv` 仍空白，未伪造人评；未 push。本段为发布后的文档/证据补记，不改运行时代码。
 
+> **2026-12-22 第三十二轮（计入 v0.9.98）：第三套独立语料 HE3 测试与修复**
+>
+> - **第三套独立语料**：`evals/heldout-human-eval-2026-12-22-r3/`（HE3-01…HE3-24，24 条、约 3448 字，覆盖客服、停水通知、露营分享、API 日志、选型对比表、求职邮件、年会致辞、学术摘要、PRD、Python 教程、活动复盘表、数码测评等）。先冻结基线并归档 `baseline-pre-fix/`，查看基线后调参，HE3 同样转为回归集，不再声称盲测。
+> - **基线 → 修复**：24/24 `pass`、机械保真 0 丢失；句末标点 88→92（3 条增加）修到 88→85（增加 0/24），平均改动率 4.2%→4.1%，零改动 14/24→16/24（多出的 2 条是误换被守卫拦下）。
+> - **修掉的缺陷**：「真的绝绝子」删成空壳「真的！/真的。」（HE3-03/09）；4 句被害成 7 句的「先说结论…」「总的来说…测评」（HE3-10/24）；含代码教程 2→3 句（HE3-19）；「融合注意力机制」→「交融注意力」（HE3-14）；「客户价值」→「客户用处」（HE3-22）；「活动复盘：」→「活动捋一遍：」（HE3-20）；「背景：」→「背景，」、「通过站内信」→「靠站内信」（HE3-15）。
+> - **实现**：`humanize.ts` 低风险自动保边界阈值放宽（纯散文 25→30、结构文档 15→30）；`scenario-rewrite.ts` 绝绝子分语境替换且保留「绝绝子的＋名词」旧行为；`humanize-guard.ts` 扩融合/价值/复盘守卫并把站内信等加入渠道名词降级；`shuffle/primitives.ts` 保护段首标签冒号；新增 `src/engine/heldout-r3-regressions.test.ts`（8 条）。
+> - **测试与门禁**：全量 **176 文件 / 3148 用例全过**；覆盖率 Stmt 94.7% / Branch 91.1% / Func 96.6% / Lines 95.7%；`tsc --noEmit`、Prettier、ESLint、`check:version`、`check:regex`、`test:regress12`（D10/10、E8/8）、`test:realcase`（硬 0 软 0）、`test:quality`、`test:improve`（4/4）、`test:open-source`（121 样本/2420 runs/0 失败，跑后还原跟踪文件）、`sweep:format`（3401 已知边界）、`smoke:mcp` 17/17、`smoke:pack` 7/7、`smoke:desktop` 产物与解压发布包均通过。
+> - **重建发布**：源码与证据提交 `a504c13`；构建指纹 combined `767b96b58f2c0e33…`（271 文件，HEAD a504c13，dirty=false）；唯一发布包 `electron-dist/QuAiWei-win32-x64-v0.9.98.zip`（217,705,140 bytes，sha256 `9a9f1cf9944663e3c4db9731109fcc9c86637a6f966f7950ce887ddbe6c9d0a0`），旧包已清理；证据 `evidence/heldout-human-eval-2026-12-22-r3/REPORT.md`；`ratings.csv` 仍空白，未伪造人评；未 push。本段为发布后的文档/证据补记，不改运行时代码。
+
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
 > **2026-12-21 第二十八轮（未发版，计入 v0.9.97）：用说人话 `evals/real-samples.md` 的 20 条真实场景样本跨语料测试，补齐营销腔/客服腔/发布稿清理**：
