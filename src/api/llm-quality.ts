@@ -4,6 +4,7 @@
 
 import { checkFidelityLocal, collapseIssues, fingerprintCheck } from "../engine/humanize";
 import { restoreMixedSpacing } from "../engine/humanize-shuffle.ts";
+import { maskCodeSpans } from "../engine/text-shield";
 import { ApiConfig } from "./llm-config";
 import { chat } from "./llm-chat";
 import { buildSystemPrompt } from "./llm-humanize";
@@ -395,19 +396,26 @@ export function semanticAdditionIssues(original: string, rewritten: string): str
  *  判定（刻意收窄防误伤）：2~6 字、无谓语动词/语气词/指示代词的纯名词性孤句，
  *  且该词在原文中紧邻非句读字符（证明是被截断的残片而非原文的独立短句）。 */
 export function deletionStubIssues(original: string, rewritten: string): string[] {
-  const sents = rewritten
+  // 结构块（围栏代码、行内代码、frontmatter、GFM 表格）不是散文，不能按句拆字判孤词：
+  // 例如代码块闭合围栏 ``` 本身就是 3 字残片，原文里却夹在代码中间，旧实现会把
+  // 任何含围栏代码的稿（甚至原文自身）误判成「删减残留」，导致多候选反复质检打回。
+  const maskedOriginal = maskCodeSpans(original).text;
+  const maskedRewritten = maskCodeSpans(rewritten).text;
+  const sents = maskedRewritten
     .split(/[。！？!?；;\n]+/)
     .map((s) => s.trim())
     .filter(Boolean);
   const stubs = sents.filter((s) => {
     if (s.length < 2 || s.length > 6) return false;
+    if (/[\ue000-\uf8ff]/.test(s)) return false; // 结构掩码占位符不是文本残片
     if (/[是有着在能会要得让把被和或与及的出现发生变得成为觉得知道]/.test(s)) return false;
     if (/[哦呵啧呣诶呀嘛呢吧啊嗯这那他她它你我不]/.test(s)) return false;
-    const idx = original.indexOf(s);
+    const idx = maskedOriginal.indexOf(s);
     if (idx < 0) return false;
-    const prevOk = idx === 0 || /[。！？!?；;\n]/.test(original[idx - 1]);
+    const prevOk = idx === 0 || /[。！？!?；;\n]/.test(maskedOriginal[idx - 1]);
     const nextOk =
-      idx + s.length >= original.length || /[。！？!?；;\n]/.test(original[idx + s.length]);
+      idx + s.length >= maskedOriginal.length ||
+      /[。！？!?；;\n]/.test(maskedOriginal[idx + s.length]);
     return !prevOk || !nextOk; // 原文里该词前后至少一侧连着更多内容 = 被截断
   });
   if (!stubs.length) return [];
@@ -481,7 +489,12 @@ export function localHardGate(original: string, rewritten: string): string[] {
   // 有意为之的事把每个候选全部判死（实测：一版零把柄的紧排稿被回填后凭空多出
   // 5 处空格把柄 → 打回 → 修复再打回 → 整条 LLM 通路静默退回本地引擎）。
   const NON_VETOING = new Set(["句长节奏过平", "句长标准差落入 AI 特征带", "中英数字间空格"]);
-  for (const i of fingerprintCheck(rewritten).issues) {
+  // 指纹只该量散文：代码注释、表格单元格、frontmatter 是原文结构，不参与去 AI 味改写。
+  // 旧实现直接扫 raw 稿，C21 代码注释里的「此外/综上所述」、C22 表格里的「此外」、
+  // C23 缩进代码注释里的「此外」会被当成 AI 套话/过渡词残留，导致多候选质检打回后
+  // 修复轮无论怎么改散文都过不了本地硬门槛，整篇只能回退本地引擎。
+  const proseRewritten = maskCodeSpans(rewritten).text;
+  for (const i of fingerprintCheck(proseRewritten).issues) {
     if (!NON_VETOING.has(i.name)) issues.push(`指纹：${i.name}`);
   }
   issues.push(...checkFidelityLocal(original, rewritten).problems);
@@ -501,6 +514,18 @@ export function localHardGate(original: string, rewritten: string): string[] {
   return issues;
 }
 
+/** 质检打回后的修复调用保护：修复模型此前拿到未加保护的结构块原文，可能把代码块/
+ *  表格改行（第十八轮多候选 C22 复跑实测：过检后表格被修复改坏，外层门禁打回原文）。
+ *  调用方提供掩码后的原文/草稿与还原回调，让修复轮也只看见标记、交付前再还原。 */
+export interface CandidateRepairGuard {
+  /** 发给修复模型的掩码原文 */
+  original: string;
+  /** 额外的逐字保留标记指令 */
+  pinNote: string;
+  /** 把当前草稿转成带标记文本；返回 null 表示当前草稿缺标记，应跳过修复 */
+  maskDraft(draft: string): { text: string; restore(content: string): string | null } | null;
+}
+
 /** 处理一个改写候选：质检（LLM+本地硬门槛，含一次修复重试）→ 交叉评分。
  *  v0.5.1 抽出为独立步骤，供主循环与"双改写器竞争"共用。
  *  v0.8.3：① 评分改走质量评判员提示词（QUALITY_RUBRIC）——深度闭环的收敛目标
@@ -515,6 +540,7 @@ export async function processCandidate(
   content: string,
   cfg: ApiConfig,
   intensity: number,
+  repairGuard?: CandidateRepairGuard,
 ): Promise<{
   shuffled: string;
   qc: QCResult;
@@ -546,29 +572,54 @@ export async function processCandidate(
       }
     }
     if (!qc.pass) {
-      const rep = await chat(
-        cfg,
-        [
-          { role: "system", content: buildSystemPrompt(cfg, intensity, original) },
-          // 喂 draft 而非 content：打回清单是判在 draft 上的，给模型看另一版文本
-          // 会让它去追一个在自己眼前那版里根本不存在的问题（空格差异尤甚）
-          { role: "user", content: buildRepairPrompt(original, draft, qc.issues) },
-        ],
-        { temperature: 0.4, maxTokens: 8000 },
-      );
-      if (rep.content) {
-        // 修复稿接管候选身份：后续质检、硬门槛、编造复核、评分与交付全部以它为准
-        draft = restoreMixedSpacing(original, rep.content);
-        qc = await qualityCheck(original, draft, cfg);
-        if (qc.pass) {
-          const gate = localHardGate(original, draft);
-          if (gate.length) qc = { pass: false, issues: gate.slice(0, 6) };
-        }
-        // v0.9.5 P1：修复稿同样过编造复核（编造项已喂给修复 prompt，此处确认修掉）
-        if (qc.pass && cfg.strictFidelity) {
-          const fabs2 = await fabricationReview(original, draft, cfg);
-          if (fabs2.length) {
-            qc = { pass: false, issues: fabs2.map((f) => `编造复核：${f}`).slice(0, 6) };
+      const masked = repairGuard ? repairGuard.maskDraft(draft) : null;
+      if (repairGuard && !masked) {
+        qc = {
+          pass: false,
+          issues: [...qc.issues.slice(0, 5), "结构保护：当前候选缺少逐字保留标记，跳过修复"],
+        };
+      } else {
+        const repairOriginal = repairGuard ? repairGuard.original : original;
+        const repairDraft = masked ? masked.text : draft;
+        const rep = await chat(
+          cfg,
+          [
+            {
+              role: "system",
+              content:
+                buildSystemPrompt(cfg, intensity, repairOriginal) + (repairGuard?.pinNote ?? ""),
+            },
+            // 喂 draft 而非 content：打回清单是判在 draft 上的，给模型看另一版文本
+            // 会让它去追一个在自己眼前那版里根本不存在的问题（空格差异尤甚）
+            { role: "user", content: buildRepairPrompt(repairOriginal, repairDraft, qc.issues) },
+          ],
+          { temperature: 0.4, maxTokens: 8000 },
+        );
+        if (rep.content) {
+          // 修复稿接管候选身份：后续质检、硬门槛、编造复核、评分与交付全部以它为准
+          let repaired: string | null;
+          if (masked) {
+            const restored = masked.restore(rep.content);
+            repaired = restored === null ? null : restoreMixedSpacing(original, restored);
+          } else {
+            repaired = restoreMixedSpacing(original, rep.content);
+          }
+          if (repaired === null) {
+            qc = { pass: false, issues: ["修复稿丢失逐字保留标记，已丢弃修复结果"] };
+          } else {
+            draft = repaired;
+            qc = await qualityCheck(original, draft, cfg);
+            if (qc.pass) {
+              const gate = localHardGate(original, draft);
+              if (gate.length) qc = { pass: false, issues: gate.slice(0, 6) };
+            }
+            // v0.9.5 P1：修复稿同样过编造复核（编造项已喂给修复 prompt，此处确认修掉）
+            if (qc.pass && cfg.strictFidelity) {
+              const fabs2 = await fabricationReview(original, draft, cfg);
+              if (fabs2.length) {
+                qc = { pass: false, issues: fabs2.map((f) => `编造复核：${f}`).slice(0, 6) };
+              }
+            }
           }
         }
       }

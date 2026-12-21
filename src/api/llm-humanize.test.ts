@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   humanizeViaApi,
   humanizeViaApiDeep,
+  humanizeViaApiWithContest,
   FabricationVetoError,
   buildSystemPrompt,
   emptyContentError,
@@ -590,6 +591,193 @@ describe("自动钉住引语与中文数字量纲", () => {
     expect(rewriteSys).toContain("已有逐字保留标记");
     expect(out.text).toContain("⟦逐字保留0⟧");
     expect(out.text).not.toContain("保留 0");
+  });
+
+  it("单轮多候选质检打回后的修复轮也只看结构标记，交付稿保留代码块", async () => {
+    const code = "```js\nconst timeout = 3000;\n```";
+    const input = `首先，需要说明的是，我们来看看这个接口。\n\n${code}\n\n连续失败三次后再试。`;
+    const contestCfg = { ...cfg, contestSamples: 2 };
+    let repairUser = "";
+    let qcCount = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const sys = body.messages[0]?.content ?? "";
+        const user = body.messages[1]?.content ?? "";
+        if (user.includes("被质检员打回")) {
+          repairUser = user;
+          const marker = user.match(/⟦逐字保留Q\d+⟧/)?.[0] ?? "";
+          return okJson({
+            choices: [
+              {
+                message: {
+                  content: `我们先看这个接口的调用方式，具体如下。\n\n${marker}\n\n连续失败三次后再试。`,
+                },
+              },
+            ],
+          });
+        }
+        if (sys.includes("质检员")) {
+          qcCount++;
+          return okJson({
+            choices: [{ message: { content: qcCount <= 2 ? "FAIL\n句长过于均匀" : "PASS" } }],
+          });
+        }
+        if (sys.includes("改写专家")) {
+          return okJson({
+            choices: [{ message: { content: user.replace("首先，需要说明的是，", "先说说，") } }],
+          });
+        }
+        return okJson({ choices: [{ message: { content: "句长略均匀\n25" } }] });
+      }),
+    );
+    const out = await humanizeViaApiWithContest(input, contestCfg, 0.6);
+    expect(repairUser).toContain("⟦逐字保留Q0⟧");
+    expect(repairUser).not.toContain("```");
+    expect(repairUser).not.toContain("const timeout");
+    expect(out.text).toContain(code);
+    expect(out.text).not.toContain("⟦逐字保留");
+  });
+
+  it("单轮多候选修复稿丢失结构标记时丢弃修复结果，不交付改坏结构的稿", async () => {
+    const code = "```js\n// keep this comment\nconst timeout = 3000;\n```";
+    const input = `首先，需要说明的是，我们来看看这个接口。\n\n${code}\n\n连续失败三次后再试。`;
+    const contestCfg = { ...cfg, contestSamples: 2 };
+    let qcCount = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const sys = body.messages[0]?.content ?? "";
+        const user = body.messages[1]?.content ?? "";
+        if (user.includes("被质检员打回")) {
+          // 模拟修复模型把代码当普通文字改掉，还弄丢了标记
+          return okJson({
+            choices: [
+              {
+                message: {
+                  content:
+                    "我们先看这个接口的调用方式。\n\n```js\n// changed comment\nconst timeout = 3000;\n```\n\n连续失败三次后再试。",
+                },
+              },
+            ],
+          });
+        }
+        if (sys.includes("质检员")) {
+          qcCount++;
+          return okJson({
+            choices: [{ message: { content: qcCount <= 2 ? "FAIL\n句长过于均匀" : "PASS" } }],
+          });
+        }
+        if (sys.includes("改写专家")) {
+          return okJson({
+            choices: [{ message: { content: user.replace("首先，需要说明的是，", "先说说，") } }],
+          });
+        }
+        return okJson({ choices: [{ message: { content: "句长略均匀\n25" } }] });
+      }),
+    );
+    await expect(humanizeViaApiWithContest(input, contestCfg, 0.6)).rejects.toThrow(
+      /多候选全部未通过质检/,
+    );
+  });
+
+  it("深度模式质检打回后的修复轮同样只看结构标记，修复稿还原代码块后交付", async () => {
+    const code = "```js\nconst timeout = 3000;\n```";
+    const input = `首先，我们来看看这个接口的重试策略。\n\n${code}\n\n连续失败三次后应暂停十秒。`;
+    const prep = prepareAutoPins(input, false, true);
+    const block = prep.pins.find((p) => p.protectedBlock)?.marker ?? "";
+    let repairUser = "";
+    let qcCount = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const sys = body.messages[0]?.content ?? "";
+        const user = body.messages[1]?.content ?? "";
+        if (user.includes("被质检员打回")) {
+          repairUser = user;
+          const marker = user.match(/⟦逐字保留Q\d+⟧/)?.[0] ?? "";
+          return okJson({
+            choices: [
+              {
+                message: {
+                  content: `先看这个接口的重试策略，重点留意下面的代码。\n\n${marker}\n\n连续失败三次后应暂停十秒。`,
+                },
+              },
+            ],
+          });
+        }
+        if (sys.includes("质检员")) {
+          qcCount++;
+          return okJson({
+            choices: [{ message: { content: qcCount === 1 ? "FAIL\n句长过于均匀" : "PASS" } }],
+          });
+        }
+        if (sys.includes("改写专家")) {
+          return okJson({
+            choices: [
+              {
+                message: {
+                  content: `先看这个接口的重试策略。\n\n${block}\n\n连续失败三次后应暂停十秒。`,
+                },
+              },
+            ],
+          });
+        }
+        return okJson({ choices: [{ message: { content: "句长略均匀\n25" } }] });
+      }),
+    );
+    const out = await humanizeViaApiDeep(input, cfg, undefined, 10, 1, 0.6);
+    expect(repairUser).toContain(block);
+    expect(repairUser).not.toContain("```");
+    expect(repairUser).not.toContain("const timeout");
+    expect(out.text).toContain(code);
+    expect(out.text).not.toContain("⟦逐字保留");
+  });
+
+  it("深度模式候选丢失结构标记且质检打回时跳过修复，不把无标记稿送修", async () => {
+    const input = "首先，我们来看看这个接口的重试策略。\n\n```js\nconst timeout = 3000;\n```";
+    const prep = prepareAutoPins(input, false, true);
+    const block = prep.pins.find((p) => p.protectedBlock)?.marker ?? "";
+    const candidate = prep.text.replace(block, "Q0 表示代码示例。");
+    let repairCalls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const sys = body.messages[0]?.content ?? "";
+        const user = body.messages[1]?.content ?? "";
+        if (user.includes("被质检员打回")) {
+          repairCalls++;
+          return okJson({
+            choices: [
+              { message: { content: "先看这个接口的重试策略，连续失败三次后应暂停十秒。" } },
+            ],
+          });
+        }
+        if (sys.includes("质检员")) {
+          return okJson({ choices: [{ message: { content: "FAIL\n句长过于均匀" } }] });
+        }
+        if (sys.includes("改写专家")) {
+          return okJson({ choices: [{ message: { content: candidate } }] });
+        }
+        return okJson({ choices: [{ message: { content: "句长略均匀\n25" } }] });
+      }),
+    );
+    await expect(humanizeViaApiDeep(input, cfg, undefined, 10, 1, 0.6)).rejects.toThrow(
+      /各轮质检均未通过/,
+    );
+    expect(repairCalls).toBe(0);
   });
 });
 

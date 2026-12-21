@@ -40,7 +40,12 @@ import {
   OutputTruncatedError,
   ApiNotFoundError,
 } from "./llm-chat";
-import { processCandidate, fabricationReview, addedContentSignals } from "./llm-quality";
+import {
+  processCandidate,
+  fabricationReview,
+  addedContentSignals,
+  type CandidateRepairGuard,
+} from "./llm-quality";
 import { restoreMixedSpacing } from "../engine/humanize-shuffle.ts";
 import {
   quotedSpans,
@@ -570,6 +575,26 @@ export async function humanizeViaApiWithContest(
     buildSystemPrompt(cfg, intensity, text, false) +
     autoPinDirective(auto.pins) +
     externalPinDirective(text);
+  // 第十九轮：多候选进入 processCandidate 后若质检打回，修复模型也必须只看结构标记，
+  // 否则会像 C22 复跑那样把表格改行，最后被外层门禁整篇打回原文。
+  const blockOrig = prepareAutoPins(text, false, true);
+  const contestRepairGuard: CandidateRepairGuard | undefined = blockOrig.pins.length
+    ? {
+        original: blockOrig.text,
+        pinNote: autoPinDirective(blockOrig.pins) + externalPinDirective(text),
+        maskDraft: (draft: string) => {
+          const draftBlocks = prepareAutoPins(draft, false, true);
+          if (!draftBlocks.pins.length) return null;
+          return {
+            text: draftBlocks.text,
+            restore: (content: string) => {
+              const rr = restoreAutoPins(content, draftBlocks.pins);
+              return rr.missing.length || rr.duplicate.length ? null : rr.text;
+            },
+          };
+        },
+      }
+    : undefined;
   const results: ContestCandidate[] = new Array(n).fill(null);
 
   await mapLimited(
@@ -596,7 +621,7 @@ export async function humanizeViaApiWithContest(
         return;
       }
       const draft = restoreMixedSpacing(text, restored.text);
-      const cand = await processCandidate(text, draft, cfg, intensity);
+      const cand = await processCandidate(text, draft, cfg, intensity, contestRepairGuard);
       results[i] = {
         index: i,
         text: cand.shuffled,
@@ -967,6 +992,24 @@ export async function humanizeViaApiDeep(
   const auto = prepareAutoPins(text, false, true);
   const workText = auto.text;
   const pinNote = autoPinDirective(auto.pins) + externalPinDirective(text);
+  // 质检打回后的修复轮沿用同一套结构标记：修复输出缺标记直接判废，不让坏结构混进修订。
+  const deepRepairGuard: CandidateRepairGuard | undefined = auto.pins.length
+    ? {
+        original: workText,
+        pinNote,
+        maskDraft: (draft: string) => {
+          const check = restoreAutoPins(draft, auto.pins);
+          if (check.missing.length || check.duplicate.length) return null;
+          return {
+            text: draft,
+            restore: (content: string) => {
+              const rr = restoreAutoPins(content, auto.pins);
+              return rr.missing.length || rr.duplicate.length ? null : content;
+            },
+          };
+        },
+      }
+    : undefined;
   // 用户设的最长等待时间（秒）：0 = 不限制
   const maxWaitSec = cfg.maxWaitSeconds || 0;
   // v0.8.5 调用预算（次）：0 = 不限制。达到上限后 chat 会直接拒绝新调用。
@@ -1205,7 +1248,7 @@ export async function humanizeViaApiDeep(
           results[ci] = { kind: "info", why: `${tag}:空输出` };
           return;
         }
-        const cand = await processCandidate(workText, r.content, cfg, intensity);
+        const cand = await processCandidate(workText, r.content, cfg, intensity, deepRepairGuard);
         results[ci] = {
           kind: "cand",
           qcPass: cand.qc.pass,
@@ -1370,7 +1413,7 @@ export async function humanizeViaApiDeep(
       break;
     }
 
-    const cand = await processCandidate(workText, content, cfg, intensity);
+    const cand = await processCandidate(workText, content, cfg, intensity, deepRepairGuard);
     if (cand.qc.pass && reviewDraft) {
       const risks = reviewDraft(cand.shuffled, cand.score).issues;
       if (risks.length) {

@@ -4,6 +4,15 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-21 第十九轮（未发版，计入 v0.9.97）：多候选修复链结构保护 + 本地硬门槛结构误报修复 + 真 LLM 复测**：
+>
+> - 修复 `processCandidate` 质检打回后的修复轮不带结构保护：新增 `CandidateRepairGuard`，单轮多候选与深度路径的修复提示词均只给结构标记（`⟦逐字保留Qn⟧`），修复稿缺标记/重复直接丢弃，草稿本身缺标记则跳过修复，绝不交付被改坏代码/表格的修复稿。
+> - 修复 `deletionStubIssues` 误报：代码块闭合围栏 ```` ``` ```` 会被当成 2~6 字孤词残片，导致任何含围栏代码的稿（甚至原文自身）命中「疑似删减残留」，多候选全部过不了本地硬门槛；现先 `maskCodeSpans` 掩掉代码/表格/frontmatter 再判孤词并跳过掩码占位符，真实删减残留仍照拦。
+> - 修复 `localHardGate` 指纹检测扫 raw 稿：代码注释/表格单元格/缩进代码里的「需要说明的是/此外/综上所述」被当成 AI 套话/过渡词残留，而这些结构被标记保护不改，候选永远无法通过；现 `fingerprintCheck` 改扫 `maskCodeSpans(rewritten).text` 的散文部分。C21/C22/C23 自身跑 `localHardGate(text,text)` 修复前分别报 AI 套话/ AI 套话/段首过渡词（代码块样本并含删减残留），修复后均为 `[]`。
+> - 真 LLM 多候选复测（`contestSamples=2`，`DeepSeek-V4.1-Flash`，温度 0.9，强度 0.6，`style=plain`）：C21 `engine=llm` 26→24（453→426，两稿质检通过 judge 0/21，144.5s）、C22 `engine=llm` 26→26（248→197，两稿 75/62 选第 2 稿，169.4s，表格逐字保留）、C23 `engine=llm` 12→12（252→222，两稿质检通过，第 1 稿 judge 62，第 2 稿评委无分，215.3s）；三篇守卫 clean、本地保真 pass、结构全 true、无占位符残留。去 AI 味代理分仅小幅改善或持平（结构内套话按规则不改），不宣称能力显著提升。
+> - CLI 默认深度路径（C21，`--api --strict --force-low-risk`，不带 `--no-deep`）首次真 API 验证：深度两轮评委分 48→0，但随后严格模式编造复核遇 10 次调用/240s 上限，整稿回退本地引擎 453→440（detectAI 41→34，代理分 26→22，240.1s）；`pins.requested=2/applied=2/missingTokens=[]/fallbackToOriginal=false`、结构全 true、守卫 clean、本地保真 pass、无占位符残留，边界在严格模式预算分配。
+> - 新增回归 5 例（单轮多候选修复轮结构标记保护与代码块保留、修复稿丢标记丢弃、深度修复轮结构保护、深度草稿缺标记跳过修复、代码块/表格本地硬门槛不误报）；全量 169 文件 / **3055** 用例通过（第十八轮 3050），覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.7% / Lines 95.6%；tsc、lint、check:regex、check:version、regress、regress12（D10/10 E8/8）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败）、sweep:format（3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。证据 `evidence/round19-multicandidate-repair-2026-12-21/`。
+
 > **2026-12-21 第十八轮（未发版，计入 v0.9.97）：深度模式与 CLI 外部占位符的结构保护补洞**：
 >
 > - 深度模式接入结构块自动标记：`humanizeViaApiDeep` 只把围栏代码块/表格/frontmatter 钉成 `⟦逐字保留Qn⟧`（`prepareAutoPins(text,false,true)`，散文引语/数字保持原既有质检与严格保真逻辑，不改旧行为），改写、竞争、修订、兜底与 `processCandidate` 全用带标记文本，交付前还原并校验缺失/重复。真 LLM 修复前 C21/C22 均因 `fenced-code-changed` / `table-rows-changed` 打回原文（`passthrough` 26→26）；修复后 C21 `engine=llm` 26→23（453→419）、C22 `engine=llm` 26→20（248→196）、新增 C23 `engine=llm` 12→12（252→224），三篇结构块逐字一致、守卫 clean、本地保真 pass；未达 ≤30 目标线且触 10 次调用上限，不宣称去 AI 能力显著提升。

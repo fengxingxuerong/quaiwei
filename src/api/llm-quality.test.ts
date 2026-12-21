@@ -115,6 +115,20 @@ describe("localHardGate（本地指纹+忠实度硬门槛）", () => {
     expect(clean.some((s) => s.includes("删减残留"))).toBe(false);
   });
 
+  it("含代码块/表格的文档不因闭合围栏、结构内套话被删减残留或指纹误伤", () => {
+    const code = "```js\n// 此外，需要说明的是，这里传的是应用 ID\nconst timeout = 3000;\n```";
+    const codeDoc = `本次升级调整了初始化流程。\n\n${code}\n\n连续失败三次后再试。`;
+    const codeRewrite = `这次升级改了初始化流程。\n\n${code}\n\n连续失败三次后再试。`;
+    const table = "| 参数 | 说明 |\n| --- | --- |\n| timeout | 此外，需要说明的是，超时时间 |";
+    const tableDoc = `本次参数说明如下。\n\n${table}\n\n其余设置保持不变。`;
+    expect(deletionStubIssues(codeDoc, codeDoc)).toEqual([]);
+    expect(deletionStubIssues(codeDoc, codeRewrite)).toEqual([]);
+    const codeIssues = localHardGate(codeDoc, codeRewrite);
+    expect(codeIssues.some((s) => s.includes("删减残留") || s.includes("指纹"))).toBe(false);
+    expect(deletionStubIssues(tableDoc, tableDoc)).toEqual([]);
+    expect(localHardGate(tableDoc, tableDoc).some((s) => s.includes("指纹"))).toBe(false);
+  });
+
   /**
    * 「孤词成句」的判定靠两个**边界**：`prevOk`（原文里词前是否连着更多内容）
    * 与 `nextOk`（词后是否连着）。判据是 `!prevOk || !nextOk`——
