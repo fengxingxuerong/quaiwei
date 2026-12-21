@@ -589,14 +589,62 @@ export async function runHumanize(
         outText = crossChunkCleanup(outText);
         usedApi = true;
         engine = "llm";
-        /**
-         * v0.9.76：数字保真守卫（默认只报不拦，严格保真才回退）。
-         *
-         * 实测出处（2026-10-24 三体裁 × 五模型）：财经快讯那篇，模型把
-         * 「公司总资产达到 126.75 亿元，较上年末上升 6.3%」整句删掉——数字随句子一起没了。
-         * 单轮路径没有深度模式的收稿终审与编造复核，所以补一道**确定性**检查。
-         * 默认只提示：改写成「一成二」这类合理转述不该被判死。
-         */
+      }
+      // 去模板化提示词会诱发过度压缩（极端可压到原文四成）：仅对启用该规则的
+      // 单轮书面短中篇把附加压缩率下限定为 0.5（40%~50% 触发定向补回）；
+      // 深度模式与长文分块沿用原有 40% 口径（正常 LLM 改写压缩带 25~44%，
+      // 0.75 会误杀去模板化好稿并把它逼回原文模板句——见 DETEMPLATE_SHRINK_FLOOR）。
+      const guardOpts: LlmOutputGuardOptions | undefined =
+        !cfg.deepMode && shouldDetemplate(cfg.style, intensity, text, false)
+          ? { minLengthRatio: DETEMPLATE_SHRINK_FLOOR }
+          : undefined;
+      const guarded = await enforceLlmOutputGuard(text, outText, cfg, intensity, guardOpts);
+      outText = guarded.text;
+      if (guarded.issues.length) {
+        if (cfg.strictFidelity) {
+          const r = runLocal(
+            text,
+            intensity,
+            enhancementMode,
+            genre,
+            cfg.style,
+            strictLocal,
+            collectTrace,
+          );
+          outText = r.text;
+          bestOf = r.bestOf;
+          trace = r.trace;
+          engine = "local";
+          degrade.push(
+            `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 整稿改由本地引擎产出`,
+          );
+          note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}），严格模式已回退本地引擎稿`;
+        } else {
+          engine = "passthrough";
+          shrinkRatio = 1;
+          degrade.push(
+            `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 已保留原文`,
+          );
+          note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}）；定向修复失败（${guarded.repairError ?? "仍未通过"}），已保留原文`;
+        }
+      } else if (guarded.repaired) {
+        const rc = (s: string) => s.replace(/\s+/g, "").length;
+        shrinkRatio = rc(text) > 0 ? +(rc(outText) / rc(text)).toFixed(2) : undefined;
+        note = `${note}${note ? " · " : ""}保真修复 1 次（${guarded.initialIssues[0]}）`;
+      }
+      /**
+       * v0.9.76：数字保真守卫（默认只报不拦，严格保真才回退）。
+       *
+       * 实测出处（2026-10-24 三体裁 × 五模型）：财经快讯那篇，模型把
+       * 「公司总资产达到 126.75 亿元，较上年末上升 6.3%」整句删掉——数字随句子一起没了。
+       * 单轮路径没有深度模式的收稿终审与编造复核，所以补一道**确定性**检查。
+       * 默认只提示：改写成「一成二」这类合理转述不该被判死。
+       *
+       * 第十四轮真 LLM 实测：该检查必须在 `enforceLlmOutputGuard` 定向修复之后
+       * 对**最终稿**核验——长文首轮丢了数字、定向修复已经补回，旧顺序仍按修复前
+       * 稿子写「产出缺少原文中的数字」，提示与事实相反；严格模式也会跳过修复机会。
+       */
+      if (!guarded.issues.length) {
         const numWarn = numericFidelityWarning(text, outText);
         if (numWarn && cfg.strictFidelity) {
           const r = runLocal(
@@ -616,50 +664,6 @@ export async function runHumanize(
           note = "严格保真：LLM 稿丢了原文的数字，已回退本地引擎稿";
         } else if (numWarn) {
           note = note ? `${note}；${numWarn}` : numWarn;
-        }
-      }
-      if (engine !== "local") {
-        // 去模板化提示词会诱发过度压缩（极端可压到原文四成）：仅对启用该规则的
-        // 单轮书面短中篇把附加压缩率下限定为 0.5（40%~50% 触发定向补回）；
-        // 深度模式与长文分块沿用原有 40% 口径（正常 LLM 改写压缩带 25~44%，
-        // 0.75 会误杀去模板化好稿并把它逼回原文模板句——见 DETEMPLATE_SHRINK_FLOOR）。
-        const guardOpts: LlmOutputGuardOptions | undefined =
-          !cfg.deepMode && shouldDetemplate(cfg.style, intensity, text, false)
-            ? { minLengthRatio: DETEMPLATE_SHRINK_FLOOR }
-            : undefined;
-        const guarded = await enforceLlmOutputGuard(text, outText, cfg, intensity, guardOpts);
-        outText = guarded.text;
-        if (guarded.issues.length) {
-          if (cfg.strictFidelity) {
-            const r = runLocal(
-              text,
-              intensity,
-              enhancementMode,
-              genre,
-              cfg.style,
-              strictLocal,
-              collectTrace,
-            );
-            outText = r.text;
-            bestOf = r.bestOf;
-            trace = r.trace;
-            engine = "local";
-            degrade.push(
-              `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 整稿改由本地引擎产出`,
-            );
-            note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}），严格模式已回退本地引擎稿`;
-          } else {
-            engine = "passthrough";
-            shrinkRatio = 1;
-            degrade.push(
-              `LLM 保真否决：${guarded.initialIssues[0]}；定向修复失败（${guarded.repairError ?? "仍未通过"}） —— 已保留原文`,
-            );
-            note = `LLM 稿未通过保真门禁（${guarded.initialIssues.join("；")}）；定向修复失败（${guarded.repairError ?? "仍未通过"}），已保留原文`;
-          }
-        } else if (guarded.repaired) {
-          const rc = (s: string) => s.replace(/\s+/g, "").length;
-          shrinkRatio = rc(text) > 0 ? +(rc(outText) / rc(text)).toFixed(2) : undefined;
-          note = `${note}${note ? " · " : ""}保真修复 1 次（${guarded.initialIssues[0]}）`;
         }
       }
       if (engine !== "local" && shrinkRatio !== undefined && shrinkRatio < 0.8) {

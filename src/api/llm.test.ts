@@ -627,6 +627,20 @@ describe("runHumanize 分发", () => {
     expect(r.note).not.toContain("API 调用失败");
   });
 
+  it("单轮保真修复补回数字后，不再报过期的数字缺失告警", async () => {
+    const source =
+      "2025年公司营业收入达到126.75亿美元，较上年末上升6.3%，净利润同比增长8.2个百分点，经营现金流保持稳定。";
+    const draft = "公司去年营业收入实现增长，盈利能力和现金流表现稳健。";
+    const fetchSpy = stubRewriteSequence(draft, source);
+    const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };
+    const r = await runHumanize(source, 0.6, cfg);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(r.engine).toBe("llm");
+    expect(r.text).toContain("126.75");
+    expect(r.note).toContain("保真修复 1 次");
+    expect(r.note).not.toContain("产出缺少原文中的数字");
+  });
+
   it("API 空输出：视为失败回退本地（不把空串当结果）", async () => {
     stubRewrite("");
     const cfg = { ...DEFAULT_API, enabled: true, apiKey: "k", deepMode: false };

@@ -12,6 +12,16 @@
 > - 打包 CLI `--api --no-deep` 真 API 复跑 2 篇：C17 低收益跳过原样出稿、C20 LLM 交付（detectAI 33→24）。新增/更新单测：`llm-prompts.test.ts` 断言新规则，`llm-output-guard.test.ts` 正反例，`llm.test.ts` 自动保真标记失败归因。
 > - 全量 169 文件 / 3033 测试通过，覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.8% / Lines 95.6%；tsc、lint、check:regex、check:version、regress、regress12（D10/10 E8/8）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败）、sweep:format（3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。证据 `evidence/round13-real-llm-ab-2026-12-21/`。
 >
+> **2026-12-21 第十四轮（未发版，计入 v0.9.97）：单轮数字保真核验时序修复 + 真 LLM 长文/严格/深度压力实测**：
+>
+> - 真 LLM 长文实测（`AI-LONG-wiki-600-v3`，1156 字，低于 1200 分块阈值走单轮）暴露矛盾告警：首轮丢了元数据头里的数字，`enforceLlmOutputGuard` 已定向修复并补回（note 写明「保真修复 1 次（missing-numbers:…）」），但旧代码在守卫修复前先跑 `numericFidelityWarning`，note 仍写「产出缺少原文中的数字…（内容失真，请核对；严格保真模式会因此回退原稿）」，提示与终稿事实相反；`strictFidelity` 下更会跳过修复机会直接把好稿回退本地。
+> - 修复 `src/api/llm.ts` 单轮路径：数字保真检查移到 `enforceLlmOutputGuard` 之后、压缩提示之前，对最终稿核验；守卫否决/保留原文时不触发；严格模式若终稿仍缺数字才回退本地。同步去掉该块外层已被 TS 收窄为恒真的 `engine !== "local"` 冗余判断。新增单测 `llm.test.ts`「单轮保真修复补回数字后，不再报过期的数字缺失告警」，`llm.test.ts` 60/60 通过。
+> - 修复后真 LLM 复测同篇长文：`engine=llm`、1156→1152 字、本地保真 pass、守卫 clean，note 只剩「保真修复 1 次（missing-numbers:…）」与低收益提示，过期缺失告警消失；AI 味代理分 33→33（修复前 33→29，差异来自随机采样与修复后字数不同）。
+> - 压力测试其余结果：严格保真 C14 业绩快报（`strictFidelity=true`）`engine=llm`、253→218 字、守卫 clean、本地保真 pass、26.2s；深度模式 C20 大会致辞（`deepMode=true`，裁判 `GLM-5.3-Flash`，`deepTargetScore=30`）`engine=llm`、233→223 字、`roundScores=[93,85]`、守卫 clean、本地保真 pass、2/2 稿通过质检，证实深度闭环与跨家族裁判能真实出分（第十二轮 `-1` 属限流/预算所致）；AMD 约 4 次/分钟限流使 2 轮即触 240s 最长等待，未达 ≤33 目标，属已知边界。证据 `evidence/round14-real-llm-stress-2026-12-21/`。
+> - 本轮不声称去 AI 能力显著提升；核心改动是消除真实 LLM 压力测试暴露的保真告警时序缺陷，避免「已修复却被报内容失真」与严格模式误回退。
+> - 全量 169 文件 / 3034 测试通过，覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.8% / Lines 95.5%；tsc、lint、check:regex、check:version、regress、regress12（D10/10 E8/8）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败）、sweep:format（3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。
+>
+>
 > **2026-12-21 第十二轮（未发版，计入 v0.9.97）：真 LLM 通道实测（不改源码）**：
 >
 > - AMD Token Factory `DeepSeek-V4.1-Flash` 单轮 12 篇跨体裁：12/12 `engine=llm`、守卫 clean、本地保真 pass，AI 味代理分均值 22.67 → 14.83；发现 C2 产出「最重要的是一点保持……」语病（机器守卫未拦）、C2 复跑自动保真标记缺失回退本地、严格模式 C16 遇 429 限流回退本地、深度模式 C2 守卫否决 / C20 出稿但裁判分 -1。打包 CLI `--api` 2 篇成功。证据 `evidence/round12-real-llm-2026-12-21/`。
