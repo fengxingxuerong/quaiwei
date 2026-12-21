@@ -142,3 +142,20 @@
 2. **严格模式预算分配。** CLI 深度 C21 第 2 轮评委已给出 0 分，但前面改写+修订+两轮评分消耗完 10 次调用与 240s，最终编造复核无预算，严格模式按既定口径回退本地引擎；放宽 `--max-calls` / `--max-wait` 可给复核留预算，但这会增加真 API 耗时与费用。
 3. **本地引擎回退与 LLM 结构口径不同。** 当多候选真正全部失败回退本地引擎时，本地引擎按其既有契约仍会清理表格单元格/列表/引用里的套话脚手架（现有 `humanize-md-struct.test.ts` 明确要求），可能触发外层 `table-rows-changed` 提示；本轮未改动该本地契约，仅保证 LLM 多候选/深度路径不因内部误报回退。
 4. **评委采样波动。** C23 第 2 稿质检通过但评委未给出分数；C21 两稿评委分 0 / 21 差异较大，属于真实网关采样波动，不据此宣称稳定达到 ≤30。
+
+---
+
+## 八、提交与桌面端同步验证
+
+- 本地提交（未 push）：
+  - `cfd6e15` `fix(api): 质检测试修复链保护结构并消除本地门槛结构误报`（4 个源码/测试文件 + `CHANGELOG.md`，5 文件 +337/-32）；
+  - `0cd89ad` `docs(evidence): 第十九轮多候选结构与CLI深度真LLM复测`（本目录 9 个证据文件）。
+- 桌面重打前工作区干净，按 `0cd89ad` 构建：
+  - `npm run build:electron`：`dist/` 同步完成，源码指纹 264 文件，`HEAD=0cd89ad`；
+  - `rebuild-app.cjs`：`resources/app` 197.9 MB，打包目录 513.1 MB；
+  - `prune-dist.cjs`：裁剪后 510.4 MB（释放 2.7 MB / 0.5%）；
+  - `verify-pruned.cjs`：依赖链、随包文档、源码指纹校验全部通过。
+- 产物 `resources/app/build-info.json`：`version=0.9.97`、`head=0cd89ad`、`dirty=false`、`fingerprintFiles=264`、`combined=4fb597c9cefdc143626dd1f4f18f5474a2474184f0873140b436fecc2ecc9ff6`、`builtAt=2026-12-21T12:19:19.690Z`。
+- `npm run smoke:desktop`：启动后存活 ≥5 秒，主进程未崩溃。
+- 人工启动检查：进程数 4（0→4），主窗口标题「趣AI味 · QuAiWei」，`Responding=True`；调用 `CloseMainWindow()` 后 6 秒残留进程数 0。
+- 结论：桌面端产物已与第十九轮最终源码/证据提交同步，构建与启动验证通过。
