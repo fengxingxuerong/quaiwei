@@ -12,7 +12,8 @@
 > - **24 条留出双盲人评基准**：`evals/heldout-human-eval-2026-12-22/`（24 条新写语料、约 3857 字，覆盖客服、营销、发布稿、GitHub 回复、Release Note、Git 教程、邮件、对话、长文等；含数字/版本号/代码/Markdown 结构保护点）。新增 `scripts/holdout-eval.ts` 与 `eval:heldout:prepare` / `eval:heldout:score`：prepare 生成 `rewrites/`、`blind/`（A/B 盲文）、`ratings.csv`、`mechanical.json`、`_blind-key.json`；score 按盲键汇总配对均值差、胜率、硬伤数、逐篇偏好，未填不完时不伪造评分。新增 5 条单测。
 > - **首轮留出基线（未调参）**：24 条全部 `pass`、0 回滚、机械保真 0 条丢失；但人工盲评尚未填写（`ratings.csv` 留空）。首轮输出已暴露两类值得下轮用此基准验证的问题：部分客服/模板稿 0 改动（低收益保护 + 场景规则边界），部分长文把逗号批量改成句号（如 HE-24 句末标点数量明显增加，而 `rewriteGate` 改动率仅记 1%）。本轮按“基准先冻结、再优化”的原则不动引擎规则。
 > - **测试**：新增 `scripts/release-guard.test.ts`（6 条）、`scripts/holdout-eval.test.ts`（18 条，覆盖 prepare→score 端到端、空表拒判、部分填表告警、负向差值汇总、坏 report/相对 outPath/缺失产物回退、主命令参数与错误退出）；全量 **174 文件 / 3124 用例全过**；覆盖率 Stmt 94.7% / Branch 91.1% / Func 96.6% / Lines 95.7%；`smoke:mcp` 17/17、`smoke:pack` 7/7 通过。
-> - 证据目录：`evidence/heldout-human-eval-2026-12-22/`（含 `REPORT.md`）；本地提交不 push；桌面端按本版重打并生成唯一 `QuAiWei-win32-x64-v0.9.98.zip`（完成后补记指纹/哈希与提交号）。
+> - 证据目录：`evidence/heldout-human-eval-2026-12-22/`（含 `REPORT.md`）；本地提交不 push。
+> - 发布构建：提交 `1fafbc6`（桌面端按此重打，裁剪后 510.5 MB，269 文件，源码指纹 `7a8bf045…`，`build-info.json` version=0.9.98 / dirty=false / head=1fafbc6）；唯一发布包 `electron-dist/QuAiWei-win32-x64-v0.9.98.zip`（217,699,098 bytes / 207.6 MiB，sha256 `3c13f9fd8ec7de5097b4e5762b58770511c9f838bb22a8f7d27c5e196109ba98`），解压后 `smoke:desktop` 通过。本段为发布后的文档/证据补记，不改运行时代码。
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
