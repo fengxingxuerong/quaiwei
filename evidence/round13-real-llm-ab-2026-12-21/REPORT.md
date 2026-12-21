@@ -86,3 +86,11 @@
 - 本轮提示词调整是规则对齐与残留词减少，单次随机 A/B 的代理分只降 0.5，且 GLM 单席抽查不升反降；**不能宣称整体去 AI 味能力有显著提升**。
 - C1/C17 的回退说明该提示词对“本轮模型是否愿意大改”仍受采样随机性影响；后续若要稳定，需要多次采样取均值或更确定性的后处理，不应只看单次结果。
 - 第十二轮的严格模式 429 限流、深度模式裁判失败与跨席稳定性问题本轮未修改。
+
+## 八、桌面端重打与启动验证（2026-12-21）
+
+- `npm run build:electron` 通过，源码指纹盖章 `9a73fff03d0e2593…`（264 个文件，HEAD=050ac2d）。
+- `electron-app/build-info.json`：`head=050ac2d`、`dirty=false`、`version=0.9.97`、`fingerprintFiles=264`、`combined=9a73fff03d0e25933e4350c34d1af65a751e33a17d5a4c33b6e963c9944d6707`、`builtAt=2026-12-20T19:37:01.160Z`。
+- `rebuild-app.cjs` → `prune-dist.cjs` → `verify-pruned.cjs` 全过：裁剪后 510.4 MB，源码指纹一致，依赖链加载正常。
+- `npm run smoke:desktop`：启动后存活 ≥5s，主进程未立即崩溃。
+- 人工启动验证：启动前 QuAiWei 进程 0；`Start-Process` 8 秒后进程 4 个；主窗口标题 `趣AI味 · QuAiWei`、`Responding=True`；`CloseMainWindow` 后 5 秒残留进程 0。
