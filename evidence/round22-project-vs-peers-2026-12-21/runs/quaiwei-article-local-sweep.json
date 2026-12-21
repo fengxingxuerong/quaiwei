@@ -1,0 +1,101 @@
+[
+  {
+    "intensity": "0.6",
+    "seed": "1",
+    "before": 50,
+    "after": 34,
+    "cin": 689,
+    "cout": 626,
+    "action": "pass",
+    "rate": 14,
+    "reason": ""
+  },
+  {
+    "intensity": "0.6",
+    "seed": "2",
+    "before": 50,
+    "after": 34,
+    "cin": 689,
+    "cout": 628,
+    "action": "pass",
+    "rate": 14,
+    "reason": ""
+  },
+  {
+    "intensity": "0.6",
+    "seed": "3",
+    "before": 50,
+    "after": 36,
+    "cin": 689,
+    "cout": 626,
+    "action": "pass",
+    "rate": 14,
+    "reason": ""
+  },
+  {
+    "intensity": "0.7",
+    "seed": "1",
+    "before": 50,
+    "after": 33,
+    "cin": 689,
+    "cout": 648,
+    "action": "pass",
+    "rate": 15,
+    "reason": ""
+  },
+  {
+    "intensity": "0.7",
+    "seed": "2",
+    "before": 50,
+    "after": 33,
+    "cin": 689,
+    "cout": 646,
+    "action": "pass",
+    "rate": 14,
+    "reason": ""
+  },
+  {
+    "intensity": "0.7",
+    "seed": "3",
+    "before": 50,
+    "after": 33,
+    "cin": 689,
+    "cout": 648,
+    "action": "pass",
+    "rate": 15,
+    "reason": ""
+  },
+  {
+    "intensity": "0.8",
+    "seed": "1",
+    "before": 50,
+    "after": 33,
+    "cin": 689,
+    "cout": 648,
+    "action": "pass",
+    "rate": 15,
+    "reason": ""
+  },
+  {
+    "intensity": "0.8",
+    "seed": "2",
+    "before": 50,
+    "after": 32,
+    "cin": 689,
+    "cout": 670,
+    "action": "pass",
+    "rate": 14,
+    "reason": ""
+  },
+  {
+    "intensity": "0.8",
+    "seed": "3",
+    "before": 50,
+    "after": 33,
+    "cin": 689,
+    "cout": 648,
+    "action": "pass",
+    "rate": 15,
+    "reason": ""
+  }
+]

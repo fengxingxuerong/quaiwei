@@ -1,0 +1,259 @@
+{
+  "asOf": "2026-12-21",
+  "scope": "基于本地浅克隆源码/README/SKILL/脚本与 GitHub 元数据的定性归类；不把各项目自报数字当独立复现结果。",
+  "dimensions": {
+    "route": "A=提示词/编辑规范；B=确定性检测+LLM改写+门禁；C=本地微调模型或翻译管线；D=内容平台/文档声明型；E=结构/领域研究型",
+    "executable": "是否有可运行的独立改写/检测程序（不是只有规则文档）",
+    "offlineRewrite": "去味改写本身是否能不联网完成",
+    "surfaces": "可交付入口形态",
+    "guard": "结构/事实/语义保护与回退门禁：strong / partial / none",
+    "evidence": "公开证据的独立可核算程度：high / medium / low / claim-only"
+  },
+  "projects": [
+    {
+      "name": "quaiwei",
+      "repo": "fengxingxuerong/quaiwei",
+      "route": "B+自有本地确定性引擎",
+      "executable": true,
+      "offlineRewrite": true,
+      "surfaces": [
+        "Web/手机网页",
+        "Windows桌面",
+        "CLI",
+        "MCP",
+        "Agent Skill"
+      ],
+      "guard": "strong",
+      "evidence": "high(工程/保真) + medium(外部自然度)",
+      "notes": "本地确定性引擎+可选LLM单轮/深度/多候选；逐句审阅、detect-only/apply-only、编辑范围契约、结构钉住与修复保护；170测试文件/3063用例、94.5%语句覆盖；121样本2420次硬保真0失败；第二十一轮补上网文密集套式确定性改写（单篇探针套式10→0、detectAI 43→12、oh-story 3条→0条）；通用议论文探针改写代理分50→32~36但仍有碎句/残句；自然度上限仍受规则路线限制，社区声量极小。"
+    },
+    {
+      "name": "blader/humanizer",
+      "repo": "blader/humanizer",
+      "route": "A",
+      "executable": false,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill",
+        "Chat提示词"
+      ],
+      "guard": "partial",
+      "evidence": "medium",
+      "notes": "英文编辑规范上限代表：26个模式分层、保护引语与作者声口；能力完全依赖宿主模型；仓库只有包结构校验脚本与手工评测用例。"
+    },
+    {
+      "name": "op7418/Humanizer-zh",
+      "repo": "op7418/Humanizer-zh",
+      "route": "A",
+      "executable": false,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill",
+        "Chat提示词"
+      ],
+      "guard": "strong",
+      "evidence": "medium",
+      "notes": "中文规则+正反例+保留例完整；8类受保护Markdown块有相等测试；无独立运行时，效果取决于宿主LLM。"
+    },
+    {
+      "name": "hardikpandya/stop-slop",
+      "repo": "hardikpandya/stop-slop",
+      "route": "A",
+      "executable": false,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill",
+        "Chat提示词"
+      ],
+      "guard": "none",
+      "evidence": "low",
+      "notes": "极简英文规则+自评分；无运行时、无独立证据。"
+    },
+    {
+      "name": "petergyang/no-ai-slop",
+      "repo": "petergyang/no-ai-slop",
+      "route": "A",
+      "executable": false,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill",
+        "Chat提示词"
+      ],
+      "guard": "partial",
+      "evidence": "low",
+      "notes": "英文最小编辑规范+自检清单；强调不抹平个人声口，但无自动门禁。"
+    },
+    {
+      "name": "larashero3-dotcom/lieflat-less-ai-tone",
+      "repo": "larashero3-dotcom/lieflat-less-ai-tone",
+      "route": "B",
+      "executable": true,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill",
+        "检测脚本",
+        "报告式协同"
+      ],
+      "guard": "strong",
+      "evidence": "high",
+      "notes": "1169篇/约520万字/约50万次语义判断；A/B/C/X/F/H分级与X级永不执行清单；先报告后改写；改写依赖宿主LLM。"
+    },
+    {
+      "name": "MrGeDiao/shuorenhua",
+      "repo": "MrGeDiao/shuorenhua",
+      "route": "B",
+      "executable": true,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill",
+        "精简版",
+        "评测脚本"
+      ],
+      "guard": "strong",
+      "evidence": "high",
+      "notes": "三级编辑范围、逐条标签与撤销、123条冻结基准（58条正常文本误改0）；效果执行仍依赖宿主LLM。"
+    },
+    {
+      "name": "zenstory-ai/oh-story-claudecode",
+      "repo": "zenstory-ai/oh-story-claudecode",
+      "route": "B(网文垂类)",
+      "executable": true,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill Pack",
+        "长短篇检测脚本",
+        "退化检查"
+      ],
+      "guard": "strong",
+      "evidence": "medium-high",
+      "notes": "网文/小说垂直规则与门禁最完整，阈值有真人语料注释；改写依赖LLM；单篇网文探针可命中3类问题，QuAiWei第二十一轮已补密集套式改写并在此探针上0条，但垂类覆盖/语料深度仍明显弱于本项目。"
+    },
+    {
+      "name": "epoko77-ai/im-not-ai",
+      "repo": "epoko77-ai/im-not-ai",
+      "route": "B(韩文)",
+      "executable": true,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill",
+        "多阶段脚本",
+        "Web App"
+      ],
+      "guard": "strong",
+      "evidence": "medium-high",
+      "notes": "韩文专用；改动率5/30/50%回滚、四轴收敛、16项意义保持；工程与门禁完整，但语言不覆盖中文。"
+    },
+    {
+      "name": "KKKKhazix/human-writing",
+      "repo": "KKKKhazix/human-writing",
+      "route": "B(只检测)",
+      "executable": true,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill",
+        "成稿检查脚本"
+      ],
+      "guard": "none",
+      "evidence": "medium",
+      "notes": "中文成稿红灯检查，只报警不改写；规则可复现，效果仍靠宿主LLM。"
+    },
+    {
+      "name": "Nanako0129/sepia",
+      "repo": "Nanako0129/sepia",
+      "route": "E",
+      "executable": false,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill",
+        "多平台插件"
+      ],
+      "guard": "partial",
+      "evidence": "medium",
+      "notes": "叙事/专业文三遍法与review/refactor/recreate契约；篇章结构视角强；无独立改写引擎。"
+    },
+    {
+      "name": "AIScientists-Dev/academic-humanizer",
+      "repo": "AIScientists-Dev/academic-humanizer",
+      "route": "E/A(学术垂类)",
+      "executable": false,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Agent Skill"
+      ],
+      "guard": "strong",
+      "evidence": "medium",
+      "notes": "学术/基金申请垂直规则，强调数字/引用/主张强度不漂移；靠宿主模型执行。"
+    },
+    {
+      "name": "sgaofen/humanizer-local-model",
+      "repo": "sgaofen/humanizer-local-model",
+      "route": "C(本地微调模型)",
+      "executable": true,
+      "offlineRewrite": true,
+      "surfaces": [
+        "Windows/macOS桌面App",
+        "llama.cpp CLI",
+        "Agent说明",
+        "HF权重"
+      ],
+      "guard": "strong",
+      "evidence": "high",
+      "notes": "gemma-4-12B微调，SFT/DPO/GRPO；自报英文严格档11/210被判AI，中文事实问题仍55/204；离线结构级改写上限最高，代价是数GB权重和算力。"
+    },
+    {
+      "name": "lynote-ai/humanize-text",
+      "repo": "lynote-ai/humanize-text",
+      "route": "C(翻译链/检测器反馈)",
+      "executable": true,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Python管线",
+        "API/HF Space"
+      ],
+      "guard": "partial",
+      "evidence": "low",
+      "notes": "高温改写+跨语言翻译链+检测器反馈；表层变化大但事实/术语漂移风险高，公开效果样本偏少。"
+    },
+    {
+      "name": "iniwap/AIWriteX",
+      "repo": "iniwap/AIWriteX",
+      "route": "D(内容工厂平台)",
+      "executable": true,
+      "offlineRewrite": false,
+      "surfaces": [
+        "桌面/Web内容创作平台",
+        "公众号发布"
+      ],
+      "guard": "partial",
+      "evidence": "claim-only(去味核心)",
+      "notes": "选题/写作/排版/配图/发布全流程，宣称去AI味100%人工率案例；但开源仓库未发现可复现的去味核心实现。"
+    },
+    {
+      "name": "AhmadHassan-BTed/Turnitout-Humanizer",
+      "repo": "AhmadHassan-BTed/Turnitout-Humanizer",
+      "route": "D(文档声明型)",
+      "executable": false,
+      "offlineRewrite": false,
+      "surfaces": [
+        "Streamlit/文档"
+      ],
+      "guard": "partial",
+      "evidence": "claim-only",
+      "notes": "主打去检测器足迹/不可见字符/元数据，仓库以文档页面为主，未发现可复现的去味引擎。"
+    },
+    {
+      "name": "hylarucoder/ai-flavor-remover",
+      "repo": "hylarucoder/ai-flavor-remover",
+      "route": "D(仅Prompt)",
+      "executable": false,
+      "offlineRewrite": false,
+      "surfaces": [
+        "README Prompt"
+      ],
+      "guard": "none",
+      "evidence": "low",
+      "notes": "仅一篇中文Prompt，无代码与运行时。"
+    }
+  ],
+  "updatedAt": "2026-12-21T20:52:59+08:00"
+}

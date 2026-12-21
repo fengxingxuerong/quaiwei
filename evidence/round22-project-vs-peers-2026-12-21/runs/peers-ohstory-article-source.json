@@ -1,0 +1,28 @@
+{
+  "fail_on": "all",
+  "findings": [
+    {
+      "file": "evidence\\round22-project-vs-peers-2026-12-21\\runs\\probe-article-source.md",
+      "line": 3,
+      "column": 65,
+      "type": "not-is-comparison",
+      "severity": "advisory",
+      "message": "高频 AI 对比句式；删掉否定铺垫，直接写后项（直白情绪、判断、对话或具体细节皆可）。",
+      "excerpt": "不是简单的参数存储，而是整个研发体系的价值闭环",
+      "review": "semantic"
+    },
+    {
+      "file": "evidence\\round22-project-vs-peers-2026-12-21\\runs\\probe-article-source.md",
+      "line": 7,
+      "column": 13,
+      "type": "not-is-comparison",
+      "severity": "advisory",
+      "message": "高频 AI 对比句式；删掉否定铺垫，直接写后项（直白情绪、判断、对话或具体细节皆可）。",
+      "excerpt": "不是一次性的项目，而是持续演进的过程",
+      "review": "semantic"
+    }
+  ],
+  "blocking": 0,
+  "review_required": 0,
+  "advisory": 2
+}

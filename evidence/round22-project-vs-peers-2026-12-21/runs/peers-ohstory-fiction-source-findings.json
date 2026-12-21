@@ -1,0 +1,38 @@
+{
+  "fail_on": "all",
+  "findings": [
+    {
+      "file": "evidence\\round22-project-vs-peers-2026-12-21\\runs\\probe-fiction-source.txt",
+      "line": 1,
+      "column": 1,
+      "type": "cliche-density-tic",
+      "severity": "advisory",
+      "message": "套词密度过高：高危 AI 套词 9 处（90.0/千字）；不要同义词轮换，直接删或改成直白情绪、角色利害判断、对话或具体后果，别硬塞手眼小动作。",
+      "excerpt": "微微 不容置疑 声音不大却带着 仿佛 一丝 一抹 深吸一口气 缓缓",
+      "review": "mechanical"
+    },
+    {
+      "file": "evidence\\round22-project-vs-peers-2026-12-21\\runs\\probe-fiction-source.txt",
+      "line": 5,
+      "column": 1,
+      "type": "abstract-summary-tic",
+      "severity": "advisory",
+      "message": "抽象总结复读：命运/棋局/这一刻终于明白/才刚刚开始等作者总结 3 处（30.0/千字）；删掉作者盖章，回到角色当下的具体处境、利害盘算、对话或实际后果，别拿微动作顶替。",
+      "excerpt": "这一刻，她终于明白 | 命运的齿轮 | 新的开始",
+      "review": "semantic"
+    },
+    {
+      "file": "evidence\\round22-project-vs-peers-2026-12-21\\runs\\probe-fiction-source.txt",
+      "line": 5,
+      "column": 65,
+      "type": "trailer-summary",
+      "severity": "review_required",
+      "message": "结尾状态总结体：「这一夜注定…/这一切都结束了/新的人生才刚刚开始/命运的齿轮」是把大纲结尾意图原样写成了总结句；收尾落到具体动作、清算画面或台词，别替读者盖章。",
+      "excerpt": "命运的齿轮",
+      "review": "mechanical"
+    }
+  ],
+  "blocking": 0,
+  "review_required": 1,
+  "advisory": 2
+}
