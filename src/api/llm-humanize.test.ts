@@ -324,6 +324,19 @@ describe("自动钉住引语与中文数字量纲", () => {
     expect(restoreAutoPins(prepared.text, prepared.pins).text).toBe(original);
   });
 
+  it("虚指/纯量词的一个、一场、一点不钉住，具体数量与时间仍钉住", () => {
+    const input =
+      "这是一个清晰的目标，也是一场马拉松，最关键的一点是坚持。一个月后，下午一点开会，三秒钟后出发，有三个项目。";
+    const prepared = prepareAutoPins(input, true);
+    expect(prepared.pins.map((x) => x.original)).toEqual(["三个", "三秒钟", "一点", "一个"]);
+    expect(prepared.text).toContain("这是一个清晰的目标");
+    expect(prepared.text).toContain("也是一场马拉松");
+    expect(prepared.text).toContain("最关键的一点是坚持");
+    expect(prepared.text).toContain("⟦逐字保留Q3⟧月后，下午");
+    expect(prepared.text).toContain("下午⟦逐字保留Q2⟧开会");
+    expect(restoreAutoPins(prepared.text, prepared.pins).text).toBe(input);
+  });
+
   it("还原要求每个标记恰好出现一次", () => {
     const pins = [
       { marker: "⟦逐字保留Q0⟧", original: "“原话”" },

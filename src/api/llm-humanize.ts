@@ -82,6 +82,26 @@ const AUTO_PIN_CLOSE = "⟧";
 const CHINESE_FACT_RE =
   /(?:第)?[零〇一二两三四五六七八九十百千万亿半几]+(?:[百千万亿]+[零〇一二两三四五六七八九十]?)?(?:个|名|条|场|次|份|人|余|年|季度|天|小时|分钟|秒钟?|岁|元|万元|亿元|倍|成|点)/g;
 
+/** 纯量词/虚指自动标记误钉：把「一个方法」「一场马拉松」「最关键的一点」里的
+ *  数量词钉成硬占位符，会阻止合法的量词改写/去模板化，模型删掉标记又只能回退本地。
+ *  仍保留具体数量（三个/十二场/第三季度）、时间（下午一点/一点钟）以及「一个月」这类
+ *  带时间单位的搭配；引语照旧全钉。 */
+function isTrivialQuantifierPin(text: string, start: number, end: number): boolean {
+  const token = text.slice(start, end);
+  if (token === "一场") return true;
+  if (token === "一个") {
+    const next = text.slice(end, end + 2);
+    return !/^(?:月|季度|小时|星期|礼拜)/.test(next);
+  }
+  if (token === "一点") {
+    const next = text.slice(end, end + 1);
+    const prev = text.slice(Math.max(0, start - 2), start);
+    const timeLike = /^[钟整半]/.test(next) || /(?:上午|下午|凌晨|中午|晚上|早上|夜里)$/.test(prev);
+    return !timeLike;
+  }
+  return false;
+}
+
 interface AutoPin {
   marker: string;
   original: string;
@@ -105,7 +125,10 @@ export function prepareAutoPins(text: string, preserveAuthor = false): AutoPinPr
     : [CHINESE_FACT_RE];
   for (const pattern of patterns) {
     for (const match of text.matchAll(pattern)) {
-      spans.push({ start: match.index, end: match.index + match[0].length });
+      const start = match.index ?? 0;
+      const end = start + match[0].length;
+      if (pattern === CHINESE_FACT_RE && isTrivialQuantifierPin(text, start, end)) continue;
+      spans.push({ start, end });
     }
   }
   const candidates = spans.sort((a, b) => b.end - b.start - (a.end - a.start));

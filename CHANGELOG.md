@@ -12,6 +12,15 @@
 > - 打包 CLI `--api --no-deep` 真 API 复跑 2 篇：C17 低收益跳过原样出稿、C20 LLM 交付（detectAI 33→24）。新增/更新单测：`llm-prompts.test.ts` 断言新规则，`llm-output-guard.test.ts` 正反例，`llm.test.ts` 自动保真标记失败归因。
 > - 全量 169 文件 / 3033 测试通过，覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.8% / Lines 95.6%；tsc、lint、check:regex、check:version、regress、regress12（D10/10 E8/8）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败）、sweep:format（3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。证据 `evidence/round13-real-llm-ab-2026-12-21/`。
 >
+> **2026-12-21 第十五轮（未发版，计入 v0.9.97）：真实 LLM 分块长文 / 全量 realcase / 跨模型压力测试 + 虚指量词自动标记修复**：
+>
+> - 超阈值长文真 LLM 实测：`AI-LONG-wiki-1200`（1277 字，2 块逐块改写）79.5s，`engine=llm`，可见字数 1277→1267，守卫 clean、本地保真 pass，note 记录保真修复 1 次（missing-numbers）；`AI-LONG-gov-2400`（2284 字，段落定向去模板 3 块）93.8s，`engine=llm`，2284→2228，AI 味代理分 43→37，命中 1/8 段并返修 1 段、第二波补改 2 段，守卫 clean、本地保真 pass。
+> - 全量 23 篇 realcase 单轮真 LLM 回归（修复前基线）：`llm` 20 / `local` 1（C2）/ `passthrough` 2（C21 `fenced-code-changed`、C22 `table-rows-changed` 保留原文）；终稿守卫 23/23 clean、本地保真 23/23 pass；全量 AI 味代理分均值 20.87→12.87，20 篇 LLM 交付均值 20.20→11.90；15 改善 / 6 持平 / 2 回退（C10 6→8、C17 10→14）。
+> - 修复自动保真标记误钉虚指量词：`prepareAutoPins` 此前把「一个」「一场」「一点」等纯量词/虚指钉成硬占位符（C2 共 6 个标记：我们、一场×2、一点、一个、我们），与去模板化规则冲突，模型删标记后整稿回退本地（第十二轮与本轮 C2 均复现）。`llm-humanize.ts` 新增 `isTrivialQuantifierPin`：跳过单独的「一场」「一个」「一点」，但保留具体数量（三个/十二场/第三季度）、带时间单位的「一个月」以及「下午一点 / 一点钟 / 一点半」等时间表述与引语；真实案例自动标记总数 81→76，C2 从 6 个降为 2 个。新增单测 `llm-humanize.test.ts`「虚指/纯量词的一个、一场、一点不钉住，具体数量与时间仍钉住」。
+> - 修复后真 LLM 复测 C2：`engine=llm`、213→169 字、AI 味代理分 24→11、守卫 clean、本地保真 pass、17.9s 无降级（修复前回退本地 24→6）；如实记录 LLM 稿代理分高于本地回退稿，不包装成去 AI 能力提升。
+> - 跨模型与深度：`Qwen3.8-Flash-Next` C2 `engine=llm` 24→6；严格保真 C14 触发 `repeated-fragment:公司营业收入` 修复 1 次后 `engine=llm` 18→4。`GLM-5.3-Flash` 默认与 `disableThinking=true` 均空正文回退本地（直连探测 HTTP 200 但 `content` 为空、`reasoning` 非空、`finish_reason=length`），只适合当裁判不适合当前配置改写。深度 C20 放宽到 480s/24 次调用仅完成 1 轮，`roundScores=[64]`、质检 1/4 通过，受 AMD 限流波动，未改深度逻辑。
+> - 门禁：169 文件 / 3035 测试通过，覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.8% / Lines 95.6%；tsc、lint、check:regex、check:version、regress、regress12（D10/10 E8/8）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（2420 runs / 0 失败）、sweep:format（3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。证据 `evidence/round15-real-llm-long-models-2026-12-21/`。
+>
 > **2026-12-21 第十四轮（未发版，计入 v0.9.97）：单轮数字保真核验时序修复 + 真 LLM 长文/严格/深度压力实测**：
 >
 > - 真 LLM 长文实测（`AI-LONG-wiki-600-v3`，1156 字，低于 1200 分块阈值走单轮）暴露矛盾告警：首轮丢了元数据头里的数字，`enforceLlmOutputGuard` 已定向修复并补回（note 写明「保真修复 1 次（missing-numbers:…）」），但旧代码在守卫修复前先跑 `numericFidelityWarning`，note 仍写「产出缺少原文中的数字…（内容失真，请核对；严格保真模式会因此回退原稿）」，提示与终稿事实相反；`strictFidelity` 下更会跳过修复机会直接把好稿回退本地。
