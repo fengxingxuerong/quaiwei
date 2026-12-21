@@ -133,6 +133,8 @@ node EvidenceOut\_peer-repos\oh-story-claudecode\skills\story-deslop\scripts\che
 - `sweep:format`：humanize 路径 0 处命中
 - `build:cli`、`smoke:mcp` 17/17、`smoke:pack` 7/7：通过
 
+桌面端：提交 `724b832` 后按最新源码重打 `D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64`；`verify-pruned.cjs` 源码指纹一致（combined `2f5d611f…`，267 文件，HEAD=`724b832`），裁剪后 510.4 MB；`smoke:desktop` 与人工启动通过（0→4 进程、标题「趣AI味 · QuAiWei」、Responding=True、关闭后残留 0）。
+
 ## 六、真实能力与边界（说人话）
 
 **能做到的**：这篇 420 字密集 AI 腔网文里，同类 oh-story 检查器的 7 处命中项目现在 8 个种子全部清零；`human-writing` 的 2 处翻案句 + 1 处同构排比清零；同时修掉了会把「戛然而止」改坏的严重错换，以及两类残句误切。用的是确定性规则，不联网、不调 LLM，可复现。
