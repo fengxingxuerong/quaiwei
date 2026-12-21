@@ -122,3 +122,12 @@
 - 仍有可见残留：`human-writing` 两份均提醒洞察路标 3 处、闭环语境、句长偏均匀；`seed=20261221` 有名词化「进行配置治理的优化」；`lieflat` 仍命中顿号并列≥3 与概括替代各 1；议论文收尾的口号式句未做处理；O3 样本仍有「创造出属于自己的辉煌业绩。」单独成句。
 - 本地 `detectAI` 是项目自研启发式代理分，不是任何第三方检测器官方分，也不承诺通过检测。
 - 基线放行 O2/O3 代理分小幅上升已记账；绝对变化（8→9、6.7→8.5）不代表自然度提升，只是修掉碎句带来的副产品。
+
+---
+
+## 七、桌面端重打与启动验证
+
+- 源码/证据提交 `0a1649d`（`fix(engine): 优化议论文残留套话黑话与句段切分`），未 push。
+- `npm run build:electron` → `node electron-app\rebuild-app.cjs --dist D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64` → `node electron-app\prune-dist.cjs ...`（裁剪后 510.4 MB，释放 2.7 MB）→ `node electron-app\verify-pruned.cjs ...`：**全部通过**（依赖链完整、随包文档/版本一致；产物指纹 `5ade2e39f93fb73a5d74adebd07eea09b45765ea867fff1c6e7227697e4b9d82`，`head=0a1649d`、`dirty=false`、`version=0.9.97`、267 个文件进指纹）。
+- `npm run smoke:desktop`：启动后存活 ≥5s，主进程未立即崩溃（`--version` 无输出属已知非阻断项）。
+- 人工启动检查（`D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64\QuAiWei.exe`）：启动前 0 进程 → 启动后 4 进程；主窗口标题「趣AI味 · QuAiWei」；`Responding=True`；`CloseMainWindow()` 后 4 秒残留进程 **0**。
