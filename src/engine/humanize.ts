@@ -98,6 +98,7 @@ import { classifyGenre, AutoGenre, suppressSelfQA, hasWrittenHeader } from "./cl
 import { structuralSentenceShuffle } from "./structural-shuffle.ts";
 // v0.9.99：改写后质量门禁（改动率预算 + 退化检查），默认在最终返回前生效
 import { rewriteGate } from "./rewrite-gate.ts";
+import { hasDenseFictionTells, DENSE_FICTION_CHANGE_BUDGET } from "./fiction-rewrite.ts";
 // v0.9.97 第九轮：编辑范围契约（structural / bounded / in-place），对标 shuorenhua
 import { editScopeViolations, type EditScopeReport } from "./edit-scope.ts";
 // v0.9.53 拆分阶段 1b：表达增强 + 本地引擎单遍主体搬到 humanize-enhancement-apply.ts
@@ -486,6 +487,18 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     (opts.style !== "casual" && (opts.genre ? hasWrittenHeader(text) : officialDoc));
   // P7-D：humanHand 强约束——强度硬钳制到 ≤0.48，避免过度改写
   const intensity = Math.min(Math.max(0, Math.min(1, opts.intensity ?? 0.6)), knobs.intensityCap);
+  // 第二十一轮：密集网文套式改写会动到大量内容字符，给 rewriteGate 传专用改动率预算；
+  // 仅在实际会启用该改写（非正式/学术、强度 ≥0.5、段落单句 ≥2 处套式）时放宽，
+  // 退化检查仍保持原判据。
+  const fictionRewriteBudget =
+    intensity >= 0.5 &&
+    opts.style !== "academic" &&
+    !officialDoc &&
+    !procedureDoc &&
+    !opts.conservative &&
+    hasDenseFictionTells(text)
+      ? { changeRateBudget: DENSE_FICTION_CHANGE_BUDGET }
+      : undefined;
   if (preserveBoundaries) {
     const preserved = humanizePreserve(text, {
       ...opts,
@@ -527,7 +540,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     // v0.9.97 第九轮：低强度 0.3 / 显式 preserve 以前在这里提前 return，绕过了 rewriteGate；
     // 现在与主路径同口径评估门禁（含回调），rollback 时回退原文。
     if (opts.rewriteGate !== false) {
-      const gate = rewriteGate(text, finalPreserved);
+      const gate = rewriteGate(text, finalPreserved, fictionRewriteBudget);
       opts.onRewriteGate?.(gate);
       if (gate.action === "rollback") {
         finalPreserved = normalizeOutputLineEndings(text);
@@ -1246,7 +1259,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // v0.9.99：改写后质量门禁。退化项（拒答/元话语、粗体残留、复读、截断、语言漂移）
   // 或改动率超过回退线时，整篇回退原文——宁可不改，也不交付比原文更差的稿。
   if (opts.rewriteGate !== false) {
-    const gate = rewriteGate(text, normalized);
+    const gate = rewriteGate(text, normalized, fictionRewriteBudget);
     opts.onRewriteGate?.(gate);
     if (gate.action === "rollback") {
       normalized = normalizeOutputLineEndings(text);

@@ -2,6 +2,7 @@ import { reviewRelations } from "./meaning";
 import { quantityFacts } from "./number-fidelity";
 import { REPLACE_VOCAB_CANDIDATES } from "./humanize-rules";
 import { collapsePivotClauses } from "./pivot-collapse";
+import { hasDenseFictionTells, rewriteFictionTells } from "./fiction-rewrite";
 
 // 只取含义相对稳定的限制词。不能按单个「不」「未」计数（如「不仅」「未来」）。
 const LOGIC_TERMS =
@@ -64,6 +65,10 @@ export function candidateReview(source: string) {
   const qualifiers = constraints(source);
   // 翻案折叠是唯一允许删限制词的确定性变换（且只删可安全折叠的假对比；双否定/含数字不动）。
   const collapsedQualifiers = constraints(collapsePivotClauses(source));
+  // 第二十一轮：密集网文套式改写的确定性输出会收掉「不是A而是B」等模板，允许同一变换后的限制词集合。
+  const fictionQualifiers = hasDenseFictionTells(source)
+    ? constraints(rewriteFictionTells(source))
+    : null;
   const amounts = quantities(source);
   const repeats = repeated(source);
   const items = new Set<string>();
@@ -75,8 +80,11 @@ export function candidateReview(source: string) {
 
   return (output: string): "reject" | "fragment" | "ok" => {
     if (output === source) return "ok";
+    const outputQualifiers = constraints(output);
     if (
-      (constraints(output) !== qualifiers && constraints(output) !== collapsedQualifiers) ||
+      (outputQualifiers !== qualifiers &&
+        outputQualifiers !== collapsedQualifiers &&
+        outputQualifiers !== fictionQualifiers) ||
       quantities(output) !== amounts ||
       relationRisks(output).length
     )

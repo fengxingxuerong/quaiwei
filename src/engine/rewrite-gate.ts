@@ -128,10 +128,16 @@ function bigramDelta(
 }
 
 /** 只算改动率与预算档位，不触碰退化检查 */
-export function changeRateGate(source: string, rewritten: string): ChangeRateGate {
+export function changeRateGate(
+  source: string,
+  rewritten: string,
+  budget?: { warningAt: number; rollbackAt: number },
+): ChangeRateGate {
   const stats = bigramDelta(source, rewritten);
   const chars = visibleLength(source);
-  const { warningAt, rollbackAt } = changeRateThresholds(chars);
+  const defaults = changeRateThresholds(chars);
+  const warningAt = budget?.warningAt ?? defaults.warningAt;
+  const rollbackAt = Math.max(warningAt + 1, budget?.rollbackAt ?? defaults.rollbackAt);
   const total = stats.total;
   const rate = total ? Math.round((Math.max(stats.removed, stats.added) / total) * 100) : 0;
 
@@ -398,8 +404,21 @@ export function degenerationIssues(source: string, rewritten: string): Degenerat
 
 /* ----------------------------- 综合门禁 ----------------------------- */
 
-export function rewriteGate(source: string, rewritten: string): RewriteGateReport {
-  const change = changeRateGate(source, rewritten);
+export interface RewriteGateOptions {
+  /**
+   * 覆盖改动率阈值。仅用于“原文本身套式极密、安全重写必然改动大半”的窄场景
+   * （例如本地引擎确认命中密集网文套式后的确定性改写）；默认仍按原文长度取阈值，
+   * 退化检查（空输出/截断/复读/拒答/语言漂移）不受影响。
+   */
+  changeRateBudget?: { warningAt: number; rollbackAt: number };
+}
+
+export function rewriteGate(
+  source: string,
+  rewritten: string,
+  opts: RewriteGateOptions = {},
+): RewriteGateReport {
+  const change = changeRateGate(source, rewritten, opts.changeRateBudget);
   const degeneration = degenerationIssues(source, rewritten);
   const blocking = degeneration.filter((i) => i.severity === "blocking");
   const warnings = degeneration.filter((i) => i.severity === "warning");

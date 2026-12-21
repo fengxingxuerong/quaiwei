@@ -24,6 +24,7 @@ import { collapsePivotClauses } from "./pivot-collapse";
 import type { HumanizeOptions } from "./humanize-primitives";
 import { createBoundaryLedger, type BoundaryLedger } from "./sentence-boundary";
 import { rewriteGate, type RewriteGateReport } from "./rewrite-gate";
+import { hasDenseFictionTells, DENSE_FICTION_CHANGE_BUDGET } from "./fiction-rewrite";
 import type { EditScopeReport } from "./edit-scope";
 
 export interface BestOfOptions extends HumanizeOptions {
@@ -53,6 +54,15 @@ export interface BestOfResult {
 
 export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfResult {
   const before = aiScore(text);
+  // 与 humanize() 同口径：密集网文套式重写会改动大部分内容字符，候选门禁使用专用预算。
+  const fictionBudget =
+    (opts.intensity ?? 0.6) >= 0.5 &&
+    opts.style !== "academic" &&
+    !opts.officialDoc &&
+    !opts.conservative &&
+    hasDenseFictionTells(text)
+      ? { changeRateBudget: DENSE_FICTION_CHANGE_BUDGET }
+      : undefined;
   const base = opts.seed ?? Date.now() & 0xffffffff;
   // 长文本收敛候选数：引擎是纯字符串操作，单候选 O(n)，长文跑太多种子会卡 UI
   const auto = text.length > 4000 ? 4 : text.length > 1500 ? 6 : 10;
@@ -98,7 +108,7 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
 
     const ratio = out.replace(/\s/g, "").length / srcLen;
     const verdict = review(out);
-    const gate = rewriteGate(text, out);
+    const gate = rewriteGate(text, out, fictionBudget);
     if (
       verdict === "reject" ||
       ratio < minRatio ||
@@ -131,7 +141,7 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
   if (!best) {
     // 同一种子重跑会再生成已经淘汰的首稿。保留原文与空白输入的既有约定。
     const out = text.trim() ? text : "";
-    const gate = rewriteGate(text, out);
+    const gate = rewriteGate(text, out, fictionBudget);
     opts.onRewriteGate?.(gate);
     const scope = opts.editScope ?? "structural";
     if (opts.onEditScope)

@@ -99,6 +99,7 @@ import { condensePlain, outsideProtected } from "./plain-writing";
 import { suppressSelfQA } from "./classify-genre.ts";
 import { keepOnlyIfDetectDrops } from "./detector.ts";
 import { cutSentenceAt, sameSentenceBoundaries } from "./sentence-boundary.ts";
+import { rewriteFictionTells } from "./fiction-rewrite.ts";
 
 /* ---------------- v0.9.8 强度斜坡（RAMP）---------------- */
 /**
@@ -401,11 +402,23 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   }
 
   // 1) 全局词汇替换 + 套话
+  // 第二十一轮：网文/叙事套式确定性改写。只对单句 ≥2 处套式的密集段落生效，
+  // 且跳过正式公文/学术稿；引号/公式/引用已在 humanizeSingle 开头按孤岛保护，
+  // 因此台词和引文不会被改。放在最前面，后续清理层可顺手收口标点。
   let working = step(
+    "fiction",
+    "网文叙事套式改写",
+    "检测到密集网文套式时，把微动作、反应套式和预告收尾换成平实叙述；只在非正式/非学术稿且强度 ≥0.5 启用，偶发一句套词不动。",
+    () =>
+      !writtenDocument && !isAcademic && !opts.conservative && intensity >= 0.5
+        ? rewriteFictionTells(text)
+        : text,
+  );
+  working = step(
     "conn",
     "删句首连接词",
     "「然而 / 因此 / 与此同时」这类句首连接词是 AI 论说文最稳定的痕迹——真人起句多半直入正题，不垫过渡。",
-    () => dropLeadingConnectives(text, rng, intensity),
+    () => dropLeadingConnectives(working, rng, intensity),
   );
   // 2026-12-20 第四轮竞品横比：先做窄口径名词化还原（实现稳健增长→保持稳健增长、
   // 进行联合优化→联合优化），放在删冗余动词之前，避免「进行」被泛化概率处理漏掉。

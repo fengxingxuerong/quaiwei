@@ -4,6 +4,14 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-21 第二十一轮（未发版，计入 v0.9.97）：网文/叙事密集套式本地自动改写 + 专用改动率预算**：
+>
+> - 补齐第二十轮对比暴露的短板：检测已命中的网文套式此前在本地改写阶段几乎原样保留。新增 `src/engine/fiction-rewrite.ts`（`hasDenseFictionTells`、`DENSE_FICTION_CHANGE_BUDGET = { warningAt: 85, rollbackAt: 95 }`、`rewriteFictionTells`），仅当单句网文套式命中 ≥2 处时触发；先用 `quotedSpans` 保护引号内台词/引文，只替换引号外固定搭配（指尖/指节泛白→手指发紧、声音不大却带着不容置疑的冷意→语气很冷、空气仿佛瞬间凝固→周围安静下来、深吸一口气→吸了口气、眼底闪过一丝复杂的情绪→眼神变了变、嘴角勾起一抹冷笑→冷笑了一声、这一刻…终于明白→…这才明白、命运的齿轮已经开始转动→有些事已经变了、这不是结束，而是新的开始→这只是开始、无主语翻案句→“那是愤怒”等），不改数字、专名与外层情节；正式公文/学术/`conservative` 跳过。
+> - `humanizeSingle` 第 1 步新增 `fiction` 改写步骤（`humanize-enhancement-apply.ts`），后续 `conn` 改读改写后的 `working`；`humanize.ts` 与 `humanize-bestof.ts` 仅在密集网文套式路径传入 `85/95` 专用改动率预算，`rewrite-gate.ts` 新增可选 `changeRateBudget` 覆盖，默认阈值与退化检查不变；`candidate-quality.ts` 增加改写后限制词集合口径，避免 best-of 把网文改写稿淘汰回原文。
+> - 同稿复测（124 字网文探针，CLI `--intensity 0.8 --force-low-risk --seed 20261221 --style plain`）：QuAiWei 网文套式命中 5/8 句、10 处 → 0/7 句、0 处；`detectAI` 代理分 43→12；字数 128→82（CLI 口径）；`rewriteGate.action=pass`（改动率 83%，专用预算 85/95，`degeneration=[]`）；引号内台词原样保留。对照第二十轮旧改写稿仍为 6/9 句、10 处；`oh-story/check-ai-patterns.js --mode=short` 对原文 3 条 finding、第二十轮旧稿 3 条、第二十一轮改写稿 0 条。默认门禁不放松（同一改写稿仍因 83%≥75% 回退），该专用预算只服务密集网文确定性改写。
+> - 新增 `src/engine/fiction-rewrite.test.ts` 8 例（密集触发/非密集不改、引号保护、翻案句折叠、专用预算放行与默认门禁回退、best-of 不淘汰改写稿、高频微动作/反应/收尾套式改后零命中）。全量 170 文件 / **3063** 用例通过（第二十轮 3060），覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.7% / Lines 95.6%；tsc、lint、check:regex、check:version、regress 0 违规、regress12（D10/10 E8/8）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败）、sweep:format（humanize 0，3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。证据 `evidence/round21-fiction-rewrite-2026-12-21/`。
+> - 边界：只处理表内密集套式的确定性替换，不是语义重写；仅单篇短探针验证，不宣称网文自然度整体追平垂类项目，下一步需多篇长短篇语料与人工盲评。
+
 > **2026-12-21 第十九轮（未发版，计入 v0.9.97）：多候选修复链结构保护 + 本地硬门槛结构误报修复 + 真 LLM 复测**：
 >
 > - 修复 `processCandidate` 质检打回后的修复轮不带结构保护：新增 `CandidateRepairGuard`，单轮多候选与深度路径的修复提示词均只给结构标记（`⟦逐字保留Qn⟧`），修复稿缺标记/重复直接丢弃，草稿本身缺标记则跳过修复，绝不交付被改坏代码/表格的修复稿。
