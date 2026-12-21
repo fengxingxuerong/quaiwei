@@ -28,7 +28,17 @@ import { quantityFacts } from "./number-fidelity";
 const PIVOT_RE =
   /((?:并)?(?:不是|并非))([^，,。；;！？!?\n]{1,24})[，,]\s*(?:而是|是)([^，。；;！？!?\n]{1,30})(?=[，。；;！？!?]|$)/g;
 const NOT_IN_IS_RE =
-  /不在于([^，,。；;！？!?\n]{1,24})[，,]\s*而在于([^，。；;！？!?\n]{1,30})(?=[，。；;！？!?]|$)/g;
+  /不在于([^，,。；;！？!?\n]{1,24})[，,]\s*而在于([^，,。；;！？!?\n]{1,30})(?=[，。；;！？!?]|$)/g;
+// 「表面上看，这是 A，实际上它 B」「这看似是 A，其实是 B」：先立假象再翻案。
+// 改成中性的并列陈述「这既是 A，也 B」，不留“表面/实际”骨架。
+const SURFACE_PIVOT_RE =
+  /(?:表面(?:上)?(?:看)?[，,]?\s*)?(?:这(?:只是|不过是|仅仅是|是)|这看似(?:是)?)([^，,。；;！？!?\n]{1,26})[，,]\s*(?:但)?(?:实际上|其实|实则)[，,]?\s*(?:它|这)?([^，,。；;！？!?\n]{1,34})(?=[，,。；;！？!?]|$)/g;
+// 「它是整个研发体系的价值闭环。」——「价值闭环」是硬黑话，且句子骨架空心。
+// 只在「X 是 Y 的价值闭环」这个可安全改写的名谓结构里收成「X 让 Y 形成闭环」；
+// 「与价值闭环」等其他搭配保持原样（既有回归锁定不许乱替成“用处闭环”）。
+// 主语不吃「而/但/可/却」等连词，避免把「而是…的价值闭环」改成「而让…形成闭环」。
+const VALUE_LOOP_RE =
+  /([^，,。；;！？!?\n而但可却只就不也还都]{1,8}?)是([^，,。；;！？!?\n]{1,16}?)的价值闭环/g;
 
 const STATE_ADJ =
   "愤怒|害怕|恐惧|紧张|焦虑|不安|难过|伤心|高兴|开心|兴奋|激动|失望|无奈|委屈|生气|惊讶|震惊|疲惫|平静|冷静|慌乱|愧疚|后悔|嫉妒|欣慰|满足|轻松|沉重|痛苦|绝望|困惑|迷茫|坚定|犹豫|矛盾|复杂";
@@ -78,5 +88,20 @@ export function collapsePivotClauses(text: string): string {
       if (!prefix.trim()) return match;
       const factualA = quantityFacts(rawA).length > 0 || FACTUAL_A_RE.test(rawA);
       return factualA ? `在于${b.trim()}，而不在于${rawA}` : `在于${b.trim()}`;
-    });
+    })
+    .replace(SURFACE_PIVOT_RE, (match, a: string, b: string) => {
+      const rawA = a.trim().replace(/[。；;，,、]+$/, "");
+      const rawB = b.trim().replace(/^[，,]\s*/, "");
+      if (!rawA || !rawB) return match;
+      // B 本身已经是谓语/状态时接「也」；B 是名词判断句时补「是」。
+      const bLead = /^(?:也|还|是|能|会|要|需要|可以|关系|涉及|影响|决定|意味着|指向)/.test(rawB)
+        ? rawB
+        : `是${rawB}`;
+      const joiner = bLead.startsWith("也") || bLead.startsWith("还") ? "" : "也";
+      return `这既是${rawA}，${joiner}${bLead}`;
+    })
+    .replace(
+      VALUE_LOOP_RE,
+      (_match, subj: string, obj: string) => `${subj.trim()}让${obj.trim()}形成闭环`,
+    );
 }

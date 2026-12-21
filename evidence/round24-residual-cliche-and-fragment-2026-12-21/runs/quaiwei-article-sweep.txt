@@ -1,0 +1,17 @@
+
+intensity     seed gate rate before after charsIn charsOut bad semiQA
+---------     ---- ---- ---- ------ ----- ------- -------- --- ------
+     0.60        1 pass   20     50    32     689      609      False
+     0.60        2 pass   20     50    32     689      613      False
+     0.60        3 pass   20     50    32     689      609      False
+     0.60 20261221 pass   20     50    32     689      613      False
+     0.70        1 pass   20     50    33     689      609      False
+     0.70        2 pass   20     50    32     689      613      False
+     0.70        3 pass   20     50    32     689      609      False
+     0.70 20261221 pass   20     50    32     689      613      False
+     0.80        1 pass   20     50    33     689      609      False
+     0.80        2 pass   20     50    30     689      633      False
+     0.80        3 pass   20     50    32     689      609      False
+     0.80 20261221 pass   20     50    31     689      633      False
+
+

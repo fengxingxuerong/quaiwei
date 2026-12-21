@@ -121,6 +121,24 @@ export function replaceVocab(
   const business = /(?:业务|客户|增长|市场|运营|营销|商业|品牌|对齐心智|生态闭环)/.test(text);
   let inCitedTitle: (idx: number) => boolean = () => false;
   let base = text;
+  // 2026-12-21 第二十四轮：plain/casual 的议论文里「的 + 黑话名词」很常见
+  //（「数字化转型的关键命题」「业务创新的底层逻辑」）。它们处在名词位，被
+  // guardBlocks 的「的」前缀守卫整类拦下；这里只对两个高置信度固定名词做软化，
+  // 避开书名号、正式体与学术语境，不动「价值闭环」等已有回归锁定的词。
+  // 避开书名号、学术语境；论说文 formal 门控不能挡住——这两个词本身就是黑话。
+  if (!academic && !research) {
+    const inTitle = text.includes("《") ? spanGuard(citedTitleSpans(text)) : () => false;
+    let softened = "";
+    let last = 0;
+    const re = /关键命题|底层逻辑/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(base)) !== null) {
+      if (inTitle(m.index)) continue;
+      softened += base.slice(last, m.index) + (m[0] === "关键命题" ? "关键问题" : "基本逻辑");
+      last = m.index + m[0].length;
+    }
+    if (last > 0) base = softened + base.slice(last);
+  }
   for (const [from, candidates] of REPLACE_VOCAB_CANDIDATES) {
     if (from === "让飞轮转起来" && !business) continue;
     if (hasTitle) inCitedTitle = spanGuard(citedTitleSpans(base));

@@ -45,11 +45,11 @@
   },
   "e2e": {
     "N1": {
-      "score": 6,
+      "score": 0.8,
       "note": "seed=20260826, intensity=0.6, enhancement=false, genre=叙事文"
     },
     "N2": {
-      "score": 4.8,
+      "score": 0.6,
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=叙事文"
     },
     "D1": {
@@ -69,11 +69,11 @@
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=纯人写稿"
     },
     "O2": {
-      "score": 8,
+      "score": 9,
       "note": "seed=20260826, intensity=0.7, enhancement=false, genre=论说文"
     },
     "O3": {
-      "score": 6.7,
+      "score": 8.5,
       "note": "seed=20260826, intensity=0.9, enhancement=true, genre=论说文"
     }
   },
@@ -180,6 +180,16 @@
         "E/H2:8→0",
         "E/O2:5→8",
         "E/O3:3.9→6.7"
+      ]
+    },
+    {
+      "at": "2026-12-21",
+      "reason": "【接受恶化 O2/O3】第二十四轮修复两处真实残句（最后我想说。/只有…才能…周期里。/句长钳制切出）并让自问自答不再悬在分号后；O2/O3 的 20 种子代理均值因此小幅上移（不再靠碎句压 avgLen），同时将已明显低于基线的 E/N1、E/N2 收紧到当前水平。",
+      "changes": [
+        "E/N1:6→0.8",
+        "E/N2:4.8→0.6",
+        "E/O2:8→9",
+        "E/O3:6.7→8.5"
       ]
     }
   ]

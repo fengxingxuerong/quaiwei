@@ -87,10 +87,12 @@ describe("P7 引擎级体裁联动", () => {
       seed: 42,
     });
     const main = humanize(EXPO_TEXT, { intensity: 0.9, enhancementMode: true, seed: 42 });
-    // 真降级：main@0.9 会注入自问自答/垫词，humanHand 一律不注入
+    // 真降级：main@0.9 会做句首改写/口语化，humanHand 一律不走这些注入
     expect(clamped).not.toBe(main);
-    // 且注入痕迹只能出现在 main 那侧（反向断言，防"两边都不注入"把差异混掉）
-    expect(main.length).toBeGreaterThan(clamped.length);
+    // 2026-12-21：自问自答不再挂到分号小句后，该样本的 main 侧不再靠“多塞一句”拉长；
+    // 改为直接断言两侧的注入差异（main 的句首改写只出现在非 humanHand 侧）。
+    expect(main).toContain("最后说一句");
+    expect(clamped).not.toContain("最后说一句");
   });
 
   it("humanHand 强度硬钳制到 ≤0.48：0.9 与 0.48 两档输出必须逐字相同", () => {

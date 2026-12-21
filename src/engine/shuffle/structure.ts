@@ -572,7 +572,17 @@ export function injectSelfQA(
   const out = sentences.slice();
   let done = 0;
   for (let attempt = 0; attempt < 6 && done < budget; attempt++) {
-    const pos = 1 + Math.floor(rng() * (out.length - 2));
+    const pos0 = 1 + Math.floor(rng() * (out.length - 2));
+    // 只在完整句末标点后追问：分号/逗号收尾的小句后面直接塞「为什么呢？」会把
+    // 「甲；乙」拆成「甲；为什么呢？原因其实不复杂。乙」，问答悬在分号上，读起来像机器拼贴。
+    // 落在非句末小句时，向后顺延到最近一个完整句（不额外消耗 rng），
+    // 尽量保住这次注入机会而不是整轮放弃。
+    let pos = pos0;
+    if (!SENTENCE_END_RE.test(out[pos])) {
+      pos++;
+      while (pos < out.length - 1 && !SENTENCE_END_RE.test(out[pos])) pos++;
+      if (pos >= out.length - 1) continue;
+    }
     if (!sentenceIsFreestanding(out[pos])) continue;
     // 2026-12-20 全项目黑盒实测（0.9/plain）：在「数字化转型还能够增强企业的市场竞争力。」
     // 后面硬塞「是不是只有这一种解释？未必，但这一种最直接。」——前后毫无论证关系，
@@ -592,6 +602,9 @@ export function injectSelfQA(
 /** 自问自答只能挂在这种「可追问」的句子后（解释/判断/转折），不能挂纯事实句。 */
 const SELF_QA_CLAIM_RE =
   /(?:真正|其实|本质|关键|核心|原因|为什么|不是[^。！？]{0,18}而是|并非|意味着|表明|说明|往往|看起来|似乎|可能|未必|难点|问题在于|究竟|到底|凭什么|误区|代价|风险|挑战|困境|矛盾|至关重要|具体来说|战略布局|三个方面)/;
+
+/** 完整句末标点（允许引号/括号收尾）；分号、逗号、冒号收尾的小句不算。 */
+const SENTENCE_END_RE = /[。！？!?](?:["”’」』）)】]*)?\s*$/;
 
 /* =========================================================
    结构级段落主入口（被主引擎 + mechanicalShuffle 调用）

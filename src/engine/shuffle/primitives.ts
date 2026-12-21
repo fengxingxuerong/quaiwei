@@ -103,6 +103,14 @@ export function relaxDunhao(text: string, rng: () => number, p: number): string 
         while (ce < text.length && !delim.includes(text[ce])) ce++;
         const clause = text.slice(cs, ce);
         if ((clause.match(/、/g) ?? []).length >= 2) return run;
+        // 「研发流程、发布纪律和责任边界的重新划分」：并列项共用后面的「的 X」，
+        // 顿号改逗号会让 A 脱离共用中心词（变成「关系到研发流程，发布纪律和责任边界的重新划分」，
+        // 语义从“三者都要重新划分”漂成“只重新划分后两者”）。只拦带「和/与/及」的
+        // A、B 和 C 的 X 结构；普通「…、…的 X」仍照常放松（不破坏回归锁定的行为）。
+        if (
+          /、[^，。；！？\n]{1,24}(?:和|与|及)[^，。；！？\n]{1,16}的/.test(text.slice(offset, ce))
+        )
+          return run;
         if (/等(?:等|之类|[）)]|$)/.test(clause)) return run;
         // 2026-12-20：「句长变异系数过低警告、连词密度过高警告」是并列的规则/指标名，
         // 只有一项顿号（两项列举），改逗号会把术语清单变成普通分句。

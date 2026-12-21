@@ -523,7 +523,16 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       // 2026-12-20：正式公文/法律文书同样不松冒号——C11「各有关单位：」、
       // C17「事实和理由：」被换成逗号/句号，公文称谓与判项标签语义被破坏。
       // ⚠️ 跳过会少消耗一次 rng——只影响参数表/正式稿的随机序列，其余篇目逐字不变。
-      if (!specTablePara && !writtenDocument) r = relaxColon(r, rng, 0.4 * intensity);
+      if (!specTablePara && !writtenDocument) {
+        r = relaxColon(r, rng, 0.4 * intensity);
+        // 2026-12-21 第二十四轮：口头提示语后的冒号是同类检测器（human-writing）
+        // 的硬禁标点，且随机松弛会因种子留下「一句话总结：」「原因很简单：」。
+        // 这些固定提示语后改逗号语义不变，确定性收口，避免种子间时有时无。
+        r = r.replace(
+          /(一句话总结|原因很简单|简单来说|具体来说|换句话说|说白了|重点是|关键是|核心是|问题是|答案很简单|举个例子)[：:]/g,
+          "$1，",
+        );
+      }
       return relaxQuotes(r, rng, 0.3 * intensity);
     },
   );

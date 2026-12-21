@@ -4,6 +4,19 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-21 第二十四轮（未发版，计入 v0.9.97）：优化议论文残留套话、黑话名词、自问自答位置与句长钳制碎句**：
+>
+> - 复查第二十三轮通过稿暴露的五类残留：`injectSelfQA` 把自问自答插在分号小句后；`relaxDunhao` 把「研发流程、发布纪律和责任边界的重新划分」拆成「研发流程，发布纪律…」；「表面上看，这是一次 X，实际上它关系到 Y」未折叠；「需要指出的是，」「的 + 关键命题/底层逻辑/打开想象空间/价值闭环」残留；句长钳制把「最后我想说，…」「只有…才能…周期里，…」切成残句。
+> - `src/engine/shuffle/structure.ts`：新增 `SENTENCE_END_RE`（允许引号/括号收尾），`injectSelfQA` 只在完整句末后注入，落在分号/逗号小句时向后顺延到最近完整句，找不到则跳过且不消耗 RNG。
+> - `src/engine/shuffle/primitives.ts`：`relaxDunhao` 新增窄守卫 `/、[^，。；！？\n]{1,24}(?:和|与|及)[^，。；！？\n]{1,16}的/`，保护「A、B和C的X」共享定语结构，普通并列照常松弛。
+> - `src/engine/pivot-collapse.ts`：新增 `SURFACE_PIVOT_RE`（「表面上看，这是…实际上…」→「这既是…也关系到/是…」，非「这是/看似」开头保守不动）与 `VALUE_LOOP_RE`（「X 是 Y 的价值闭环」→「X 让 Y 形成闭环」，不碰「沉淀价值闭环」等搭配）。
+> - `src/engine/humanize-text.ts` 的 `MECH_CLICHES` 增加「需要指出的是」；`humanize-vocab.ts` 的 `VOCAB` 增加「打开想象空间」并重生成 `skills/humanizer-rules/rules/vocab.md`；`humanize-replace.ts` 的 `replaceVocab` 对论说/plain/casual（非学术非 research）把「关键命题/底层逻辑」软化为「关键问题/基本逻辑」（书名号内与强度 0 不动）。
+> - `src/engine/humanize-primitives.ts`：`fragmentFrontCanStand` 将「最后我想说/我想讲/我想强调/我想指出/我要说/我想补充/需要补充的是/我想说的是」等发言引子列为不可独立成句，并拦住从属连词开头且末小句为「才能/才/就能/就/可以/能够 + …里/中/时/后/下」的悬空结构；`humanize-enhancement-apply.ts` 在 `punct` 阶段（`relaxColon` 后）把「一句话总结/原因很简单/简单来说/具体来说/换句话说/说白了/重点是/关键是/核心是/问题是/答案很简单/举个例子」后的中英文冒号确定性改为逗号。
+> - 测试：`pivot-collapse.test.ts`、`shuffle/primitives.test.ts`、`humanize-shuffle-misc.test.ts`、`classify-genre.test.ts` 增改回归；`article-fragment-regressions.test.ts` 扩为第二十四轮组（10 例）；全量 **171 文件 / 3078 用例全过**（第二十三轮 3067），覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.7% / Lines 95.6%。
+> - 真 CLI 复测（689 字议论文 `--intensity 0.6/0.7/0.8 --force-low-risk --style plain` × seeds 1/2/3/20261221）：**12/12 `rewriteGate=pass`**，改动率 **20%**，代理分 **50→30~33**，字数 689→609~633；12 次输出机检残留黑话/套话/表面翻案/分号后自问自答/提示语冒号/结尾残句 **0**，均含「形成闭环」与「研发流程、发布纪律」。网文探针回归不变（43→12，128→82，gate pass 83%）。同稿 `human-writing` 两份均 **0 条“需要修改”**（seed1 翻案 0/黑话 0/模型路标 0/名词化 0/套话 0；seed20261221 仅名词化 1 提醒「进行配置治理的优化」；两份均有洞察路标 3、闭环语境、CV 0.38 的人工判断提醒），`lieflat` 两份均只剩顿号并列≥3 1 + 概括替代 1（提示语冒号消失），`oh-story` long 0 finding。
+> - 门禁：tsc、lint、check:regex、check:version、regress 0 违规、regress12（D10/10 E8/8，按机制记账：修掉碎句后 O2 8→9、O3 6.7→8.5 代理均值小幅上升并 `--accept-worse "O2,O3"` 放行，同时收紧 E/N1 6→0.8、E/N2 4.8→0.6）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败）、sweep:format（humanize 0，3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。证据 `evidence/round24-residual-cliche-and-fragment-2026-12-21/`；未 push。
+> - 边界：仍有洞察路标 3、闭环语境、句长偏均匀、名词化 1、顿号并列与口号式收尾等软残留；本地代理分 30~33 仍属规则路线中游，不宣称自然度追平垂类。
+
 > **2026-12-21 第二十三轮（未发版，计入 v0.9.97）：修复通用议论文本地改写的碎句/残句与种子重复退化**：
 >
 > - 第二十二轮全项目对比复跑发现：689 字议论文在 `rhythm` 阶段被切出「研发流程。发布纪律和责任边界的重新划分。」「一面镜子。照出团队真实的协作方式。」「权责边界。避免把所有配置都交给同一个平台仲裁。」「系统工程。将为企业的未来发展打开想象空间…」四类承前残句；且 `intensity=0.8, seed=20261221` 因整对自问自答被结构层拆成两段、旧模板正则不认段间空白而漏删第二处，触发 `repetition` 门禁整篇回退（50→50）。

@@ -85,6 +85,34 @@ describe("injectSelfQA（自问自答注入）", () => {
     expect(injected[0].length).toBeGreaterThan(6);
   });
 
+  it("分号/逗号收尾的小句后不挂自问自答，只在完整句末标点后注入", () => {
+    const clauses = [
+      "先明确目标。",
+      "关键在于选对工具；",
+      "再逐步推进。",
+      "还要建立纪律。",
+      "最后检查结果。",
+      "定期复盘。",
+    ];
+    // rng=0 第一次固定落在 index 1（分号句）；旧实现会产出
+    // 「关键在于选对工具；为什么呢？原因其实不复杂。再逐步推进。」；
+    // 现在顺延到后一个完整句「再逐步推进。」后再注入，问答不再悬在分号上。
+    const out = injectSelfQA(clauses, () => 0, 0.8, "plain");
+    expect(out).toHaveLength(clauses.length + 1);
+    const added = out.find((s) => !clauses.includes(s))!;
+    const idx = out.indexOf(added);
+    expect(out[idx - 1]).toBe("再逐步推进。");
+    expect(out.join("")).not.toContain("；为什么呢");
+    expect(out.join("")).not.toContain("；这个判断可靠吗");
+    // 正常句末句仍能注入
+    const ok = injectSelfQA(clauses, rngMid, 0.8, "plain");
+    expect(ok).toHaveLength(clauses.length + 1);
+    const addedMid = ok.find((s) => !clauses.includes(s))!;
+    const prev = ok[ok.indexOf(addedMid) - 1];
+    expect(prev).toMatch(/[。！？!?]$/);
+    expect(prev).not.toBe("关键在于选对工具；");
+  });
+
   it("确定性：同 rng 同输入输出完全一致", () => {
     expect(injectSelfQA(base, rngMid, 0.8)).toEqual(injectSelfQA(base, rngMid, 0.8));
   });

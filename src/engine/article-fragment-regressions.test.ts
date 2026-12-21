@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { fragmentCanStand } from "./humanize-vocab";
 import { capLongTemplateRepetition } from "./anti-fingerprint";
+import { stripAICliches } from "./shuffle/primitives";
+import { fragmentFrontCanStand } from "./humanize-primitives";
 import { humanize } from "./humanize";
 
 /**
@@ -41,6 +43,38 @@ describe("第二十三轮：议论文碎句与整对模板跨段去重", () => {
     expect(out).not.toMatch(/可靠吗？\s*\n{2,}至少目前/);
   });
 
+  it("句长钳制前线守卫：发言引子与悬空「才能…里」不再被切成残句", () => {
+    expect(fragmentFrontCanStand("最后我想说")).toBe(false);
+    expect(fragmentFrontCanStand("我想强调")).toBe(false);
+    expect(
+      fragmentFrontCanStand(
+        "只有那些真正把数字化战略上升到企业核心战略层面，并脚踏实地去落地执行的企业，才能在未来十年甚至更长的时间周期里",
+      ),
+    ).toBe(false);
+    // 完整主谓句仍放行
+    expect(fragmentFrontCanStand("统一的配置入口可以降低协作成本")).toBe(true);
+  });
+
+  it("段末发言引子与条件句不因句长钳制切成残句（O3 回归）", () => {
+    const p =
+      "最后我想说，数字化转型并不是一蹴而就的简单工程，而是一场需要长期坚持、持续投入、系统推进的深刻变革。只有那些真正把数字化战略上升到企业核心战略层面，并脚踏实地、一步一个脚印去落地执行的企业，才能在未来十年甚至更长的时间周期里，始终立于不败之地，创造出属于自己的辉煌业绩。";
+    const out = humanize(p, { intensity: 0.9, enhancementMode: true, seed: 20260826 });
+    expect(out).not.toContain("最后我想说。");
+    expect(out).not.toMatch(/周期里。\s*始终/);
+    expect(out).toContain("最后我想说，");
+    expect(out).toContain("始终立于不败之地");
+  });
+
+  it("口头提示语后的冒号确定性收成逗号，不因种子残留", () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const out = humanize(
+        "一句话总结：配置中心的价值在于让每一次变更都有据可查。原因很简单：手工维护配置的成本会迅速上升。",
+        { intensity: 0.8, seed, style: "plain" },
+      );
+      expect(out, `seed=${seed}`).not.toMatch(/(?:一句话总结|原因很简单)[：:]/);
+    }
+  });
+
   it("689 字议论文：多个种子不再切出四类已知残句", () => {
     const bad = [
       "研发流程。发布纪律和责任边界的重新划分。",
@@ -76,5 +110,48 @@ describe("第二十三轮：议论文碎句与整对模板跨段去重", () => {
     expect(out.length).not.toBe(ARTICLE.length);
     expect(out).toContain("关系到研发流程");
     expect(out).not.toContain("研发流程。发布纪律");
+  });
+});
+
+describe("第二十四轮：议论文残留套话、黑话名词与自问自答位置", () => {
+  it("句首「需要指出的是，」被清掉，不损失后文", () => {
+    expect(stripAICliches("需要指出的是，配置治理是继续演进的过程。")).toBe(
+      "配置治理是继续演进的过程。",
+    );
+    expect(stripAICliches("背景已交代清楚。需要指出的是，这件事还没完。")).toBe(
+      "背景已交代清楚。这件事还没完。",
+    );
+  });
+
+  it("「的 + 关键命题/底层逻辑」在论说文软化，书名号内与强度 0 不动", () => {
+    const s = "企业数字化转型的关键命题，是理解业务创新的底层逻辑。";
+    const out = humanize(s, { intensity: 0.8, seed: 1, style: "plain" });
+    expect(out).toContain("关键问题");
+    expect(out).toContain("基本逻辑");
+    expect(out).not.toContain("关键命题");
+    expect(out).not.toContain("底层逻辑");
+    // 书名号内的字面不改
+    const title = "《关键命题与底层逻辑》这本书值得读。";
+    expect(humanize(title, { intensity: 0.8, seed: 1, style: "plain" })).toContain(
+      "《关键命题与底层逻辑》",
+    );
+    // 强度 0 严格返回原文
+    expect(humanize(s, { intensity: 0, seed: 1, style: "plain" })).toBe(s);
+  });
+
+  it("议论文端到端不再输出表面翻案句、分号后自问自答和残留黑话", () => {
+    for (const seed of [1, 2, 3, 20261221]) {
+      const out = humanize(ARTICLE, { intensity: 0.8, seed, style: "plain" });
+      expect(out, `seed=${seed}`).not.toContain("表面上看");
+      expect(out, `seed=${seed}`).not.toMatch(/[；;]\s*(?:为什么呢|这个判断可靠吗|这么说有依据吗)/);
+      expect(out, `seed=${seed}`).not.toContain("需要指出的是");
+      expect(out, `seed=${seed}`).not.toContain("关键命题");
+      expect(out, `seed=${seed}`).not.toContain("底层逻辑");
+      expect(out, `seed=${seed}`).not.toContain("打开想象空间");
+      expect(out, `seed=${seed}`).not.toContain("价值闭环");
+      expect(out, `seed=${seed}`).toContain("形成闭环");
+      // 共用「的」定语的顿号列表不能因标点松弛丢掉第一项
+      if (out.includes("研发流程")) expect(out, `seed=${seed}`).toContain("研发流程、发布纪律");
+    }
   });
 });

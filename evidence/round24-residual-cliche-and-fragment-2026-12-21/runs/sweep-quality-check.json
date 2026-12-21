@@ -1,0 +1,86 @@
+[
+  {
+    "intensity": 0.6,
+    "seed": 1,
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 596
+  },
+  {
+    "intensity": 0.6,
+    "seed": 2,
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 600
+  },
+  {
+    "intensity": 0.6,
+    "seed": 3,
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 596
+  },
+  {
+    "intensity": 0.6,
+    "seed": "20261221",
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 600
+  },
+  {
+    "intensity": 0.7,
+    "seed": 1,
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 596
+  },
+  {
+    "intensity": 0.7,
+    "seed": 2,
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 600
+  },
+  {
+    "intensity": 0.7,
+    "seed": 3,
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 596
+  },
+  {
+    "intensity": 0.7,
+    "seed": "20261221",
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 600
+  },
+  {
+    "intensity": 0.8,
+    "seed": 1,
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 596
+  },
+  {
+    "intensity": 0.8,
+    "seed": 2,
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 620
+  },
+  {
+    "intensity": 0.8,
+    "seed": 3,
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 596
+  },
+  {
+    "intensity": 0.8,
+    "seed": "20261221",
+    "forbiddenHits": [],
+    "closedLoop": true,
+    "chars": 620
+  }
+]
