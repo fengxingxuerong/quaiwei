@@ -649,7 +649,14 @@ export function relaxLe(text: string, rng: () => number, p: number): string {
       -1,
     );
     const candidateClause = str.slice(clauseStart + 1, offset) + verb + "\u4e86" + end;
+    const beforeClause = str.slice(clauseStart + 1, offset);
     if (
+      // 2026-12-21 第二十八轮场景样本：「本次提交是一次升级。」「交付效率可得到 3-5 倍提升。」
+      // 句末的「升级/提升」是名词或数量补语，补「了」会变成「是一次升级了」「倍提升了」。
+      /(?:是|成为|作为)(?:一次|一种|一个|一场|一段)?$/.test(beforeClause.trim()) ||
+      /(?:\d+(?:\.\d+)?(?:\s*[-~—到至]\s*\d+(?:\.\d+)?)?\s*(?:倍|%|％|成|个百分点)|翻倍)$/.test(
+        beforeClause.trim(),
+      ) ||
       // 「质量没有增加」「尚未明显提高」中的谓语不表示已完成。只看最近分句。
       /(?:没有|并未|尚未|未能|未曾|从未|还没|未|没)(?:再|能|继续|进一步|明显|显著|大幅|有效|完全|得到|有所){0,2}$/.test(
         str.slice(Math.max(clauseStart + 1, offset - 16), offset),

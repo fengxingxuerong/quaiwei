@@ -100,6 +100,7 @@ import { structuralSentenceShuffle } from "./structural-shuffle.ts";
 // v0.9.99：改写后质量门禁（改动率预算 + 退化检查），默认在最终返回前生效
 import { rewriteGate } from "./rewrite-gate.ts";
 import { hasDenseFictionTells, DENSE_FICTION_CHANGE_BUDGET } from "./fiction-rewrite.ts";
+import { hasDenseScenarioSlop } from "./scenario-rewrite.ts";
 // v0.9.97 第九轮：编辑范围契约（structural / bounded / in-place），对标 shuorenhua
 import { editScopeViolations, type EditScopeReport } from "./edit-scope.ts";
 // v0.9.53 拆分阶段 1b：表达增强 + 本地引擎单遍主体搬到 humanize-enhancement-apply.ts
@@ -492,6 +493,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 仅在实际会启用该改写（非正式/学术、强度 ≥0.5、段落单句 ≥2 处套式）时放宽，
   // 退化检查仍保持原判据。
   const denseFictionDoc = hasDenseFictionTells(text);
+  const denseScenarioDoc = hasDenseScenarioSlop(text);
   const fictionRewriteBudget =
     intensity >= 0.5 &&
     opts.style !== "academic" &&
@@ -657,6 +659,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
           officialDoc: officialDoc || procedureDoc,
           formalRegister,
           forceFictionRewrite: denseFictionDoc,
+          forceScenarioRewrite: denseScenarioDoc,
         });
   } else {
     const baseSeed = opts.seed;
@@ -670,6 +673,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
         officialDoc: officialDoc || procedureDoc,
         formalRegister,
         forceFictionRewrite: denseFictionDoc,
+        forceScenarioRewrite: denseScenarioDoc,
         seed: baseSeed === undefined ? undefined : (baseSeed + i * 2654435761) >>> 0,
       });
       // v0.9.65：紧凑结构行（列表/表格/引用）的**行首缩进是语义**——嵌套层级就写在缩进里。

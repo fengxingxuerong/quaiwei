@@ -102,6 +102,7 @@ import { suppressSelfQA } from "./classify-genre.ts";
 import { keepOnlyIfDetectDrops } from "./detector.ts";
 import { cutSentenceAt, sameSentenceBoundaries } from "./sentence-boundary.ts";
 import { rewriteFictionTells } from "./fiction-rewrite.ts";
+import { rewriteScenarioSlop } from "./scenario-rewrite.ts";
 
 /* ---------------- v0.9.8 强度斜坡（RAMP）---------------- */
 /**
@@ -415,6 +416,15 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       !writtenDocument && !isAcademic && !opts.conservative && intensity >= 0.5
         ? rewriteFictionTells(text, opts.forceFictionRewrite === true)
         : text,
+  );
+  working = step(
+    "scenario",
+    "场景 AI 口癖清理",
+    "检测到小红书营销腔、接住体助手腔或发布稿套话时，按固定短语收口；只在非公文/非学术稿且强度 ≥0.5 启用，引号与代码块不动。",
+    () =>
+      !isAcademic && !opts.conservative && intensity >= 0.5
+        ? rewriteScenarioSlop(working, opts.forceScenarioRewrite === true)
+        : working,
   );
   working = step(
     "conn",
