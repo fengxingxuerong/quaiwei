@@ -491,13 +491,14 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 第二十一轮：密集网文套式改写会动到大量内容字符，给 rewriteGate 传专用改动率预算；
   // 仅在实际会启用该改写（非正式/学术、强度 ≥0.5、段落单句 ≥2 处套式）时放宽，
   // 退化检查仍保持原判据。
+  const denseFictionDoc = hasDenseFictionTells(text);
   const fictionRewriteBudget =
     intensity >= 0.5 &&
     opts.style !== "academic" &&
     !officialDoc &&
     !procedureDoc &&
     !opts.conservative &&
-    hasDenseFictionTells(text)
+    denseFictionDoc
       ? { changeRateBudget: DENSE_FICTION_CHANGE_BUDGET }
       : undefined;
   if (preserveBoundaries) {
@@ -655,6 +656,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
           genre: workGenre,
           officialDoc: officialDoc || procedureDoc,
           formalRegister,
+          forceFictionRewrite: denseFictionDoc,
         });
   } else {
     const baseSeed = opts.seed;
@@ -667,6 +669,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
         para: i,
         officialDoc: officialDoc || procedureDoc,
         formalRegister,
+        forceFictionRewrite: denseFictionDoc,
         seed: baseSeed === undefined ? undefined : (baseSeed + i * 2654435761) >>> 0,
       });
       // v0.9.65：紧凑结构行（列表/表格/引用）的**行首缩进是语义**——嵌套层级就写在缩进里。

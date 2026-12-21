@@ -6,6 +6,34 @@ import { humanizeSingle } from "./humanize-enhancement-apply";
 import { humanizeBestOf } from "./humanize-bestof";
 import { rewriteGate } from "./rewrite-gate";
 import { detectAI } from "./detector";
+import { replaceVocab } from "./humanize-replace";
+import { makeRng } from "./humanize-primitives";
+
+const OHSTORY_DEMO = `从团长办公室出来，江晨的脚步不由自主地转向了排练厅。
+
+排练厅里空无一人，只有一架旧钢琴静静地立在角落，仿佛在等待着什么。
+
+他深吸一口气，缓缓坐下，指尖悬在琴键上方，眼底闪过一丝复杂的情绪。
+
+这一刻，他终于明白了什么叫做命运的安排——不是巧合，而是一种冥冥之中的注定。
+
+指尖落下的瞬间，旋律如流水般倾泻而出，仿佛整个世界都安静了下来。
+
+没有犹豫，没有生涩，没有任何多余的动作，只有最纯粹的音符在空气中缓缓流淌。
+
+走廊上的脚步声戛然而止。
+
+键盘手的喉结滚动了一下，手中的搪瓷杯微微颤抖。
+
+身后的战友们目光渐渐变了，那些原本准备好的调侃，仿佛被一只无形的手扼住了咽喉。
+
+他的声音不大，却像一颗石子投进了平静的湖面：“江导什么时候学的钢琴？”
+
+这不是一次简单的弹奏，而是一场蓄谋已久的惊艳亮相。
+
+而这一切，才刚刚开始。
+
+没人知道，这段旋律将在十四天后，掀起怎样的惊涛骇浪。`;
 
 const FICTION =
   "她指尖微微泛白，声音不大却带着不容置疑的冷意。\n\n“你早就知道了？”他问。\n\n不是害怕，而是愤怒。她深吸一口气，空气仿佛瞬间凝固。她缓缓抬起头，眼底闪过一丝复杂的情绪，嘴角勾起一抹冷笑。这一刻，她终于明白，命运的齿轮已经开始转动。这不是结束，而是新的开始。";
@@ -114,5 +142,39 @@ describe("网文/叙事套式自动改写（第二十一轮）", () => {
     expect(result.text).toContain("她吸了口气，周围安静下来。");
     expect(result.text).not.toContain("命运的齿轮");
     expect(result.gate.action).toBe("pass");
+  });
+
+  it("第二十七轮：oh-story 官方改前样例跑完整流程后无错换/无残句/无同类套式", () => {
+    for (const seed of [1, 2, 3]) {
+      const out = humanize(OHSTORY_DEMO, { intensity: 0.8, seed, style: "plain" });
+      expect(out, `seed=${seed}`).toContain("脚步声戛然而止。");
+      expect(out, `seed=${seed}`).not.toContain("戛可是止");
+      expect(out, `seed=${seed}`).not.toContain("戛不过止");
+      expect(out, `seed=${seed}`).not.toContain("不由自主地");
+      expect(out, `seed=${seed}`).not.toContain("才刚刚开始");
+      expect(out, `seed=${seed}`).not.toContain("没人知道");
+      expect(out, `seed=${seed}`).not.toContain("不是巧合，而是");
+      expect(out, `seed=${seed}`).not.toContain("声音不大，却");
+      expect(out, `seed=${seed}`).not.toMatch(/[。！？]\s*(?:仿佛|似乎|好像)整个世界/);
+      expect(out, `seed=${seed}`).not.toMatch(/那些原本准备好的调侃。/);
+      expect(out, `seed=${seed}`).toContain("“江导什么时候学的钢琴？”");
+    }
+  });
+
+  it("第二十七轮：全文密集时单句只有 1 处套式的段落也按 force 改写", () => {
+    const oneTell = "而这一切，才刚刚开始。";
+    expect(rewriteFictionTells(oneTell)).toBe(oneTell);
+    expect(rewriteFictionTells(oneTell, true)).toBe("而这一切，才刚开始。");
+    expect(rewriteFictionTells("没人知道，这段旋律将在十四天后掀起波澜。", true)).toBe(
+      "谁也没料到，这段旋律将在十四天后掀起波澜。",
+    );
+  });
+
+  it("第二十七轮：「然而」紧贴汉字时保留固定搭配，句首仍可替换", () => {
+    expect(replaceVocab("走廊上的脚步声戛然而止。", makeRng(1), 1, "plain")).toBe(
+      "走廊上的脚步声戛然而止。",
+    );
+    expect(replaceVocab("他悄然而至。", makeRng(1), 1, "plain")).toBe("他悄然而至。");
+    expect(replaceVocab("然而，问题还在。", makeRng(1), 1, "plain")).not.toContain("然而");
   });
 });

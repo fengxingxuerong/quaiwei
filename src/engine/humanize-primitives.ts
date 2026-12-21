@@ -122,6 +122,11 @@ export interface HumanizeOptions {
   /** 全文书面语体，为标题和称呼与正文分处不同段落的稿件保留上下文。 */
   formalRegister?: boolean;
   /**
+   * 内部诊断：humanize() 已按全文判定存在密集网文套式，逐段调用 humanizeSingle 时透传，
+   * 避免「全文密集、单段只有 1 处套式」的段落被段落级判据漏掉（第二十七轮）。
+   */
+  forceFictionRewrite?: boolean;
+  /**
    * v0.9.85：按结构目标收敛句读密度（**实验性，默认关**）。
    *
    * 引擎的切句层会把中文复句拆成一串短句（真人原文 20.63 句号/千字 → 产出 37.35，
@@ -652,6 +657,23 @@ export function fragmentFrontCanStand(front: string): boolean {
     )
   )
     return false;
+  // 2026-12-21 第二十七轮：说人话 B-10 实测「如果前半段是经历，后半段是判断，中间那几句…」
+  // 在第二个逗号切开，前半成了没有主句的悬空条件。多分句条件里，若末分句没有任何
+  // 主句承接标记（就/才/则/便/也/都/不/没/会/能/要…），判为条件尚未闭合。
+  {
+    const m = front.match(/(?:^|[，,：:])(如果|若|假如|假设|倘若|要是|一旦)(?![，,])/);
+    if (m && m.index !== undefined) {
+      const after = front.slice(m.index + m[0].length);
+      const lastClause = front.split(/[，,]/).slice(-1)[0].trim();
+      if (
+        /[，,]/.test(after) &&
+        !/(?:就|才|则|便|也|都|仍|还|可以|会|能|要|应|必须|得|不妨|只好|只能|那么|不|没|未|别)/.test(
+          lastClause,
+        )
+      )
+        return false;
+    }
+  }
   // 2026-12-20（竞品测试集 conditional_launch）：多条件从句「如果 A，并且 B，主句」被从
   // 第二个逗号切开——front「如果 A，并且 B」虽含逗号，但逗号在**从句内部**（「并且」并列
   // 第二个条件），主句还没出现。上面的"含逗号即闭合"判据在这里失效。
@@ -867,6 +889,18 @@ export function fragmentFrontCanStand(front: string): boolean {
   // 2026-10-22：C17 实测「本院于…立案后。依法组成合议庭…」——时间/条件从句
   // 以「后/时/前」收尾，切点落在其后必成悬空状语。
   if (/(?:后|时|前|中|下)$/.test(lastSeg) && !NP_PREDICATE_RE.test(lastSeg)) return false;
+  // 2026-12-21 第二十七轮：说人话盲测 B-10 实测「…我还观察到一个细节：同一篇文章里，如果…」
+  // 被切出「…同一篇文章里。」——冒号后的光杆处所短语没有谓语，切开即残句。
+  // 只在冒号后、以方位词收尾且无体标记/判断词/代词主语时否决，不碰「计划：他明早到城里」。
+  if (/[：:]/.test(front)) {
+    const afterColon = front.split(/[：:]/).pop()?.trim() ?? "";
+    if (
+      /(?:里|中|上|下|内|外|时|前|后)$/.test(afterColon) &&
+      !NP_PREDICATE_RE.test(afterColon) &&
+      !/[了着过是在有他她它我你]/.test(afterColon)
+    )
+      return false;
+  }
   // 2026-10-22：C20 致辞实测「我谨代表本次大会的主办方。向…」——
   // 「代表…主办方/承办方」是致谢句的前半截，必须在同一句里。
   if (/(?:主办方|承办方|协办方|主办单位|承办单位)$/.test(lastSeg)) return false;

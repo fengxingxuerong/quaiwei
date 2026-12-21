@@ -31,9 +31,14 @@ describe("第二十三轮：议论文碎句与整对模板跨段去重", () => {
     expect(fragmentCanStand("将为企业的未来发展打开想象空间，为数字化转型奠定坚实基础。")).toBe(
       false,
     );
+    // 2026-12-21 第二十七轮：oh-story 官方样例切出的比况状语/光杆名词短语残句
+    expect(fragmentCanStand("仿佛整个世界都安静了下来。")).toBe(false);
+    expect(fragmentCanStand("仿佛被一只无形的手扼住了咽喉。")).toBe(false);
+    expect(fragmentCanStand("那些原本准备好的调侃。")).toBe(false);
     // 合法主谓句仍放行
     expect(fragmentCanStand("配置变更可以做到全流程可追溯。")).toBe(true);
     expect(fragmentCanStand("出错概率也会随之增加。")).toBe(true);
+    expect(fragmentCanStand("那些原本准备好的调侃让我笑了。")).toBe(true);
   });
 
   it("整对自问自答被段间空行拆开后仍能去重", () => {
@@ -58,6 +63,11 @@ describe("第二十三轮：议论文碎句与整对模板跨段去重", () => {
     expect(fragmentFrontCanStand("一句话总结")).toBe(false);
     expect(fragmentFrontCanStand("原因很简单")).toBe(false);
     expect(fragmentFrontCanStand("换句话说")).toBe(false);
+    // 2026-12-21 第二十七轮：说人话 B-10 的冒号后光杆处所短语
+    expect(fragmentFrontCanStand("另外，我还观察到一个细节：同一篇文章里")).toBe(false);
+    expect(fragmentFrontCanStand("如果前半段是经历，后半段是判断")).toBe(false);
+    expect(fragmentFrontCanStand("如果明天下雨，我们就不去")).toBe(true);
+    expect(fragmentFrontCanStand("计划：他明早到城里")).toBe(true);
   });
 
   it("段末发言引子与条件句不因句长钳制切成残句（O3 回归）", () => {

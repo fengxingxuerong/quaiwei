@@ -1,0 +1,338 @@
+[
+  {
+    "tag": "source",
+    "ohStoryFindings": 7,
+    "reviewRequired": 2,
+    "advisory": 5,
+    "humanWriting": "汉字数 331 | 翻案句 2，翻案腔变形 0，同构排比 1，名词化 0，黑话 0，硬停词 0，模型路标 0，套话开头收尾 0，需辨语境词 0，抒情词 0，洞察路标 0，长前置成分 0，重定语句 0",
+    "lieflat": {
+      "Exception": {
+        "SerializedRemoteException": null,
+        "SerializedRemoteInvocationInfo": null,
+        "ErrorRecord": {
+          "Exception": "System.Management.Automation.ParentContainsErrorRecordException: 汉字过少（<500），检测无意义",
+          "TargetObject": null,
+          "CategoryInfo": "NotSpecified: (:) [], ParentContainsErrorRecordException",
+          "FullyQualifiedErrorId": "RuntimeException",
+          "ErrorDetails": null,
+          "InvocationInfo": null,
+          "ScriptStackTrace": null,
+          "PipelineIterationInfo": ""
+        },
+        "WasThrownFromThrowStatement": false,
+        "TargetSite": null,
+        "Message": "汉字过少（<500），检测无意义",
+        "Data": {},
+        "InnerException": null,
+        "HelpLink": null,
+        "Source": null,
+        "HResult": -2146233087,
+        "StackTrace": null
+      },
+      "TargetObject": "汉字过少（<500），检测无意义",
+      "CategoryInfo": {
+        "Category": 0,
+        "Activity": "",
+        "Reason": "RemoteException",
+        "TargetName": "汉字过少（<500），检测无意义",
+        "TargetType": "String"
+      },
+      "FullyQualifiedErrorId": "NativeCommandError",
+      "ErrorDetails": null,
+      "InvocationInfo": {
+        "MyCommand": {
+          "Path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Extension": ".exe",
+          "Definition": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Source": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Version": "3.13.16150.1013",
+          "Visibility": 0,
+          "OutputType": "System.String",
+          "Name": "python.exe",
+          "CommandType": 32,
+          "ModuleName": "",
+          "Module": null,
+          "RemotingCapability": 1,
+          "Parameters": null,
+          "ParameterSets": null
+        },
+        "BoundParameters": {},
+        "UnboundArguments": [],
+        "ScriptLineNumber": 1,
+        "OffsetInLine": 1642,
+        "HistoryId": -1,
+        "ScriptName": "",
+        "Line": "cd D:\\projects\\quaiwei; $d='evidence\\round27-cross-corpus-2026-12-21'; $rows=@(); foreach($i in @(0.6,0.8)){ foreach($s in @(1,2,3,20261221)){ $name=\"ohstory-i$i-s$s\"; $f=\"$d\\out\\$name\\probe-ohstory-fiction.humanized.txt\"; $chk=node EvidenceOut\\_peer-repos\\oh-story-claudecode\\skills\\story-deslop\\scripts\\check-ai-patterns.js --json --mode=long --fail-on=all $f | ConvertFrom-Json; $r=Get-Content \"$d\\runs\\quaiwei-$name-report.json\" -Raw | ConvertFrom-Json; $rep=$r.reports[0]; $rows += [pscustomobject]@{run=$name; intensity=$i; seed=$s; ohStoryFindings=$chk.findings.Count; blocking=$chk.blocking; reviewRequired=$chk.review_required; advisory=$chk.advisory; charsIn=$rep.charsIn; charsOut=$rep.charsOut; scoreBefore=$rep.detectBefore; scoreAfter=$rep.detectAfter; gate=$rep.rewriteGate.action; changeRate=$rep.rewriteGate.change.rate; cuts=$rep.boundaryCuts.totalCuts}; } }; $rows | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 \"$d\\runs\\quaiwei-ohstory-sweep.json\"; $rows | Format-Table -AutoSize; $hw=@(); foreach($p in @(@('source',\"$d\\runs\\probe-ohstory-fiction.md\"),@('expected-after',\"$d\\runs\\reference-ohstory-fiction-after.md\"),@('quaiwei-i0.8-s1',\"$d\\out\\ohstory-i0.8-s1\\probe-ohstory-fiction.humanized.txt\"),@('quaiwei-i0.6-s1',\"$d\\out\\ohstory-i0.6-s1\\probe-ohstory-fiction.humanized.txt\"))){ $tag=$p[0]; $f=$p[1]; $oh=node EvidenceOut\\_peer-repos\\oh-story-claudecode\\skills\\story-deslop\\scripts\\check-ai-patterns.js --json --mode=long --fail-on=all $f 2>$null | ConvertFrom-Json; $hwl=(python EvidenceOut\\_peer-repos\\human-writing\\human-writing\\scripts\\check_prose.py $f 2>&1 | Select-Object -First 2) -join ' | '; $lf=(python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scripts\\detect.py $f --json 2>&1 | Select-Object -First 1); $hw += [pscustomobject]@{tag=$tag; ohStoryFindings=$oh.findings.Count; reviewRequired=$oh.review_required; advisory=$oh.advisory; humanWriting=$hwl; lieflat=$lf}; }; $hw | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 \"$d\\runs\\peers-summary.json\"; $hw | Format-List\n",
+        "Statement": "python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scripts\\detect.py $f --json 2>&1",
+        "PositionMessage": "At line:1 char:1642\r\n+ … ' | '; $lf=(python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scrip …\r\n+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "PSScriptRoot": "",
+        "PSCommandPath": null,
+        "InvocationName": "python",
+        "PipelineLength": 0,
+        "PipelinePosition": 0,
+        "ExpectingInput": false,
+        "CommandOrigin": 1,
+        "DisplayScriptPosition": null
+      },
+      "ScriptStackTrace": "at <ScriptBlock>, <No file>: line 1\r\nat <ScriptBlock>, C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\Default\\agent_infra\\to\\lr_0afc70df1a251fa1\\non_interactive_command_181eb013-b053-4df3-bfb9-be3b06a8d9cd.ps1: line 228\r\nat <ScriptBlock>, C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\Default\\agent_infra\\to\\lr_0afc70df1a251fa1\\non_interactive_command_181eb013-b053-4df3-bfb9-be3b06a8d9cd.ps1: line 218",
+      "PipelineIterationInfo": [
+        0,
+        0,
+        0
+      ],
+      "PSMessageDetails": null
+    }
+  },
+  {
+    "tag": "expected-after",
+    "ohStoryFindings": 0,
+    "reviewRequired": 0,
+    "advisory": 0,
+    "humanWriting": "汉字数 286 | 翻案句 0，翻案腔变形 0，同构排比 0，名词化 0，黑话 0，硬停词 0，模型路标 0，套话开头收尾 0，需辨语境词 0，抒情词 0，洞察路标 0，长前置成分 0，重定语句 0",
+    "lieflat": {
+      "Exception": {
+        "SerializedRemoteException": null,
+        "SerializedRemoteInvocationInfo": null,
+        "ErrorRecord": {
+          "Exception": "System.Management.Automation.ParentContainsErrorRecordException: 汉字过少（<500），检测无意义",
+          "TargetObject": null,
+          "CategoryInfo": "NotSpecified: (:) [], ParentContainsErrorRecordException",
+          "FullyQualifiedErrorId": "RuntimeException",
+          "ErrorDetails": null,
+          "InvocationInfo": null,
+          "ScriptStackTrace": null,
+          "PipelineIterationInfo": ""
+        },
+        "WasThrownFromThrowStatement": false,
+        "TargetSite": null,
+        "Message": "汉字过少（<500），检测无意义",
+        "Data": {},
+        "InnerException": null,
+        "HelpLink": null,
+        "Source": null,
+        "HResult": -2146233087,
+        "StackTrace": null
+      },
+      "TargetObject": "汉字过少（<500），检测无意义",
+      "CategoryInfo": {
+        "Category": 0,
+        "Activity": "",
+        "Reason": "RemoteException",
+        "TargetName": "汉字过少（<500），检测无意义",
+        "TargetType": "String"
+      },
+      "FullyQualifiedErrorId": "NativeCommandError",
+      "ErrorDetails": null,
+      "InvocationInfo": {
+        "MyCommand": {
+          "Path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Extension": ".exe",
+          "Definition": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Source": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Version": "3.13.16150.1013",
+          "Visibility": 0,
+          "OutputType": "System.String",
+          "Name": "python.exe",
+          "CommandType": 32,
+          "ModuleName": "",
+          "Module": null,
+          "RemotingCapability": 1,
+          "Parameters": null,
+          "ParameterSets": null
+        },
+        "BoundParameters": {},
+        "UnboundArguments": [],
+        "ScriptLineNumber": 1,
+        "OffsetInLine": 1642,
+        "HistoryId": -1,
+        "ScriptName": "",
+        "Line": "cd D:\\projects\\quaiwei; $d='evidence\\round27-cross-corpus-2026-12-21'; $rows=@(); foreach($i in @(0.6,0.8)){ foreach($s in @(1,2,3,20261221)){ $name=\"ohstory-i$i-s$s\"; $f=\"$d\\out\\$name\\probe-ohstory-fiction.humanized.txt\"; $chk=node EvidenceOut\\_peer-repos\\oh-story-claudecode\\skills\\story-deslop\\scripts\\check-ai-patterns.js --json --mode=long --fail-on=all $f | ConvertFrom-Json; $r=Get-Content \"$d\\runs\\quaiwei-$name-report.json\" -Raw | ConvertFrom-Json; $rep=$r.reports[0]; $rows += [pscustomobject]@{run=$name; intensity=$i; seed=$s; ohStoryFindings=$chk.findings.Count; blocking=$chk.blocking; reviewRequired=$chk.review_required; advisory=$chk.advisory; charsIn=$rep.charsIn; charsOut=$rep.charsOut; scoreBefore=$rep.detectBefore; scoreAfter=$rep.detectAfter; gate=$rep.rewriteGate.action; changeRate=$rep.rewriteGate.change.rate; cuts=$rep.boundaryCuts.totalCuts}; } }; $rows | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 \"$d\\runs\\quaiwei-ohstory-sweep.json\"; $rows | Format-Table -AutoSize; $hw=@(); foreach($p in @(@('source',\"$d\\runs\\probe-ohstory-fiction.md\"),@('expected-after',\"$d\\runs\\reference-ohstory-fiction-after.md\"),@('quaiwei-i0.8-s1',\"$d\\out\\ohstory-i0.8-s1\\probe-ohstory-fiction.humanized.txt\"),@('quaiwei-i0.6-s1',\"$d\\out\\ohstory-i0.6-s1\\probe-ohstory-fiction.humanized.txt\"))){ $tag=$p[0]; $f=$p[1]; $oh=node EvidenceOut\\_peer-repos\\oh-story-claudecode\\skills\\story-deslop\\scripts\\check-ai-patterns.js --json --mode=long --fail-on=all $f 2>$null | ConvertFrom-Json; $hwl=(python EvidenceOut\\_peer-repos\\human-writing\\human-writing\\scripts\\check_prose.py $f 2>&1 | Select-Object -First 2) -join ' | '; $lf=(python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scripts\\detect.py $f --json 2>&1 | Select-Object -First 1); $hw += [pscustomobject]@{tag=$tag; ohStoryFindings=$oh.findings.Count; reviewRequired=$oh.review_required; advisory=$oh.advisory; humanWriting=$hwl; lieflat=$lf}; }; $hw | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 \"$d\\runs\\peers-summary.json\"; $hw | Format-List\n",
+        "Statement": "python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scripts\\detect.py $f --json 2>&1",
+        "PositionMessage": "At line:1 char:1642\r\n+ … ' | '; $lf=(python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scrip …\r\n+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "PSScriptRoot": "",
+        "PSCommandPath": null,
+        "InvocationName": "python",
+        "PipelineLength": 0,
+        "PipelinePosition": 0,
+        "ExpectingInput": false,
+        "CommandOrigin": 1,
+        "DisplayScriptPosition": null
+      },
+      "ScriptStackTrace": "at <ScriptBlock>, <No file>: line 1\r\nat <ScriptBlock>, C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\Default\\agent_infra\\to\\lr_0afc70df1a251fa1\\non_interactive_command_181eb013-b053-4df3-bfb9-be3b06a8d9cd.ps1: line 228\r\nat <ScriptBlock>, C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\Default\\agent_infra\\to\\lr_0afc70df1a251fa1\\non_interactive_command_181eb013-b053-4df3-bfb9-be3b06a8d9cd.ps1: line 218",
+      "PipelineIterationInfo": [
+        0,
+        0,
+        0
+      ],
+      "PSMessageDetails": null
+    }
+  },
+  {
+    "tag": "quaiwei-i0.8-s1",
+    "ohStoryFindings": 0,
+    "reviewRequired": 0,
+    "advisory": 0,
+    "humanWriting": "汉字数 249 | 翻案句 0，翻案腔变形 0，同构排比 0，名词化 0，黑话 0，硬停词 0，模型路标 0，套话开头收尾 0，需辨语境词 0，抒情词 0，洞察路标 0，长前置成分 0，重定语句 0",
+    "lieflat": {
+      "Exception": {
+        "SerializedRemoteException": null,
+        "SerializedRemoteInvocationInfo": null,
+        "ErrorRecord": {
+          "Exception": "System.Management.Automation.ParentContainsErrorRecordException: 汉字过少（<500），检测无意义",
+          "TargetObject": null,
+          "CategoryInfo": "NotSpecified: (:) [], ParentContainsErrorRecordException",
+          "FullyQualifiedErrorId": "RuntimeException",
+          "ErrorDetails": null,
+          "InvocationInfo": null,
+          "ScriptStackTrace": null,
+          "PipelineIterationInfo": ""
+        },
+        "WasThrownFromThrowStatement": false,
+        "TargetSite": null,
+        "Message": "汉字过少（<500），检测无意义",
+        "Data": {},
+        "InnerException": null,
+        "HelpLink": null,
+        "Source": null,
+        "HResult": -2146233087,
+        "StackTrace": null
+      },
+      "TargetObject": "汉字过少（<500），检测无意义",
+      "CategoryInfo": {
+        "Category": 0,
+        "Activity": "",
+        "Reason": "RemoteException",
+        "TargetName": "汉字过少（<500），检测无意义",
+        "TargetType": "String"
+      },
+      "FullyQualifiedErrorId": "NativeCommandError",
+      "ErrorDetails": null,
+      "InvocationInfo": {
+        "MyCommand": {
+          "Path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Extension": ".exe",
+          "Definition": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Source": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Version": "3.13.16150.1013",
+          "Visibility": 0,
+          "OutputType": "System.String",
+          "Name": "python.exe",
+          "CommandType": 32,
+          "ModuleName": "",
+          "Module": null,
+          "RemotingCapability": 1,
+          "Parameters": null,
+          "ParameterSets": null
+        },
+        "BoundParameters": {},
+        "UnboundArguments": [],
+        "ScriptLineNumber": 1,
+        "OffsetInLine": 1642,
+        "HistoryId": -1,
+        "ScriptName": "",
+        "Line": "cd D:\\projects\\quaiwei; $d='evidence\\round27-cross-corpus-2026-12-21'; $rows=@(); foreach($i in @(0.6,0.8)){ foreach($s in @(1,2,3,20261221)){ $name=\"ohstory-i$i-s$s\"; $f=\"$d\\out\\$name\\probe-ohstory-fiction.humanized.txt\"; $chk=node EvidenceOut\\_peer-repos\\oh-story-claudecode\\skills\\story-deslop\\scripts\\check-ai-patterns.js --json --mode=long --fail-on=all $f | ConvertFrom-Json; $r=Get-Content \"$d\\runs\\quaiwei-$name-report.json\" -Raw | ConvertFrom-Json; $rep=$r.reports[0]; $rows += [pscustomobject]@{run=$name; intensity=$i; seed=$s; ohStoryFindings=$chk.findings.Count; blocking=$chk.blocking; reviewRequired=$chk.review_required; advisory=$chk.advisory; charsIn=$rep.charsIn; charsOut=$rep.charsOut; scoreBefore=$rep.detectBefore; scoreAfter=$rep.detectAfter; gate=$rep.rewriteGate.action; changeRate=$rep.rewriteGate.change.rate; cuts=$rep.boundaryCuts.totalCuts}; } }; $rows | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 \"$d\\runs\\quaiwei-ohstory-sweep.json\"; $rows | Format-Table -AutoSize; $hw=@(); foreach($p in @(@('source',\"$d\\runs\\probe-ohstory-fiction.md\"),@('expected-after',\"$d\\runs\\reference-ohstory-fiction-after.md\"),@('quaiwei-i0.8-s1',\"$d\\out\\ohstory-i0.8-s1\\probe-ohstory-fiction.humanized.txt\"),@('quaiwei-i0.6-s1',\"$d\\out\\ohstory-i0.6-s1\\probe-ohstory-fiction.humanized.txt\"))){ $tag=$p[0]; $f=$p[1]; $oh=node EvidenceOut\\_peer-repos\\oh-story-claudecode\\skills\\story-deslop\\scripts\\check-ai-patterns.js --json --mode=long --fail-on=all $f 2>$null | ConvertFrom-Json; $hwl=(python EvidenceOut\\_peer-repos\\human-writing\\human-writing\\scripts\\check_prose.py $f 2>&1 | Select-Object -First 2) -join ' | '; $lf=(python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scripts\\detect.py $f --json 2>&1 | Select-Object -First 1); $hw += [pscustomobject]@{tag=$tag; ohStoryFindings=$oh.findings.Count; reviewRequired=$oh.review_required; advisory=$oh.advisory; humanWriting=$hwl; lieflat=$lf}; }; $hw | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 \"$d\\runs\\peers-summary.json\"; $hw | Format-List\n",
+        "Statement": "python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scripts\\detect.py $f --json 2>&1",
+        "PositionMessage": "At line:1 char:1642\r\n+ … ' | '; $lf=(python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scrip …\r\n+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "PSScriptRoot": "",
+        "PSCommandPath": null,
+        "InvocationName": "python",
+        "PipelineLength": 0,
+        "PipelinePosition": 0,
+        "ExpectingInput": false,
+        "CommandOrigin": 1,
+        "DisplayScriptPosition": null
+      },
+      "ScriptStackTrace": "at <ScriptBlock>, <No file>: line 1\r\nat <ScriptBlock>, C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\Default\\agent_infra\\to\\lr_0afc70df1a251fa1\\non_interactive_command_181eb013-b053-4df3-bfb9-be3b06a8d9cd.ps1: line 228\r\nat <ScriptBlock>, C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\Default\\agent_infra\\to\\lr_0afc70df1a251fa1\\non_interactive_command_181eb013-b053-4df3-bfb9-be3b06a8d9cd.ps1: line 218",
+      "PipelineIterationInfo": [
+        0,
+        0,
+        0
+      ],
+      "PSMessageDetails": null
+    }
+  },
+  {
+    "tag": "quaiwei-i0.6-s1",
+    "ohStoryFindings": 0,
+    "reviewRequired": 0,
+    "advisory": 0,
+    "humanWriting": "汉字数 249 | 翻案句 0，翻案腔变形 0，同构排比 0，名词化 0，黑话 0，硬停词 0，模型路标 0，套话开头收尾 0，需辨语境词 0，抒情词 0，洞察路标 0，长前置成分 0，重定语句 0",
+    "lieflat": {
+      "Exception": {
+        "SerializedRemoteException": null,
+        "SerializedRemoteInvocationInfo": null,
+        "ErrorRecord": {
+          "Exception": "System.Management.Automation.ParentContainsErrorRecordException: 汉字过少（<500），检测无意义",
+          "TargetObject": null,
+          "CategoryInfo": "NotSpecified: (:) [], ParentContainsErrorRecordException",
+          "FullyQualifiedErrorId": "RuntimeException",
+          "ErrorDetails": null,
+          "InvocationInfo": null,
+          "ScriptStackTrace": null,
+          "PipelineIterationInfo": ""
+        },
+        "WasThrownFromThrowStatement": false,
+        "TargetSite": null,
+        "Message": "汉字过少（<500），检测无意义",
+        "Data": {},
+        "InnerException": null,
+        "HelpLink": null,
+        "Source": null,
+        "HResult": -2146233087,
+        "StackTrace": null
+      },
+      "TargetObject": "汉字过少（<500），检测无意义",
+      "CategoryInfo": {
+        "Category": 0,
+        "Activity": "",
+        "Reason": "RemoteException",
+        "TargetName": "汉字过少（<500），检测无意义",
+        "TargetType": "String"
+      },
+      "FullyQualifiedErrorId": "NativeCommandError",
+      "ErrorDetails": null,
+      "InvocationInfo": {
+        "MyCommand": {
+          "Path": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Extension": ".exe",
+          "Definition": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Source": "C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe",
+          "Version": "3.13.16150.1013",
+          "Visibility": 0,
+          "OutputType": "System.String",
+          "Name": "python.exe",
+          "CommandType": 32,
+          "ModuleName": "",
+          "Module": null,
+          "RemotingCapability": 1,
+          "Parameters": null,
+          "ParameterSets": null
+        },
+        "BoundParameters": {},
+        "UnboundArguments": [],
+        "ScriptLineNumber": 1,
+        "OffsetInLine": 1642,
+        "HistoryId": -1,
+        "ScriptName": "",
+        "Line": "cd D:\\projects\\quaiwei; $d='evidence\\round27-cross-corpus-2026-12-21'; $rows=@(); foreach($i in @(0.6,0.8)){ foreach($s in @(1,2,3,20261221)){ $name=\"ohstory-i$i-s$s\"; $f=\"$d\\out\\$name\\probe-ohstory-fiction.humanized.txt\"; $chk=node EvidenceOut\\_peer-repos\\oh-story-claudecode\\skills\\story-deslop\\scripts\\check-ai-patterns.js --json --mode=long --fail-on=all $f | ConvertFrom-Json; $r=Get-Content \"$d\\runs\\quaiwei-$name-report.json\" -Raw | ConvertFrom-Json; $rep=$r.reports[0]; $rows += [pscustomobject]@{run=$name; intensity=$i; seed=$s; ohStoryFindings=$chk.findings.Count; blocking=$chk.blocking; reviewRequired=$chk.review_required; advisory=$chk.advisory; charsIn=$rep.charsIn; charsOut=$rep.charsOut; scoreBefore=$rep.detectBefore; scoreAfter=$rep.detectAfter; gate=$rep.rewriteGate.action; changeRate=$rep.rewriteGate.change.rate; cuts=$rep.boundaryCuts.totalCuts}; } }; $rows | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 \"$d\\runs\\quaiwei-ohstory-sweep.json\"; $rows | Format-Table -AutoSize; $hw=@(); foreach($p in @(@('source',\"$d\\runs\\probe-ohstory-fiction.md\"),@('expected-after',\"$d\\runs\\reference-ohstory-fiction-after.md\"),@('quaiwei-i0.8-s1',\"$d\\out\\ohstory-i0.8-s1\\probe-ohstory-fiction.humanized.txt\"),@('quaiwei-i0.6-s1',\"$d\\out\\ohstory-i0.6-s1\\probe-ohstory-fiction.humanized.txt\"))){ $tag=$p[0]; $f=$p[1]; $oh=node EvidenceOut\\_peer-repos\\oh-story-claudecode\\skills\\story-deslop\\scripts\\check-ai-patterns.js --json --mode=long --fail-on=all $f 2>$null | ConvertFrom-Json; $hwl=(python EvidenceOut\\_peer-repos\\human-writing\\human-writing\\scripts\\check_prose.py $f 2>&1 | Select-Object -First 2) -join ' | '; $lf=(python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scripts\\detect.py $f --json 2>&1 | Select-Object -First 1); $hw += [pscustomobject]@{tag=$tag; ohStoryFindings=$oh.findings.Count; reviewRequired=$oh.review_required; advisory=$oh.advisory; humanWriting=$hwl; lieflat=$lf}; }; $hw | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 \"$d\\runs\\peers-summary.json\"; $hw | Format-List\n",
+        "Statement": "python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scripts\\detect.py $f --json 2>&1",
+        "PositionMessage": "At line:1 char:1642\r\n+ … ' | '; $lf=(python EvidenceOut\\_peer-repos\\lieflat-less-ai-tone\\scrip …\r\n+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "PSScriptRoot": "",
+        "PSCommandPath": null,
+        "InvocationName": "python",
+        "PipelineLength": 0,
+        "PipelinePosition": 0,
+        "ExpectingInput": false,
+        "CommandOrigin": 1,
+        "DisplayScriptPosition": null
+      },
+      "ScriptStackTrace": "at <ScriptBlock>, <No file>: line 1\r\nat <ScriptBlock>, C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\Default\\agent_infra\\to\\lr_0afc70df1a251fa1\\non_interactive_command_181eb013-b053-4df3-bfb9-be3b06a8d9cd.ps1: line 228\r\nat <ScriptBlock>, C:\\Users\\Admin（无密码）\\AppData\\Local\\Doubao\\User Data\\Default\\agent_infra\\to\\lr_0afc70df1a251fa1\\non_interactive_command_181eb013-b053-4df3-bfb9-be3b06a8d9cd.ps1: line 218",
+      "PipelineIterationInfo": [
+        0,
+        0,
+        0
+      ],
+      "PSMessageDetails": null
+    }
+  }
+]

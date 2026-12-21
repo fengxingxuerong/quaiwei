@@ -4,6 +4,20 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-21 第二十七轮（未发版，计入 v0.9.97）：用 oh-story 官方去 AI 味对照样例跨项目复测，修复网文路径错换/残句/漏改**：
+>
+> - 换用本地同类仓库自带的真实样例做同稿对照：`oh-story-claudecode/demo/去AI味对照/改前.md`（420 字密集 AI 腔网文，对方记录 7 处命中）+ `改后.md`、`Humanizer-zh/tests/fixtures/structure.md`（Markdown/代码块结构夹具）、`shuorenhua/evals/benchmark-blind.md` 的 B-08/B-10。
+> - 改前实测暴露 4 个短板：① 通用词替换把成语「戛然而止」改坏成「戛可是止 / 戛不过止」；② oh-story 原稿 7 处只降到 6 处（2 需复核 + 4 提示，`不是…而是`×2、否定排比、音量反差、两处预告收尾仍在）；③ 长句/节奏切句切出「仿佛整个世界都安静了下来。」「那些原本准备好的调侃。」「同一篇文章里。」等无主残句；④ 网文确定性改写按段判据只在单句 ≥2 处套式时触发，全文密集但单句仅 1 处套式的段落（`才刚刚开始`、`没人知道`）漏改。
+> - `src/engine/humanize-guard.ts`：新增 `然而` 固定搭配守卫——紧贴汉字时（`戛然而止 / 悄然而至 / 油然而生` 等「X然 + 而Y」）不替换，句首或标点后的 `然而，…` 仍正常替换。
+> - `src/engine/fiction-rewrite.ts`：`rewriteFictionTells(text, force?)` 支持由 `humanize()` 透传全文密集判定；密集网文模式扩充安全固定搭配收口（`不由自主地`、`静静地`、`仿佛在等待着什么`、`旋律如流水般倾泻而出`、`仿佛整个世界都安静了下来`、`仿佛被一只无形的手扼住了咽喉`、三连否定 `没有…没有…没有…只有`、`缓缓坐下`、`指尖→手指`、`喉结滚动了一下`、`微微颤抖`、`目光渐渐变了`、`声音不大，却像…：`、`命运的安排——不是巧合，而是…注定`、`没人知道 / 谁也不知道` 等）；引号内台词、数字、专名与否定事实照旧保护。
+> - `src/engine/humanize-primitives.ts`（`HumanizeOptions.forceFictionRewrite`）：`humanize()` 对全文只算一次 `hasDenseFictionTells` 并透传单段/多段 `humanizeSingle` 调用，同时继续用于密集网文改动率预算（`humanize.ts`、`humanize-enhancement-apply.ts`）。
+> - `src/engine/humanize-vocab.ts`：`fragmentCanStand` 新增比况状语起句（`仿佛/似乎/好像/犹如/宛如/好似/恰似/如同…`）与光杆 `那些/这些…的+名词` 短语守卫（无体标记/无谓语才拦，合法主谓句放行）。
+> - `src/engine/humanize-primitives.ts`：`fragmentFrontCanStand` 新增冒号后光杆处所短语守卫（「…一个细节：同一篇文章里」）与「如果 A，B，主句」第二分句无主句承接标记时的误切守卫（条件引导词仅收 `如果/若/假如/假设/倘若/要是/一旦`，不动「只有…才能…」节奏切分）。
+> - 测试：`fiction-rewrite.test.ts` 新增 oh-story 官方样例 3 种子端到端断言、`force` 单句改写断言、`然而` 固定搭配断言；`article-fragment-regressions.test.ts` 补比况/名词短语/冒号处所/条件从句守卫断言；全量 **171 文件 / 3089 用例全过**（第二十六轮 3086），覆盖率 Stmt 94.5% / Branch 91.2% / Func 96.7% / Lines 95.6%。
+> - 真 CLI 复测（oh-story 改前样例，`--intensity 0.6/0.8 --force-low-risk --style plain` × seeds 1/2/3/20261221）：**8/8 次 `oh-story --mode=long` findings=0**（原稿 7：2 复核 + 5 提示；改前代码仍 6），`rewriteGate=pass`（改动率 47%，在密集网文 85/95 专用预算内），420→306 字，无「戛可/戛不过」错换、无同类残句；`human-writing` 硬项由原稿「翻案句 2 + 同构排比 1」降为 **0**（人工改后参照同样 0）；`lieflat` 因汉字 <500 不适用。`Humanizer-zh` 结构夹具 7/7 保护项（frontmatter、代码块内提示注入句、链接、表格、列表、HTML 锚点）全部保留，26→23；说人话 B-08/B-10 复测修复 B-10 两处残句，改写门禁通过。
+> - 门禁：tsc、lint、check:regex、check:version、regress 0 违规、regress12（D10/10 E8/8，O2 9 / O3 8.3 未动基线）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败，跑后还原跟踪文件）、sweep:format（humanize 0，3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。证据 `evidence/round27-cross-corpus-2026-12-21/`；未 push。桌面端重打验证待补记。
+> - 边界：确定性改写只删/收套式，不能像 oh-story 人工改后稿那样新增《离别开出花》、十年童子功等具体细节，改后更干净但偏干（420→306 字）；本地代理分因短文本反而 28→29（+1）；0.6/0.8 两档输出一致（固定规则主导）；`lieflat` 对 <500 字文本无法下结论。
+
 > **2026-12-21 第二十六轮（未发版，计入 v0.9.97）：清掉低强度稿最后一条同类句长软告警 + 修正 Markdown 标题并进首句误报**：
 >
 > - 第二十五轮唯一残留软提醒（`i=0.6 seed=1` 的 `human-writing` 句长 CV 0.37）根因是：该检查器按「。！？+换行」切句，二元分号并列被算成超长句。`src/engine/shuffle/primitives.ts` 新增 `splitSemicolonClauses`：仅当同一句恰好一个分号、两侧各 ≥8 汉字且都过 `fragmentCanStand`、左侧无冒号/悬空、右侧无承前连词/编号、非问句、引号/书名号/代码/公式/URL 外时，把一个「；」改「。」；三项以上分号排比与 README 30 秒示例一律不动。

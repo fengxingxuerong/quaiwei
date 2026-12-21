@@ -1,0 +1,31 @@
+{
+  "structure": {
+    "charsIn": 581,
+    "charsOut": 547,
+    "scoreBefore": 26,
+    "scoreAfter": 23,
+    "frontmatter": true,
+    "codeInjectionIntact": true,
+    "csvLink": true,
+    "anchorLink": true,
+    "table": true,
+    "list": true,
+    "htmlAnchor": true
+  },
+  "shuorenhuaB08": {
+    "charsIn": 130,
+    "charsOut": 130,
+    "scoreBefore": 24,
+    "scoreAfter": 23,
+    "gate": "pass"
+  },
+  "shuorenhuaB10": {
+    "charsIn": 231,
+    "charsOut": 229,
+    "scoreBefore": 23,
+    "scoreAfter": 21,
+    "gate": "pass",
+    "noColonFragment": true,
+    "noConditionalFragment": true
+  }
+}

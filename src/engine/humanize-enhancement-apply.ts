@@ -413,7 +413,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     "检测到密集网文套式时，把微动作、反应套式和预告收尾换成平实叙述；只在非正式/非学术稿且强度 ≥0.5 启用，偶发一句套词不动。",
     () =>
       !writtenDocument && !isAcademic && !opts.conservative && intensity >= 0.5
-        ? rewriteFictionTells(text)
+        ? rewriteFictionTells(text, opts.forceFictionRewrite === true)
         : text,
   );
   working = step(

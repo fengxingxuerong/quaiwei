@@ -339,6 +339,11 @@ function judgeGuardBlocks(from: string, context: string, before: string): boolea
   if (before && /[A-Za-z0-9._\-/]$/.test(before)) return true;
   if (context && /^[A-Za-z0-9._\-/]/.test(context)) return true;
 
+  // 2026-12-21 第二十七轮：oh-story 官方样例实测「脚步声戛然而止」被 然而→可是
+  // 咬成「戛可是止」。只有句首/标点后的「然而」才是转折连词；紧贴汉字时属于
+  // 「X然 + 而Y」固定搭配（戛然而止/悄然而至/油然而生/翩然而至…），一律跳过。
+  if (from === "然而" && before && /[\u4e00-\u9fff]$/.test(before)) return true;
+
   // 2026-12-20 新外部语料：「绝对禁词中的闭环、打法、想象空间…」是规则文档在
   // 列举被禁的词本身（元语言提及），不是把「打法」当营销词使用；命中该清单不改。
   if (from === "打法" && /(?:禁词|语境判断词|闭环|想象空间)/.test(before + context)) return true;
