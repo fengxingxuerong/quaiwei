@@ -1,6 +1,6 @@
 {
   "name": "ai-humanizer",
-  "version": "0.9.97",
+  "version": "0.9.98",
   "type": "module",
   "main": "index.js",
   "description": "趣AI味 · 本地离线可用、可选接 LLM 的中文 AI 文本拟人化工具",
@@ -77,7 +77,9 @@
     "test:cov": "tsx scripts/coverage-gate.ts",
     "lint": "eslint src/ scripts/",
     "fmt": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{ts,tsx,json,mjs}\" \"vite.config.ts\"",
-    "build:electron": "tsc -b && vite build && node scripts/sync-dist.mjs"
+    "build:electron": "tsc -b && vite build && node scripts/sync-dist.mjs",
+    "eval:heldout:prepare": "tsx scripts/holdout-eval.ts prepare",
+    "eval:heldout:score": "tsx scripts/holdout-eval.ts score"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

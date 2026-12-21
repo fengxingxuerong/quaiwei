@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-22",
+  "status": "heldout-fresh-authored",
+  "note": "本轮新写的 24 条留出语料，未参与第 1–28 轮调参；用于双盲人评，不用同类检查器分数代替人类评分。",
+  "items": [
+    {
+      "id": "HE-01",
+      "genre": "小红书种草",
+      "channel": "社交平台",
+      "focus": "营销腔/情绪词/引流词",
+      "chars": 124
+    },
+    {
+      "id": "HE-02",
+      "genre": "客服回复",
+      "channel": "在线客服",
+      "focus": "接住体/客服套话",
+      "chars": 125
+    },
+    {
+      "id": "HE-03",
+      "genre": "产品发布稿",
+      "channel": "官方公告",
+      "focus": "发布稿黑话/升维词",
+      "chars": 133
+    },
+    {
+      "id": "HE-04",
+      "genre": "公众号开头",
+      "channel": "公众号",
+      "focus": "经典AI开头/设问套话",
+      "chars": 95
+    },
+    {
+      "id": "HE-05",
+      "genre": "工作周报",
+      "channel": "职场汇报",
+      "focus": "首先其次最后/数字保真",
+      "chars": 142
+    },
+    {
+      "id": "HE-06",
+      "genre": "GitHub Issue 回复",
+      "channel": "开源社区",
+      "focus": "技术回复/行内代码保护",
+      "chars": 164
+    },
+    {
+      "id": "HE-07",
+      "genre": "Release Note",
+      "channel": "产品更新",
+      "focus": "Markdown列表/版本号与数字",
+      "chars": 170
+    },
+    {
+      "id": "HE-08",
+      "genre": "技术博客",
+      "channel": "技术社区",
+      "focus": "书面套话/名词化",
+      "chars": 158
+    },
+    {
+      "id": "HE-09",
+      "genre": "求职邮件",
+      "channel": "邮件",
+      "focus": "正式书面/分寸感",
+      "chars": 151
+    },
+    {
+      "id": "HE-10",
+      "genre": "活动文案",
+      "channel": "运营推广",
+      "focus": "营销套话/数字保真",
+      "chars": 114
+    },
+    {
+      "id": "HE-11",
+      "genre": "知乎回答",
+      "channel": "问答社区",
+      "focus": "翻案句/论证口吻",
+      "chars": 133
+    },
+    {
+      "id": "HE-12",
+      "genre": "朋友圈",
+      "channel": "私人社交",
+      "focus": "人写原稿/克制不误改",
+      "chars": 86
+    },
+    {
+      "id": "HE-13",
+      "genre": "群聊对话",
+      "channel": "即时通讯",
+      "focus": "口语对话/低改动",
+      "chars": 77
+    },
+    {
+      "id": "HE-14",
+      "genre": "投诉邮件",
+      "channel": "售后邮件",
+      "focus": "事实数字/正式语气",
+      "chars": 132
+    },
+    {
+      "id": "HE-15",
+      "genre": "短视频口播",
+      "channel": "短视频",
+      "focus": "口播节奏/情绪词",
+      "chars": 113
+    },
+    {
+      "id": "HE-16",
+      "genre": "官网产品介绍",
+      "channel": "官网文案",
+      "focus": "黑话/赋能/全面",
+      "chars": 100
+    },
+    {
+      "id": "HE-17",
+      "genre": "数据分析报告",
+      "channel": "内部报告",
+      "focus": "精确数字/限定条件",
+      "chars": 144
+    },
+    {
+      "id": "HE-18",
+      "genre": "读书笔记",
+      "channel": "个人随笔",
+      "focus": "感悟/轻度书面腔",
+      "chars": 115
+    },
+    {
+      "id": "HE-19",
+      "genre": "品牌道歉声明",
+      "channel": "官方声明",
+      "focus": "公关套话/分寸",
+      "chars": 121
+    },
+    {
+      "id": "HE-20",
+      "genre": "Git 教程",
+      "channel": "技术教程",
+      "focus": "步骤列表/命令与代码保护",
+      "chars": 218
+    },
+    {
+      "id": "HE-21",
+      "genre": "朋友私聊",
+      "channel": "即时通讯",
+      "focus": "情绪回应/自然口语",
+      "chars": 108
+    },
+    {
+      "id": "HE-22",
+      "genre": "简历自我评价",
+      "channel": "求职材料",
+      "focus": "套话/自我评价",
+      "chars": 121
+    },
+    {
+      "id": "HE-23",
+      "genre": "长文·城市骑行",
+      "channel": "随笔长文",
+      "focus": "长文结构/书面套话/翻案句",
+      "chars": 456
+    },
+    {
+      "id": "HE-24",
+      "genre": "长文·AI工具心得",
+      "channel": "个人博客",
+      "focus": "长文说理/开头收尾/套话",
+      "chars": 557
+    }
+  ]
+}

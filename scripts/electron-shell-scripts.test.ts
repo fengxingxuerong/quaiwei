@@ -452,7 +452,7 @@ describe("electron 安全基线", () => {
     expect(preload).not.toMatch(/exposeInMainWorld\(\s*["']process["']/);
   });
 
-  it("preload 的暴露面就是这四个 namespace（改名会静默打断渲染层）", () => {
+  it("preload 的暴露面就是这五个 namespace（改名会静默打断渲染层）", () => {
     const exposed = [...preload.matchAll(/exposeInMainWorld\(\s*["']([^"']+)["']/g)]
       .map((m) => m[1])
       .sort();
@@ -460,7 +460,9 @@ describe("electron 安全基线", () => {
     // v0.9.58 新增 proxy：本机 LLM 转发服务的端口查询。没有它，渲染层无法把
     // 「/sensenova/v1」相对路径改写成本机绝对地址（file:// 页取不到 file:// URL），
     // 桌面版整条 SenseNova 常驻通道必挂。只暴露一个取值函数，不泄漏 ipcRenderer。
-    expect(exposed).toEqual(["ppl", "preset", "proxy", "secureStore"]);
+    // v0.9.98 新增 appInfo：读取产物内 build-info.json，顶栏展示版本号 + 提交号，
+    // 防止同名同版本旧包与新代码混淆。同样只暴露取值函数。
+    expect(exposed).toEqual(["appInfo", "ppl", "preset", "proxy", "secureStore"]);
   });
 
   it("preload 调用的每个 invoke 通道，主进程都必须有 handler", () => {

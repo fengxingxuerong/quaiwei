@@ -18,14 +18,16 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateBuildInfo, staleArtifactNames } from "./release-guard.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DRY = process.argv.includes("--dry-run");
 
 const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf-8"));
-const PAYLOAD = path.join(ROOT, "electron-dist", "QuAiWei-win32-x64");
+const ELECTRON_DIST = path.join(ROOT, "electron-dist");
+const PAYLOAD = path.join(ELECTRON_DIST, "QuAiWei-win32-x64");
 const NAME = `QuAiWei-win32-x64-v${version}.zip`;
-const ZIP = path.join(ROOT, "electron-dist", NAME);
+const ZIP = path.join(ELECTRON_DIST, NAME);
 const SHA_FILE = `${ZIP}.sha256`;
 
 const die = (msg) => {
@@ -34,7 +36,9 @@ const die = (msg) => {
 };
 
 if (!fs.existsSync(PAYLOAD)) {
-  die(`找不到产物目录：${path.relative(ROOT, PAYLOAD)}\n   先跑 npm run build && cd electron-app && npm run repack`);
+  die(
+    `找不到产物目录：${path.relative(ROOT, PAYLOAD)}\n   先跑 npm run build && cd electron-app && npm run repack`,
+  );
 }
 
 // 公开包前置检查：带 Key 的包绝不能发出去（CI 里也有同样一条硬拦）
@@ -58,7 +62,8 @@ function walk(dir, hits) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, ent.name);
     if (ent.isDirectory()) {
-      if (ent.name.includes(".stale-")) hits.push(p); // repack 的旧目录残留
+      if (ent.name.includes(".stale-"))
+        hits.push(p); // repack 的旧目录残留
       else walk(p, hits);
     } else if (ent.name === "preset-keys.txt" || /^\.stale-/.test(ent.name)) {
       hits.push(p);
@@ -80,9 +85,42 @@ if (leftovers.length) {
 
 // 版本一致性：产物里的 package.json 必须与仓库根同版本（否则打出一个谎报版本的包）
 const payloadPkg = path.join(PAYLOAD, "resources", "app", "package.json");
-if (fs.existsSync(payloadPkg)) {
-  const pv = JSON.parse(fs.readFileSync(payloadPkg, "utf-8")).version;
-  if (pv !== version) die(`产物版本 ${pv} ≠ 仓库 ${version}，先重跑 repack`);
+const payloadVersion = fs.existsSync(payloadPkg)
+  ? JSON.parse(fs.readFileSync(payloadPkg, "utf-8")).version
+  : null;
+if (payloadVersion && payloadVersion !== version)
+  die(`产物版本 ${payloadVersion} ≠ 仓库 ${version}，先重跑 repack`);
+
+// 构建新鲜度：三样都对上才允许发版（版本 / dirty / HEAD）。
+// 2026-12-22 实测踩过同名同版本旧 zip 被当成最新版，原因就是打包前没查这一步。
+const buildInfoPath = path.join(PAYLOAD, "resources", "app", "build-info.json");
+let buildInfo = null;
+try {
+  buildInfo = JSON.parse(fs.readFileSync(buildInfoPath, "utf-8"));
+} catch {
+  // 交给 validateBuildInfo 报明确错误
+}
+let currentHead = "";
+try {
+  currentHead = execFileSync("git", ["rev-parse", "--short", "HEAD"], {
+    cwd: ROOT,
+    encoding: "utf-8",
+  }).trim();
+} catch {
+  die("取不到当前 git HEAD，无法校验产物是否来自最新提交");
+}
+const freshness = validateBuildInfo({
+  info: buildInfo,
+  expectedVersion: version,
+  currentHead,
+  payloadVersion,
+});
+if (!freshness.ok) {
+  die(
+    "产物与当前源码/版本不一致，拒绝打包：\n" +
+      freshness.errors.map((e) => `   · ${e}`).join("\n") +
+      "\n   先提交并重跑 npm run build && cd electron-app && npm run repack，再执行 make-zip。",
+  );
 }
 
 // 小白包随包带教程：把《使用教程.md》放进包根目录（rebuild-app 整目录重建会清掉它，
@@ -94,7 +132,9 @@ if (fs.existsSync(TUTORIAL)) {
 }
 
 if (DRY) {
+  const stale = staleArtifactNames(fs.readdirSync(ELECTRON_DIST), NAME);
   console.log(`[dry-run] 将打包 ${path.relative(ROOT, PAYLOAD)} → electron-dist/${NAME}`);
+  if (stale.length) console.log(`[dry-run] 将清理旧产物：${stale.join(", ")}`);
   process.exit(0);
 }
 
@@ -107,12 +147,35 @@ try {
     stdio: "inherit",
   });
 } catch (e) {
-  die(`7z 调用失败（${e.code ?? e.message}）。装 7-Zip 并确保 7z 在 PATH 里，或用 CI 的 Windows build 工作流。`);
+  // 本机不一定装 7-Zip；Windows 10+ 自带的 bsdtar 也能打 zip（CI 仍优先走 7z）。
+  if (e && e.code === "ENOENT") {
+    try {
+      execFileSync("tar", ["-a", "-c", "-f", ZIP, "-C", PAYLOAD, "."], {
+        cwd: ROOT,
+        stdio: "inherit",
+      });
+    } catch (e2) {
+      die(
+        `7z 不在 PATH，tar 回退也失败（${e2.code ?? e2.message}）。装 7-Zip 或检查 Windows tar。`,
+      );
+    }
+  } else {
+    die(
+      `7z 调用失败（${e.code ?? e.message}）。装 7-Zip 并确保 7z 在 PATH 里，或用 CI 的 Windows build 工作流。`,
+    );
+  }
 }
 
 const buf = fs.readFileSync(ZIP);
 const hash = createHash("sha256").update(buf).digest("hex");
 fs.writeFileSync(SHA_FILE, `${hash}  ${NAME}\n`, "ascii");
+
+// 同版本重打也不会留旧包：electron-dist 下只保留当前 zip/sha 与当前目录（Junction）。
+for (const staleName of staleArtifactNames(fs.readdirSync(ELECTRON_DIST), NAME)) {
+  const stalePath = path.join(ELECTRON_DIST, staleName);
+  fs.rmSync(stalePath, { recursive: true, force: true });
+  console.log(`🧹 已清理旧产物：electron-dist/${staleName}`);
+}
 
 const mib = buf.length / 1048576;
 console.log(`\n✅ ${NAME}（${mib.toFixed(1)} MiB）`);

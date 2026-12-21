@@ -154,6 +154,7 @@ export default function App({
   const [detecting, setDetecting] = useState(false);
   const [loading, setLoading] = useState(false);
   const [note, setNote] = useState("");
+  const [buildTag, setBuildTag] = useState("");
   const [before, setBefore] = useState<Score | null>(null);
   const [after, setAfter] = useState<Score | null>(null);
   /** v0.9.82：语体指数前后对比（独立维度）。null = 本轮没跑 */
@@ -757,6 +758,22 @@ export default function App({
     if (academic || review) checkPanel.current?.scrollIntoView?.({ block: "nearest" });
   }, [academic, review]);
 
+  useEffect(() => {
+    let cancelled = false;
+    window.appInfo
+      ?.get()
+      .then((info) => {
+        if (cancelled || !info.head) return;
+        setBuildTag(info.head);
+      })
+      .catch(() => {
+        /* 桌面桥不可用：只显示 package.json 版本号 */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="app">
       <header className="topbar">
@@ -769,6 +786,10 @@ export default function App({
             <path d="M20.5 6 8 20h8l-1.5 10L28 15h-9Z" fill="var(--bg)" />
           </svg>
           趣AI味 <span>QuAiWei</span>
+          <span className="brand-version" title="当前构建版本与源码提交">
+            v{typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "dev"}
+            {buildTag ? ` · ${buildTag}` : ""}
+          </span>
         </h1>
         <div className="topbar-right">
           <div className="viewswitch" role="group" aria-label="视图模式">

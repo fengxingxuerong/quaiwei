@@ -1,4 +1,4 @@
-# 趣AI味 · QuAiWei v0.9.97
+# 趣AI味 · QuAiWei v0.9.98
 
 [![CI](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml)
 
@@ -82,6 +82,19 @@ npx tsx scripts/humanize-cli.ts in.txt --out out --intensity 0.6 --seed 20260905
 | **MCP / Agent Skill** | Claude Code / Cursor / Codex        | `node dist-cli/quaiwei-mcp.mjs`（先 `npm run build:cli`）；Skill 见 [SKILL.md](SKILL.md)                 |
 
 本地引擎离线运行：不联网、不需要 Key、固定 seed 同输入同产出。要保持这个特性就什么都不用配。
+
+### 版本、发版与留出人评（v0.9.98，2026-12-22）
+
+- **版本号每轮发版独立递增**：`package.json` 为唯一事实源，界面顶栏显示 `v版本号 · 提交号`（桌面端读 `build-info.json`，Web 端显示版本号）。
+- **打包前强制新鲜度校验**：`npm run make:zip` 会核对 `build-info.json` 的 `version`、`dirty=false`、`head=当前 git HEAD` 及产物 `package.json`；任一项不一致直接拒绝打包，打包成功后自动删除 `electron-dist` 里不属于当前版本的旧 `v*` 目录/zip/sha。
+- **留出双盲人评基线**：`evals/heldout-human-eval-2026-12-22/` 为 24 条新语料，流程见该目录 `README.md`：
+  ```powershell
+  npm run build:cli
+  npm run eval:heldout:prepare   # 生成 rewrites/ + blind/ + ratings.csv
+  # 人工填 ratings.csv 后：
+  npm run eval:heldout:score
+  ```
+  当前 `ratings.csv` 留空，等待真实人工评分；不用检查器或 AI 代填。
 
 ### 同类项目对比（2026-12-03 实时星数，`curl api.github.com/repos/<owner>/<repo>`）
 
@@ -824,4 +837,4 @@ MIT（见 LICENSE）。
 
 ## 更新日志
 
-完整版本历史见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.9.97**（以 `package.json` 的 `version` 为准）。
+完整版本历史见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v0.9.98**（以 `package.json` 的 `version` 为准）。

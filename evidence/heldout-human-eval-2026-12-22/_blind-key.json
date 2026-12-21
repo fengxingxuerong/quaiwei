@@ -1,0 +1,127 @@
+{
+  "salt": "heldout-2026-12-22",
+  "intensity": 0.8,
+  "seed": 1,
+  "key": {
+    "HE-01": {
+      "aIs": "rewritten",
+      "originalChars": 124,
+      "rewrittenChars": 99
+    },
+    "HE-02": {
+      "aIs": "original",
+      "originalChars": 125,
+      "rewrittenChars": 125
+    },
+    "HE-03": {
+      "aIs": "rewritten",
+      "originalChars": 133,
+      "rewrittenChars": 119
+    },
+    "HE-04": {
+      "aIs": "original",
+      "originalChars": 95,
+      "rewrittenChars": 87
+    },
+    "HE-05": {
+      "aIs": "rewritten",
+      "originalChars": 142,
+      "rewrittenChars": 143
+    },
+    "HE-06": {
+      "aIs": "original",
+      "originalChars": 164,
+      "rewrittenChars": 164
+    },
+    "HE-07": {
+      "aIs": "rewritten",
+      "originalChars": 170,
+      "rewrittenChars": 170
+    },
+    "HE-08": {
+      "aIs": "original",
+      "originalChars": 158,
+      "rewrittenChars": 160
+    },
+    "HE-09": {
+      "aIs": "rewritten",
+      "originalChars": 151,
+      "rewrittenChars": 151
+    },
+    "HE-10": {
+      "aIs": "rewritten",
+      "originalChars": 114,
+      "rewrittenChars": 114
+    },
+    "HE-11": {
+      "aIs": "original",
+      "originalChars": 133,
+      "rewrittenChars": 133
+    },
+    "HE-12": {
+      "aIs": "rewritten",
+      "originalChars": 86,
+      "rewrittenChars": 86
+    },
+    "HE-13": {
+      "aIs": "original",
+      "originalChars": 77,
+      "rewrittenChars": 81
+    },
+    "HE-14": {
+      "aIs": "rewritten",
+      "originalChars": 132,
+      "rewrittenChars": 131
+    },
+    "HE-15": {
+      "aIs": "original",
+      "originalChars": 113,
+      "rewrittenChars": 113
+    },
+    "HE-16": {
+      "aIs": "rewritten",
+      "originalChars": 100,
+      "rewrittenChars": 99
+    },
+    "HE-17": {
+      "aIs": "original",
+      "originalChars": 144,
+      "rewrittenChars": 137
+    },
+    "HE-18": {
+      "aIs": "rewritten",
+      "originalChars": 115,
+      "rewrittenChars": 99
+    },
+    "HE-19": {
+      "aIs": "original",
+      "originalChars": 121,
+      "rewrittenChars": 121
+    },
+    "HE-20": {
+      "aIs": "original",
+      "originalChars": 218,
+      "rewrittenChars": 218
+    },
+    "HE-21": {
+      "aIs": "rewritten",
+      "originalChars": 108,
+      "rewrittenChars": 109
+    },
+    "HE-22": {
+      "aIs": "original",
+      "originalChars": 121,
+      "rewrittenChars": 119
+    },
+    "HE-23": {
+      "aIs": "rewritten",
+      "originalChars": 456,
+      "rewrittenChars": 443
+    },
+    "HE-24": {
+      "aIs": "original",
+      "originalChars": 557,
+      "rewrittenChars": 557
+    }
+  }
+}

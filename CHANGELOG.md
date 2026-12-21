@@ -2,6 +2,18 @@
 
 > 完整版本历史，细节以对应 Git 提交为准。
 
+## v0.9.98 更新（版本发布治理：唯一版本号 + 构建指纹 + 强制清旧包；新增 24 条留出双盲人评基准，2026-12-22）
+
+> **2026-12-22 第二十九轮：发布流程防呆 + 独立人评基准**
+>
+> - **版本号独立递增**：从 `v0.9.97` 升到 `v0.9.98`（此前第 21–28 轮全部挤在 0.9.97 下，同名旧 zip 与新代码不可区分）。同步更新 `package.json`、`electron-app/package.json`、两份 lock 的根版本、README、使用说明、两个 `.bat` 以及 `check:version` 的全部落点。
+> - **界面显示当前构建**：顶栏在 `QuAiWei` 后显示 `v0.9.98 · <提交号>`；桌面端新增 `app-info` IPC（`main.js` / `preload.js`）读取产物内 `build-info.json`，Web/测试环境只显示版本号，桥坏时静默回落不影响启动；Vite 通过 `__APP_VERSION__` 从 `package.json` 注入版本号。
+> - **打包脚本防呆**（`scripts/make-zip.mjs` + 纯判定模块 `scripts/release-guard.mjs`）：打包前校验 `build-info.json` 的 version / `dirty=false` / `head===当前 git HEAD` 与产物 `package.json`，不一致拒绝出包；打包成功后自动清理 `electron-dist` 下不属于当前版本的 `QuAiWei-win32-x64-v*` 目录/zip/sha（保留当前 Junction 与当前 zip/sha）。本机无 7z 时回退 Windows 自带 `tar -a -c -f` 打 zip。新增 6 条单测。
+> - **24 条留出双盲人评基准**：`evals/heldout-human-eval-2026-12-22/`（24 条新写语料、约 3857 字，覆盖客服、营销、发布稿、GitHub 回复、Release Note、Git 教程、邮件、对话、长文等；含数字/版本号/代码/Markdown 结构保护点）。新增 `scripts/holdout-eval.ts` 与 `eval:heldout:prepare` / `eval:heldout:score`：prepare 生成 `rewrites/`、`blind/`（A/B 盲文）、`ratings.csv`、`mechanical.json`、`_blind-key.json`；score 按盲键汇总配对均值差、胜率、硬伤数、逐篇偏好，未填不完时不伪造评分。新增 5 条单测。
+> - **首轮留出基线（未调参）**：24 条全部 `pass`、0 回滚、机械保真 0 条丢失；但人工盲评尚未填写（`ratings.csv` 留空）。首轮输出已暴露两类值得下轮用此基准验证的问题：部分客服/模板稿 0 改动（低收益保护 + 场景规则边界），部分长文把逗号批量改成句号（如 HE-24 句末标点数量明显增加，而 `rewriteGate` 改动率仅记 1%）。本轮按“基准先冻结、再优化”的原则不动引擎规则。
+> - **测试**：新增 `scripts/release-guard.test.ts`（6 条）、`scripts/holdout-eval.test.ts`（5 条）。
+> - 证据目录：`evidence/heldout-human-eval-2026-12-22/`；本地提交不 push；桌面端按本版重打并生成唯一 `QuAiWei-win32-x64-v0.9.98.zip`（完成后补记指纹/哈希与提交号）。
+
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
 > **2026-12-21 第二十八轮（未发版，计入 v0.9.97）：用说人话 `evals/real-samples.md` 的 20 条真实场景样本跨语料测试，补齐营销腔/客服腔/发布稿清理**：

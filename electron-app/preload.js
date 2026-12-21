@@ -40,3 +40,8 @@ contextBridge.exposeInMainWorld("ppl", {
 contextBridge.exposeInMainWorld("proxy", {
   port: () => ipcRenderer.invoke("proxy-port"),
 });
+
+// 版本 + 源码提交号（build-info.json 由构建链盖章）；顶栏展示，便于确认跑的是哪次构建。
+contextBridge.exposeInMainWorld("appInfo", {
+  get: () => ipcRenderer.invoke("app-info"),
+});

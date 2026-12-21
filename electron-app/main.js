@@ -94,6 +94,7 @@ if (!gotLock) {
   registerSecureStore();
   registerPresetKeys();
   registerProxyPort();
+  registerAppInfo();
   registerPplIpc(ipcMain, pplMirrorRef);
   createWindowWhenReady();
 
@@ -160,6 +161,27 @@ function registerPresetKeys() {
 // 没有这个桥时，desktop-proxy.ts 原样返回相对路径，dev 的 vite proxy 照旧接管。
 function registerProxyPort() {
   ipcMain.handle("proxy-port", () => PROXY_PORT);
+}
+
+/* ----------------------------- 构建信息（版本 + 提交号） ----------------------------- */
+// 顶栏只显示 package.json 的版本号还不够：同一版本可能重打过多次（本项目实测踩过
+// 0.9.97 旧 zip 与新源码同名的问题）。把 build-info.json 一起交给渲染层，界面能直接
+// 看到当前跑的到底是哪次构建；文件缺失/损坏时只回落版本号，不影响启动。
+function registerAppInfo() {
+  ipcMain.handle("app-info", () => {
+    let head = "";
+    let dirty = false;
+    let builtAt = "";
+    try {
+      const b = JSON.parse(fs.readFileSync(path.join(__dirname, "build-info.json"), "utf8"));
+      if (typeof b.head === "string") head = b.head;
+      dirty = b.dirty !== false;
+      if (typeof b.builtAt === "string") builtAt = b.builtAt;
+    } catch {
+      // Web 开发形态或缺少指纹章：版本号仍可显示
+    }
+    return { version: app.getVersion(), head, dirty, builtAt };
+  });
 }
 
 /* ----------------------------- 窗口创建 ----------------------------- */

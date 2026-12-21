@@ -1,7 +1,11 @@
 import { defineConfig, type Connect } from "vite";
+import fs from "node:fs";
 import { createRequire } from "node:module";
 import react from "@vitejs/plugin-react";
 import { COVERAGE_THRESHOLDS } from "./scripts/coverage-thresholds.ts";
+
+const APP_VERSION = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8"))
+  .version as string;
 
 // 中文/括号等非 ASCII 路径下，Windows 文件系统事件不可靠（HMR 失灵、改了不热更），
 // 需要轮询模式兜底（代价是一点 CPU）。纯 ASCII 路径用原生监听更省资源——
@@ -24,6 +28,9 @@ const amdMiddleware: Connect.NextHandleFunction = (req, res, next) => {
 };
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
+  },
   plugins: [
     react(),
     {
