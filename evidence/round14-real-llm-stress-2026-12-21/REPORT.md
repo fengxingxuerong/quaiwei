@@ -103,4 +103,9 @@ API Key 仅在运行时从环境变量 `KANBAN_KEY_AMD_RADEON` 读取，未写�
 
 ## 7. 桌面端重打与启动验证
 
-待桌面构建完成后补充。
+按提交 `6cd450c` 重打桌面发行包（`npm run build:electron` → `rebuild-app.cjs` → `prune-dist.cjs` → `verify-pruned.cjs`）：
+
+- `electron-app/build-info.json`：`head=6cd450c`、`dirty=false`、`version=0.9.97`、`fingerprintFiles=264`、`builtAt=2026-12-21T08:36:38.300Z`、`combined=6bc2abab0a9a1897db0bb6a7aaae4495fbb07676d36373192c600380e7c08388`。
+- 裁剪后体积 510.4 MB；`verify-pruned.cjs` 全部通过（依赖链完整、版本一致、产物来自当前源码指纹，Tensor 实例化正常）。
+- `npm run smoke:desktop`：启动后存活 ≥5s，主进程未立即崩溃。
+- 人工启动验证：启动前 0 个 QuAiWei 进程 → 8 秒后 4 个进程，主窗口标题「趣AI味 · QuAiWei」、`Responding=True`；`CloseMainWindow` 后等待 5 秒残留进程 0。
