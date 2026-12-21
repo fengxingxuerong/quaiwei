@@ -125,19 +125,47 @@ export function replaceVocab(
   //（「数字化转型的关键命题」「业务创新的底层逻辑」）。它们处在名词位，被
   // guardBlocks 的「的」前缀守卫整类拦下；这里只对两个高置信度固定名词做软化，
   // 避开书名号、正式体与学术语境，不动「价值闭环」等已有回归锁定的词。
-  // 避开书名号、学术语境；论说文 formal 门控不能挡住——这两个词本身就是黑话。
+  // 2026-12-25 第二十五轮：同类检测器 `human-writing` 把「真正」「关键在于」计为
+  // 洞察路标（soft markers），且「真正价值 / 才能真正」在议论文里几乎总成组出现。
+  // 继续在同一确定性块里做窄口径软化（只在非学术、非 research 时；跳过书名号）：
+  // 「真正价值→实际价值」「才能真正→才能」「关键在于→要紧的是」。
   if (!academic && !research) {
-    const inTitle = text.includes("《") ? spanGuard(citedTitleSpans(text)) : () => false;
-    let softened = "";
-    let last = 0;
-    const re = /关键命题|底层逻辑/g;
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(base)) !== null) {
-      if (inTitle(m.index)) continue;
-      softened += base.slice(last, m.index) + (m[0] === "关键命题" ? "关键问题" : "基本逻辑");
-      last = m.index + m[0].length;
-    }
-    if (last > 0) base = softened + base.slice(last);
+    const softReplace = (
+      src: string,
+      re: RegExp,
+      repl: (match: string, ...groups: string[]) => string,
+    ): string => {
+      re.lastIndex = 0;
+      if (!src.includes("《")) {
+        return src.replace(re, (match: string, ...rest: unknown[]) =>
+          repl(match, ...(rest.slice(0, -2) as string[])),
+        );
+      }
+      const inTitle = spanGuard(citedTitleSpans(src));
+      let out = "";
+      let last = 0;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(src)) !== null) {
+        if (inTitle(m.index)) continue;
+        out += src.slice(last, m.index) + repl(m[0], ...m.slice(1));
+        last = m.index + m[0].length;
+      }
+      return last > 0 ? out + src.slice(last) : src;
+    };
+    base = softReplace(base, /关键命题|底层逻辑/g, (m) =>
+      m === "关键命题" ? "关键问题" : "基本逻辑",
+    );
+    base = softReplace(base, /真正价值/g, () => "实际价值");
+    base = softReplace(base, /([才就])真正(?=[能可])/g, (_m, lead) => lead);
+    base = softReplace(
+      base,
+      /真正(?=才能|才能够|才可以|能够|可以|能(?:发挥|实现|形成|解决|做到|落地|理解|提升|提高|改变|推动|促进)|发挥|实现|形成|解决|做到|落地|理解|提升|提高)/g,
+      () => "",
+    );
+    base = softReplace(base, /关键在于/g, () => "要紧的是");
+    // 「全链路」在同类 human-writing 黑话表与本地 register-metrics 里都算行话；
+    // 概率替换在 0.6 档会漏，这里在非学术/非 research 语境确定性收成「全流程」。
+    base = softReplace(base, /全链路/g, () => "全流程");
   }
   for (const [from, candidates] of REPLACE_VOCAB_CANDIDATES) {
     if (from === "让飞轮转起来" && !business) continue;
@@ -450,6 +478,12 @@ const DE_NOMINALIZE_RULES: [RegExp, string][] = [
     "$1价值很高",
   ],
   [/(?:实现了|实现)([^，。；！？\n]{2,12}?)的?双提升/g, "$1都提升了"],
+  // 2026-12-21 第二十五轮：同类检测器 human-writing 把「实现了研发效率的显著提升」
+  // 判为名词化；还原成「显著提升了研发效率」（程度词 + 动词 + 了 + 宾语）。
+  [
+    /(?:实现了|实现)([^，。；！？\n]{2,12}?)的(显著|明显|大幅|有效|持续)(提升|提高|改善|优化|增长|降低|减少)/g,
+    "$2$3了$1",
+  ],
 ];
 
 /**
@@ -464,7 +498,7 @@ const DE_NOMINALIZE_RULES: [RegExp, string][] = [
  * （升级改造/测试评估/调整优化…）时整组不动，避免切出「升级系统改造」。
  */
 const VERB_OBJECT_PREFIX =
-  "配置|参数|权限|结构|布局|流程|策略|字段|接口|数据|代码|日志|缓存|账号|订单|库存|预算|排班|设备|系统|功能|性能";
+  "配置治理|数据治理|权限治理|流程治理|配置|参数|权限|结构|布局|流程|策略|字段|接口|数据|代码|日志|缓存|账号|订单|库存|预算|排班|设备|系统|功能|性能";
 const VERB_OBJECT_ACTION =
   "调整|优化|测试|备份|检查|设置|升级|改造|排查|评估|维护|部署|清理|修复|更新|处理";
 const VERB_OBJECT_RULE = new RegExp(

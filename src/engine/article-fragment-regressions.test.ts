@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { fragmentCanStand } from "./humanize-vocab";
 import { capLongTemplateRepetition } from "./anti-fingerprint";
-import { stripAICliches } from "./shuffle/primitives";
+import { groupLongEnumerations, stripAICliches } from "./shuffle/primitives";
+import { denominalize } from "./humanize-replace";
 import { fragmentFrontCanStand } from "./humanize-primitives";
 import { humanize } from "./humanize";
 
@@ -53,6 +54,10 @@ describe("第二十三轮：议论文碎句与整对模板跨段去重", () => {
     ).toBe(false);
     // 完整主谓句仍放行
     expect(fragmentFrontCanStand("统一的配置入口可以降低协作成本")).toBe(true);
+    // 2026-12-25 第二十五轮：口头提示语不能切成「一句话总结。」独立起手句
+    expect(fragmentFrontCanStand("一句话总结")).toBe(false);
+    expect(fragmentFrontCanStand("原因很简单")).toBe(false);
+    expect(fragmentFrontCanStand("换句话说")).toBe(false);
   });
 
   it("段末发言引子与条件句不因句长钳制切成残句（O3 回归）", () => {
@@ -149,9 +154,99 @@ describe("第二十四轮：议论文残留套话、黑话名词与自问自答�
       expect(out, `seed=${seed}`).not.toContain("底层逻辑");
       expect(out, `seed=${seed}`).not.toContain("打开想象空间");
       expect(out, `seed=${seed}`).not.toContain("价值闭环");
-      expect(out, `seed=${seed}`).toContain("形成闭环");
+      expect(out, `seed=${seed}`).not.toContain("闭环");
+      expect(out, `seed=${seed}`).toContain("前后贯通起来");
       // 共用「的」定语的顿号列表不能因标点松弛丢掉第一项
       if (out.includes("研发流程")) expect(out, `seed=${seed}`).toContain("研发流程、发布纪律");
+    }
+  });
+});
+
+describe("第二十五轮：清除同类检测器仍报的软告警", () => {
+  it("「价值闭环」改写成「前后贯通起来」，不再落到「形成闭环」", () => {
+    expect(
+      humanize("配置中心不是简单的参数存储，而是整个研发体系的价值闭环。", {
+        intensity: 0.8,
+        seed: 1,
+        style: "plain",
+      }),
+    ).not.toMatch(/闭环/);
+  });
+
+  it("洞察路标「真正价值 / 才能真正 / 关键在于」确定性软化，不动其他「真正」与书名号", () => {
+    const s =
+      "配置中心的真正价值，在于让团队真正能够协作。关键在于先明确问题，再选择工具。真正的问题是口径不一。";
+    const out = humanize(s, { intensity: 0.8, seed: 1, style: "plain" });
+    expect(out).not.toContain("真正价值");
+    expect(out).not.toContain("才能真正");
+    expect(out).not.toContain("关键在于");
+    expect(out).toContain("实际价值");
+    expect(out).toContain("要紧的是");
+    // 非目标搭配不误伤
+    expect(out).toContain("真正的问题");
+    const title = "《关键在于真正价值》这本书值得读。";
+    expect(humanize(title, { intensity: 0.8, seed: 1, style: "plain" })).toContain(
+      "《关键在于真正价值》",
+    );
+  });
+
+  it("「进行配置治理的优化」还原为「优化配置治理」，「实现了X的显著提升」还原为动词句", () => {
+    expect(denominalize("团队进行配置治理的优化，实现了研发效率的显著提升。")).toBe(
+      "团队优化配置治理，显著提升了研发效率。",
+    );
+    expect(denominalize("改造实现了成本的明显降低。")).toBe("改造明显降低了成本。");
+    for (const seed of [1, 2, 3, 20261221]) {
+      const out = humanize(ARTICLE, { intensity: 0.8, seed, style: "plain" });
+      expect(out, `seed=${seed}`).not.toContain("进行配置治理的优化");
+      expect(out, `seed=${seed}`).not.toContain("配置治理的优化");
+      expect(out, `seed=${seed}`).not.toContain("研发效率的显著提升");
+      expect(out, `seed=${seed}`).not.toContain("研发效率的显著提高");
+      expect(out, `seed=${seed}`).toContain("优化配置治理");
+    }
+  });
+
+  it("五项长顿号列举改成分组列举，不增删条目；书名号内不动", () => {
+    expect(
+      groupLongEnumerations(
+        "配置项的命名规范、变更审批、灰度策略、回滚预案和监控告警，需要长期维护。",
+      ),
+    ).toBe("配置项的命名规范、变更审批与灰度策略，以及回滚预案和监控告警，需要长期维护。");
+    expect(
+      groupLongEnumerations("《命名规范、变更审批、灰度策略、回滚预案和监控告警》是一份文件。"),
+    ).toBe("《命名规范、变更审批、灰度策略、回滚预案和监控告警》是一份文件。");
+    // 三项列举不动
+    expect(groupLongEnumerations("命名规范、变更审批和灰度策略需要长期维护。")).toBe(
+      "命名规范、变更审批和灰度策略需要长期维护。",
+    );
+  });
+
+  it("结尾口号句被删掉，但保留前句句号；整篇只有口号时不删空", () => {
+    expect(
+      stripAICliches("配置中心建设需要长期投入。让我们一起拥抱变化，共同开启高效研发的新篇章。"),
+    ).toBe("配置中心建设需要长期投入。");
+    expect(stripAICliches("让我们一起拥抱变化，共同开启高效研发的新篇章。")).toBe(
+      "让我们一起拥抱变化，共同开启高效研发的新篇章。",
+    );
+  });
+
+  it("议论文端到端不再含闭环/洞察路标/配置治理名词化/三项顿号/口号收尾", () => {
+    for (const seed of [1, 2, 3, 20261221]) {
+      const out = humanize(ARTICLE, { intensity: 0.8, seed, style: "plain" });
+      expect(out, `seed=${seed}`).not.toContain("闭环");
+      expect(out, `seed=${seed}`).not.toContain("真正");
+      expect(out, `seed=${seed}`).not.toContain("关键在于");
+      expect(out, `seed=${seed}`).not.toContain("配置治理的优化");
+      expect(out, `seed=${seed}`).not.toContain("让我们一起拥抱变化");
+      expect(out, `seed=${seed}`).not.toContain("一句话总结。");
+      expect(out, `seed=${seed}`).not.toContain("发挥用处");
+      expect(out, `seed=${seed}`).toContain("发挥价值");
+      expect(out, `seed=${seed}`).not.toContain("全链路");
+      expect(out, `seed=${seed}`).toContain("全流程可追溯");
+      expect(out, `seed=${seed}`).not.toMatch(
+        /[^，。！？；：、\n]{1,14}、[^，。！？；：、\n]{1,14}、[^，。！？；：、\n]{1,14}/,
+      );
+      expect(out, `seed=${seed}`).toContain("优化配置治理");
+      expect(out, `seed=${seed}`).toContain("前后贯通起来");
     }
   });
 });

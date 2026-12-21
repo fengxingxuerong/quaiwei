@@ -1,0 +1,191 @@
+{
+  "ts": "2026-12-21T14:27:03.745Z",
+  "args": {
+    "input": "evidence\\round25-peer-warning-cleanup-2026-12-21\\runs\\probe-article-source.md",
+    "out": "evidence\\round25-peer-warning-cleanup-2026-12-21\\article-out\\i0.7-s3",
+    "intensity": 0.7,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "interview": false,
+    "notes": "",
+    "answersFile": "",
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": true,
+    "suffix": ".humanized",
+    "seed": 3,
+    "api": false,
+    "baseUrl": "",
+    "model": "",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": true,
+    "contest": 1,
+    "priorityPreamble": false,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": false,
+    "structural": false,
+    "longAggressive": false,
+    "sentenceBoundary": "legacy",
+    "editScope": "structural",
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence\\round25-peer-warning-cleanup-2026-12-21\\runs\\quaiwei-article-i0.7-s3-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 1,
+    "ok": 1,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 0,
+    "skippedLowRisk": 0,
+    "rewriteGateRollback": 0,
+    "rewriteGateReview": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 1,
+      "byReason": {
+        "avg-length": 1
+      }
+    },
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 689,
+    "charsOut": 586,
+    "msTotal": 52
+  },
+  "reports": [
+    {
+      "file": "probe-article-source.md",
+      "ms": 52,
+      "charsIn": 689,
+      "charsOut": 586,
+      "detectBefore": 50,
+      "detectAfter": 30,
+      "templateMarkersBefore": 7,
+      "templateColonBefore": 2,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 27,
+          "removed": 163,
+          "added": 68,
+          "total": 615,
+          "warningAt": 30,
+          "rollbackAt": 50,
+          "status": "ok",
+          "reason": "改动率 27% 在预算内（预警 30% / 回退 50%）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 1,
+        "byReason": {
+          "avg-length": 1
+        }
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "qualifier",
+            "value": "qualifier:certain",
+            "from": "已经",
+            "to": "已经",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:certain",
+            "from": "所有",
+            "to": "所有",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:certain",
+            "from": "所有",
+            "to": "所有",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "caveat",
+            "value": "caveat:并不意味着",
+            "from": "并不意味着",
+            "to": "并不意味着",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 4,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\round25-peer-warning-cleanup-2026-12-21\\article-out\\i0.7-s3\\probe-article-source.humanized.txt"
+    }
+  ]
+}

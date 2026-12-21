@@ -78,6 +78,7 @@ import {
 import {
   boostBurstinessSingle,
   dedupePadWords,
+  groupLongEnumerations,
   injectHalfWidth,
   injectSelfQA,
   limitPunctuation,
@@ -517,6 +518,11 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     () => {
       let r = relaxEmDash(working, rng, 0.6 * intensity);
       r = relaxDunhao(r, rng, 0.5 * intensity);
+      // 2026-12-21 第二十五轮：同类检测器把连续三个顿号并列标为 B 级信号；
+      // 五项链「A、B、C、D和E」在不增删任何一项的前提下分成「A、B与C，以及D和E」。
+      if (!isAcademic && !writtenDocument && !specTablePara) {
+        r = outsideProtected(r, groupLongEnumerations);
+      }
       // v0.9.51：参数表段不松冒号——「三、软件平台：支持不少于……」的条目冒号
       // 被 relaxColon 换成逗号后，字段分隔符消失（C18 实测）。其余三项对
       // 参数表无害（顿号已有编号守卫，破折号/引号参数表基本不出现）。

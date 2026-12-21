@@ -170,6 +170,40 @@ export function relaxDunhao(text: string, rng: () => number, p: number): string 
   );
 }
 
+/**
+ * 2026-12-21 第二十五轮：五项及以上「A、B、C、D和E」长顿号列举改成分组列举。
+ *
+ * 同类检测器 lieflat 把「连续三个顿号并列」标为 B 级信号；原句
+ * 「命名规范、变更审批、灰度策略、回滚预案和监控告警」会稳定命中。
+ * 不改任何一项、不增删事实，只把一个顿号改成「与」并在中间用「，以及」分组：
+ *   A、B、C、D和E → A、B与C，以及D和E
+ * 保守边界：仅匹配「句首/句末标点开头 + 恰好 4 个顿号 + 和/与 + 逗号收尾」的五项
+ * 列举；书名号内不动；六项以上、含「等」、无收尾逗号的长清单一律不碰。
+ * 这样不会把法条/参数表/开放列表改坏，普通「A、B和C」三项列举也完全不动。
+ */
+const FIVE_ITEM_ENUM_RE =
+  /(^|[。！？!?\n])([^，。；！？!?\n、]{1,18})、([^，。；！？!?、\n]{1,14})、([^，。；！？!?、\n]{1,14})、([^，。；！？!?、\n]{1,14})(?:和|与)([^，。；！？!?\n、]{1,14})(?=，)/g;
+
+export function groupLongEnumerations(text: string): string {
+  const inTitle = text.includes("《") ? spanGuard(citedTitleSpans(text)) : () => false;
+  return text.replace(
+    FIVE_ITEM_ENUM_RE,
+    (
+      match: string,
+      lead: string,
+      a: string,
+      b: string,
+      c: string,
+      d: string,
+      e: string,
+      offset: number,
+    ) => {
+      if (inTitle(offset)) return match;
+      return `${lead}${a}、${b}与${c}，以及${d}和${e}`;
+    },
+  );
+}
+
 export function relaxColon(text: string, rng: () => number, p: number): string {
   // 2026-12-20 全类型语料实测：书名号内冒号是作品名的一部分（《蠶絲：錢學森傳》），
   // 被改成逗号等于篡改标题字面。与 relaxEmDash 同口径：照常消耗 rng，只丢弃替换结果。
@@ -573,6 +607,12 @@ export function stripAICliches(text: string): string {
   for (const [re, to] of CLICHE_REWRITE_RES) {
     out = out.replace(re, to);
   }
+  // 2026-12-21 第二十五轮：删掉结尾口号式收尾句（必须位于全文末尾、前面已有句末标点，
+  // 避免整篇只有这一句时被删空；引号内收尾因为后面还有引号收束，不会命中）。
+  out = out.replace(
+    /([。！？!?])\s*(?:让我们一起[^。！？!?\n]{0,48}|(?:让我们携手|让我们共同|携手|共同)[^。！？!?\n]{0,40}(?:新篇章|新的一章|新的篇章|新征程|新一段|新天地|新高度|新局面|美好未来|辉煌明天|新辉煌))[。！?](?=\s*$)/g,
+    "$1",
+  );
   return stripMarkdownFillers(out);
 }
 
