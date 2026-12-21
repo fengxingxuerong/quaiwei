@@ -124,4 +124,6 @@ node dist-cli\humanize-cli.mjs evidence\round28-scenario-samples-2026-12-21\runs
 
 ## 六、提交与桌面端
 
-（本地提交与桌面端重打结果在完成后补记；不 push。）
+- 源码提交：`afcf132`（`fix(engine): 新增真实场景套话清理并收紧残句与补了守卫`）；证据与报告提交：`765549c`（`docs(evidence): 落盘第二十八轮说人话场景样本测试与同类横比证据`）。仅本地 commit，不 push。
+- 桌面端按当前源码重打：`D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64` 与仓库 `electron-dist\QuAiWei-win32-x64` 的 `build-info.json` 一致（HEAD=`765549c`，`dirty:false`，269 个文件，combined `f9c3732f50d4ee2e…`，裁剪后 510.5 MB），`verify-pruned.cjs` 通过。
+- `smoke:desktop` 对两处产物均通过；人工启动 `QuAiWei.exe`：0→4 进程，窗口标题「趣AI味 · QuAiWei」，`Responding=True`，关闭后残留 0。

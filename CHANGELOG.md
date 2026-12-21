@@ -4,6 +4,19 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-21 第二十八轮（未发版，计入 v0.9.97）：用说人话 `evals/real-samples.md` 的 20 条真实场景样本跨语料测试，补齐营销腔/客服腔/发布稿清理**：
+>
+> - 语料换用 `shuorenhua/evals/real-samples.md` 的 20 条高拟真场景样本（README、Release Note、X 短帖、Linux.do 长帖、GitHub Issue 回复、Commit Message、Python Docstring、进度同步、技术博客、混合叙事、微信对话、知乎开头、安慰私聊、社区标题/宣言、长文、工具推荐长帖；RS-06/RS-07 为代码类，RS-11/RS-12 重复），并提取 20 条「推荐改法」作人工上界参照。
+> - 新增 `src/engine/scenario-rewrite.ts`：高置信场景腔全文命中 ≥2 处或主流程强制时触发，引号/围栏代码块/行内代码/内置与自定义保护术语全部屏蔽；覆盖小红书营销腔、接住体/客服腔、经典 AI 开头收尾、发布稿黑话四组安全改写；清理 `划重点—` 破折号残留，避免 `不只是…也是` 翻案腔变形。
+> - `humanize.ts` / `humanize-enhancement-apply.ts`：新增 `denseScenarioDoc = hasDenseScenarioSlop(text)` 透传，`fiction` 后插入 `scenario` 步骤（`!isAcademic && !conservative && intensity >= 0.5`，对「本文」误判公文不一律跳过，由句界/保真守卫兜底）。
+> - `humanize-primitives.ts` / `humanize-vocab.ts`：补齐 `在…今天/时代/背景下`、`我最近越来越觉得/发现/认为`、`不但/不仅` 未闭合、`最X的地方`/`好不好用`、`无论/不管/不论`、冒号后名词短语等句首残片守卫；`fragmentCanStand` 新增 `专注为/深度助力/稳稳兜住` 承前谓语守卫。
+> - `humanize-guard.ts` / `humanize-replace.ts` / `shuffle/primitives.ts`：新增「倍数后提升」「不懈/共同努力」「全面+动词」不变换守卫；`relaxLe` 增加句末名词句不补「了」守卫（锚定 `是/成为/作为 + 量词` 结尾），修复「是一次升级了」「3-5 倍提升了」；顿号保护覆盖 `实现/达成/形成/提升/覆盖 + A、B 与/和/及 C`。
+> - 测试：新增 `scenario-rewrite.test.ts` 11 条用例（四组场景、引号/代码/保护词屏蔽、破折号清理、避免翻案腔、句末不补「了」）；全量 **172 文件 / 3100 用例全过**（第二十七轮 3089），覆盖率 Stmt 94.6% / Branch 91.1% / Func 96.6% / Lines 95.6%。
+> - 复测（20 篇，`--intensity 0.8 --force-low-risk --seed 1 --style plain`）：合计 3522→3097 字；本地代理分 559→396（改前基线 559→448）；**18 pass / 2 review（RS-01 改动率 56%、RS-09 69%，均未回滚、无 blocking）/ 0 rollback**；RS-07 Python docstring 处于代码保护边界保持原样，RS-19/RS-20 人写长文仅 1%/2% 改动。
+> - 同类检查器四套对照（原稿 / 改前基线 / QuAiWei / 说人话推荐改法）：`oh-story` findings 9/5/5/2（干净 13/17/17/18 篇）；`human-writing` 总数 58/30/19/8（干净 3/6/9/9 篇）。QuAiWei 残留：翻案句 5、翻案腔变形 2、黑话 2、需辨语境词 3、洞察路标 7；硬停词、模型路标、套话开头收尾、名词化、同构排比均为 0。`lieflat` 因 <500 汉字仅长文 RS-19 可跑，未纳入 20 篇汇总。
+> - 门禁：`npm test` 172 文件 / 3100 用例；tsc、lint、check:version、check:regex、regress 0 违规、regress12（D10/10 E8/8）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败，跑后还原跟踪文件）、sweep:format（humanize 0，3401 已知边界）、test:cov、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。证据 `evidence/round28-scenario-samples-2026-12-21/`；源码提交 `afcf132`，证据提交 `765549c`；桌面端按 HEAD `765549c` 重打（裁剪后 510.5 MB，269 文件，指纹 `f9c3732f…`，`dirty:false`），`verify-pruned`、两处 `smoke:desktop` 与人工启动（0→4 进程、标题「趣AI味 · QuAiWei」、Responding=True、关闭后残留 0）通过，未 push。
+> - 边界：短稿高密度删改会进 `review`（RS-01/RS-09）；本地检测代理分对客服/论坛短帖并不稳定（RS-03/13/17/18 小幅上升）；规则路线残留翻案句/洞察路标仍多于 LLM 推荐改法；RS-10 混合叙事仍带核心结构层插入句「为什么呢？原因其实不复杂。」；代码/docstring 与本来就像人写的长文基本不动。
+
 > **2026-12-21 第二十七轮（未发版，计入 v0.9.97）：用 oh-story 官方去 AI 味对照样例跨项目复测，修复网文路径错换/残句/漏改**：
 >
 > - 换用本地同类仓库自带的真实样例做同稿对照：`oh-story-claudecode/demo/去AI味对照/改前.md`（420 字密集 AI 腔网文，对方记录 7 处命中）+ `改后.md`、`Humanizer-zh/tests/fixtures/structure.md`（Markdown/代码块结构夹具）、`shuorenhua/evals/benchmark-blind.md` 的 B-08/B-10。
