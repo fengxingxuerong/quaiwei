@@ -1,0 +1,29 @@
+{
+  "id": "C21-fenced-code-doc",
+  "mode": "CLI --api 默认深度 + --strict --force-low-risk",
+  "engine": "local",
+  "ms": 240086,
+  "inputLen": 453,
+  "outputLen": 440,
+  "aiBefore": 26,
+  "aiAfter": 22,
+  "detectBefore": 41,
+  "detectAfter": 34,
+  "struct": {
+    "fenced": true,
+    "table": true,
+    "frontmatter": true,
+    "indented": true
+  },
+  "fidPass": true,
+  "guardIssues": [],
+  "pins": {
+    "requested": 2,
+    "applied": 2,
+    "unmatched": 0,
+    "fallbackToOriginal": false,
+    "missingTokens": []
+  },
+  "markerResidue": false,
+  "note": "⚠️ 编造复核未能完成，严格模式拒绝交付：已达调用预算/时限，停止后续调用；整稿改由本地引擎产出（非 LLM）。编造复核未能完成，严格模式拒绝交付：已达调用预算/时限，停止后续调用，已回退本地引擎"
+}

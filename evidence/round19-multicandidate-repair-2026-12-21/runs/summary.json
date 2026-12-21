@@ -1,0 +1,113 @@
+[
+  {
+    "id": "C21-fenced-code-doc",
+    "ms": 144455,
+    "engine": "llm",
+    "aiBefore": 26,
+    "aiAfter": 24,
+    "lenBefore": 453,
+    "lenAfter": 426,
+    "guardIssues": [],
+    "localFidelityPass": true,
+    "struct": {
+      "fenced": true,
+      "table": true,
+      "frontmatter": true,
+      "indented": true
+    },
+    "candidates": [
+      {
+        "index": 0,
+        "qcPass": true,
+        "score": 0,
+        "textLen": 426
+      },
+      {
+        "index": 1,
+        "qcPass": true,
+        "score": 21,
+        "textLen": 427
+      }
+    ],
+    "picked": {
+      "index": 0,
+      "qcPass": true,
+      "score": 0
+    },
+    "note": "单轮多候选择优：2 稿，选中第 1 稿（质检通过，judge 0） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+  },
+  {
+    "id": "C22-markdown-struct",
+    "ms": 169414,
+    "engine": "llm",
+    "aiBefore": 26,
+    "aiAfter": 26,
+    "lenBefore": 248,
+    "lenAfter": 197,
+    "guardIssues": [],
+    "localFidelityPass": true,
+    "struct": {
+      "fenced": true,
+      "table": true,
+      "frontmatter": true,
+      "indented": true
+    },
+    "candidates": [
+      {
+        "index": 0,
+        "qcPass": true,
+        "score": 75,
+        "textLen": 195
+      },
+      {
+        "index": 1,
+        "qcPass": true,
+        "score": 62,
+        "textLen": 197
+      }
+    ],
+    "picked": {
+      "index": 1,
+      "qcPass": true,
+      "score": 62
+    },
+    "note": "单轮多候选择优：2 稿，选中第 2 稿（质检通过，judge 62） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+  },
+  {
+    "id": "C23-frontmatter-indent",
+    "ms": 215287,
+    "engine": "llm",
+    "aiBefore": 12,
+    "aiAfter": 12,
+    "lenBefore": 252,
+    "lenAfter": 222,
+    "guardIssues": [],
+    "localFidelityPass": true,
+    "struct": {
+      "fenced": true,
+      "table": true,
+      "frontmatter": true,
+      "indented": true
+    },
+    "candidates": [
+      {
+        "index": 0,
+        "qcPass": true,
+        "score": 62,
+        "textLen": 222
+      },
+      {
+        "index": 1,
+        "qcPass": true,
+        "score": null,
+        "textLen": 222
+      }
+    ],
+    "picked": {
+      "index": 0,
+      "qcPass": true,
+      "score": 62
+    },
+    "note": "单轮多候选择优：2 稿，选中第 1 稿（质检通过，judge 62） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "tag": "contest-C21-fenced-code-doc",
+  "id": "C21-fenced-code-doc",
+  "title": "技术文档（Markdown 围栏代码块 · 中文注释）",
+  "label": "单轮多候选 N=2",
+  "model": "DeepSeek-V4.1-Flash",
+  "contestSamples": 2,
+  "ms": 144455,
+  "engine": "llm",
+  "usedApi": true,
+  "degrade": [],
+  "note": "单轮多候选择优：2 稿，选中第 1 稿（质检通过，judge 0） （提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+  "aiBefore": 26,
+  "aiAfter": 24,
+  "lenBefore": 453,
+  "lenAfter": 426,
+  "shrinkRatio": null,
+  "guardIssues": [],
+  "localFidelity": {
+    "pass": true,
+    "problems": []
+  },
+  "struct": {
+    "fenced": true,
+    "table": true,
+    "frontmatter": true,
+    "indented": true
+  },
+  "contest": {
+    "picked": {
+      "index": 0,
+      "text": "本次 SDK 接入说明如下：\n\n本次升级调整了初始化流程，旧版写法仍然兼容，无需改动业务代码。\n\n初始化示例：\n\n```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst client = new Client({ appId: \"demo-app\", timeout: 3000 });\nawait client.connect(); // 建立长连接\n```\n\n错误重试建议采用指数退避；因网关侧做了限流，连续失败三次后应暂停 10 秒再试。\n\n```python\n# 综上所述，重试策略如下（最多 5 次）\nfor i in range(5):\n    try:\n        client.ping()\n        break\n    except GatewayError:\n        time.sleep(2 ** i)\n```\n\n本次调整不会破坏既有集成；我们会在下个版本提供更细的观测指标与告警能力。",
+      "qcPass": true,
+      "score": 0
+    },
+    "candidates": [
+      {
+        "index": 0,
+        "qcPass": true,
+        "score": 0,
+        "textLen": 426
+      },
+      {
+        "index": 1,
+        "qcPass": true,
+        "score": 21,
+        "textLen": 427
+      }
+    ]
+  },
+  "before": "本次 SDK 接入说明如下：\n\n首先，需要说明的是，本次升级对初始化流程做了调整，旧版写法仍然兼容，无需改动业务代码。\n\n初始化示例：\n\n```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst client = new Client({ appId: \"demo-app\", timeout: 3000 });\nawait client.connect(); // 建立长连接\n```\n\n其次，关于错误重试，建议采用指数退避；由于网关侧做了限流，连续失败三次后应暂停 10 秒再试。\n\n```python\n# 综上所述，重试策略如下（最多 5 次）\nfor i in range(5):\n    try:\n        client.ping()\n        break\n    except GatewayError:\n        time.sleep(2 ** i)\n```\n\n总的来看，本次调整不会破坏既有集成；此外，我们会在下个版本提供更细的观测指标与告警能力。",
+  "after": "本次 SDK 接入说明如下：\n\n本次升级调整了初始化流程，旧版写法仍然兼容，无需改动业务代码。\n\n初始化示例：\n\n```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst client = new Client({ appId: \"demo-app\", timeout: 3000 });\nawait client.connect(); // 建立长连接\n```\n\n错误重试建议采用指数退避；因网关侧做了限流，连续失败三次后应暂停 10 秒再试。\n\n```python\n# 综上所述，重试策略如下（最多 5 次）\nfor i in range(5):\n    try:\n        client.ping()\n        break\n    except GatewayError:\n        time.sleep(2 ** i)\n```\n\n本次调整不会破坏既有集成；我们会在下个版本提供更细的观测指标与告警能力。"
+}

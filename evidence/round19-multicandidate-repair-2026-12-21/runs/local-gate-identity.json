@@ -1,0 +1,20 @@
+[
+  {
+    "id": "C21-fenced-code-doc",
+    "identityGate": [],
+    "autoPins": 4,
+    "blocks": 2
+  },
+  {
+    "id": "C22-markdown-struct",
+    "identityGate": [],
+    "autoPins": 2,
+    "blocks": 1
+  },
+  {
+    "id": "C23-frontmatter-indent",
+    "identityGate": [],
+    "autoPins": 4,
+    "blocks": 3
+  }
+]
