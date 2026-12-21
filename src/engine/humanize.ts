@@ -1165,7 +1165,9 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   const finalMask = maskCodeSpans(result);
   const finalText = finalMask.text
     .replace(/(^|\n)\s*[，、；：,;:]+/g, "$1")
-    .replace(/([。！？])\s*([，、；：,;:]+)/g, "$1");
+    .replace(/([。！？])\s*([，、；：,;:]+)/g, "$1")
+    // 2026-12-21：段尾分号不是正常段落收束（结构层可能在「；」后拆段），统一改句号。
+    .replace(/([；;])([ \t]*\n{2,})/g, "。$2");
 
   // v0.9.22 裸骨架独句修复：提纲骨架词被替换后**独立成句**是机器痕迹。
   //

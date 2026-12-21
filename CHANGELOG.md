@@ -4,6 +4,16 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-21 第二十三轮（未发版，计入 v0.9.97）：修复通用议论文本地改写的碎句/残句与种子重复退化**：
+>
+> - 第二十二轮全项目对比复跑发现：689 字议论文在 `rhythm` 阶段被切出「研发流程。发布纪律和责任边界的重新划分。」「一面镜子。照出团队真实的协作方式。」「权责边界。避免把所有配置都交给同一个平台仲裁。」「系统工程。将为企业的未来发展打开想象空间…」四类承前残句；且 `intensity=0.8, seed=20261221` 因整对自问自答被结构层拆成两段、旧模板正则不认段间空白而漏删第二处，触发 `repetition` 门禁整篇回退（50→50）。
+> - `src/engine/humanize-vocab.ts`：`fragmentCanStand` 补承前守卫——`PREDICATE_ONLY_START` 增 `照出/映出/折射出/映射出/勾勒出/描绘出/刻画出`；`BARE_LONG_VO_START_RE` 增 `避免`；新增「将 + 为/在/对/把/推动…」承前谓语守卫、`…的(重新)?划分/界定/调整/协作/…` 名物化名词短语守卫、`用以/用来` 并入「便于/助力/用于」守卫（回归门禁新暴露的「。用以降低幻觉的发生概率。」同步拦截）。
+> - `src/engine/anti-fingerprint.ts`：15 条 `REPEAT_TEMPLATES` 整对模板正则统一允许问/答之间空白（`？\s*` / `——\s*`），收尾把已知答句开头的段间空白并回同一段；`src/engine/humanize.ts` 清尾将段尾残留 `；` 统一改 `。`。
+> - 新增 `src/engine/article-fragment-regressions.test.ts`（4 例）：守卫拦截/放行、跨段整对模板去重、6 组种子×强度端到端无四类残句且段尾无分号、`seed=20261221` 不触发 `repetition` 回退。
+> - 真 CLI 复测（689 字议论文 `--intensity 0.6/0.7/0.8 --force-low-risk --style plain` × seeds 1/2/3/20261221）：**12/12 `rewriteGate=pass`**，改动率 14~15%，代理分 **50→31~36**；`seed=20261221,0.8` 现在 pass 50→32、689→648、`degeneration=[]`，问答句同段且整对模板最多 1 处；12 次输出机检四类残句 0、段尾分号 0。第二十一轮网文探针无回归（套式 10→0、43→12、128→82、gate pass 83%）。同稿 `oh-story` long 0 条 finding、`lieflat` 仍 2 类（seed20261221 新稿 3 类）、`human-writing` 黑话 4/翻案 1/模型路标 1/洞察路标 3，自然度上限仍中游。
+> - 全量 171 文件 / **3067** 用例通过（第二十一轮 170/3063），覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.7% / Lines 95.6%；tsc、lint、check:regex、check:version、regress 0 违规（v8.0 24 条×14 语料×3 档×10 种子零命中）、regress12（D10/10 E8/8，3 条旧松基线未收紧）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败）、sweep:format（humanize 0，3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。证据 `evidence/round23-article-fragment-repair-2026-12-21/`。
+> - 边界：仍有个别种子句号偏碎与 plain 模式按设计注入一处自问自答；只覆盖已复现残句形态，不等于自然度追平垂类。
+
 > **2026-12-21 第二十一轮（未发版，计入 v0.9.97）：网文/叙事密集套式本地自动改写 + 专用改动率预算**：
 >
 > - 补齐第二十轮对比暴露的短板：检测已命中的网文套式此前在本地改写阶段几乎原样保留。新增 `src/engine/fiction-rewrite.ts`（`hasDenseFictionTells`、`DENSE_FICTION_CHANGE_BUDGET = { warningAt: 85, rollbackAt: 95 }`、`rewriteFictionTells`），仅当单句网文套式命中 ≥2 处时触发；先用 `quotedSpans` 保护引号内台词/引文，只替换引号外固定搭配（指尖/指节泛白→手指发紧、声音不大却带着不容置疑的冷意→语气很冷、空气仿佛瞬间凝固→周围安静下来、深吸一口气→吸了口气、眼底闪过一丝复杂的情绪→眼神变了变、嘴角勾起一抹冷笑→冷笑了一声、这一刻…终于明白→…这才明白、命运的齿轮已经开始转动→有些事已经变了、这不是结束，而是新的开始→这只是开始、无主语翻案句→“那是愤怒”等），不改数字、专名与外层情节；正式公文/学术/`conservative` 跳过。

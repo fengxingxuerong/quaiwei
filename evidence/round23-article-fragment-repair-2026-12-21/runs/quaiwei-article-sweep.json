@@ -1,0 +1,134 @@
+[
+  {
+    "intensity": "0.6",
+    "seed": "1",
+    "before": 50,
+    "after": 32,
+    "cin": 689,
+    "cout": 626,
+    "action": "pass",
+    "rate": 14,
+    "deg": ""
+  },
+  {
+    "intensity": "0.6",
+    "seed": "2",
+    "before": 50,
+    "after": 33,
+    "cin": 689,
+    "cout": 628,
+    "action": "pass",
+    "rate": 14,
+    "deg": ""
+  },
+  {
+    "intensity": "0.6",
+    "seed": "3",
+    "before": 50,
+    "after": 36,
+    "cin": 689,
+    "cout": 626,
+    "action": "pass",
+    "rate": 14,
+    "deg": ""
+  },
+  {
+    "intensity": "0.6",
+    "seed": "20261221",
+    "before": 50,
+    "after": 33,
+    "cin": 689,
+    "cout": 628,
+    "action": "pass",
+    "rate": 14,
+    "deg": ""
+  },
+  {
+    "intensity": "0.7",
+    "seed": "1",
+    "before": 50,
+    "after": 31,
+    "cin": 689,
+    "cout": 639,
+    "action": "pass",
+    "rate": 15,
+    "deg": ""
+  },
+  {
+    "intensity": "0.7",
+    "seed": "2",
+    "before": 50,
+    "after": 31,
+    "cin": 689,
+    "cout": 646,
+    "action": "pass",
+    "rate": 14,
+    "deg": ""
+  },
+  {
+    "intensity": "0.7",
+    "seed": "3",
+    "before": 50,
+    "after": 31,
+    "cin": 689,
+    "cout": 648,
+    "action": "pass",
+    "rate": 15,
+    "deg": ""
+  },
+  {
+    "intensity": "0.7",
+    "seed": "20261221",
+    "before": 50,
+    "after": 31,
+    "cin": 689,
+    "cout": 647,
+    "action": "pass",
+    "rate": 14,
+    "deg": ""
+  },
+  {
+    "intensity": "0.8",
+    "seed": "1",
+    "before": 50,
+    "after": 31,
+    "cin": 689,
+    "cout": 639,
+    "action": "pass",
+    "rate": 15,
+    "deg": ""
+  },
+  {
+    "intensity": "0.8",
+    "seed": "2",
+    "before": 50,
+    "after": 31,
+    "cin": 689,
+    "cout": 668,
+    "action": "pass",
+    "rate": 14,
+    "deg": ""
+  },
+  {
+    "intensity": "0.8",
+    "seed": "3",
+    "before": 50,
+    "after": 31,
+    "cin": 689,
+    "cout": 648,
+    "action": "pass",
+    "rate": 15,
+    "deg": ""
+  },
+  {
+    "intensity": "0.8",
+    "seed": "20261221",
+    "before": 50,
+    "after": 32,
+    "cin": 689,
+    "cout": 648,
+    "action": "pass",
+    "rate": 14,
+    "deg": ""
+  }
+]
