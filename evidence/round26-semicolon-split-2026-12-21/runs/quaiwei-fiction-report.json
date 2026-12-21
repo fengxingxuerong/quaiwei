@@ -1,0 +1,168 @@
+{
+  "ts": "2026-12-21T15:14:55.444Z",
+  "args": {
+    "input": "evidence\\round26-semicolon-split-2026-12-21\\runs\\probe-fiction-source.txt",
+    "out": "evidence\\round26-semicolon-split-2026-12-21\\fiction-out",
+    "intensity": 0.8,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "interview": false,
+    "notes": "",
+    "answersFile": "",
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": true,
+    "suffix": ".humanized",
+    "seed": 20261221,
+    "api": false,
+    "baseUrl": "",
+    "model": "",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": true,
+    "contest": 1,
+    "priorityPreamble": false,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": false,
+    "structural": false,
+    "longAggressive": false,
+    "sentenceBoundary": "legacy",
+    "editScope": "structural",
+    "skipLowRisk": true,
+    "persona": "default",
+    "report": "evidence\\round26-semicolon-split-2026-12-21\\runs\\quaiwei-fiction-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 1,
+    "ok": 1,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 0,
+    "skippedLowRisk": 0,
+    "rewriteGateRollback": 0,
+    "rewriteGateReview": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 0,
+      "byReason": {}
+    },
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 128,
+    "charsOut": 82,
+    "msTotal": 29
+  },
+  "reports": [
+    {
+      "file": "probe-fiction-source.txt",
+      "ms": 29,
+      "charsIn": 128,
+      "charsOut": 82,
+      "detectBefore": 43,
+      "detectAfter": 12,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 83,
+          "removed": 87,
+          "added": 44,
+          "total": 105,
+          "warningAt": 85,
+          "rollbackAt": 95,
+          "status": "ok",
+          "reason": "改动率 83% 在预算内（预警 85% / 回退 95%）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "qualifier",
+            "value": "qualifier:certain",
+            "from": "已经",
+            "to": "已经",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:hedge",
+            "to": "有些",
+            "status": "added",
+            "severity": "minor",
+            "detail": "改写稿新增了原文没有的确定程度/条件限定"
+          }
+        ],
+        "summary": {
+          "kept": 1,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 1,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 1
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\round26-semicolon-split-2026-12-21\\fiction-out\\probe-fiction-source.humanized.txt"
+    }
+  ]
+}

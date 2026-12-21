@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectAI } from "./detector";
+import { detectAI, splitSentences } from "./detector";
 import { formatReview, reviewText } from "./review";
 
 /**
@@ -35,6 +35,15 @@ const REVERSED_SAMPLE = [
 ].join("\n");
 
 describe("审题模式 reviewText", () => {
+  it("Markdown 标题不并入正文首句，代码围栏里的 # 行保留", () => {
+    const md = "# 为什么团队需要重构配置中心\n\n如今，配置管理已经成为关键问题。\n";
+    const s = splitSentences(md);
+    expect(s).toEqual(["如今，配置管理已经成为关键问题。"]);
+    // 围栏代码里的 # 注释不是 Markdown 标题，不得被剥离成空行
+    const code = "正文一句。\n```\n# not a heading\n```\n";
+    expect(splitSentences(code).join("|")).toContain("# not a heading");
+  });
+
   it("AI 样本能标出痕迹，人类样本一句都不标", () => {
     const ai = reviewText(AI_SAMPLE);
     const human = reviewText(HUMAN_SAMPLE);

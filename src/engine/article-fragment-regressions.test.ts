@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fragmentCanStand } from "./humanize-vocab";
 import { capLongTemplateRepetition } from "./anti-fingerprint";
-import { groupLongEnumerations, stripAICliches } from "./shuffle/primitives";
+import { groupLongEnumerations, splitSemicolonClauses, stripAICliches } from "./shuffle/primitives";
 import { denominalize } from "./humanize-replace";
 import { fragmentFrontCanStand } from "./humanize-primitives";
 import { humanize } from "./humanize";
@@ -229,7 +229,26 @@ describe("第二十五轮：清除同类检测器仍报的软告警", () => {
     );
   });
 
-  it("议论文端到端不再含闭环/洞察路标/配置治理名词化/三项顿号/口号收尾", () => {
+  it("完整并列分句之间的分号拆成句号，列举/引号/承前残句不动", () => {
+    expect(
+      splitSemicolonClauses(
+        "配置变更可以做到全流程可追溯；灰度发布能力为业务稳定性提供了坚实保障。",
+      ),
+    ).toBe("配置变更可以做到全流程可追溯。灰度发布能力为业务稳定性提供了坚实保障。");
+    // 冒号列举、右侧承前连词、单侧过短、问句、引号内一律不动
+    const guardCases = [
+      "需要三类工具：配置管理；变更审批；灰度发布。",
+      "企业需要构建全流程的数字化体系；再者，需要打造闭环的运营机制；需要以数据助力业务增长。",
+      "配置变更可以做到全流程可追溯；以及灰度发布能力为业务稳定性提供了坚实保障。",
+      "先看结果；灰度发布能力为业务稳定性提供了坚实保障。",
+      "你选配置中心；还是选手工维护？",
+      "他说：“配置变更可以做到全流程可追溯；灰度发布能力为业务稳定性提供了坚实保障。”",
+      "《配置变更可以做到全流程可追溯；灰度发布能力为业务稳定性提供了坚实保障》",
+    ];
+    for (const s of guardCases) expect(splitSemicolonClauses(s)).toBe(s);
+  });
+
+  it("议论文端到端不再含闭环/洞察路标/配置治理名词化/三项顿号/分号长句/口号收尾", () => {
     for (const seed of [1, 2, 3, 20261221]) {
       const out = humanize(ARTICLE, { intensity: 0.8, seed, style: "plain" });
       expect(out, `seed=${seed}`).not.toContain("闭环");

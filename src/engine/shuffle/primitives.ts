@@ -12,12 +12,16 @@ import {
 } from "../humanize-data.ts";
 
 import { EXTRA_SENT_STARTERS, EXTRA_STRIP_CONNECTIVES } from "../humanize-vocab-extra.ts";
+import { fragmentCanStand } from "../humanize-vocab.ts";
 import { recordBoundaryCut, type BoundaryLedger } from "../sentence-boundary.ts";
 import {
   citedTitleSpans,
+  codeSpans,
   fencedCodeSpans,
   inlineCodeSpans,
   maskCodeSpans,
+  mathSpans,
+  quotedSpans,
   spanGuard,
 } from "../text-shield.ts";
 
@@ -202,6 +206,59 @@ export function groupLongEnumerations(text: string): string {
       return `${lead}${a}、${b}与${c}，以及${d}和${e}`;
     },
   );
+}
+
+/**
+ * 2026-12-21 第二十六轮：把「完整分句；完整分句」的分号并列拆成两个句号句。
+ *
+ * 同类检测器 human-writing 按「。！？+ 换行」切句，分号并列会被算作一个 40 字长句，
+ * 低强度稿因此被判句长分布过平（CV 0.37 < 0.42）；其他同类检查也普遍把长复句视为
+ * 机器味来源。正文里两个都能独立成句的并列分句，用句号分开更贴近中文写作习惯。
+ *
+ * 保守边界：
+ * - 只在非学术/非公文/非参数表正文中调用；引号、书名号、代码、公式、URL 内不动；
+ * - 两侧各至少 8 个汉字，且都通过 fragmentCanStand 守卫；
+ * - 左侧含冒号（列举引导）、左侧悬空（的/和/通过…）、右侧以承前连词/编号开头、
+ *   整句是问句时一律不拆；
+ * - 只改「；」本身，不增删任何一个字。
+ */
+const SEMICOLON_CONTINUATION_RE =
+  /^(?:以及|及|和|与|或|或者|还有|并|并且|且|而且|而|但|但是|不过|同时(?![，,])|进而|从而|以便|以免|避免|再|又|也|亦)/;
+const SEMICOLON_ENUM_START_RE = /^[（(]?[一二三四五六七八九十\d]+[、.)）]/;
+const SEMICOLON_DANGLING_END_RE =
+  /(?:的|地|得|和|与|及|或|并|且|而|但|因为|由于|如果|虽然|当|为了|通过|对|把|被|将|在|从|向|给|是|包括|例如|比如|如下|：|:)$/;
+
+function hanCharCount(s: string): number {
+  return (s.match(/[\u4e00-\u9fff]/g) ?? []).length;
+}
+
+export function splitSemicolonClauses(text: string): string {
+  if (!text.includes("；")) return text;
+  const guarded = spanGuard([
+    ...quotedSpans(text),
+    ...citedTitleSpans(text),
+    ...codeSpans(text),
+    ...mathSpans(text),
+  ]);
+  return text.replace(/；/g, (match: string, offset: number) => {
+    if (guarded(offset)) return match;
+    let start = offset - 1;
+    while (start >= 0 && !"。！？!?…\n".includes(text[start])) start--;
+    let end = offset + 1;
+    while (end < text.length && !"。！？!?…\n".includes(text[end])) end++;
+    if (/[？?]/.test(text[end] ?? "")) return match;
+    const sentence = text.slice(start + 1, end);
+    // 只拆「恰好一个分号」的二元并列；三项以上分号排比是作者的并列节奏（README 示例即属此类），不动。
+    if ((sentence.match(/；/g) ?? []).length !== 1) return match;
+    const left = text.slice(start + 1, offset).trim();
+    const right = text.slice(offset + 1, end).trim();
+    if (hanCharCount(left) < 8 || hanCharCount(right) < 8) return match;
+    if (/[：:]/.test(left)) return match;
+    if (SEMICOLON_DANGLING_END_RE.test(left)) return match;
+    if (SEMICOLON_CONTINUATION_RE.test(right) || SEMICOLON_ENUM_START_RE.test(right)) return match;
+    if (!fragmentCanStand(`${left}。`) || !fragmentCanStand(`${right}。`)) return match;
+    return "。";
+  });
 }
 
 export function relaxColon(text: string, rng: () => number, p: number): string {

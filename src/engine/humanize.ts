@@ -45,6 +45,7 @@ import {
   resegmentParagraphsAggressive,
   injectHumanTypos,
   structuralShuffleParagraph,
+  splitSemicolonClauses,
   // v3 P4+P5 最终清尾（humanize() return 前最后一步调用）
   ensureEmDashCountHardCap,
   capParticleSentenceDensity,
@@ -853,6 +854,19 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       // v0.9.85：把「是否真的换了」回报给调用方（--report.structuralApplied）。
       // 只读回调，不参与改写；比较的是结构层这一阶段的前后文本，不受后续注入影响。
       opts.onStructuralApplied?.(result !== beforeSwap);
+    }
+    // 2026-12-21 第二十六轮：结构层打散「首先/其次/最后」后，原本三项分号并列可能被拆成
+    // 二元分号句（如「配置变更…；灰度发布…」），而 punct 阶段当时因三项守卫跳过了它。
+    // 这里在结构层末尾对非公文/非学术论说文补跑一次二元分号拆句，只把一个「；」改「。」。
+    if (
+      intensity >= 0.5 &&
+      !officialDoc &&
+      (opts.style ?? "plain") !== "academic" &&
+      effectiveGenre !== "dialogue"
+    ) {
+      result = splitParasOutsideFences(result)
+        .map((p) => (isProtectedBlock(p) || isSpecTableParagraph(p) ? p : splitSemicolonClauses(p)))
+        .join("\n\n");
     }
     // P7-D：humanHand 跳过错别字注入
     if (!knobs.disableTyposAnchor) {

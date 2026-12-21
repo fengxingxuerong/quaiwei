@@ -88,6 +88,7 @@ import {
   relaxEmDash,
   relaxQuotes,
   splitOnConnectors,
+  splitSemicolonClauses,
   stripAICliches,
   stripCJKEdgeSpaces,
   stripEnumerativeLead,
@@ -522,6 +523,9 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       // 五项链「A、B、C、D和E」在不增删任何一项的前提下分成「A、B与C，以及D和E」。
       if (!isAcademic && !writtenDocument && !specTablePara) {
         r = outsideProtected(r, groupLongEnumerations);
+        // 2026-12-21 第二十六轮：human-writing 按句号切句，分号并列会被算成超长句，
+        // 低强度稿句长 CV 0.37 触发软告警。只在 ≥0.5 档替换完整并列分句之间的「；」。
+        if (intensity >= 0.5) r = splitSemicolonClauses(r);
       }
       // v0.9.51：参数表段不松冒号——「三、软件平台：支持不少于……」的条目冒号
       // 被 relaxColon 换成逗号后，字段分隔符消失（C18 实测）。其余三项对

@@ -1,0 +1,12 @@
+i=0.6 s=1 pass rate=27% 51->31 689->584 bad=[] bridged=true colonLeft=false semicolonCount=0
+i=0.6 s=2 pass rate=27% 51->30 689->588 bad=[] bridged=true colonLeft=false semicolonCount=2
+i=0.6 s=3 pass rate=27% 51->31 689->588 bad=[] bridged=true colonLeft=false semicolonCount=2
+i=0.6 s=20261221 pass rate=27% 51->30 689->588 bad=[] bridged=true colonLeft=false semicolonCount=2
+i=0.7 s=1 pass rate=27% 51->30 689->588 bad=[] bridged=true colonLeft=false semicolonCount=2
+i=0.7 s=2 pass rate=27% 51->31 689->592 bad=[] bridged=true colonLeft=false semicolonCount=2
+i=0.7 s=3 pass rate=27% 51->30 689->586 bad=[] bridged=true colonLeft=false semicolonCount=2
+i=0.7 s=20261221 pass rate=27% 51->30 689->590 bad=[] bridged=true colonLeft=false semicolonCount=2
+i=0.8 s=1 pass rate=27% 51->30 689->588 bad=[] bridged=true colonLeft=false semicolonCount=2
+i=0.8 s=2 pass rate=27% 51->28 689->610 bad=[] bridged=true colonLeft=false semicolonCount=2
+i=0.8 s=3 pass rate=27% 51->30 689->586 bad=[] bridged=true colonLeft=false semicolonCount=2
+i=0.8 s=20261221 pass rate=27% 51->29 689->600 bad=[] bridged=true colonLeft=false semicolonCount=2

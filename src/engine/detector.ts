@@ -91,6 +91,21 @@ const IDIOM_LIKE = reIdiomLike();
 
 /* ----------------------------- 工具 ----------------------------- */
 
+function stripMarkdownHeadings(text: string): string {
+  let inFence = false;
+  return text
+    .split("\n")
+    .map((line) => {
+      if (/^[ \t]{0,3}(?:`{3,}|~{3,})/.test(line)) {
+        inFence = !inFence;
+        return line;
+      }
+      if (!inFence && /^[ \t]{0,3}#{1,6}[ \t]+/.test(line)) return "";
+      return line;
+    })
+    .join("\n");
+}
+
 export function splitSentences(text: string): string[] {
   // v0.9.25：与 humanize-text.ts 同一份「切点不得落在 URL/邮箱内部」的判据。
   // 此前这里按 `(?<=[。！？!?；;])` 直接切，URL 里的 `?` 会造出一个假句
@@ -100,7 +115,13 @@ export function splitSentences(text: string): string[] {
   // 因为切句只喂句长类特征。探针表里「原样 vs 把 URL 整体删掉」的 17 vs 23
   // 主要来自 URL 字符本身（文本变短），**不是**切句贡献。
   // 纯中文语料修复前后完全一致（对照 24 = 24）⇒ 不会顶红漂移棘轮。
-  const flat = text.replace(/\s+/g, " ");
+  //
+  // 2026-12-21 第二十六轮：Markdown ATX 标题是结构行，不是正文句子。
+  // 旧实现把所有换行压成空格，`# 为什么团队需要重构配置中心` 被并进第一段首句，
+  // 审题模式把标题+首句当「第 1 句 42 字超长句」误报。这里先剥离独立成行的
+  // `# 标题`（不含行内 # 与围栏代码），其余切句口径不变。
+  const withoutHeadings = stripMarkdownHeadings(text);
+  const flat = withoutHeadings.replace(/\s+/g, " ");
   const guard = guardFor(flat);
   const out: string[] = [];
   let start = 0;
