@@ -139,3 +139,12 @@
 - 同类检测器各覆盖的是它自己的规则面：`human-writing` 干净不等于「人写」；`lieflat`、`oh-story` 的 0 命中也只说明未触发它们当前规则，不能外推到其他检测器或人工评审。
 - 改动率 27% 距 30% 预警线只剩 3 个百分点；后续再往确定性规则里加内容时，需要先看门禁改动率。
 - 上述同类检测结果基于本地浅克隆的同类工具版本，不代表其线上最新版本。
+
+---
+
+## 七、桌面端重打与启动验证
+
+- 源码/证据提交 `4a1b328`（`fix(engine): 清除议论文同类检测软告警`），未 push。
+- `npm run build:electron` → `node electron-app\rebuild-app.cjs --dist D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64`（打包目录 513.1 MB）→ `node electron-app\prune-dist.cjs ...`（裁剪后 510.4 MB，释放 2.7 MB / 0.5%）→ `node electron-app\verify-pruned.cjs ...`：**全部通过**（依赖链完整、随包文档/版本一致；产物指纹 `91780166ac3f325d8ab88ea68288c6501a7c02220c68edd030c9791d97c921a5`，`head=4a1b328`、`dirty=false`、`version=0.9.97`、267 个文件进指纹）。
+- `npm run smoke:desktop`：启动后存活 ≥5s，主进程未立即崩溃（`--version` 无输出属已知非阻断项）。
+- 人工启动检查（`D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64\QuAiWei.exe`）：启动前 0 进程 → 启动后 4 进程；主窗口标题「趣AI味 · QuAiWei」；`Responding=True`；`CloseMainWindow()` 后 4 秒残留进程 **0**。
