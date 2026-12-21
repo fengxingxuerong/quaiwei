@@ -115,4 +115,13 @@
 - 只修四类已复现残句守卫与整对模板跨段去重，不覆盖所有可能的中文残句形态；其他形态仍需靠语料扩展暴露。
 - `seed=1` 等部分输出仍有轻微句号偏碎（如「原因很简单。当系统规模扩大之后…」），以及 plain 模式按设计注入一处自问自答；这些不是本轮目标，但说明自然度上限仍受规则路线限制。
 - 验证面是 689 字议论文 12 次扫描 + 124 字网文探针回归 + 全量门禁；不是多篇真人盲评。
-- 桌面端重打与启动验证见下节（完成后追加）。
+- 桌面端重打与启动验证见下节。
+
+---
+
+## 七、桌面端重打与启动验证
+
+- 源码/证据提交 `bfac62b`（`fix(engine): 修复议论文残句守卫与整对模板跨段复读回退`），未 push。
+- `npm run build:electron` → `node electron-app\rebuild-app.cjs --dist D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64` → `node electron-app\prune-dist.cjs ...`（裁剪后 510.4 MB）→ `node electron-app\verify-pruned.cjs ...`：**全部通过**（依赖链完整、随包文档/版本一致；产物指纹 `eab416e8c0f83efaa155e14266e964674dde49febb1e398ce85b9dfc437672a7`，`head=bfac62b`、`dirty=false`、`version=0.9.97`）。
+- `npm run smoke:desktop`：启动后存活 ≥5s，主进程未立即崩溃（`--version` 无输出属已知非阻断项）。
+- 人工启动检查（`D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64\QuAiWei.exe`）：启动前 0 进程 → 启动后 4 进程；主窗口标题「趣AI味 · QuAiWei」；`Responding=True`；`CloseMainWindow()` 后 4 秒残留进程 **0**。
