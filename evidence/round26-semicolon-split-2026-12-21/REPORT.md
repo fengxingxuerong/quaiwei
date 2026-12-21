@@ -100,7 +100,16 @@
 
 ---
 
-## 六、证据文件
+## 六、桌面端重打与启动验证
+
+- 源码/证据提交 `c740300`（`fix(engine): 拆分二元分号句并修正标题误报`），未 push。
+- `npm run build:electron` → `node electron-app\rebuild-app.cjs --dist D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64`（打包目录 513.1 MB）→ `node electron-app\prune-dist.cjs ...`（裁剪后 510.4 MB，释放 2.7 MB / 0.5%）→ `node electron-app\verify-pruned.cjs ...`：**全部通过**（依赖链完整、随包文档/版本一致；产物指纹 `0dda01549eeb405c119865fa69ddf878eac3fe90f258fd1743f8cd98aae539cb`，`head=c740300`、`dirty=false`、`version=0.9.97`、267 个文件进指纹）。
+- `npm run smoke:desktop`：启动后存活 ≥5s，主进程未立即崩溃（`--version` 无输出属已知非阻断项）。
+- 人工启动检查（`D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64\QuAiWei.exe`）：启动前 0 进程 → 启动后 4 进程；主窗口标题「趣AI味 · QuAiWei」；`Responding=True`；`CloseMainWindow()` 后 5 秒残留进程 **0**。
+
+---
+
+## 七、证据文件
 
 - `runs/probe-article-source.md`、`runs/probe-fiction-source.txt`：探针原文
 - `runs/quaiwei-article-i{0.6,0.7,0.8}-s{1,2,3,20261221}.txt` 与 `-report.json`：12 份 CLI 输出与报告
