@@ -15,6 +15,16 @@
 > - 证据目录：`evidence/heldout-human-eval-2026-12-22/`（含 `REPORT.md`）；本地提交不 push。
 > - 发布构建：提交 `1fafbc6`（桌面端按此重打，裁剪后 510.5 MB，269 文件，源码指纹 `7a8bf045…`，`build-info.json` version=0.9.98 / dirty=false / head=1fafbc6）；唯一发布包 `electron-dist/QuAiWei-win32-x64-v0.9.98.zip`（217,699,098 bytes / 207.6 MiB，sha256 `3c13f9fd8ec7de5097b4e5762b58770511c9f838bb22a8f7d27c5e196109ba98`），解压后 `smoke:desktop` 通过。本段为发布后的文档/证据补记，不改运行时代码。
 
+> **2026-12-22 第三十轮（计入 v0.9.98）：修复留出基线两类短板——句末标点膨胀、低收益零改动**
+>
+> - **低风险纯散文自动保句界**：`humanize.ts` 对满足「强度 ≥0.7、非增强/收敛开关、非混合叙事/密集网文、长度 ≥60、纯散文（含行内代码）、`aiScore≤25` 或密集场景套话」的稿子自动走逐句保边界；排除 `【场景：…】` 脚本稿与 `众所周知/综上所述` 模板议论文，避免多段对话被合并、观点文人味装置被冻结。保边界路径先做密集场景固定短语清理再逐句保留句界，并新增 `DENSE_SCENARIO_CHANGE_BUDGET`（预警 85/回退 95）避免短稿被 75% 改动率误回退；不再拆并列分号。
+> - **场景规则扩充**：客服回复/活动文案/致歉声明/简历自评四类高置信套话；修正「不懈努力」「全方位一站式」「打造…闭环」「双重跃迁」「强烈建议收藏」等生硬替身；「深度赋能+人」改为「帮助…」。
+> - **错换/残句守卫**：名词并列位「梳理与优化」不再变「梳理与调好」、「专项复盘」不再变「专项回过头看」；「系统性能」不再被拆成「完整体系能」；补时间状语/话题小句/无主承接/独立「第一时间」等残句守卫。
+> - **CLI 默认路径**：`scripts/humanize-cli.ts` 默认 `sentenceBoundary` 从 `"legacy"` 改为 `undefined`，让 CLI 默认也走引擎自动保边界；显式 `--sentence-boundary legacy` 仍可关闭。
+> - **留出 24 条复测（同一批语料）**：24/24 `pass`、0 回滚、机械保真 0 丢失；句末标点 119→149 修到 119→118，标点增长条数 15/24→0/24，平均改动率 6.0%→15.2%，零改动 11/24→8/24（剩余为行内代码保护稿与自然人写对话/日常稿，按低风险克制保留）。**该批语料已因本轮调参转为回归集，下一轮需另建新留出集；`ratings.csv` 仍空白，未伪造人评。**
+> - **测试与门禁**：全量 174 文件 / 3130 用例全过；覆盖率 Stmt 94.6% / Branch 91.0% / Func 96.6% / Lines 95.7%；新增 6 条回归（场景四类套话、自动保边界对话/行内代码/周报守卫、CLI 默认保边界与显式 legacy 退回）；`tsc --noEmit`、Prettier、ESLint、`check:version`、`check:regex`、`test:regress12`（D10/10、E8/8）、`test:realcase`（硬 0 软 0）、`test:quality`、`test:improve`（4/4）、`test:open-source`（121 样本/2420 runs/0 失败，跑后还原跟踪文件）、`sweep:format`（3401 已知边界）、`smoke:mcp` 17/17、`smoke:pack` 7/7、`smoke:desktop` 产物与发布包解压后均通过。
+> - **重建发布**：提交 `3eb19cc`；桌面端重打（269 文件，combined `3ad0134388d5caf5…`，build-info version 0.9.98 / head `3eb19cc` / dirty=false）；唯一发布包 `electron-dist/QuAiWei-win32-x64-v0.9.98.zip`（217,703,202 bytes，sha256 `bc496d9bc02da875aaeff0b880dd7dd5690504373505b7eb8ba2cfc045e0507e`），旧包已清理；证据 `evidence/heldout-human-eval-2026-12-22/`（基线与复测对比见 `REPORT.md`，旧基线归档在 `baseline-r29/`）；未 push。
+
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
 > **2026-12-21 第二十八轮（未发版，计入 v0.9.97）：用说人话 `evals/real-samples.md` 的 20 条真实场景样本跨语料测试，补齐营销腔/客服腔/发布稿清理**：

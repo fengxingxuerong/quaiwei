@@ -75,8 +75,19 @@
 | `smoke:mcp` | 17/17 通过 |
 | `smoke:pack` | 7/7 通过（`ai-humanizer-0.9.98.tgz` 607KB，解包 1889KB） |
 | 留出机械核对 `mechanical.json` | 24 条 pass / 0 回滚 / 保真 0 丢失 / 标点增加 0 条 |
+| 桌面 `smoke:desktop` | 产物目录启动存活通过；发布包解压后再次启动存活通过 |
+| 发布包完整性 | `QuAiWei-win32-x64-v0.9.98.zip` 217,703,202 bytes，sha256 与 `.sha256` 一致；解压后 `build-info.json` 为 version 0.9.98 / head `3eb19cc` / dirty=false |
 
-## 五、复现命令
+## 五、发布产物
+
+- 发布构建提交：`3eb19cc`（`fix(engine): 第三十轮修复留出基线标点膨胀与零改动`）
+- 桌面端目录：`D:\projects\quaiwei-desktop-dist\QuAiWei-win32-x64`（`electron-dist\QuAiWei-win32-x64` 为 Junction；269 文件，combined `3ad0134388d5caf54f4d8ae98e49cc50d3c4930f8545fd0c8d68dd2b6fba2b90`）
+- 唯一发布包：`D:\projects\quaiwei\electron-dist\QuAiWei-win32-x64-v0.9.98.zip`
+  - 大小：217,703,202 bytes（207.6 MiB）
+  - sha256：`bc496d9bc02da875aaeff0b880dd7dd5690504373505b7eb8ba2cfc045e0507e`
+  - 写入 `QuAiWei-win32-x64-v0.9.98.zip.sha256` 并已按 `build-info.json` 核对 head/version/dirty；旧版 zip 已按发布防呆规则清理，仅保留当前版本。
+
+## 六、复现命令
 
 ```powershell
 $env:NODE_OPTIONS=''
@@ -96,7 +107,7 @@ npm run smoke:mcp
 npm run smoke:pack
 ```
 
-## 六、下一步
+## 七、下一步
 
 1. 下一轮另写一套新的留出语料（新编号）再声称盲测；本轮这 24 条转为回归集。
 2. 人工填写 `ratings.csv` 后跑 `npm run eval:heldout:score`，用真实偏好和硬伤数校验机械指标的改善是否等于观感改善。
