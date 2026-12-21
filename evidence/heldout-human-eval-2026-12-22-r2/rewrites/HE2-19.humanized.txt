@@ -1,0 +1,8 @@
+部署前先确认本地环境，然后执行下面的命令构建镜像：
+
+```bash
+docker build -t quaiwei-web:0.9.98 .
+docker run --rm -p 8080:80 quaiwei-web:0.9.98
+```
+
+构建完成后打开 `http://localhost:8080` 检查页面是否正常。如果端口被占用，把 `8080` 改成 `8090` 即可。注意不要把 `.env` 文件提交到仓库。

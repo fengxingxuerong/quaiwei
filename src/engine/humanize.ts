@@ -326,6 +326,19 @@ function isPlainProseIgnoringInlineCode(text: string): boolean {
   return isPlainProseForLowIntensity(text.replace(/`[^`\n]+`/g, "代码"));
 }
 
+/**
+ * 第三十一轮：低风险结构化文档（列表 / 表格 / 围栏代码）自动保边界。
+ * 只认这三种紧凑结构，排除 HTML 注释、frontmatter、缩进块与脚本场景；
+ * 调用方还会限制 aiScore ≤ 15 且非密集场景套话，避免把该由 legacy 清理的
+ * 结构稿整篇冻结。实测新留出集：周会列表被切「负责人周航。12 月 24 日…」、
+ * 表格后的长句被切 2→4、代码教程的「，然后」被切出「。然后」残句。
+ */
+function isLowRiskMarkdownDoc(text: string): boolean {
+  if (/<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>|^\uFEFF?---[ \t]*$/m.test(text)) return false;
+  if (/^\s{4,}\S/m.test(text)) return false;
+  return /^[ \t]*(?:[-*+][ \t]|\d+[.)][ \t]|\||```|~~~)/m.test(text);
+}
+
 /** 入口：按段落拆分逐段处理、保留原文分段 */
 export function humanize(text: string, opts: HumanizeOptions = {}): string {
   const onStage = opts.onStage;
@@ -495,6 +508,10 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 典型模板议论文开头/收口（「众所周知…综上所述」）即使分数偶然压线，也应由
   // legacy 结构层接手（观点文需要自问自答等人味装置），不能整篇冻结。
   const templateEssay = /众所周知|综上所述/.test(text);
+  const rawAiScore = aiScore(text).score;
+  const plainProse = isPlainProseIgnoringInlineCode(text);
+  const lowRiskMarkdownDoc =
+    !plainProse && !denseScenarioDoc && rawAiScore <= 15 && isLowRiskMarkdownDoc(text);
   const lowAIRiskBoundaryPreserve =
     opts.sentenceBoundary === undefined &&
     rawIntensity >= 0.7 &&
@@ -506,8 +523,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     !/^\s*【场景[：:]/m.test(text) &&
     !denseFictionDoc &&
     text.trim().length >= 60 &&
-    isPlainProseIgnoringInlineCode(text) &&
-    (denseScenarioDoc || aiScore(text).score <= 25);
+    ((plainProse && (denseScenarioDoc || rawAiScore <= 25)) || lowRiskMarkdownDoc);
   const preserveBoundaries =
     editScope === "in-place" ||
     opts.sentenceBoundary === "preserve" ||

@@ -1,0 +1,2528 @@
+{
+  "ts": "2026-12-21T19:10:19.178Z",
+  "args": {
+    "input": "D:\\projects\\quaiwei\\evals\\heldout-human-eval-2026-12-22-r2\\probes",
+    "out": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites",
+    "intensity": 0.8,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "interview": false,
+    "notes": "",
+    "answersFile": "",
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": true,
+    "suffix": ".humanized",
+    "seed": 1,
+    "api": false,
+    "baseUrl": "",
+    "model": "",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": true,
+    "contest": 1,
+    "priorityPreamble": false,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": false,
+    "structural": false,
+    "longAggressive": false,
+    "editScope": "structural",
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\quaiwei-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 24,
+    "ok": 24,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 14,
+    "skippedLowRisk": 0,
+    "rewriteGateRollback": 0,
+    "rewriteGateReview": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 0,
+      "byReason": {}
+    },
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 3542,
+    "charsOut": 3498,
+    "msTotal": 116
+  },
+  "reports": [
+    {
+      "file": "HE2-01.md",
+      "ms": 27,
+      "charsIn": 150,
+      "charsOut": 135,
+      "detectBefore": 15,
+      "detectAfter": 18,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 33,
+          "removed": 41,
+          "added": 25,
+          "total": 126,
+          "warningAt": 85,
+          "rollbackAt": 95,
+          "status": "ok",
+          "reason": "改动率 33% 在预算内（预警 85% / 回退 95%）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:20261222",
+            "from": "20261222",
+            "to": "20261222",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:8841",
+            "from": "8841",
+            "to": "8841",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:129.00",
+            "from": "129.00",
+            "to": "129.00",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:1",
+            "from": "1",
+            "to": "1",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:3",
+            "from": "3",
+            "to": "3",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:882301",
+            "from": "882301",
+            "to": "882301",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:certain",
+            "from": "已经",
+            "to": "已经",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:我们会",
+            "from": "我们会",
+            "status": "dropped",
+            "severity": "major",
+            "detail": "原文该项在改写稿中找不到对应"
+          }
+        ],
+        "summary": {
+          "kept": 7,
+          "dropped": 1,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 1,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-01.humanized.txt"
+    },
+    {
+      "file": "HE2-02.md",
+      "ms": 5,
+      "charsIn": 141,
+      "charsOut": 141,
+      "detectBefore": 29,
+      "detectAfter": 29,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 1,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 107,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:2027",
+            "from": "2027",
+            "to": "2027",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:2027",
+            "from": "2027",
+            "to": "2027",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:1",
+            "from": "1",
+            "to": "1",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:1",
+            "from": "1",
+            "to": "1",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:1",
+            "from": "1",
+            "to": "1",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:1",
+            "from": "1",
+            "to": "1",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:3",
+            "from": "3",
+            "to": "3",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:3",
+            "from": "3",
+            "to": "3",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:4",
+            "from": "4",
+            "to": "4",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 9,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-02.humanized.txt"
+    },
+    {
+      "file": "HE2-03.md",
+      "ms": 8,
+      "charsIn": 105,
+      "charsOut": 95,
+      "detectBefore": 28,
+      "detectAfter": 30,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 0,
+        "label": "口语"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 17,
+          "removed": 15,
+          "added": 6,
+          "total": 88,
+          "warningAt": 85,
+          "rollbackAt": 95,
+          "status": "ok",
+          "reason": "改动率 17% 在预算内（预警 85% / 回退 95%）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:28",
+            "from": "28",
+            "to": "28",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:8",
+            "from": "8",
+            "to": "8",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 2,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 0,
+        "label": "口语"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-03.humanized.txt"
+    },
+    {
+      "file": "HE2-04.md",
+      "ms": 5,
+      "charsIn": 154,
+      "charsOut": 154,
+      "detectBefore": 35,
+      "detectAfter": 35,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 2,
+          "removed": 2,
+          "added": 2,
+          "total": 128,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 2% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:95",
+            "from": "95",
+            "to": "95",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:120",
+            "from": "120",
+            "to": "120",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:5%",
+            "from": "5%",
+            "to": "5%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:48",
+            "from": "48",
+            "to": "48",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:必须",
+            "from": "必须",
+            "to": "必须",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:负责",
+            "from": "负责",
+            "to": "负责",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 6,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-04.humanized.txt"
+    },
+    {
+      "file": "HE2-05.md",
+      "ms": 4,
+      "charsIn": 153,
+      "charsOut": 153,
+      "detectBefore": 39,
+      "detectAfter": 39,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 4,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 115,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:3",
+            "from": "3",
+            "to": "3",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:12",
+            "from": "12",
+            "to": "12",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:12",
+            "from": "12",
+            "to": "12",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:26",
+            "from": "26",
+            "to": "26",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:2",
+            "from": "2",
+            "to": "2",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:24",
+            "from": "24",
+            "to": "24",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:7",
+            "from": "7",
+            "to": "7",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:pending",
+            "from": "计划",
+            "to": "计划",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:负责",
+            "from": "负责",
+            "to": "负责",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:负责",
+            "from": "负责",
+            "to": "负责",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 10,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 4,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-05.humanized.txt"
+    },
+    {
+      "file": "HE2-06.md",
+      "ms": 3,
+      "charsIn": 129,
+      "charsOut": 129,
+      "detectBefore": 16,
+      "detectAfter": 16,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 3,
+          "removed": 3,
+          "added": 3,
+          "total": 110,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 3% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:200",
+            "from": "200",
+            "to": "200",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:180",
+            "from": "180",
+            "to": "180",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:65",
+            "from": "65",
+            "to": "65",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:负责",
+            "from": "负责",
+            "to": "负责",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 4,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-06.humanized.txt"
+    },
+    {
+      "file": "HE2-07.md",
+      "ms": 3,
+      "charsIn": 133,
+      "charsOut": 133,
+      "detectBefore": 16,
+      "detectAfter": 16,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 1,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 107,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:2026",
+            "from": "2026",
+            "to": "2026",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:1107",
+            "from": "1107",
+            "to": "1107",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:11",
+            "from": "11",
+            "to": "11",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:28",
+            "from": "28",
+            "to": "28",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:48600",
+            "from": "48,600",
+            "to": "48,600",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:pending",
+            "from": "尚未",
+            "to": "尚未",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 6,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-07.humanized.txt"
+    },
+    {
+      "file": "HE2-08.md",
+      "ms": 3,
+      "charsIn": 135,
+      "charsOut": 135,
+      "detectBefore": 22,
+      "detectAfter": 22,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 121,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:1954",
+            "from": "1954",
+            "to": "1954",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "caveat",
+            "value": "caveat:如果",
+            "from": "如果",
+            "to": "如果",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 2,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-08.humanized.txt"
+    },
+    {
+      "file": "HE2-09.md",
+      "ms": 4,
+      "charsIn": 122,
+      "charsOut": 122,
+      "detectBefore": 50,
+      "detectAfter": 35,
+      "templateMarkersBefore": 1,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 15,
+          "removed": 16,
+          "added": 16,
+          "total": 105,
+          "warningAt": 85,
+          "rollbackAt": 95,
+          "status": "ok",
+          "reason": "改动率 15% 在预算内（预警 85% / 回退 95%）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:12",
+            "from": "12",
+            "to": "12",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:22",
+            "from": "22",
+            "to": "22",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 2,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 1,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-09.humanized.txt"
+    },
+    {
+      "file": "HE2-10.md",
+      "ms": 3,
+      "charsIn": 122,
+      "charsOut": 108,
+      "detectBefore": 28,
+      "detectAfter": 18,
+      "templateMarkersBefore": 1,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 15,
+          "removed": 16,
+          "added": 3,
+          "total": 107,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "ok",
+          "reason": "改动率 15% 在预算内（预警 55% / 回退 75%）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "qualifier",
+            "value": "qualifier:hedge",
+            "from": "似乎",
+            "to": "似乎",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 1,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 1,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-10.humanized.txt"
+    },
+    {
+      "file": "HE2-11.md",
+      "ms": 3,
+      "charsIn": 106,
+      "charsOut": 106,
+      "detectBefore": 21,
+      "detectAfter": 21,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 1,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 92,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:50%",
+            "from": "一半",
+            "to": "一半",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 1,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-11.humanized.txt"
+    },
+    {
+      "file": "HE2-12.md",
+      "ms": 3,
+      "charsIn": 131,
+      "charsOut": 131,
+      "detectBefore": 13,
+      "detectAfter": 13,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 1,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 110,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:42",
+            "from": "42",
+            "to": "42",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:100",
+            "from": "100",
+            "to": "100",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:10",
+            "from": "10",
+            "to": "10",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 3,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-12.humanized.txt"
+    },
+    {
+      "file": "HE2-13.md",
+      "ms": 3,
+      "charsIn": 154,
+      "charsOut": 154,
+      "detectBefore": 38,
+      "detectAfter": 38,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 2,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 2,
+          "removed": 2,
+          "added": 2,
+          "total": 115,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 2% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:3",
+            "from": "3",
+            "to": "3",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:负责",
+            "from": "负责",
+            "to": "负责",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 2,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 2,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-13.humanized.txt"
+    },
+    {
+      "file": "HE2-14.md",
+      "ms": 3,
+      "charsIn": 189,
+      "charsOut": 189,
+      "detectBefore": 27,
+      "detectAfter": 27,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 2,
+          "removed": 3,
+          "added": 3,
+          "total": 162,
+          "warningAt": 52,
+          "rollbackAt": 72,
+          "status": "low",
+          "reason": "改动率 2% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:100",
+            "from": "100",
+            "to": "100",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:1",
+            "from": "1",
+            "to": "1",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:91.3%",
+            "from": "91.3%",
+            "to": "91.3%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:87.6%",
+            "from": "87.6%",
+            "to": "87.6%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:2.4",
+            "from": "2.4",
+            "to": "2.4",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 5,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-14.humanized.txt"
+    },
+    {
+      "file": "HE2-15.md",
+      "ms": 2,
+      "charsIn": 156,
+      "charsOut": 156,
+      "detectBefore": 25,
+      "detectAfter": 25,
+      "templateMarkersBefore": 3,
+      "templateColonBefore": 1,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 132,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:23",
+            "from": "23",
+            "to": "23",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:1470",
+            "from": "1470",
+            "to": "1470",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:8",
+            "from": "8",
+            "to": "8",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:10",
+            "from": "10",
+            "to": "10",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:必须",
+            "from": "必须",
+            "to": "必须",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 5,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 3,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-15.humanized.txt"
+    },
+    {
+      "file": "HE2-16.md",
+      "ms": 2,
+      "charsIn": 139,
+      "charsOut": 139,
+      "detectBefore": 23,
+      "detectAfter": 23,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 118,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:12",
+            "from": "12",
+            "to": "12",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:18",
+            "from": "18",
+            "to": "18",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:2026121800193",
+            "from": "2026121800193",
+            "to": "2026121800193",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:399",
+            "from": "399",
+            "to": "399",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:7",
+            "from": "7",
+            "to": "7",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 5,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-16.humanized.txt"
+    },
+    {
+      "file": "HE2-17.md",
+      "ms": 3,
+      "charsIn": 101,
+      "charsOut": 101,
+      "detectBefore": 19,
+      "detectAfter": 19,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 0,
+        "label": "口语"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 89,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "qualifier",
+            "value": "qualifier:pending",
+            "from": "还没",
+            "to": "还没",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 1,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 0,
+        "label": "口语"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-17.humanized.txt"
+    },
+    {
+      "file": "HE2-18.md",
+      "ms": 3,
+      "charsIn": 79,
+      "charsOut": 79,
+      "detectBefore": 32,
+      "detectAfter": 32,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 5,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 59,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [],
+        "summary": {
+          "kept": 0,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 5,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-18.humanized.txt"
+    },
+    {
+      "file": "HE2-19.md",
+      "ms": 7,
+      "charsIn": 216,
+      "charsOut": 216,
+      "detectBefore": 17,
+      "detectAfter": 17,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 3,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 151,
+          "warningAt": 51,
+          "rollbackAt": 71,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:0.9",
+            "from": "0.9",
+            "to": "0.9",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:0.9",
+            "from": "0.9",
+            "to": "0.9",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:98",
+            "from": "98",
+            "to": "98",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:98",
+            "from": "98",
+            "to": "98",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:8080",
+            "from": "8080",
+            "to": "8080",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:8080",
+            "from": "8080",
+            "to": "8080",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:8080",
+            "from": "8080",
+            "to": "8080",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:80",
+            "from": "80",
+            "to": "80",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:8090",
+            "from": "8090",
+            "to": "8090",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "caveat",
+            "value": "caveat:如果",
+            "from": "如果",
+            "to": "如果",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 10,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 3,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-19.humanized.txt"
+    },
+    {
+      "file": "HE2-20.md",
+      "ms": 4,
+      "charsIn": 195,
+      "charsOut": 195,
+      "detectBefore": 38,
+      "detectAfter": 38,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 1,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 2,
+          "removed": 2,
+          "added": 2,
+          "total": 111,
+          "warningAt": 54,
+          "rollbackAt": 74,
+          "status": "low",
+          "reason": "改动率 2% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:12480",
+            "from": "12,480",
+            "to": "12,480",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:3.2%",
+            "from": "3.2%",
+            "to": "3.2%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:5360",
+            "from": "5,360",
+            "to": "5,360",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:6.8%",
+            "from": "6.8%",
+            "to": "6.8%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:21750",
+            "from": "21,750",
+            "to": "21,750",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:1.5%",
+            "from": "1.5%",
+            "to": "1.5%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:0.4",
+            "from": "0.4",
+            "to": "0.4",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:2.0%",
+            "from": "2.0%",
+            "to": "2.0%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:pending",
+            "from": "计划",
+            "to": "计划",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 9,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-20.humanized.txt"
+    },
+    {
+      "file": "HE2-21.md",
+      "ms": 5,
+      "charsIn": 267,
+      "charsOut": 267,
+      "detectBefore": 14,
+      "detectAfter": 14,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 0,
+        "label": "口语"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 234,
+          "warningAt": 44,
+          "rollbackAt": 64,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "qualifier",
+            "value": "qualifier:certain",
+            "from": "已经",
+            "to": "已经",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:certain",
+            "from": "已经",
+            "to": "已经",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 2,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 0,
+        "label": "口语"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-21.humanized.txt"
+    },
+    {
+      "file": "HE2-22.md",
+      "ms": 5,
+      "charsIn": 156,
+      "charsOut": 156,
+      "detectBefore": 33,
+      "detectAfter": 31,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 1,
+      "registerBefore": {
+        "index": 98,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 1,
+          "removed": 2,
+          "added": 2,
+          "total": 135,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 1% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:2026",
+            "from": "2026",
+            "to": "2026",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:64.9%",
+            "from": "64.9%",
+            "to": "64.9%",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:我们将",
+            "from": "我们将",
+            "to": "我们将",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 3,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 98,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-22.humanized.txt"
+    },
+    {
+      "file": "HE2-23.md",
+      "ms": 3,
+      "charsIn": 160,
+      "charsOut": 160,
+      "detectBefore": 23,
+      "detectAfter": 23,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 0,
+          "removed": 0,
+          "added": 0,
+          "total": 138,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 0% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:20261215",
+            "from": "20261215",
+            "to": "20261215",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:320",
+            "from": "320",
+            "to": "320",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:400",
+            "from": "400",
+            "to": "400",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:882",
+            "from": "882",
+            "to": "882",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:199",
+            "from": "0199",
+            "to": "0199",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:hedge",
+            "from": "部分",
+            "to": "部分",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "commitment",
+            "value": "commitment:我们将",
+            "from": "我们将",
+            "to": "我们将",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 7,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 100,
+        "label": "公文/书面腔浓"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-23.humanized.txt"
+    },
+    {
+      "file": "HE2-24.md",
+      "ms": 5,
+      "charsIn": 149,
+      "charsOut": 144,
+      "detectBefore": 51,
+      "detectAfter": 31,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 1,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 4,
+          "removed": 5,
+          "added": 1,
+          "total": 127,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "low",
+          "reason": "改动率 4% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:499",
+            "from": "499",
+            "to": "499",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "number",
+            "value": "number:4.2",
+            "from": "4.2",
+            "to": "4.2",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:hedge",
+            "from": "一般",
+            "to": "一般",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 3,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "D:\\projects\\quaiwei\\evidence\\heldout-human-eval-2026-12-22-r2\\rewrites\\HE2-24.humanized.txt"
+    }
+  ]
+}
