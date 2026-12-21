@@ -22,6 +22,7 @@ import {
   isIndentedBlock,
   isFrontmatterBlock,
   frontmatterSpans,
+  markdownTableSpans,
   splitParagraphChunks,
   splitParasOutsideFences,
   type TextSpan,
@@ -438,5 +439,31 @@ describe("splitParasOutsideFences（v0.9.62）", () => {
     const parts = splitParasOutsideFences("甲。\n\n```js\nx\n```\n\n乙。\n\n丙。");
     expect(parts).toHaveLength(4);
     expect(parts[3]).toBe("丙。");
+  });
+});
+
+describe("markdownTableSpans（第十七轮同类对齐）", () => {
+  it("识别标准 GFM 表格整块（表头+分隔+数据行，到空行结束）", () => {
+    const table = "| 参数 | 说明 |\n| --- | --- |\n| timeout | 毫秒 |\n| retry | 次数 |";
+    const text = `前言。\n\n${table}\n\n后记。`;
+    const spans = markdownTableSpans(text);
+    expect(spans).toHaveLength(1);
+    expect(text.slice(spans[0].start, spans[0].end)).toBe(table);
+  });
+
+  it("支持对齐分隔行、无首尾竖线与引用块内表格", () => {
+    const aligned = "a | b\n:--- | ---:\n1 | 2";
+    expect(markdownTableSpans(aligned)).toEqual([{ start: 0, end: aligned.length }]);
+    const quoted = "> | a | b |\n> | --- | --- |\n> | 1 | 2 |\n\n正文。";
+    const spans = markdownTableSpans(quoted);
+    expect(spans).toHaveLength(1);
+    expect(quoted.slice(spans[0].start, spans[0].end)).toBe(
+      "> | a | b |\n> | --- | --- |\n> | 1 | 2 |",
+    );
+  });
+
+  it("缺分隔行、普通含竖线句子不当表格", () => {
+    expect(markdownTableSpans("| 参数 | 说明 |\n| timeout | 毫秒 |")).toEqual([]);
+    expect(markdownTableSpans("这里用 A | B 表示二选一。\n下一行也是正文。")).toEqual([]);
   });
 });

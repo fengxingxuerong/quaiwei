@@ -384,9 +384,14 @@ export function restoreMixedSpacing(original: string, rewritten: string): string
   // 只在「汉字 ↔ 字母/数字」之间插入。中文标点（，。；：、）与括号后
   // 一律不加空格——初版把标点也算进字符类，结果产出"， 1200 个模块""。 Webpack 是"
   // 这类错误空格，比不加还糟。
-  return rewritten
+  //
+  // v0.9.97 第十七轮：代码块/行内代码/公式/frontmatter/表格是逐字保真的结构内容，
+  // 不能因为改写稿里「代码注释含中文 ↔ 英文」就被插入空格——先挖空再补空格，最后原样放回。
+  const masked = maskCodeSpans(rewritten);
+  const spaced = masked.text
     .replace(/([\u4e00-\u9fa5])(?=[A-Za-z0-9])/g, "$1 ")
     .replace(/([A-Za-z0-9])(?=[\u4e00-\u9fa5])/g, "$1 ");
+  return masked.restore(spaced);
 }
 
 export function reframeConcessives(text: string, rng: () => number, p: number): string {

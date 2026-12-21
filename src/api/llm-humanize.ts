@@ -42,7 +42,16 @@ import {
 } from "./llm-chat";
 import { processCandidate, fabricationReview, addedContentSignals } from "./llm-quality";
 import { restoreMixedSpacing } from "../engine/humanize-shuffle.ts";
-import { quotedSpans, type TextSpan } from "../engine/text-shield.ts";
+import {
+  quotedSpans,
+  fencedCodeSpans,
+  frontmatterSpans,
+  indentedCodeSpans,
+  htmlCommentSpans,
+  displayMathSpans,
+  markdownTableSpans,
+  type TextSpan,
+} from "../engine/text-shield.ts";
 import { fingerprintCheck } from "../engine/humanize.ts";
 import { checkFidelityLocal } from "../engine/humanize-metrics";
 import { voiceDirectiveBlock } from "../engine/voice-profile";
@@ -105,6 +114,28 @@ function isTrivialQuantifierPin(text: string, start: number, end: number): boole
 interface AutoPin {
   marker: string;
   original: string;
+  /** 整块结构内容（围栏代码/表格/frontmatter/公式等）：还原后必须逐字保留 */
+  protectedBlock?: boolean;
+}
+
+/**
+ * v0.9.97 第十七轮：LLM 只改散文，结构块整块钉住。
+ *
+ * 同类口径（Humanizer-zh、lieflat-less-ai-tone）：代码块、行内代码、YAML front matter
+ * 与数据表格保持原样，只编辑散文正文。此前 LLM 看到原文后直接重写全文，C21 改了
+ * 围栏块、C22 改了表格行，被 fenced-code-changed / table-rows-changed 守卫整篇否决，
+ * 只能原样退回（23 篇 realcase 里 2 篇永远走不到 LLM）。把结构块换成标记交给模型，
+ * 返回后按原字节还原；丢失/重复标记由既有重试与回退兜底。
+ */
+function protectedMarkdownSpans(text: string): TextSpan[] {
+  return [
+    ...fencedCodeSpans(text),
+    ...frontmatterSpans(text),
+    ...markdownTableSpans(text),
+    ...indentedCodeSpans(text),
+    ...htmlCommentSpans(text),
+    ...displayMathSpans(text),
+  ].filter((s) => s.end > s.start);
 }
 
 export interface AutoPinPrepared {
@@ -119,7 +150,9 @@ export function prepareAutoPins(text: string, preserveAuthor = false): AutoPinPr
   if (!text || text.includes(AUTO_PIN_OPEN) || text.includes(AUTO_PIN_CLOSE)) {
     return { text, pins: [] };
   }
-  const spans = [...quotedSpans(text)];
+  const protectedSpans = protectedMarkdownSpans(text);
+  const blockKeys = new Set(protectedSpans.map((s) => `${s.start}:${s.end}`));
+  const spans = [...protectedSpans, ...quotedSpans(text)];
   const patterns = preserveAuthor
     ? [CHINESE_FACT_RE, new RegExp(AUTHOR_LABEL.source, "g")]
     : [CHINESE_FACT_RE];
@@ -144,7 +177,11 @@ export function prepareAutoPins(text: string, preserveAuthor = false): AutoPinPr
     const original = text.slice(span.start, span.end);
     const marker = `${AUTO_PIN_OPEN}${pins.length}${AUTO_PIN_CLOSE}`;
     out = out.slice(0, span.start) + marker + out.slice(span.end);
-    pins.push({ marker, original });
+    pins.push({
+      marker,
+      original,
+      ...(blockKeys.has(`${span.start}:${span.end}`) ? { protectedBlock: true } : {}),
+    });
   }
   return { text: out, pins };
 }
@@ -175,15 +212,20 @@ function autoPinDirective(pins: AutoPin[]): string {
   const count = pins.length;
   if (!count) return "";
   const authors = pins.filter((p) => p.original.match(AUTHOR_LABEL)?.[0] === p.original);
+  const blocks = pins.filter((p) => p.protectedBlock).length;
   const attribution = authors.length
     ? "其中作者称谓对应的标记是" +
       authors.map((p) => p.marker).join("、") +
       "。让它们与原有动作保持对应，不要另加主语。"
     : "";
+  const blockNote = blocks
+    ? `其中 ${blocks} 个标记对应代码块、表格、YAML frontmatter 或公式等结构块（可能跨多行）：标记本身必须原样留在原来的行/位置，单独占一行也可以，不得展开、改写、翻译、删减或与正文合并；只改写标记之外的散文文字。`
+    : "";
   return (
     `\n\n【最高优先级 · 自动逐字保留】原文里有 ${count} 个形如 ⟦逐字保留Q0⟧ 的标记，` +
-    `代表必须逐字保留的${authors.length ? "作者称谓、" : ""}引语或中文数字量纲。每个标记都必须原样出现在输出里（包括 Q 与数字），` +
+    `代表必须逐字保留的${authors.length ? "作者称谓、" : ""}引语、中文数字量纲${blocks ? "或代码块/表格等结构块" : ""}。每个标记都必须原样出现在输出里（包括 Q 与数字），` +
     `不得删除、改写、翻译或替换；它们会在之后还原。` +
+    blockNote +
     attribution
   );
 }
@@ -440,7 +482,7 @@ export async function humanizeViaApi(
         role: "system",
         content:
           messages[0].content +
-          "\n\n【自动保重重试】上一轮丢失了逐字保留标记。本轮只改写标记外的文字，所有 ⟦逐字保留Q数字⟧ 标记必须原样、完整、恰好出现一次。",
+          "\n\n【自动保重重试】上一轮丢失了逐字保留标记。本轮只改写标记外的文字，所有 ⟦逐字保留Q数字⟧ 标记（包括代表代码块/表格/结构块的标记）必须原样、完整、恰好出现一次。",
       },
       messages[1],
     ],

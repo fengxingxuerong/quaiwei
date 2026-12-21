@@ -36,9 +36,15 @@ import {
 } from "./structure.ts";
 import { injectHumanTypos } from "./typos.ts";
 import { preDetectHumanFingerprint, classifyExpositionScore } from "./fingerprint.ts";
+import { maskCodeSpans } from "../text-shield.ts";
 
 export function crossChunkCleanup(text: string, stripCJKSpaces = false): string {
-  let out = text;
+  // v0.9.97 第十七轮：整篇反指纹清理此前直接扫全文，会把围栏代码块中文注释里的
+  // 「此外，需要说明的是」「综上所述」当套话删掉（C21 真 LLM 复测确认），表格单元格
+  // 也会被改字。代码/表格/frontmatter 与同类产品（Humanizer-zh / lieflat）同口径：
+  // 只清理散文正文，结构内容挖空保护后原样放回。
+  const masked = maskCodeSpans(text);
+  let out = masked.text;
   out = dedupePadWords(out);
   out = dedupeStarters(out);
   out = limitPunctuation(out, "——", 1, "，");
@@ -46,7 +52,7 @@ export function crossChunkCleanup(text: string, stripCJKSpaces = false): string 
   out = stripLeadingConnectivesHard(out);
   out = stripAICliches(out);
   out = stripCJKEdgeSpaces(out, stripCJKSpaces);
-  return out;
+  return masked.restore(out);
 }
 
 export function mechanicalShuffle(text: string, opts: HumanizeOptions = {}): string {

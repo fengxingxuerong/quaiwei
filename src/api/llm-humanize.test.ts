@@ -407,6 +407,54 @@ describe("自动钉住引语与中文数字量纲", () => {
     expect(calls).toBe(2);
     expect(out).toContain("“中台供数、前台用数”");
   });
+
+  it("围栏代码块与 GFM 表格整块钉为结构标记，还原后逐字不变", () => {
+    const code =
+      '```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst appId = "demo";\n```';
+    const table = "| 参数 | 说明 |\n| --- | --- |\n| timeout | 此外，单位为毫秒，默认三千 |";
+    const input = `本次 SDK 接入说明如下：\n\n${code}\n\n参数如下：\n\n${table}\n\n连续失败 3 次后应暂停 10 秒再试。`;
+    const prepared = prepareAutoPins(input);
+    const blocks = prepared.pins.filter((p) => p.protectedBlock);
+    expect(blocks.map((p) => p.original)).toContain(code);
+    expect(blocks.map((p) => p.original)).toContain(table);
+    expect(prepared.text).not.toContain("```");
+    expect(prepared.text).not.toContain("| timeout |");
+    expect(restoreAutoPins(prepared.text, prepared.pins).text).toBe(input);
+  });
+
+  it("单轮 LLM 只改写散文，代码块/表格由标记还原且不被反指纹清理改字", async () => {
+    const code =
+      '```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst client = new Client({ appId: "demo-app", timeout: 3000 });\n```';
+    const table = "| 参数 | 说明 |\n| --- | --- |\n| timeout | 此外，需要说明的是，单位为毫秒 |";
+    const input = `首先，需要说明的是，本次升级调整了初始化流程。\n\n${code}\n\n参数如下：\n\n${table}\n\n其次，关于重试，连续失败 3 次后应暂停 10 秒。`;
+    let requestUser = "";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        requestUser = body.messages[1].content;
+        const codeMarker = requestUser.match(/调整了初始化流程。\n\n(⟦[^⟧]+⟧)/)?.[1] ?? "";
+        const tableMarker = requestUser.match(/参数如下：\n\n(⟦[^⟧]+⟧)/)?.[1] ?? "";
+        return okJson({
+          choices: [
+            {
+              message: {
+                content: `这次升级调整了初始化流程。\n\n${codeMarker}\n\n参数如下：\n\n${tableMarker}\n\n重试方面，连续失败 3 次后停 10 秒再试。`,
+              },
+            },
+          ],
+        });
+      }),
+    );
+    const out = await humanizeViaApi(input, cfg);
+    expect(requestUser).not.toContain("```");
+    expect(requestUser).not.toContain("| timeout |");
+    expect(out).toContain(code);
+    expect(out).toContain(table);
+    expect(out).not.toContain("⟦逐字保留");
+  });
 });
 
 describe("调用预算跨块共享（v0.8.6 修复）", () => {

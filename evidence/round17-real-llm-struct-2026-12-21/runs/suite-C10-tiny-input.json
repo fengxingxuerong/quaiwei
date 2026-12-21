@@ -1,0 +1,23 @@
+{
+  "tag": "suite-C10-tiny-input",
+  "id": "C10-tiny-input",
+  "title": "极短输入（边界·少于 100 字）",
+  "model": "DeepSeek-V4.1-Flash",
+  "ms": 17773,
+  "engine": "llm",
+  "usedApi": true,
+  "degrade": [],
+  "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+  "aiBefore": 6,
+  "aiAfter": 8,
+  "lenBefore": 53,
+  "lenAfter": 47,
+  "shrinkRatio": null,
+  "guardIssues": [],
+  "localFidelity": {
+    "pass": true,
+    "problems": []
+  },
+  "before": "人工智能正在深刻地改变着我们的生活方式。与此同时，它也带来了前所未有的伦理挑战。我们需要认真思考这一问题。",
+  "after": "人工智能正在深刻地改变我们的生活方式，同时也带来前所未有的伦理挑战。我们需要认真思考这一问题。"
+}

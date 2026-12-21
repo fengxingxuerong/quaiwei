@@ -469,6 +469,63 @@ export function frontmatterSpans(text: string): TextSpan[] {
   return [];
 }
 
+/* ------------------------------------------------------------------ *
+ * Markdown GFM 表格整块区间（v0.9.97 第十七轮）
+ *
+ * 同类做法：Humanizer-zh、lieflat-less-ai-tone 都明确「只改散文正文，代码块、
+ * 行内代码、YAML front matter 和数据表格保持原样」。伪代码/数据表被改写一行，
+ * 轻则渲染失效，重则数值与指标对应关系错位——属于事实性内容。
+ * 判据按 GFM：表头行 + 分隔行（每格 `:?-+:?`）+ 后续含竖线的数据行，空行或
+ * 不含竖线的行结束；支持 `>` 引用前缀，表头/分隔行/数据行必须同引用深度。
+ * ------------------------------------------------------------------ */
+
+function tableLineBody(line: string): { depth: number; body: string } {
+  const q = stripBlockquotePrefix(line);
+  return { depth: q.depth, body: q.rest.trim() };
+}
+
+function isTableRowLine(line: string): boolean {
+  const { body } = tableLineBody(line);
+  return body.length > 0 && body.includes("|");
+}
+
+function isTableDelimiterLine(line: string): boolean {
+  const { body } = tableLineBody(line);
+  if (!body.includes("|")) return false;
+  const inner = body.replace(/^\|/, "").replace(/\|$/, "");
+  const cells = inner.split("|");
+  return cells.length > 0 && cells.every((cell) => /^[ \t]*:?-{1,}:?[ \t]*$/.test(cell));
+}
+
+export function markdownTableSpans(text: string): TextSpan[] {
+  if (!text) return [];
+  const lines = text.split("\n");
+  const starts: number[] = [];
+  let off = 0;
+  for (const line of lines) {
+    starts.push(off);
+    off += line.length + 1;
+  }
+  const out: TextSpan[] = [];
+  for (let i = 0; i + 1 < lines.length; i++) {
+    if (!isTableRowLine(lines[i]) || isTableDelimiterLine(lines[i])) continue;
+    if (!isTableDelimiterLine(lines[i + 1])) continue;
+    const depth = tableLineBody(lines[i]).depth;
+    if (tableLineBody(lines[i + 1]).depth !== depth) continue;
+    let j = i + 2;
+    while (
+      j < lines.length &&
+      isTableRowLine(lines[j]) &&
+      tableLineBody(lines[j]).depth === depth
+    ) {
+      j++;
+    }
+    out.push({ start: starts[i], end: starts[j - 1] + lines[j - 1].length });
+    i = j - 1;
+  }
+  return out;
+}
+
 /**
  * 事实密集段：数字/金额/百分比/日期/中文数量词达到 3 个不同项。
  *
@@ -808,11 +865,12 @@ export function maskSpans(
   };
 }
 
-/** 一步到位：挖走围栏块、行内代码、裸代码行与 YAML frontmatter（整篇清理前用）。
+/** 一步到位：挖走围栏块、行内代码、裸代码行、YAML frontmatter 与 GFM 表格（整篇清理前用）。
  * 2026-12-20：SKILL.md 根文档压测发现 frontmatter 里的 description 破折号被硬上限改掉，
- * 元数据与代码同为事实性内容，整篇级收口必须一并冻结。 */
+ * 元数据与代码同为事实性内容，整篇级收口必须一并冻结。
+ * 2026-12-21：表格行与代码同口径保护——同类（Humanizer-zh / lieflat）都把表格数据列为只读。 */
 export function maskCodeSpans(text: string): { text: string; restore: (s: string) => string } {
-  const spans = codeSpans(text).concat(frontmatterSpans(text));
+  const spans = codeSpans(text).concat(frontmatterSpans(text)).concat(markdownTableSpans(text));
   const sorted = spans
     .filter((s) => s.end > s.start)
     .sort((a, b) => a.start - b.start || a.end - b.end);

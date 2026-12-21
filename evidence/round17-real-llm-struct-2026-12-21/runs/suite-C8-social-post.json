@@ -1,0 +1,23 @@
+{
+  "tag": "suite-C8-social-post",
+  "id": "C8-social-post",
+  "title": "社媒短贴（口语·网络体·极短句）",
+  "model": "DeepSeek-V4.1-Flash",
+  "ms": 27188,
+  "engine": "llm",
+  "usedApi": true,
+  "degrade": [],
+  "note": "（提示：输入 AI 味已较低，本轮收益有限；重复/串联去味不建议）",
+  "aiBefore": 12,
+  "aiAfter": 12,
+  "lenBefore": 118,
+  "lenAfter": 118,
+  "shrinkRatio": null,
+  "guardIssues": [],
+  "localFidelity": {
+    "pass": true,
+    "problems": []
+  },
+  "before": "家人们谁懂啊。\n\n昨天去办营业执照，跑了三趟。真的栓Q。\n\n第一次说材料不全，第二次说章没盖对，第三次终于过了。工作人员态度其实挺好的，就是流程有点绕。\n\n建议要去的朋友：先在APP上预约，把材料清单打印出来逐项核对，别像我一样当冤种。",
+  "after": "家人们谁懂啊。\n\n昨天去办营业执照，跑了三趟，真的栓Q。\n\n第一次说材料不全，第二次说章没盖对，第三次终于过了。工作人员态度其实挺好的，就是流程有点绕。\n\n建议要去的朋友：先在APP上预约，把材料清单打印出来逐项核对，别像我一样当冤种。"
+}

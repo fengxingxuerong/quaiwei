@@ -4,6 +4,15 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-21 第十七轮（未发版，计入 v0.9.97）：同类对齐——Markdown 代码块/表格/frontmatter 结构保护 + 23 篇真实 LLM 全量复测**：
+>
+> - 同类依据：`Humanizer-zh` 与 `lieflat-less-ai-tone` 均规定只改散文正文，代码块、行内代码、YAML front matter、表格数据保持原样。QuAiWei 此前 LLM 路径直接让模型看全文，C21/C22 改到代码/表格后被 `fenced-code-changed` / `table-rows-changed` 整篇否决、原样退回；同时 `crossChunkCleanup` 会把代码注释里的「此外，需要说明的是」当套话删掉，`restoreMixedSpacing` 会向代码/表格内插中英空格。
+> - `text-shield.ts` 新增 `markdownTableSpans`（GFM 表头+分隔行+数据行整块，支持对齐行/无首尾竖线/`>` 引用块），并纳入 `maskCodeSpans`；`restoreMixedSpacing` 与 `crossChunkCleanup` 先掩码代码/公式/frontmatter/表格再处理散文，最后原样放回。
+> - `llm-humanize.ts` 新增 `protectedMarkdownSpans`，`prepareAutoPins` 将围栏代码块、frontmatter、GFM 表格、缩进代码块、HTML 注释、块级公式整块钉成 `⟦逐字保留Qn⟧` 结构标记（`protectedBlock`），提示词/重试提示要求标记原样留在原位、只改标记外散文；丢失/重复仍走既有重试与回退。
+> - 新增回归 7 例（表格区间 3、清理/空格保护 2、自动标记与单轮还原 2）；全量 169 文件 / 3042 用例通过，覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.8% / Lines 95.6%；tsc、lint、check:regex、check:version、regress、regress12（D10/10 E8/8）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（2420 runs / 0 失败）、sweep:format（3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。
+> - 真实 LLM 复测（AMD `DeepSeek-V4.1-Flash`，23 篇全量）：`engine=llm` **23/23**、`local` 0、`passthrough` 0（第十六轮 21/0/2）；守卫 clean 23/23、本地保真 pass 23/23；AI 味代理分均值 20.87→13.65（第十六轮 20.87→13.52，属采样波动，不宣称整体能力显著提升）；16 改善 / 6 持平 / 1 回退（C10 6→8）。C21 首次走 LLM 26→24、C22 首次走 LLM 26→26（列表/引用已改，表格按规则原样保留）、C23 12→6；C21–C23 的围栏块/表格/frontmatter/缩进块与原文逐字一致。证据 `evidence/round17-real-llm-struct-2026-12-21/`。
+> - 边界：保真优先于去味，代码注释/表格单元格内的模板表达不改；深度多轮闭环对代码/表格文档尚未接入本轮结构标记方案，仍走既有守卫回退。
+
 > **2026-12-21 第十三轮（未发版，计入 v0.9.97）：真 LLM 提示词强化去模板 + 连接词残句守卫 + 保真标记失败归因**：
 >
 > - `llm-prompts.ts`：`DETEMPLATE_RULE` 与 `LONG_FORM_DETEMPLATE_RULE` 新增两条硬约束——删改「首先/其次/最后」「一是/二是/三是」等序数骨架时必须整句重写并检查主谓宾完整，禁止留下「最重要的是一点……」这类残句；清理空泛公文/评论腔时，删无依据的空转副词与程度词（显著/充分/有效/进一步等），涉及统计显著性、范围、时间、评价时保留原词；合并短句后单句一般不超过 50 字。
@@ -29,7 +38,6 @@
 > - 压力测试其余结果：严格保真 C14 业绩快报（`strictFidelity=true`）`engine=llm`、253→218 字、守卫 clean、本地保真 pass、26.2s；深度模式 C20 大会致辞（`deepMode=true`，裁判 `GLM-5.3-Flash`，`deepTargetScore=30`）`engine=llm`、233→223 字、`roundScores=[93,85]`、守卫 clean、本地保真 pass、2/2 稿通过质检，证实深度闭环与跨家族裁判能真实出分（第十二轮 `-1` 属限流/预算所致）；AMD 约 4 次/分钟限流使 2 轮即触 240s 最长等待，未达 ≤33 目标，属已知边界。证据 `evidence/round14-real-llm-stress-2026-12-21/`。
 > - 本轮不声称去 AI 能力显著提升；核心改动是消除真实 LLM 压力测试暴露的保真告警时序缺陷，避免「已修复却被报内容失真」与严格模式误回退。
 > - 全量 169 文件 / 3034 测试通过，覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.8% / Lines 95.5%；tsc、lint、check:regex、check:version、regress、regress12（D10/10 E8/8）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败）、sweep:format（3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。
->
 >
 > **2026-12-21 第十二轮（未发版，计入 v0.9.97）：真 LLM 通道实测（不改源码）**：
 >

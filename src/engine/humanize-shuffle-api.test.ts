@@ -6,7 +6,7 @@
  * 全部确定性断言（固定 seed / 固定输入），不依赖随机行为。
  */
 import { describe, expect, it } from "vitest";
-import { crossChunkCleanup, mechanicalShuffle } from "./humanize-shuffle.ts";
+import { crossChunkCleanup, mechanicalShuffle, restoreMixedSpacing } from "./humanize-shuffle.ts";
 import { PAD_WORDS } from "./humanize-text.ts";
 
 describe("crossChunkCleanup（跨块清理收口）", () => {
@@ -53,6 +53,28 @@ describe("crossChunkCleanup（跨块清理收口）", () => {
     expect(out.split("……").length - 1).toBeLessThanOrEqual(1);
     expect(out).not.toContain("然而");
     expect(out).not.toContain(" 100 ");
+  });
+
+  it("围栏代码块与表格中的中文注释/单元格不被清理改字", () => {
+    const code = "```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst a = 1;\n```";
+    const table = "| 参数 | 说明 |\n| --- | --- |\n| timeout | 此外，需要说明的是，单位为毫秒 |";
+    const src = `此外，需要说明的是，这是正文。\n\n${code}\n\n${table}`;
+    const out = crossChunkCleanup(src);
+    expect(out).toContain(code);
+    expect(out).toContain(table);
+    expect(out).toContain("这是正文");
+  });
+});
+
+describe("restoreMixedSpacing（代码/表格保护）", () => {
+  it("回填中英空格时跳过围栏块，块内逐字不变", () => {
+    const original =
+      '本次 SDK 接入说明如下。\n\n```js\n// 这里传的是应用 ID，不是密钥\nconst appId = "demo";\n```';
+    const rewritten =
+      '本次SDK接入说明如下。\n\n```js\n// 这里传的是应用ID，不是密钥\nconst appId = "demo";\n```';
+    const out = restoreMixedSpacing(original, rewritten);
+    expect(out).toContain('```js\n// 这里传的是应用ID，不是密钥\nconst appId = "demo";\n```');
+    expect(out).toContain("本次 SDK 接入说明如下。");
   });
 });
 
