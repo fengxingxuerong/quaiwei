@@ -1,0 +1,159 @@
+{
+  "ts": "2026-12-21T16:23:30.607Z",
+  "args": {
+    "input": "evidence\\round28-scenario-samples-2026-12-21\\runs/probes/RS-13.md",
+    "out": "evidence\\round28-scenario-samples-2026-12-21\\out\\RS-13-i0.8-s1",
+    "intensity": 0.8,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "interview": false,
+    "notes": "",
+    "answersFile": "",
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": true,
+    "suffix": ".humanized",
+    "seed": 1,
+    "api": false,
+    "baseUrl": "",
+    "model": "",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": true,
+    "contest": 1,
+    "priorityPreamble": false,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": false,
+    "structural": false,
+    "longAggressive": false,
+    "sentenceBoundary": "legacy",
+    "editScope": "structural",
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence\\round28-scenario-samples-2026-12-21\\runs\\quaiwei-RS-13-i0.8-s1-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 1,
+    "ok": 1,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 1,
+    "skippedLowRisk": 0,
+    "rewriteGateRollback": 0,
+    "rewriteGateReview": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 0,
+      "byReason": {}
+    },
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 76,
+    "charsOut": 66,
+    "msTotal": 38
+  },
+  "reports": [
+    {
+      "file": "RS-13.md",
+      "ms": 38,
+      "charsIn": 76,
+      "charsOut": 66,
+      "detectBefore": 18,
+      "detectAfter": 20,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 1,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": true,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 48,
+          "removed": 32,
+          "added": 23,
+          "total": 66,
+          "warningAt": 55,
+          "rollbackAt": 75,
+          "status": "ok",
+          "reason": "改动率 48% 在预算内（预警 55% / 回退 75%）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "commitment",
+            "value": "commitment:必须",
+            "from": "必须",
+            "status": "dropped",
+            "severity": "major",
+            "detail": "原文该项在改写稿中找不到对应"
+          }
+        ],
+        "summary": {
+          "kept": 0,
+          "dropped": 1,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 1,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 1,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\round28-scenario-samples-2026-12-21\\out\\RS-13-i0.8-s1\\RS-13.humanized.txt"
+    }
+  ]
+}

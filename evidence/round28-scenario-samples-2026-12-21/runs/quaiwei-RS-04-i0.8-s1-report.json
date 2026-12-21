@@ -1,0 +1,159 @@
+{
+  "ts": "2026-12-21T16:23:29.273Z",
+  "args": {
+    "input": "evidence\\round28-scenario-samples-2026-12-21\\runs/probes/RS-04.md",
+    "out": "evidence\\round28-scenario-samples-2026-12-21\\out\\RS-04-i0.8-s1",
+    "intensity": 0.8,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "interview": false,
+    "notes": "",
+    "answersFile": "",
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": true,
+    "suffix": ".humanized",
+    "seed": 1,
+    "api": false,
+    "baseUrl": "",
+    "model": "",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": true,
+    "contest": 1,
+    "priorityPreamble": false,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": false,
+    "structural": false,
+    "longAggressive": false,
+    "sentenceBoundary": "legacy",
+    "editScope": "structural",
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence\\round28-scenario-samples-2026-12-21\\runs\\quaiwei-RS-04-i0.8-s1-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 1,
+    "ok": 1,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 0,
+    "skippedLowRisk": 0,
+    "rewriteGateRollback": 0,
+    "rewriteGateReview": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 0,
+      "byReason": {}
+    },
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 213,
+    "charsOut": 186,
+    "msTotal": 54
+  },
+  "reports": [
+    {
+      "file": "RS-04.md",
+      "ms": 54,
+      "charsIn": 213,
+      "charsOut": 186,
+      "detectBefore": 29,
+      "detectAfter": 21,
+      "templateMarkersBefore": 2,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 83,
+        "label": "公文/书面腔浓"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 31,
+          "removed": 58,
+          "added": 33,
+          "total": 188,
+          "warningAt": 49,
+          "rollbackAt": 69,
+          "status": "ok",
+          "reason": "改动率 31% 在预算内（预警 49% / 回退 69%）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 0,
+        "byReason": {}
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "qualifier",
+            "value": "qualifier:hedge",
+            "from": "可能",
+            "status": "dropped",
+            "severity": "minor",
+            "detail": "原文的确定程度/条件限定在改写稿中消失"
+          }
+        ],
+        "summary": {
+          "kept": 0,
+          "dropped": 1,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 1
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\round28-scenario-samples-2026-12-21\\out\\RS-04-i0.8-s1\\RS-04.humanized.txt"
+    }
+  ]
+}

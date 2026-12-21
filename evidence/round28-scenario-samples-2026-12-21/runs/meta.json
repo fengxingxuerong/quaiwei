@@ -1,0 +1,142 @@
+[
+  {
+    "id": "RS-01",
+    "title": "README 简介",
+    "genre": "public-writing",
+    "chars": 108,
+    "file": "runs/probes/RS-01.md"
+  },
+  {
+    "id": "RS-02",
+    "title": "GitHub Release Note",
+    "genre": "public-writing",
+    "chars": 159,
+    "file": "runs/probes/RS-02.md"
+  },
+  {
+    "id": "RS-03",
+    "title": "X / Twitter 短帖",
+    "genre": "public-writing",
+    "chars": 95,
+    "file": "runs/probes/RS-03.md"
+  },
+  {
+    "id": "RS-04",
+    "title": "Linux.do 长帖",
+    "genre": "public-writing / long",
+    "chars": 208,
+    "file": "runs/probes/RS-04.md"
+  },
+  {
+    "id": "RS-05",
+    "title": "GitHub Issue 回复",
+    "genre": "chat",
+    "chars": 157,
+    "file": "runs/probes/RS-05.md"
+  },
+  {
+    "id": "RS-06",
+    "title": "Commit Message",
+    "genre": "code-context",
+    "chars": 96,
+    "file": "runs/probes/RS-06.md"
+  },
+  {
+    "id": "RS-07",
+    "title": "Python Docstring",
+    "genre": "code-context",
+    "chars": 155,
+    "file": "runs/probes/RS-07.md"
+  },
+  {
+    "id": "RS-08",
+    "title": "开发进度同步",
+    "genre": "status",
+    "chars": 127,
+    "file": "runs/probes/RS-08.md"
+  },
+  {
+    "id": "RS-09",
+    "title": "技术博客开头",
+    "genre": "public-writing / long",
+    "chars": 115,
+    "file": "runs/probes/RS-09.md"
+  },
+  {
+    "id": "RS-10",
+    "title": "混合场景 / 技术 + 个人叙事",
+    "genre": "mixed",
+    "chars": 171,
+    "file": "runs/probes/RS-10.md"
+  },
+  {
+    "id": "RS-11",
+    "title": "微信对话 / 工程师腔溢出",
+    "genre": "chat",
+    "chars": 144,
+    "file": "runs/probes/RS-11.md"
+  },
+  {
+    "id": "RS-12",
+    "title": "知乎长回答开头",
+    "genre": "public-writing / long",
+    "chars": 144,
+    "file": "runs/probes/RS-12.md"
+  },
+  {
+    "id": "RS-13",
+    "title": "安慰式私聊 / 过度接住腔",
+    "genre": "chat",
+    "chars": 75,
+    "file": "runs/probes/RS-13.md"
+  },
+  {
+    "id": "RS-14",
+    "title": "社区标题 / 宣言腔",
+    "genre": "public-writing",
+    "chars": 52,
+    "file": "runs/probes/RS-14.md"
+  },
+  {
+    "id": "RS-15",
+    "title": "README intro / 场景包",
+    "genre": "public-writing",
+    "chars": 95,
+    "file": "runs/probes/RS-15.md"
+  },
+  {
+    "id": "RS-16",
+    "title": "Release note / 场景包",
+    "genre": "public-writing",
+    "chars": 150,
+    "file": "runs/probes/RS-16.md"
+  },
+  {
+    "id": "RS-17",
+    "title": "Forum post / 场景包",
+    "genre": "public-writing / long",
+    "chars": 138,
+    "file": "runs/probes/RS-17.md"
+  },
+  {
+    "id": "RS-18",
+    "title": "Issue reply / 场景包",
+    "genre": "public-writing",
+    "chars": 96,
+    "file": "runs/probes/RS-18.md"
+  },
+  {
+    "id": "RS-19",
+    "title": "Long-form in-place / 高拟真合成长文",
+    "genre": "public-writing / long",
+    "chars": 744,
+    "file": "runs/probes/RS-19.md"
+  },
+  {
+    "id": "RS-20",
+    "title": "工具推荐长帖 / 标点腔 + 装坦诚",
+    "genre": "public-writing / long",
+    "chars": 348,
+    "file": "runs/probes/RS-20.md"
+  }
+]

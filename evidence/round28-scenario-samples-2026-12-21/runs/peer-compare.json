@@ -1,0 +1,930 @@
+{
+  "original": {
+    "oh": {
+      "clean": 13,
+      "findings": 9,
+      "blocking": 0,
+      "review": 3,
+      "advisory": 6,
+      "rows": {
+        "RS-01": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-02": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-03": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-04": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-05": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-06": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-07": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-08": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-09": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-10": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-11": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-12": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-13": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-14": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-15": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-16": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-17": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-18": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-19": {
+          "findings": 3,
+          "blocking": 0,
+          "review": 3,
+          "advisory": 0
+        },
+        "RS-20": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        }
+      }
+    },
+    "hw": {
+      "clean": 3,
+      "total": 58,
+      "rows": {
+        "RS-01": {
+          "clean": false,
+          "total": 6
+        },
+        "RS-02": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-03": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-04": {
+          "clean": false,
+          "total": 7
+        },
+        "RS-05": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-06": {
+          "clean": false,
+          "total": 5
+        },
+        "RS-07": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-08": {
+          "clean": false,
+          "total": 3
+        },
+        "RS-09": {
+          "clean": false,
+          "total": 1
+        },
+        "RS-10": {
+          "clean": false,
+          "total": 6
+        },
+        "RS-11": {
+          "clean": false,
+          "total": 3
+        },
+        "RS-12": {
+          "clean": false,
+          "total": 3
+        },
+        "RS-13": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-14": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-15": {
+          "clean": false,
+          "total": 6
+        },
+        "RS-16": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-17": {
+          "clean": false,
+          "total": 4
+        },
+        "RS-18": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-19": {
+          "clean": false,
+          "total": 9
+        },
+        "RS-20": {
+          "clean": false,
+          "total": 1
+        }
+      },
+      "cats": {
+        "翻案句": 8,
+        "翻案腔变形": 2,
+        "同构排比": 0,
+        "名词化": 6,
+        "黑话": 10,
+        "硬停词": 2,
+        "模型路标": 3,
+        "套话开头收尾": 1,
+        "需辨语境词": 14,
+        "抒情词": 0,
+        "洞察路标": 12,
+        "长前置成分": 0,
+        "重定语句": 0
+      }
+    }
+  },
+  "baseline": {
+    "oh": {
+      "clean": 17,
+      "findings": 5,
+      "blocking": 0,
+      "review": 3,
+      "advisory": 2,
+      "rows": {
+        "RS-01": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-02": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-03": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-04": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-05": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-06": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-07": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-08": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-09": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-10": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-11": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-12": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-13": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-14": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-15": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-16": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-17": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-18": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-19": {
+          "findings": 3,
+          "blocking": 0,
+          "review": 3,
+          "advisory": 0
+        },
+        "RS-20": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        }
+      }
+    },
+    "hw": {
+      "clean": 6,
+      "total": 30,
+      "rows": {
+        "RS-01": {
+          "clean": false,
+          "total": 3
+        },
+        "RS-02": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-03": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-04": {
+          "clean": false,
+          "total": 4
+        },
+        "RS-05": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-06": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-07": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-08": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-09": {
+          "clean": false,
+          "total": 1
+        },
+        "RS-10": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-11": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-12": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-13": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-14": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-15": {
+          "clean": false,
+          "total": 3
+        },
+        "RS-16": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-17": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-18": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-19": {
+          "clean": false,
+          "total": 9
+        },
+        "RS-20": {
+          "clean": false,
+          "total": 0
+        }
+      },
+      "cats": {
+        "翻案句": 5,
+        "翻案腔变形": 2,
+        "同构排比": 0,
+        "名词化": 0,
+        "黑话": 4,
+        "硬停词": 2,
+        "模型路标": 0,
+        "套话开头收尾": 0,
+        "需辨语境词": 7,
+        "抒情词": 0,
+        "洞察路标": 10,
+        "长前置成分": 0,
+        "重定语句": 0
+      }
+    }
+  },
+  "quaiwei": {
+    "oh": {
+      "clean": 17,
+      "findings": 5,
+      "blocking": 0,
+      "review": 3,
+      "advisory": 2,
+      "rows": {
+        "RS-01": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-02": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-03": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-04": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-05": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-06": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-07": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-08": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-09": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-10": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-11": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-12": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-13": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-14": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-15": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-16": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-17": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-18": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-19": {
+          "findings": 3,
+          "blocking": 0,
+          "review": 3,
+          "advisory": 0
+        },
+        "RS-20": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        }
+      }
+    },
+    "hw": {
+      "clean": 9,
+      "total": 19,
+      "rows": {
+        "RS-01": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-02": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-03": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-04": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-05": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-06": {
+          "clean": false,
+          "total": 1
+        },
+        "RS-07": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-08": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-09": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-10": {
+          "clean": false,
+          "total": 1
+        },
+        "RS-11": {
+          "clean": false,
+          "total": 1
+        },
+        "RS-12": {
+          "clean": false,
+          "total": 1
+        },
+        "RS-13": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-14": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-15": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-16": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-17": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-18": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-19": {
+          "clean": false,
+          "total": 9
+        },
+        "RS-20": {
+          "clean": false,
+          "total": 0
+        }
+      },
+      "cats": {
+        "翻案句": 5,
+        "翻案腔变形": 2,
+        "同构排比": 0,
+        "名词化": 0,
+        "黑话": 2,
+        "硬停词": 0,
+        "模型路标": 0,
+        "套话开头收尾": 0,
+        "需辨语境词": 3,
+        "抒情词": 0,
+        "洞察路标": 7,
+        "长前置成分": 0,
+        "重定语句": 0
+      }
+    }
+  },
+  "reference": {
+    "oh": {
+      "clean": 18,
+      "findings": 2,
+      "blocking": 0,
+      "review": 0,
+      "advisory": 2,
+      "rows": {
+        "RS-01": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-02": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-03": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-04": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-05": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-06": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-07": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-08": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-09": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-10": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-11": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-12": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-13": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-14": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-15": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-16": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-17": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-18": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        },
+        "RS-19": {
+          "findings": 1,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 1
+        },
+        "RS-20": {
+          "findings": 0,
+          "blocking": 0,
+          "review": 0,
+          "advisory": 0
+        }
+      }
+    },
+    "hw": {
+      "clean": 9,
+      "total": 8,
+      "rows": {
+        "RS-01": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-02": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-03": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-04": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-05": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-06": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-07": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-08": {
+          "clean": false,
+          "total": 1
+        },
+        "RS-09": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-10": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-11": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-12": {
+          "clean": false,
+          "total": 2
+        },
+        "RS-13": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-14": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-15": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-16": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-17": {
+          "clean": true,
+          "total": 0
+        },
+        "RS-18": {
+          "clean": false,
+          "total": 0
+        },
+        "RS-19": {
+          "clean": false,
+          "total": 5
+        },
+        "RS-20": {
+          "clean": false,
+          "total": 0
+        }
+      },
+      "cats": {
+        "翻案句": 2,
+        "翻案腔变形": 3,
+        "同构排比": 0,
+        "名词化": 0,
+        "黑话": 0,
+        "硬停词": 0,
+        "模型路标": 0,
+        "套话开头收尾": 0,
+        "需辨语境词": 1,
+        "抒情词": 0,
+        "洞察路标": 2,
+        "长前置成分": 0,
+        "重定语句": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "ts": "2026-12-21T16:23:31.571Z",
+  "args": {
+    "input": "evidence\\round28-scenario-samples-2026-12-21\\runs/probes/RS-19.md",
+    "out": "evidence\\round28-scenario-samples-2026-12-21\\out\\RS-19-i0.8-s1",
+    "intensity": 0.8,
+    "enhancement": false,
+    "style": "plain",
+    "variant": "none",
+    "academicCheck": false,
+    "auditStructure": false,
+    "metrics": false,
+    "longCheck": false,
+    "sentenceReview": false,
+    "plainWriting": false,
+    "interview": false,
+    "notes": "",
+    "answersFile": "",
+    "batchJson": false,
+    "against": "",
+    "styleExplicit": true,
+    "suffix": ".humanized",
+    "seed": 1,
+    "api": false,
+    "baseUrl": "",
+    "model": "",
+    "apiKey": "",
+    "judgeModel": "",
+    "altModel": "",
+    "deep": true,
+    "contest": 1,
+    "priorityPreamble": false,
+    "maxCalls": 0,
+    "maxWait": 0,
+    "llmTimeout": 0,
+    "reasoningEffort": "",
+    "reasoningEffortFormat": "nested",
+    "disableThinking": false,
+    "target": 0,
+    "strict": false,
+    "structural": false,
+    "longAggressive": false,
+    "sentenceBoundary": "legacy",
+    "editScope": "structural",
+    "skipLowRisk": false,
+    "persona": "default",
+    "report": "evidence\\round28-scenario-samples-2026-12-21\\runs\\quaiwei-RS-19-i0.8-s1-report.json",
+    "voiceSamplePath": "",
+    "pinFile": "",
+    "docxInplace": false,
+    "outFormat": "follow",
+    "explain": false,
+    "recursive": false,
+    "jobs": 1,
+    "dryRun": false,
+    "stdin": false,
+    "help": false,
+    "version": false,
+    "detectOnly": false,
+    "detectors": [],
+    "detectorUrl": "",
+    "detectorKey": "",
+    "detectorPath": "score",
+    "detectorScale": "0-100"
+  },
+  "totals": {
+    "files": 1,
+    "ok": 1,
+    "fail": 0,
+    "skippedSuffix": 0,
+    "lowYieldRisk": 0,
+    "skippedLowRisk": 0,
+    "rewriteGateRollback": 0,
+    "rewriteGateReview": 0,
+    "structuralApplied": 0,
+    "boundaryCuts": {
+      "totalCuts": 4,
+      "byReason": {
+        "global-rhythm": 2,
+        "avg-length": 2
+      }
+    },
+    "pinApplied": 0,
+    "pinFallback": 0,
+    "pinRetried": 0,
+    "charsIn": 756,
+    "charsOut": 757,
+    "msTotal": 60
+  },
+  "reports": [
+    {
+      "file": "RS-19.md",
+      "ms": 60,
+      "charsIn": 756,
+      "charsOut": 757,
+      "detectBefore": 23,
+      "detectAfter": 21,
+      "templateMarkersBefore": 0,
+      "templateColonBefore": 0,
+      "registerBefore": {
+        "index": 50,
+        "label": "中性"
+      },
+      "ok": true,
+      "lowYieldRisk": false,
+      "editScope": {
+        "scope": "structural",
+        "enforced": false,
+        "ok": true,
+        "violations": []
+      },
+      "rewriteGate": {
+        "action": "pass",
+        "change": {
+          "rate": 1,
+          "removed": 3,
+          "added": 5,
+          "total": 665,
+          "warningAt": 30,
+          "rollbackAt": 50,
+          "status": "low",
+          "reason": "改动率 1% < 5%：几乎未改动（或仅微调）"
+        },
+        "degeneration": [],
+        "reasons": []
+      },
+      "boundaryCuts": {
+        "totalCuts": 4,
+        "byReason": {
+          "global-rhythm": 2,
+          "avg-length": 2
+        }
+      },
+      "factLock": {
+        "items": [
+          {
+            "kind": "number",
+            "value": "number:50%",
+            "from": "一半",
+            "to": "一半",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "qualifier",
+            "value": "qualifier:hedge",
+            "from": "有些",
+            "to": "有些",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          },
+          {
+            "kind": "caveat",
+            "value": "caveat:如果",
+            "from": "如果",
+            "to": "如果",
+            "status": "kept",
+            "severity": "minor",
+            "detail": "两侧均存在"
+          }
+        ],
+        "summary": {
+          "kept": 3,
+          "dropped": 0,
+          "strengthChanged": 0,
+          "added": 0,
+          "synonymNormalized": 0,
+          "major": 0,
+          "minor": 0
+        },
+        "note": "事实锁只作观察报告，不参与任何门禁或出稿判定。纯字符串 + 固定词表，无语义推理；名词、引语、因果关系与「新增叙述但无上述六类标记」的情况不在覆盖范围。同强度组内的替换已归一，不报为丢失。major/minor 是提示分级，不是否决建议。"
+      },
+      "templateMarkersAfter": 0,
+      "templateColonAfter": 0,
+      "registerAfter": {
+        "index": 50,
+        "label": "中性"
+      },
+      "outPath": "evidence\\round28-scenario-samples-2026-12-21\\out\\RS-19-i0.8-s1\\RS-19.humanized.txt"
+    }
+  ]
+}
