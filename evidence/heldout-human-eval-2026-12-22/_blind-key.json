@@ -6,17 +6,17 @@
     "HE-01": {
       "aIs": "rewritten",
       "originalChars": 124,
-      "rewrittenChars": 99
+      "rewrittenChars": 104
     },
     "HE-02": {
       "aIs": "original",
       "originalChars": 125,
-      "rewrittenChars": 125
+      "rewrittenChars": 68
     },
     "HE-03": {
       "aIs": "rewritten",
       "originalChars": 133,
-      "rewrittenChars": 119
+      "rewrittenChars": 121
     },
     "HE-04": {
       "aIs": "original",
@@ -26,7 +26,7 @@
     "HE-05": {
       "aIs": "rewritten",
       "originalChars": 142,
-      "rewrittenChars": 143
+      "rewrittenChars": 141
     },
     "HE-06": {
       "aIs": "original",
@@ -41,7 +41,7 @@
     "HE-08": {
       "aIs": "original",
       "originalChars": 158,
-      "rewrittenChars": 160
+      "rewrittenChars": 148
     },
     "HE-09": {
       "aIs": "rewritten",
@@ -51,7 +51,7 @@
     "HE-10": {
       "aIs": "rewritten",
       "originalChars": 114,
-      "rewrittenChars": 114
+      "rewrittenChars": 103
     },
     "HE-11": {
       "aIs": "original",
@@ -66,7 +66,7 @@
     "HE-13": {
       "aIs": "original",
       "originalChars": 77,
-      "rewrittenChars": 81
+      "rewrittenChars": 77
     },
     "HE-14": {
       "aIs": "rewritten",
@@ -96,7 +96,7 @@
     "HE-19": {
       "aIs": "original",
       "originalChars": 121,
-      "rewrittenChars": 121
+      "rewrittenChars": 103
     },
     "HE-20": {
       "aIs": "original",
@@ -106,22 +106,22 @@
     "HE-21": {
       "aIs": "rewritten",
       "originalChars": 108,
-      "rewrittenChars": 109
+      "rewrittenChars": 108
     },
     "HE-22": {
       "aIs": "original",
       "originalChars": 121,
-      "rewrittenChars": 119
+      "rewrittenChars": 111
     },
     "HE-23": {
       "aIs": "rewritten",
       "originalChars": 456,
-      "rewrittenChars": 443
+      "rewrittenChars": 442
     },
     "HE-24": {
       "aIs": "original",
       "originalChars": 557,
-      "rewrittenChars": 557
+      "rewrittenChars": 558
     }
   }
 }

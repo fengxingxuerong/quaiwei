@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-21T17:08:02.735Z",
+  "generatedAt": "2026-12-21T18:56:16.555Z",
   "rows": [
     {
       "id": "HE-01",
       "charsIn": 124,
-      "charsOut": 99,
-      "changedRate": 26,
+      "charsOut": 104,
+      "changedRate": 23,
       "gate": "pass",
       "numbersMissing": [],
       "codeSpansMissing": [],
@@ -20,8 +20,8 @@
     {
       "id": "HE-02",
       "charsIn": 125,
-      "charsOut": 125,
-      "changedRate": 0,
+      "charsOut": 68,
+      "changedRate": 82,
       "gate": "pass",
       "numbersMissing": [],
       "codeSpansMissing": [],
@@ -36,8 +36,8 @@
     {
       "id": "HE-03",
       "charsIn": 133,
-      "charsOut": 119,
-      "changedRate": 23,
+      "charsOut": 121,
+      "changedRate": 38,
       "gate": "pass",
       "numbersMissing": [],
       "codeSpansMissing": [],
@@ -46,7 +46,7 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 4,
-      "sentenceMarksOut": 5,
+      "sentenceMarksOut": 4,
       "fidelityOk": true
     },
     {
@@ -62,14 +62,14 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 3,
-      "sentenceMarksOut": 4,
+      "sentenceMarksOut": 3,
       "fidelityOk": true
     },
     {
       "id": "HE-05",
       "charsIn": 142,
-      "charsOut": 143,
-      "changedRate": 8,
+      "charsOut": 141,
+      "changedRate": 2,
       "gate": "pass",
       "numbersMissing": [],
       "codeSpansMissing": [],
@@ -78,7 +78,7 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 2,
-      "sentenceMarksOut": 4,
+      "sentenceMarksOut": 2,
       "fidelityOk": true
     },
     {
@@ -94,7 +94,7 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 5,
-      "sentenceMarksOut": 6,
+      "sentenceMarksOut": 5,
       "fidelityOk": true
     },
     {
@@ -116,8 +116,8 @@
     {
       "id": "HE-08",
       "charsIn": 158,
-      "charsOut": 160,
-      "changedRate": 16,
+      "charsOut": 148,
+      "changedRate": 13,
       "gate": "pass",
       "numbersMissing": [],
       "codeSpansMissing": [],
@@ -126,7 +126,7 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 5,
-      "sentenceMarksOut": 6,
+      "sentenceMarksOut": 5,
       "fidelityOk": true
     },
     {
@@ -148,8 +148,8 @@
     {
       "id": "HE-10",
       "charsIn": 114,
-      "charsOut": 114,
-      "changedRate": 0,
+      "charsOut": 103,
+      "changedRate": 52,
       "gate": "pass",
       "numbersMissing": [],
       "codeSpansMissing": [],
@@ -165,7 +165,7 @@
       "id": "HE-11",
       "charsIn": 133,
       "charsOut": 133,
-      "changedRate": 9,
+      "changedRate": 8,
       "gate": "pass",
       "numbersMissing": [],
       "codeSpansMissing": [],
@@ -174,7 +174,7 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 4,
-      "sentenceMarksOut": 6,
+      "sentenceMarksOut": 4,
       "fidelityOk": true
     },
     {
@@ -190,13 +190,13 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 4,
-      "sentenceMarksOut": 5,
+      "sentenceMarksOut": 4,
       "fidelityOk": true
     },
     {
       "id": "HE-13",
       "charsIn": 77,
-      "charsOut": 81,
+      "charsOut": 77,
       "changedRate": 0,
       "gate": "pass",
       "numbersMissing": [],
@@ -222,7 +222,7 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 4,
-      "sentenceMarksOut": 6,
+      "sentenceMarksOut": 4,
       "fidelityOk": true
     },
     {
@@ -270,7 +270,7 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 3,
-      "sentenceMarksOut": 6,
+      "sentenceMarksOut": 3,
       "fidelityOk": true
     },
     {
@@ -286,14 +286,14 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 4,
-      "sentenceMarksOut": 5,
+      "sentenceMarksOut": 4,
       "fidelityOk": true
     },
     {
       "id": "HE-19",
       "charsIn": 121,
-      "charsOut": 121,
-      "changedRate": 0,
+      "charsOut": 103,
+      "changedRate": 37,
       "gate": "pass",
       "numbersMissing": [],
       "codeSpansMissing": [],
@@ -302,7 +302,7 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 5,
-      "sentenceMarksOut": 6,
+      "sentenceMarksOut": 5,
       "fidelityOk": true
     },
     {
@@ -324,7 +324,7 @@
     {
       "id": "HE-21",
       "charsIn": 108,
-      "charsOut": 109,
+      "charsOut": 108,
       "changedRate": 0,
       "gate": "pass",
       "numbersMissing": [],
@@ -334,14 +334,14 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 6,
-      "sentenceMarksOut": 7,
+      "sentenceMarksOut": 6,
       "fidelityOk": true
     },
     {
       "id": "HE-22",
       "charsIn": 121,
-      "charsOut": 119,
-      "changedRate": 5,
+      "charsOut": 111,
+      "changedRate": 54,
       "gate": "pass",
       "numbersMissing": [],
       "codeSpansMissing": [],
@@ -350,14 +350,14 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 4,
-      "sentenceMarksOut": 5,
+      "sentenceMarksOut": 4,
       "fidelityOk": true
     },
     {
       "id": "HE-23",
       "charsIn": 456,
-      "charsOut": 443,
-      "changedRate": 6,
+      "charsOut": 442,
+      "changedRate": 5,
       "gate": "pass",
       "numbersMissing": [],
       "codeSpansMissing": [],
@@ -366,13 +366,13 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 13,
-      "sentenceMarksOut": 18,
+      "sentenceMarksOut": 13,
       "fidelityOk": true
     },
     {
       "id": "HE-24",
       "charsIn": 557,
-      "charsOut": 557,
+      "charsOut": 558,
       "changedRate": 1,
       "gate": "pass",
       "numbersMissing": [],
@@ -382,7 +382,7 @@
       "listMarkersIn": 0,
       "listMarkersOut": 0,
       "sentenceMarksIn": 14,
-      "sentenceMarksOut": 22,
+      "sentenceMarksOut": 14,
       "fidelityOk": true
     }
   ]

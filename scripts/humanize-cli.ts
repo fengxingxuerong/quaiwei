@@ -222,8 +222,12 @@ interface Args {
   structural: boolean;
   /** 实验开关（默认关）：长文高强度档追加更积极的句式重组规则 */
   longAggressive: boolean;
-  /** 句子边界策略；preserve 只作用于本地整篇改写。 */
-  sentenceBoundary: "legacy" | "preserve";
+  /**
+   * 句子边界策略；preserve 只作用于本地整篇改写。
+   * 默认 undefined：交给引擎自动判定低风险纯散文保边界（v0.9.98 第三十轮）；
+   * 显式传 --sentence-boundary legacy 才强制旧路径。
+   */
+  sentenceBoundary?: "legacy" | "preserve";
   /** v0.9.97 第九轮 编辑范围契约：structural 不限 / bounded 不删句不并句不重排 / in-place 还要求不拆句 */
   editScope: EditScope;
   /**
@@ -503,7 +507,7 @@ function parseArgs(argv: string[]): Args {
     strict: false,
     structural: false,
     longAggressive: false,
-    sentenceBoundary: "legacy",
+    sentenceBoundary: undefined,
     editScope: "structural",
     skipLowRisk: true,
     persona: "default",

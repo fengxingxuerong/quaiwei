@@ -100,7 +100,11 @@ import { structuralSentenceShuffle } from "./structural-shuffle.ts";
 // v0.9.99：改写后质量门禁（改动率预算 + 退化检查），默认在最终返回前生效
 import { rewriteGate } from "./rewrite-gate.ts";
 import { hasDenseFictionTells, DENSE_FICTION_CHANGE_BUDGET } from "./fiction-rewrite.ts";
-import { hasDenseScenarioSlop } from "./scenario-rewrite.ts";
+import {
+  DENSE_SCENARIO_CHANGE_BUDGET,
+  hasDenseScenarioSlop,
+  rewriteScenarioSlop,
+} from "./scenario-rewrite.ts";
 // v0.9.97 第九轮：编辑范围契约（structural / bounded / in-place），对标 shuorenhua
 import { editScopeViolations, type EditScopeReport } from "./edit-scope.ts";
 // v0.9.53 拆分阶段 1b：表达增强 + 本地引擎单遍主体搬到 humanize-enhancement-apply.ts
@@ -310,10 +314,16 @@ function normalizeOutputLineEndings(output: string): string {
  * 套到 Markdown 样例会把 setext 下划线、列表续行缩进和表格结构改坏。
  */
 function isPlainProseForLowIntensity(text: string): boolean {
-  if (/```|~~~|<\/?[a-zA-Z][^>]*>|\[[^\]]+\]\([^)]+\)|\*\*|__|`[^`\n]+`/.test(text)) return false;
+  if (/```|~~~|<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>|\[[^\]]+\]\([^)]+\)|\*\*|__|`[^`\n]+`/.test(text))
+    return false;
   return !splitParagraphChunks(text).some(
     (c) => isProtectedBlock(c.text) || /^[ \t]*#{1,6}[ \t]/.test(c.text),
   );
+}
+
+/** 第三十轮：行内代码由 text-shield 保护，不构成 Markdown 结构；只把反引号内容遮掉再判纯散文。 */
+function isPlainProseIgnoringInlineCode(text: string): boolean {
+  return isPlainProseForLowIntensity(text.replace(/`[^`\n]+`/g, "代码"));
 }
 
 /** 入口：按段落拆分逐段处理、保留原文分段 */
@@ -333,10 +343,6 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     rawIntensity > 0 &&
     rawIntensity < 0.35 &&
     isPlainProseForLowIntensity(text);
-  const preserveBoundaries =
-    editScope === "in-place" ||
-    opts.sentenceBoundary === "preserve" ||
-    lowIntensityBoundaryPreserve;
   if (!text || !text.trim()) {
     if (onStage)
       emitStage(
@@ -478,6 +484,35 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     quotedChars >= 20;
   const workGenre: EffectiveGenre = narrativeHybrid ? "narrative" : effectiveGenre;
   const boundaryLocked = officialDoc || procedureDoc || narrativeHybrid;
+  const denseFictionDoc = hasDenseFictionTells(text);
+  const denseScenarioDoc = hasDenseScenarioSlop(text);
+  // v0.9.98 第三十轮（留出人评基线）：只对「已经像人写、且是纯散文」的短中篇做保边界：
+  //  - aiScore ≤ 15（明显人写档）或命中密集场景套话（改写只收固定短语，顺带修标点）；
+  //  - 强度 ≥0.7、非对话/混合叙事、非表达增强/结构收敛显式实验开关、非 Markdown 结构；
+  //  - 句法结构、自问自答/空泛升华等结构层照常留给 legacy，避免把老功能一并关掉。
+  // 硬切句会把《城市骑行》《AI 工具心得》这类自然人写长文切出「乍看结构完整。
+  // 措辞流畅」式碎句；这类稿子的问题通常只在词汇/套话，保边界路径足够。
+  // 典型模板议论文开头/收口（「众所周知…综上所述」）即使分数偶然压线，也应由
+  // legacy 结构层接手（观点文需要自问自答等人味装置），不能整篇冻结。
+  const templateEssay = /众所周知|综上所述/.test(text);
+  const lowAIRiskBoundaryPreserve =
+    opts.sentenceBoundary === undefined &&
+    rawIntensity >= 0.7 &&
+    editScope === "structural" &&
+    opts.enhancementMode !== true &&
+    opts.convergence !== true &&
+    !narrativeHybrid &&
+    !templateEssay &&
+    !/^\s*【场景[：:]/m.test(text) &&
+    !denseFictionDoc &&
+    text.trim().length >= 60 &&
+    isPlainProseIgnoringInlineCode(text) &&
+    (denseScenarioDoc || aiScore(text).score <= 25);
+  const preserveBoundaries =
+    editScope === "in-place" ||
+    opts.sentenceBoundary === "preserve" ||
+    lowIntensityBoundaryPreserve ||
+    lowAIRiskBoundaryPreserve;
   // 2026-12-20 回归门禁（scan-bugs v9.0）：officialDoc 仍需结构层打散「一、二、三、」
   // 编号骨架，不能整层跳过；只有步骤说明锁结构，避免拆散步骤编号。句读保护由后续
   // boundaryLocked 的节奏/切句/合句守卫负责。
@@ -492,8 +527,6 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 第二十一轮：密集网文套式改写会动到大量内容字符，给 rewriteGate 传专用改动率预算；
   // 仅在实际会启用该改写（非正式/学术、强度 ≥0.5、段落单句 ≥2 处套式）时放宽，
   // 退化检查仍保持原判据。
-  const denseFictionDoc = hasDenseFictionTells(text);
-  const denseScenarioDoc = hasDenseScenarioSlop(text);
   const fictionRewriteBudget =
     intensity >= 0.5 &&
     opts.style !== "academic" &&
@@ -503,8 +536,23 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     denseFictionDoc
       ? { changeRateBudget: DENSE_FICTION_CHANGE_BUDGET }
       : undefined;
+  const scenarioRewriteBudget =
+    intensity >= 0.5 && opts.style !== "academic" && !opts.conservative && denseScenarioDoc
+      ? { changeRateBudget: DENSE_SCENARIO_CHANGE_BUDGET }
+      : undefined;
+  // 两类密集改写互斥性不强时取更宽松的一档：它们都是确定性固定短语替换，
+  // 目的就是处理「原文套话极密、不重写大半就必然残留」的窄场景。
+  const rewriteGateBudget = fictionRewriteBudget ?? scenarioRewriteBudget;
   if (preserveBoundaries) {
-    const preserved = humanizePreserve(text, {
+    // 第三十轮：场景套话改写必须先在整篇上跑一次——像「姐妹们！」这种独立成句的
+    // 纯噪声句只有整篇规则能安全删掉；逐句保边界看到空串会当成失败而回退。
+    // 删完噪声后的文本再进逐句保边界；末尾句界守卫也以这份「场景清理底稿」为准，
+    // 这样只放行套话删句，不放行逐句改写层新增/挪动句界。
+    const preserveSource =
+      denseScenarioDoc && intensity >= 0.5 && opts.style !== "academic" && !opts.conservative
+        ? rewriteScenarioSlop(text, true)
+        : text;
+    const preserved = humanizePreserve(preserveSource, {
       ...opts,
       intensity,
       genre: effectiveGenre,
@@ -513,12 +561,16 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       enhancementMode: false,
       structural: false,
       convergence: false,
+      sentenceBoundary: "preserve",
+      forceFictionRewrite: denseFictionDoc,
+      // 整篇已经跑过场景改写，逐句不再重复全量规则（避免个别句子二次替换）。
+      forceScenarioRewrite: false,
     });
     const preservedWithSpans = restoreProtectedSpans(
       text,
       restoreNumericSeparators(text, preserved),
     );
-    if (!sameSentenceBoundaries(text, preservedWithSpans)) {
+    if (!sameSentenceBoundaries(preserveSource, preservedWithSpans)) {
       if (opts.boundaryLedger) {
         (opts.boundaryLedger.rejectedStages ??= []).push("preserve-final-guard");
       }
@@ -544,7 +596,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     // v0.9.97 第九轮：低强度 0.3 / 显式 preserve 以前在这里提前 return，绕过了 rewriteGate；
     // 现在与主路径同口径评估门禁（含回调），rollback 时回退原文。
     if (opts.rewriteGate !== false) {
-      const gate = rewriteGate(text, finalPreserved, fictionRewriteBudget);
+      const gate = rewriteGate(text, finalPreserved, rewriteGateBudget);
       opts.onRewriteGate?.(gate);
       if (gate.action === "rollback") {
         finalPreserved = normalizeOutputLineEndings(text);
@@ -1282,7 +1334,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // v0.9.99：改写后质量门禁。退化项（拒答/元话语、粗体残留、复读、截断、语言漂移）
   // 或改动率超过回退线时，整篇回退原文——宁可不改，也不交付比原文更差的稿。
   if (opts.rewriteGate !== false) {
-    const gate = rewriteGate(text, normalized, fictionRewriteBudget);
+    const gate = rewriteGate(text, normalized, rewriteGateBudget);
     opts.onRewriteGate?.(gate);
     if (gate.action === "rollback") {
       normalized = normalizeOutputLineEndings(text);

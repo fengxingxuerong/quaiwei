@@ -535,7 +535,9 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
         r = outsideProtected(r, groupLongEnumerations);
         // 2026-12-21 第二十六轮：human-writing 按句号切句，分号并列会被算成超长句，
         // 低强度稿句长 CV 0.37 触发软告警。只在 ≥0.5 档替换完整并列分句之间的「；」。
-        if (intensity >= 0.5) r = splitSemicolonClauses(r);
+        // 第三十轮：保边界模式不许把并列分号「；」换成句号——HE-05 工作汇报的
+        // 两项分号被换句号，句末标点 4→6，等于替作者改了句子边界。
+        if (intensity >= 0.5 && !preserveBoundaries) r = splitSemicolonClauses(r);
       }
       // v0.9.51：参数表段不松冒号——「三、软件平台：支持不少于……」的条目冒号
       // 被 relaxColon 换成逗号后，字段分隔符消失（C18 实测）。其余三项对

@@ -79,4 +79,51 @@ describe("humanize-cli --preserve-sentences", () => {
     ).rejects.toMatchObject({ code: 1 });
     expect(fs.existsSync(out)).toBe(false);
   });
+
+  it("默认不传句界参数：低风险纯散文自动保边界；显式 legacy 仍可退回旧路径", async () => {
+    const report =
+      "本周我主要负责以下三项工作：首先，完成了运营后台权限模块的梳理与优化，覆盖 3 个角色和 12 个权限点；其次，配合产品团队完成新版本灰度发布，收集用户反馈 27 条；最后，针对重点问题进行了专项复盘，形成了后续改进方向。下周计划继续推进数据看板建设，预计完成 2 个核心指标的接入。";
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "quaiwei-auto-boundary-cli-"));
+    const input = path.join(dir, "in.txt");
+    fs.writeFileSync(input, report, "utf8");
+
+    const outAuto = path.join(dir, "out-auto");
+    await run([
+      input,
+      "--out",
+      outAuto,
+      "--force-low-risk",
+      "--intensity",
+      "0.8",
+      "--seed",
+      "1",
+      "--style",
+      "plain",
+    ]);
+    const autoText = fs.readFileSync(path.join(outAuto, "in.humanized.txt"), "utf8");
+    expect((autoText.match(/[。！？!?；;]/g) ?? []).length).toBe(
+      (report.match(/[。！？!?；;]/g) ?? []).length,
+    );
+    expect(autoText).toContain("梳理与优化");
+
+    const outLegacy = path.join(dir, "out-legacy");
+    await run([
+      input,
+      "--out",
+      outLegacy,
+      "--force-low-risk",
+      "--intensity",
+      "0.8",
+      "--seed",
+      "1",
+      "--style",
+      "plain",
+      "--sentence-boundary",
+      "legacy",
+    ]);
+    const legacyText = fs.readFileSync(path.join(outLegacy, "in.humanized.txt"), "utf8");
+    expect((legacyText.match(/[。！？!?；;]/g) ?? []).length).toBeGreaterThan(
+      (report.match(/[。！？!?；;]/g) ?? []).length,
+    );
+  });
 });
