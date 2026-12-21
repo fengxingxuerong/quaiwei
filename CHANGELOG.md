@@ -4,6 +4,16 @@
 
 ## v0.9.97 更新（材料层：访谈补料 + 作者笔记骨架；双向事实锁；MCP 扩到十二工具，2026-12-19）
 
+> **2026-12-21 第十八轮（未发版，计入 v0.9.97）：深度模式与 CLI 外部占位符的结构保护补洞**：
+>
+> - 深度模式接入结构块自动标记：`humanizeViaApiDeep` 只把围栏代码块/表格/frontmatter 钉成 `⟦逐字保留Qn⟧`（`prepareAutoPins(text,false,true)`，散文引语/数字保持原既有质检与严格保真逻辑，不改旧行为），改写、竞争、修订、兜底与 `processCandidate` 全用带标记文本，交付前还原并校验缺失/重复。真 LLM 修复前 C21/C22 均因 `fenced-code-changed` / `table-rows-changed` 打回原文（`passthrough` 26→26）；修复后 C21 `engine=llm` 26→23（453→419）、C22 `engine=llm` 26→20（248→196）、新增 C23 `engine=llm` 12→12（252→224），三篇结构块逐字一致、守卫 clean、本地保真 pass；未达 ≤30 目标线且触 10 次调用上限，不宣称去 AI 能力显著提升。
+> - 修复 `truncationIssues` 误判：以结构保护标记 `⟦逐字保留Qn⟧` 结尾的文档不再被判「末句未完结」；散文中数字标记缺句读仍照拦。
+> - CLI 真 API 路径实测并修复外部占位符：CLI 先把代码块/frontmatter 替换成 `⟦逐字保留0⟧` 再送入引擎，旧逻辑因原文含 `⟧` 放弃自动标记且不叮嘱模型保留外部标记，`restoreMixedSpacing` 还会在「留0」间插空格，导致 C21 两轮丢失 2 个占位符、整篇回退原文（453→453）。现新增 `externalPinDirective` 在单轮/多候选/长文定向段落/深度路径明确要求原样保留外部标记；允许外部占位符与内部 Q 标记共存；`restoreMixedSpacing` 同时保护 `⟦逐字保留0⟧` 与 `⟦逐字保留Qn⟧`。修复后 CLI `--api --no-deep --strict` 真 API 三篇均 `engine=llm`、守卫 clean、本地保真 pass、结构全 true、`missingTokens=[]`：C21 453→427（detectAI 41→34，项目代理分 26→24）、C22 248→195（54→42，26→20）、C23 252→222（47→28，12→6）。
+> - 长文混合结构分块复测：fixture 扩到 1259 可见字（超过 1200 阈值），确认走「长文分块处理（2 块）」，`engine=llm`、1391→1329、守卫 clean、本地保真 pass、结构全 true，AI 味代理分 22→21（收益很小，如实记录）。
+> - 严格保真单轮 C21/C22/C23：26→24、26→20、12→12，守卫 clean、本地保真 pass、结构全 true。
+> - 已知边界：单轮多候选 `contestSamples=2` 对结构文档仍不稳定——C21 两次均两稿未过质检回退本地（26→22）；C22 复跑时候选修复链触发 `table-rows-changed`，定向修复耗尽预算后保留原文（26→26）。下一轮需把 `processCandidate` 质检打回后的修复调用也纳入结构标记保护。
+> - 新增回归 8 例（深度结构保护/标记丢失拦截/深与外占位符、外占位符共存与提示词、外部标记空格保护×2、截断守卫标记尾放行与散文缺句读仍拦）；全量 169 文件 / 3050 用例通过，覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.7% / Lines 95.6%；tsc、lint、check:regex、check:version、regress、regress12（D10/10 E8/8）、realcase（硬 0 软 0）、quality、improve 4/4、open-source（121 样本 / 2420 runs / 0 失败）、sweep:format（3401 已知边界）、build:cli、smoke:mcp 17/17、smoke:pack 7/7 全过。证据 `evidence/round18-struct-special-paths-2026-12-21/`。
+
 > **2026-12-21 第十七轮（未发版，计入 v0.9.97）：同类对齐——Markdown 代码块/表格/frontmatter 结构保护 + 23 篇真实 LLM 全量复测**：
 >
 > - 同类依据：`Humanizer-zh` 与 `lieflat-less-ai-tone` 均规定只改散文正文，代码块、行内代码、YAML front matter、表格数据保持原样。QuAiWei 此前 LLM 路径直接让模型看全文，C21/C22 改到代码/表格后被 `fenced-code-changed` / `table-rows-changed` 整篇否决、原样退回；同时 `crossChunkCleanup` 会把代码注释里的「此外，需要说明的是」当套话删掉，`restoreMixedSpacing` 会向代码/表格内插中英空格。

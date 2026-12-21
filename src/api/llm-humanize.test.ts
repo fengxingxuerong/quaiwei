@@ -310,6 +310,14 @@ describe("自动钉住引语与中文数字量纲", () => {
     expect(prepareAutoPins(input).pins).toHaveLength(1);
   });
 
+  it("已含外部 ⟦逐字保留0⟧ 占位符时仍可叠加内部引语/数字标记", () => {
+    const prepared = prepareAutoPins("他说“原话”，然后离开。\n\n⟦逐字保留0⟧\n\n连续失败三次。");
+    expect(prepared.pins.map((p) => p.original)).toContain("“原话”");
+    expect(prepared.pins.map((p) => p.original)).toContain("三次");
+    expect(prepared.text).toContain("⟦逐字保留0⟧");
+    expect(prepared.pins.some((p) => p.marker === "⟦逐字保留0⟧")).toBe(false);
+  });
+
   it("只有含作者称谓的书面稿提示不得推断机构身份", () => {
     expect(buildSystemPrompt(DEFAULT_API, 0.6, "我们查阅了记录。")).toContain("不能猜测");
     expect(
@@ -422,6 +430,31 @@ describe("自动钉住引语与中文数字量纲", () => {
     expect(restoreAutoPins(prepared.text, prepared.pins).text).toBe(input);
   });
 
+  it("已有外部 ⟦逐字保留0⟧ 占位符时仍可叠加内部自动标记，并在提示词里明确要求原样保留", async () => {
+    const input = "首先，值得注意。\n\n⟦逐字保留0⟧\n\n最后，确实如此。";
+    let sys = "";
+    let user = "";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        sys = body.messages[0]?.content ?? "";
+        user = body.messages[1]?.content ?? "";
+        return okJson({
+          choices: [{ message: { content: "先看这个例子。\n\n⟦逐字保留0⟧\n\n最后，确实如此。" } }],
+        });
+      }),
+    );
+    const out = await humanizeViaApi(input, cfg);
+    expect(sys).toContain("已有逐字保留标记");
+    expect(sys).toContain("⟦逐字保留0⟧");
+    expect(user).toContain("⟦逐字保留0⟧");
+    expect(out).toContain("⟦逐字保留0⟧");
+    expect(out).not.toContain("保留 0");
+  });
+
   it("单轮 LLM 只改写散文，代码块/表格由标记还原且不被反指纹清理改字", async () => {
     const code =
       '```js\n// 此外，需要说明的是，这里传的是应用 ID，不是密钥\nconst client = new Client({ appId: "demo-app", timeout: 3000 });\n```';
@@ -454,6 +487,109 @@ describe("自动钉住引语与中文数字量纲", () => {
     expect(out).toContain(code);
     expect(out).toContain(table);
     expect(out).not.toContain("⟦逐字保留");
+  });
+
+  it("深度模式闭环同样保护代码块：改写/质检/评判只看标记，交付前逐字还原", async () => {
+    const code = "```js\nconst timeout = 3000;\n```";
+    const input = `首先，我们来看看这个接口的重试策略。\n\n${code}\n\n连续失败三次后应暂停十秒。`;
+    const prep = prepareAutoPins(input, false, true);
+    const block = prep.pins.find((p) => p.protectedBlock)?.marker ?? "";
+    let rewriteUser = "";
+    let qcUser = "";
+    let judgeUser = "";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const sys = body.messages[0]?.content ?? "";
+        const user = body.messages[1]?.content ?? "";
+        if (sys.includes("质检员")) {
+          qcUser = user;
+          return okJson({ choices: [{ message: { content: "PASS" } }] });
+        }
+        if (sys.includes("改写专家")) {
+          rewriteUser = user;
+          return okJson({
+            choices: [
+              {
+                message: {
+                  content: `先看这个接口的重试策略，重点留意下面的代码。\n\n${block}\n\n连续失败三次后应暂停十秒。`,
+                },
+              },
+            ],
+          });
+        }
+        judgeUser = user;
+        return okJson({ choices: [{ message: { content: "句长略均匀\n25" } }] });
+      }),
+    );
+    const out = await humanizeViaApiDeep(input, cfg, undefined, 10, 1, 0.6);
+    expect(rewriteUser).not.toContain("```");
+    expect(qcUser).toContain(block);
+    expect(judgeUser).toContain(block);
+    expect(out.text).toContain(code);
+    expect(out.text).toContain("三次");
+    expect(out.text).toContain("十秒");
+    expect(out.text).not.toContain("⟦逐字保留");
+  });
+
+  it("深度模式改写丢掉结构标记时拒绝交付，交由上层回退", async () => {
+    const input = "首先，我们来看看这个接口的重试策略。\n\n```js\nconst timeout = 3000;\n```";
+    const prep = prepareAutoPins(input, false, true);
+    const block = prep.pins.find((p) => p.protectedBlock)?.marker ?? "";
+    // 把结构标记换成同数字字面量加句号，让本地硬门槛放行，验证交付前标记校验这道独立防线
+    const candidate = prep.text.replace(block, "Q0 表示代码示例。");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const sys = body.messages[0]?.content ?? "";
+        if (sys.includes("质检员")) {
+          return okJson({ choices: [{ message: { content: "PASS" } }] });
+        }
+        if (sys.includes("改写专家")) {
+          return okJson({ choices: [{ message: { content: candidate } }] });
+        }
+        return okJson({ choices: [{ message: { content: "句长略均匀\n20" } }] });
+      }),
+    );
+    await expect(humanizeViaApiDeep(input, cfg, undefined, 10, 1, 0.6)).rejects.toThrow(
+      /自动保真标记未通过/,
+    );
+  });
+
+  it("深度模式对 CLI 外部 ⟦逐字保留0⟧ 占位符下发保留指令，交付时原样带回", async () => {
+    const input = "首先，值得注意。\n\n⟦逐字保留0⟧\n\n最后，确实如此。";
+    let rewriteSys = "";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const sys = body.messages[0]?.content ?? "";
+        if (sys.includes("质检员")) {
+          return okJson({ choices: [{ message: { content: "PASS" } }] });
+        }
+        if (sys.includes("改写专家")) {
+          rewriteSys = sys;
+          return okJson({
+            choices: [
+              { message: { content: "先看这个例子。\n\n⟦逐字保留0⟧\n\n最后，确实如此。" } },
+            ],
+          });
+        }
+        return okJson({ choices: [{ message: { content: "句长略均匀\n25" } }] });
+      }),
+    );
+    const out = await humanizeViaApiDeep(input, cfg, undefined, 10, 1, 0.6);
+    expect(rewriteSys).toContain("已有逐字保留标记");
+    expect(out.text).toContain("⟦逐字保留0⟧");
+    expect(out.text).not.toContain("保留 0");
   });
 });
 

@@ -84,6 +84,17 @@ describe("localHardGate（本地指纹+忠实度硬门槛）", () => {
     expect(truncationIssues(sent(10), "   ").some((s) => s.includes("候选稿为空"))).toBe(true);
   });
 
+  it("truncationIssues：以结构保护标记结尾不算截断，散文数字标记缺句读仍拦", () => {
+    const marker = "⟦逐字保留Q0⟧";
+    expect(truncationIssues(`说明如下。\n\n${marker}`, `改写如下。\n\n${marker}`)).toEqual([]);
+    expect(truncationIssues(marker, marker)).toEqual([]);
+    expect(
+      truncationIssues("连续失败三次后暂停。", "连续失败⟦逐字保留Q2⟧").some((s) =>
+        s.includes("末句未完结"),
+      ),
+    ).toBe(true);
+  });
+
   it("deletionStubIssues：删减残留孤词句（v0.9.5 P4）", () => {
     const original = "数字化转型是构建企业核心竞争力的必由之路。这条路要走很久。";
     // 直测：实测 s3 事故——修订轮把首句删剩「竞争力。」孤词

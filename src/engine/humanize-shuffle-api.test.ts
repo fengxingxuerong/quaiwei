@@ -76,6 +76,21 @@ describe("restoreMixedSpacing（代码/表格保护）", () => {
     expect(out).toContain('```js\n// 这里传的是应用ID，不是密钥\nconst appId = "demo";\n```');
     expect(out).toContain("本次 SDK 接入说明如下。");
   });
+
+  it("回填中英空格时跳过自动保真标记，不把 ⟦逐字保留Q0⟧ 改成 ⟦逐字保留 Q0⟧", () => {
+    const original = "这次我们来看接口。";
+    const rewritten = "这次⟦逐字保留Q0⟧来看接口。";
+    const out = restoreMixedSpacing(original, rewritten);
+    expect(out).toBe(rewritten);
+    expect(out).not.toContain("保留 Q0");
+  });
+
+  it("CLI 外部占位符 ⟦逐字保留0⟧ 同样不被回填空格拆开", () => {
+    const rewritten = "先看这个例子。\n\n⟦逐字保留0⟧\n\n最后，确实如此。";
+    const out = restoreMixedSpacing("原文。\n\n⟦逐字保留0⟧", rewritten);
+    expect(out).toBe(rewritten);
+    expect(out).not.toContain("保留 0");
+  });
 });
 
 describe("mechanicalShuffle（机械扰动主入口）", () => {

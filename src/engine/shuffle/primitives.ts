@@ -387,11 +387,20 @@ export function restoreMixedSpacing(original: string, rewritten: string): string
   //
   // v0.9.97 第十七轮：代码块/行内代码/公式/frontmatter/表格是逐字保真的结构内容，
   // 不能因为改写稿里「代码注释含中文 ↔ 英文」就被插入空格——先挖空再补空格，最后原样放回。
-  const masked = maskCodeSpans(rewritten);
+  // 第十八轮：自动保真标记 ⟦逐字保留Qn⟧ 本身含「留Q」汉字↔字母边界，也要先保护，
+  // 否则深度模式在 processCandidate 里提前跑 restoreMixedSpacing 会把标记改成「保留 Q0」。
+  const markers: string[] = [];
+  const withMarkerSlots = rewritten.replace(/⟦逐字保留Q?\d+⟧/g, (m) => {
+    markers.push(m);
+    return `\uE100${markers.length - 1}\uE101`;
+  });
+  const masked = maskCodeSpans(withMarkerSlots);
   const spaced = masked.text
     .replace(/([\u4e00-\u9fa5])(?=[A-Za-z0-9])/g, "$1 ")
     .replace(/([A-Za-z0-9])(?=[\u4e00-\u9fa5])/g, "$1 ");
-  return masked.restore(spaced);
+  return masked
+    .restore(spaced)
+    .replace(/\uE100(\d+)\uE101/g, (_m, i: string) => markers[Number(i)] ?? "");
 }
 
 export function reframeConcessives(text: string, rng: () => number, p: number): string {

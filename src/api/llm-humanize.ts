@@ -146,16 +146,27 @@ export interface AutoPinPrepared {
 // 书面调研稿中的「我们」未必指前文的机构，尤其在拆分长文之后。
 const AUTHOR_LABEL = /我们|我方|我司|笔者|本团队|本单位|本机构/;
 
-export function prepareAutoPins(text: string, preserveAuthor = false): AutoPinPrepared {
-  if (!text || text.includes(AUTO_PIN_OPEN) || text.includes(AUTO_PIN_CLOSE)) {
+export function prepareAutoPins(
+  text: string,
+  preserveAuthor = false,
+  /** 深度模式闭环用：只钉围栏代码块/表格/frontmatter 等结构块，散文引语与中文数字
+   *  不额外加标记（深度闭环原本就靠候选质检与严格保真核查它们，不改变既有语义）。 */
+  blocksOnly = false,
+): AutoPinPrepared {
+  // 只拒绝已含内部 Q 标记的文本（避免内部标记重号）；CLI 的外部 ⟦逐字保留0⟧ 占位符
+  // 允许共存：内部仍可继续钉住散文引语/数字，外部标记由 CLI 还原，互不冲突。
+  if (!text || text.includes(AUTO_PIN_OPEN)) {
     return { text, pins: [] };
   }
   const protectedSpans = protectedMarkdownSpans(text);
   const blockKeys = new Set(protectedSpans.map((s) => `${s.start}:${s.end}`));
-  const spans = [...protectedSpans, ...quotedSpans(text)];
-  const patterns = preserveAuthor
-    ? [CHINESE_FACT_RE, new RegExp(AUTHOR_LABEL.source, "g")]
-    : [CHINESE_FACT_RE];
+  const spans = blocksOnly ? [...protectedSpans] : [...protectedSpans, ...quotedSpans(text)];
+  const patterns = blocksOnly
+    ? []
+    : preserveAuthor
+      ? [CHINESE_FACT_RE, new RegExp(AUTHOR_LABEL.source, "g")]
+      : [CHINESE_FACT_RE];
+  if (blocksOnly && spans.length === 0) return { text, pins: [] };
   for (const pattern of patterns) {
     for (const match of text.matchAll(pattern)) {
       const start = match.index ?? 0;
@@ -206,6 +217,20 @@ export function restoreAutoPins(
     text = text.replace(pins[i].marker, pins[i].original);
   }
   return { text, missing, duplicate };
+}
+
+/** CLI `--pin` / 自动结构钉住会先把代码块/表格/frontmatter 换成 `⟦逐字保留0⟧` 这类
+ *  外部占位标记，再交给引擎。引擎不能把它们当普通正文：实测 C21 在 CLI 路径两轮都丢了
+ *  两个占位符，整篇回退原文。这里在系统提示词里明确要求原样保留这些外部标记。 */
+function externalPinDirective(text: string): string {
+  const tokens = [...new Set(text.match(/⟦逐字保留\d+⟧/g) ?? [])];
+  if (!tokens.length) return "";
+  const shown = tokens.slice(0, 64).join("、");
+  return (
+    `\n\n【最高优先级 · 已有逐字保留标记】原文里已有 ${tokens.length} 个形如 ⟦逐字保留0⟧ 的标记（${shown}）。` +
+    `这些标记代表代码块、表格、frontmatter 等必须逐字保留的结构块：每个标记都必须原样留在原来的行/位置，` +
+    `不得删除、改写、翻译、拆开，也不得与正文合并；只改写标记之外的散文。`
+  );
 }
 
 function autoPinDirective(pins: AutoPin[]): string {
@@ -450,7 +475,10 @@ export async function humanizeViaApi(
   const messages: { role: "system" | "user"; content: string }[] = [
     {
       role: "system",
-      content: buildSystemPrompt(cfg, intensity, text, longForm) + autoPinDirective(auto.pins),
+      content:
+        buildSystemPrompt(cfg, intensity, text, longForm) +
+        autoPinDirective(auto.pins) +
+        externalPinDirective(text),
     },
     { role: "user", content: auto.text },
   ];
@@ -482,7 +510,7 @@ export async function humanizeViaApi(
         role: "system",
         content:
           messages[0].content +
-          "\n\n【自动保重重试】上一轮丢失了逐字保留标记。本轮只改写标记外的文字，所有 ⟦逐字保留Q数字⟧ 标记（包括代表代码块/表格/结构块的标记）必须原样、完整、恰好出现一次。",
+          "\n\n【自动保重重试】上一轮丢失了逐字保留标记。本轮只改写标记外的文字，所有 ⟦逐字保留Q数字⟧ 与 ⟦逐字保留数字⟧ 标记（包括代表代码块/表格/结构块的标记）必须原样、完整、恰好出现一次。",
       },
       messages[1],
     ],
@@ -538,7 +566,10 @@ export async function humanizeViaApiWithContest(
   const cfg = withApiBudget(cfgInput);
   const n = Math.max(2, Math.min(5, Math.floor(cfg.contestSamples ?? 1)));
   const auto = prepareAutoPins(text, cfg.style !== "casual");
-  const baseSystem = buildSystemPrompt(cfg, intensity, text, false) + autoPinDirective(auto.pins);
+  const baseSystem =
+    buildSystemPrompt(cfg, intensity, text, false) +
+    autoPinDirective(auto.pins) +
+    externalPinDirective(text);
   const results: ContestCandidate[] = new Array(n).fill(null);
 
   await mapLimited(
@@ -615,7 +646,8 @@ async function rewriteLongTargetParagraph(
     }) +
     `\n\n${PARAGRAPH_DETEMPLATE_FOCUS}` +
     (aggressiveLong ? `\n\n${LONG_AGGRESSIVE_REWRITE_RULE}` : "") +
-    autoPinDirective(auto.pins);
+    autoPinDirective(auto.pins) +
+    externalPinDirective(target.text);
   const hints = retryResiduals
     .map((label) => RESIDUAL_REWRITE_HINTS[label])
     .filter((h): h is string => Boolean(h));
@@ -926,6 +958,15 @@ export async function humanizeViaApiDeep(
     deepBudgets.set(cfgInput, budget);
   }
   const cfg = cfgInput[API_BUDGET] ? cfgInput : { ...cfgInput, [API_BUDGET]: budget };
+  // v0.9.97 第十八轮：深度闭环此前直接用原文调模型，代码块/表格会被改写，最后只能被
+  // fenced-code-changed / table-rows-changed 打回原文（真 LLM 复测 C21/C22 均 passthrough）。
+  // 现在与单轮路径同口径：结构块与引语/中文数字先钉成硬标记走完整个闭环，交付前还原；
+  // 标记丢失/重复时抛出错误，由上层 runHumanize 走既有本地回退，绝不交付残缺稿。
+  // 只钉结构块：深度闭环原本就对散文引语/数字做质检与严格保真核验，避免改变既有行为；
+  // 代码块/表格/frontmatter 是此前漏掉的整块结构，必须钉住。
+  const auto = prepareAutoPins(text, false, true);
+  const workText = auto.text;
+  const pinNote = autoPinDirective(auto.pins) + externalPinDirective(text);
   // 用户设的最长等待时间（秒）：0 = 不限制
   const maxWaitSec = cfg.maxWaitSeconds || 0;
   // v0.8.5 调用预算（次）：0 = 不限制。达到上限后 chat 会直接拒绝新调用。
@@ -1005,7 +1046,7 @@ export async function humanizeViaApiDeep(
     // v0.9.55 竞品吸收（四）：回译洗稿收尾轮。放在两条收口路径的统一下游——
     // "竞争段首轮达标提前收手"与"主循环收场"的稿子享受同一收尾。
     if (cfg.backTranslation) {
-      const bt = await backTranslationRound(text, bestText, cfg, intensity, alt, isOverBudget);
+      const bt = await backTranslationRound(workText, bestText, cfg, intensity, alt, isOverBudget);
       if (bt.kind === "adopted") {
         bestText = bt.text;
         finalNote = appendNote(
@@ -1016,9 +1057,21 @@ export async function humanizeViaApiDeep(
         finalNote = appendNote(finalNote, `回译洗稿未采用（${bt.reason}），保留原最优稿`);
       }
     }
+    // 先把结构块/引语/数字标记还原成真实原文，再做严格保真、数字保真与新增内容核验；
+    // 标记缺失或重复说明模型改坏了受保护内容（或引语/量纲），拒绝交付并让上层回退。
+    let finalText = bestText;
+    if (auto.pins.length) {
+      const restored = restoreAutoPins(bestText, auto.pins);
+      if (restored.missing.length || restored.duplicate.length) {
+        throw new Error(
+          `自动保真标记未通过：缺失 ${restored.missing.length}，重复 ${restored.duplicate.length}`,
+        );
+      }
+      finalText = restoreMixedSpacing(text, restored.text);
+    }
     if (cfg.strictFidelity) {
       try {
-        const fabs = await fabricationReview(text, bestText, cfg);
+        const fabs = await fabricationReview(text, finalText, cfg);
         if (fabs.length) throw new FabricationVetoError(fabs);
       } catch (e) {
         if (e instanceof FabricationVetoError) throw e; // 否决不能被"通道异常"吞掉
@@ -1036,7 +1089,7 @@ export async function humanizeViaApiDeep(
      * 实测（2026-10-25 矩阵）就有一次整句连 126.75 亿元 / 6.3% 一起消失。
      * 口径与单轮一致：默认只提示；严格保真时按编造同级处理（否决并回退）。
      */
-    const numWarn = numericFidelityWarning(text, bestText);
+    const numWarn = numericFidelityWarning(text, finalText);
     if (numWarn) {
       if (cfg.strictFidelity) throw new FabricationVetoError([numWarn]);
       finalNote = appendNote(finalNote, `⚠️ ${numWarn}`);
@@ -1044,7 +1097,7 @@ export async function humanizeViaApiDeep(
     // 本地"新增内容"披露：**放在 strictFidelity 之外**，因为它是纯本地计数、零成本，
     // 而不开严格保真的用户同样该知道"交付稿凭空多出十几处『我』"。
     // 只披露不否决（阈值在 n=9 上分不开合法与编造，硬拦就是误杀）。
-    for (const sig of addedContentSignals(text, bestText)) {
+    for (const sig of addedContentSignals(text, finalText)) {
       finalNote = appendNote(finalNote, `ℹ️ ${sig}`);
     }
     finalNote = appendNote(finalNote, targetHint());
@@ -1055,7 +1108,7 @@ export async function humanizeViaApiDeep(
       );
     }
     return {
-      text: bestText,
+      text: finalText,
       ...(firstChoice ? { firstChoice } : {}),
       roundScores,
       hitTarget: hit,
@@ -1063,7 +1116,7 @@ export async function humanizeViaApiDeep(
       qcPassed,
       qcIssues: qcIssuesByDraft.get(bestText) ?? [],
       targetUsed: effTarget(),
-      shrinkRatio: shrinkRatioOf(text, bestText),
+      shrinkRatio: shrinkRatioOf(text, finalText),
     };
   };
 
@@ -1090,7 +1143,7 @@ export async function humanizeViaApiDeep(
   // 后续修订和竞争全部失败后的重写也必须经过同一条保真检查。
   const reviewDraft =
     multiContest || cfg.voiceSample?.trim()
-      ? createDraftReviewer(text, cfg.voiceSample)
+      ? createDraftReviewer(workText, cfg.voiceSample)
       : undefined;
   // v0.9.5：长文单候选路径的可见化说明（竞争段块内不会执行，在此预置 note，
   // 后续主循环的锚点/预算 note 均为追加式，不会被覆盖丢失）
@@ -1139,9 +1192,10 @@ export async function humanizeViaApiDeep(
               role: "system",
               content:
                 buildSystemPrompt(cfg, intensity, text, budgetShared) +
-                contestInstruction(ci, intensity),
+                contestInstruction(ci, intensity) +
+                pinNote,
             },
-            { role: "user", content: text },
+            { role: "user", content: workText },
           ],
           { temperature: cfg.temperature, maxTokens: 8000, model: m },
           "",
@@ -1151,7 +1205,7 @@ export async function humanizeViaApiDeep(
           results[ci] = { kind: "info", why: `${tag}:空输出` };
           return;
         }
-        const cand = await processCandidate(text, r.content, cfg, intensity);
+        const cand = await processCandidate(workText, r.content, cfg, intensity);
         results[ci] = {
           kind: "cand",
           qcPass: cand.qc.pass,
@@ -1234,9 +1288,9 @@ export async function humanizeViaApiDeep(
             bestScore > 100 ? 50 : bestScore, // 无分底稿（999）按 50 计；失败标记/-1 不进提示词
             effTarget(),
             lastCritique,
-            cfg.style === "casual" ? undefined : text,
+            cfg.style === "casual" ? undefined : workText,
           )
-        : text; // 没有可用底稿（如前轮质检全挂）就重新改写原文
+        : workText; // 没有可用底稿（如前轮质检全挂）就重新改写原文
       // v0.8.9 P0：空响应不再直接放弃，走降级重试（token 预算翻倍 / 换备选模型）
       const r = await chatNonEmpty(
         cfg,
@@ -1247,7 +1301,8 @@ export async function humanizeViaApiDeep(
               buildSystemPrompt(cfg, intensity, text, budgetShared) +
               (!bestText && cfg.style !== "casual" && intensity >= 0.35
                 ? contestInstruction(1, intensity)
-                : ""),
+                : "") +
+              pinNote,
           },
           { role: "user", content: userMsg },
         ],
@@ -1288,8 +1343,11 @@ export async function humanizeViaApiDeep(
       const fb = await chatNonEmpty(
         cfg,
         [
-          { role: "system", content: buildSystemPrompt(cfg, intensity, text, budgetShared) },
-          { role: "user", content: text },
+          {
+            role: "system",
+            content: buildSystemPrompt(cfg, intensity, text, budgetShared) + pinNote,
+          },
+          { role: "user", content: workText },
         ],
         { temperature: cfg.temperature, maxTokens: 8000, model: writerModel },
         alt,
@@ -1312,7 +1370,7 @@ export async function humanizeViaApiDeep(
       break;
     }
 
-    const cand = await processCandidate(text, content, cfg, intensity);
+    const cand = await processCandidate(workText, content, cfg, intensity);
     if (cand.qc.pass && reviewDraft) {
       const risks = reviewDraft(cand.shuffled, cand.score).issues;
       if (risks.length) {

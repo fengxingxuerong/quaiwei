@@ -200,7 +200,16 @@ export function truncationIssues(original: string, rewritten: string): string[] 
     issues.push("候选稿为空");
     return issues;
   }
-  if (!TRUNCATION_TAIL.test(t)) {
+  // v0.9.97 第十八轮：结构文档（代码块/表格/frontmatter）在深度模式里以 ⟦逐字保留Qn⟧ 结尾，
+  // 不能因为标记不是句读就判「末句未完结」。三种放行：正文已有句读后接标记、整篇只有保护块标记、
+  // 或原文自己也是以保护块标记结尾（相对原文没被截断）。散文中「连续失败⟦数字⟧」缺句号仍照拦。
+  const pinTail = /⟦逐字保留Q\d+⟧$/;
+  const completeTail =
+    TRUNCATION_TAIL.test(t) ||
+    /[。！？；…)…"'’"』】》.!?]\s*⟦逐字保留Q\d+⟧$/.test(t) ||
+    /^(?:⟦逐字保留Q\d+⟧\s*)+$/.test(t) ||
+    (pinTail.test(t) && pinTail.test(original.trim()));
+  if (!completeTail) {
     issues.push(`末句未完结：疑似输出截断（结尾「…${t.slice(-8)}」无句读）`);
   }
   const chars = (s: string) => s.replace(/\s+/g, "").length;
