@@ -380,6 +380,7 @@ export function findSplitPoint(s: string, minLen: number): number {
       c > s.length * 0.3 &&
       c < s.length * 0.7 &&
       !isParallelShiCut(s, c) &&
+      !ORPHAN_TOTAL_HEAD_RE.test(s.slice(c + 1).trim()) &&
       // 时间状语从句「当…时，」后不切；条件「若…，那么/就」不切（草稿复评实测）。
       !/[时候]$/.test(s.slice(0, c).trim()) &&
       !(/[若如]/.test(s.slice(0, c)) && /^(?:那么|就|则|便)/.test(s.slice(c + 1).trim())) &&
@@ -389,6 +390,11 @@ export function findSplitPoint(s: string, minLen: number): number {
   if (!fragmentCanStand(s.slice(mid + 1).trim())) return -1;
   return mid;
 }
+
+/** 2026-12-24（Humanizer-zh fixture `bounds_negation`）：从「总面积超过 3000 平方英尺，
+ * 但不对公众开放」中间切开后，「但」会被读成修饰面积，否定范围漂移。
+ * 句首是总量名词时不在其前切。 */
+const ORPHAN_TOTAL_HEAD_RE = /^(?:总面积|总价|总额|总量|总计|合计|共计)/;
 
 /** v0.9 专家修复 P2/P3 配套：在 s 中找离 preferPos 最近、且前后半句均能独立成句的
  *  「，；：」切点。括号内不切、顿号并列不切、状语/名词残片/光杆谓语均否决。无则 -1。 */
@@ -417,6 +423,7 @@ export function findGuardedCutNear(s: string, preferPos: number): number {
     cuts.find(
       (k) =>
         !isParallelShiCut(s, k) &&
+        !ORPHAN_TOTAL_HEAD_RE.test(s.slice(k + 1).trim()) &&
         fragmentFrontCanStand(s.slice(0, k).trim()) &&
         fragmentCanStand(
           s
@@ -798,6 +805,9 @@ export function fragmentFrontCanStand(front: string): boolean {
     )
   )
     return false;
+  // 「该空间作为展览场地，设有…」：以「作为+身份/用途」收尾的前半句没有谓语，
+  // 切开后「作为展览场地。」成分不完整（Humanizer-zh `bounds_negation` 判官实测）。
+  if (/作为[^，。；：！？\n]{1,20}$/.test(front)) return false;
   // 名词残片：末段过短且无谓语标记（「工艺」）；或量词开头的同位语短语且无谓语标记
   // 分隔符必须含冒号：「…入手：首先」按逗号切只得到 5 字 lastSeg「入手：首先」，
   // 长度门槛(≤4)量不到它，于是切点被放行、产出光杆句「…入手：首先。」

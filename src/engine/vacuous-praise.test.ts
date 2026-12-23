@@ -6,7 +6,7 @@ describe("空泛升华句删除（竞品对照优化 2026-12-20）", () => {
   const sample = "这次更新充分彰显了团队的创新精神。它新增导出、搜索和批量重命名。";
 
   it("独立成句的空泛赞美整句删除，事实句保留", () => {
-    expect(stripVacuousPraiseSentences(sample)).toBe("它新增导出、搜索和批量重命名。");
+    expect(stripVacuousPraiseSentences(sample)).toBe("这次更新新增导出、搜索和批量重命名。");
     expect(
       stripVacuousPraiseSentences("这些成果生动展现了团队的工匠精神。项目已于周五上线。"),
     ).toBe("项目已于周五上线。");
@@ -30,7 +30,7 @@ describe("空泛升华句删除（竞品对照优化 2026-12-20）", () => {
 
   it("humanize 默认强度以上、非公文/学术/叙事时应用", () => {
     const out = humanize(sample, { intensity: 0.9, style: "plain", seed: 20261220 });
-    expect(out).toBe("它新增导出、搜索和批量重命名。");
+    expect(out).toBe("这次更新新增导出、搜索和批量重命名。");
     expect(out).not.toContain("彰显");
     // 低强度（<0.5）不动整句，避免强度旋钮失灵
     expect(humanize(sample, { intensity: 0.3, style: "plain", seed: 20261220 })).toBe(sample);

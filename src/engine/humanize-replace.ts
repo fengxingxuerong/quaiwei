@@ -969,23 +969,45 @@ export function reframePivotClauses(text: string): string {
  *  · 删除后整行不足 4 个实义字符（即独立成段/唯一一句）不动，防止清空段落。
  * 调用方另加体裁/强度门控（见 humanizeSingle 的 cliche 收尾层）。
  */
-const VACUOUS_PRAISE_RE =
-  /^(?:这次|此次|本次|该|此|这一|这些|上述)[^，,。！？!?\n]{1,16}?(?:充分|生动|有力|集中|全面|深刻|极大(?:地)?)?(?:彰显|体现|展现|展示)了[^，,。！？!?\n]{1,24}?(?:创新精神|奋斗精神|团队精神|工匠精神|企业精神|精神风貌|时代风采|责任担当|使命担当|初心使命|初心|使命|追求|情怀|决心|担当|作为)[。！？!?]?$/;
+const PRAISE_OBJECT =
+  "创新精神|奋斗精神|团队精神|工匠精神|企业精神|精神风貌|时代风采|责任担当|使命担当|初心使命|初心|使命|追求|情怀|决心|担当|作为";
+
+/**
+ * 删升华句前先补先行词： 「这次更新充分彰显了…。它新增…」若直接删前半句，
+ * 「它」就失去指代（Humanizer-zh fixture `three_features` 判官指出）。
+ * 只处理「指示主语 + 升华 + 句号 + 它/他/她 + 具体动作」这一种紧邻结构。
+ */
+const PRAISE_THEN_PRONOUN = new RegExp(
+  `((?:这次|此次|本次|该|此|这一|这些|上述)[^，,。！？!?\\n]{1,16}?)(?:充分|生动|有力|集中|全面|深刻|极大(?:地)?)?(?:彰显|体现|展现|展示)了[^，,。！？!?\\n]{1,24}?(?:${PRAISE_OBJECT})[。！？!?]\\s*(?:它|他|她)(?=[^。！？!?\\n]{0,24}(?:新增|推出|上线|支持|提供|采用|完成|实现|发布))`,
+  "g",
+);
+
+const VACUOUS_PRAISE_RE = new RegExp(
+  `^(?:这次|此次|本次|该|此|这一|这些|上述)[^，,。！？!?\\n]{1,16}?(?:充分|生动|有力|集中|全面|深刻|极大(?:地)?)?(?:彰显|体现|展现|展示)了[^，,。！？!?\\n]{1,24}?(?:${PRAISE_OBJECT})[。！？!?]?$`,
+);
 
 export function stripVacuousPraiseSentences(text: string): string {
-  return text.replace(/[^\n。！？!?]+[。！？!?]?/g, (sentence, offset: number, whole: string) => {
-    const trimmed = sentence.trim();
-    if (!trimmed || trimmed.replace(/\s/g, "").length > 48) return sentence;
-    if (!VACUOUS_PRAISE_RE.test(trimmed)) return sentence;
-    if (/[\d０-９A-Za-z]/.test(trimmed)) return sentence;
-    if (/(?:未必|不一定|是否|不能|并非|所谓|否认|质疑|没有|尚未)/.test(trimmed)) return sentence;
-    const lineStart = whole.lastIndexOf("\n", offset) + 1;
-    const nextNl = whole.indexOf("\n", offset);
-    const lineEnd = nextNl === -1 ? whole.length : nextNl;
-    const rest = whole.slice(lineStart, offset) + whole.slice(offset + sentence.length, lineEnd);
-    if (rest.replace(/[\s，,。！？!?；;：:、]/g, "").length < 4) return sentence;
-    return "";
+  const withAntecedent = text.replace(PRAISE_THEN_PRONOUN, (m, subject: string) => {
+    if (/[\d０-９A-Za-z]/.test(m)) return m;
+    if (/(?:未必|不一定|是否|不能|并非|所谓|否认|质疑|没有|尚未)/.test(m)) return m;
+    return subject;
   });
+  return withAntecedent.replace(
+    /[^\n。！？!?]+[。！？!?]?/g,
+    (sentence, offset: number, whole: string) => {
+      const trimmed = sentence.trim();
+      if (!trimmed || trimmed.replace(/\s/g, "").length > 48) return sentence;
+      if (!VACUOUS_PRAISE_RE.test(trimmed)) return sentence;
+      if (/[\d０-９A-Za-z]/.test(trimmed)) return sentence;
+      if (/(?:未必|不一定|是否|不能|并非|所谓|否认|质疑|没有|尚未)/.test(trimmed)) return sentence;
+      const lineStart = whole.lastIndexOf("\n", offset) + 1;
+      const nextNl = whole.indexOf("\n", offset);
+      const lineEnd = nextNl === -1 ? whole.length : nextNl;
+      const rest = whole.slice(lineStart, offset) + whole.slice(offset + sentence.length, lineEnd);
+      if (rest.replace(/[\s，,。！？!?；;：:、]/g, "").length < 4) return sentence;
+      return "";
+    },
+  );
 }
 
 /** 处理带"……"通配的套话模板 */

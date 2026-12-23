@@ -281,8 +281,12 @@ describe("crossChunkCleanup（LLM 长文分块拼接反指纹兜底）", () => {
 describe("数据词典完整性", () => {
   for (const [name, tbl] of Object.entries({ VOCAB, DIALECT_VOCAB })) {
     it(`${name} 无「唯一替身=原词」死项`, () => {
+      // 2026-12-24：`不断/努力` 是判官两次判「换词就改程度/概念」后刻意留的 no-op 词条，
+      // 不是漏删的死项；其余唯一替身等于原词仍视为配置错误。
+      const noopAllowed = new Set(["不断", "努力"]);
       const dead: string[] = [];
       for (const [from, tos] of Object.entries(tbl)) {
+        if (noopAllowed.has(from)) continue;
         if (tos.length === 1 && tos[0] === from) dead.push(from);
       }
       expect(dead).toEqual([]);

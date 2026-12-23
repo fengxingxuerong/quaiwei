@@ -2,8 +2,11 @@ import { describe, it, expect } from "vitest";
 import { humanize } from "./humanize.ts";
 
 describe("低强度（<0.35）默认保句界（2026-12-20 第三轮优化）", () => {
+  // 2026-12-24：原样本「该空间作为展览场地…」加入「作为+身份」与总量名词切句守卫后，
+  // legacy 也不再从这两处切开（Humanizer-zh `bounds_negation` 判官指出否定范围漂移）。
+  // 换一条不含这两种结构的长句，继续验证 legacy 的旧切句行为本身没被删掉。
   const splittingSample =
-    "该空间作为展览场地，设有四个独立展区，总面积超过 3000 平方英尺，但不对公众开放。管理方表示，后续会视情况调整开放安排。";
+    "这套系统上线已经三个月，覆盖了大部分门店，但仍有不少员工反映操作步骤偏多，培训成本也一直降不下来。管理方表示，后续会视情况调整。";
   const changingSample =
     "值得注意的是，这套方案在实践中仍然存在不少问题。综上所述，团队需要统一思路，狠抓落实。";
   const count = (s: string) => (s.match(/[。！？!?]/g) || []).length;
