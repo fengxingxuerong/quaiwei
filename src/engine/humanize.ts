@@ -359,6 +359,16 @@ function restoreDocShape(src: string, out: string): string {
   const crlf = /\r\n/.test(src);
   const trailing = (src.match(/\n+$/) ?? [""])[0].length;
   let body = out.replace(/\r\n/g, "\n").replace(/\n+$/, "");
+  // 2026-12-24：英文行结尾被补中文句号（长论文 KEY WORDS 段实测）——
+  // 只处理「整行无中文、以拉丁字母为主」的行，避免误伤「…GDP。」这类中文句。
+  body = body
+    .split("\n")
+    .map((line) =>
+      /[A-Za-z]/.test(line) && !/[\u4e00-\u9fa5]/.test(line) && /。\s*$/.test(line)
+        ? line.replace(/。\s*$/, "")
+        : line,
+    )
+    .join("\n");
   body += "\n".repeat(trailing);
   return crlf ? body.replace(/\n/g, "\r\n") : body;
 }
