@@ -526,8 +526,8 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
     narrativeParagraphs >= 2 &&
     quotedChars >= 20;
   const workGenre: EffectiveGenre = narrativeHybrid ? "narrative" : effectiveGenre;
-  // v0.9.99：force 不解锁正式稿句界——论文里的英文摘要/目录会被切坏（实测 KEY WORDS
-  // 被插入中文句号）。强改档只解除「低风险冻结」与「低改动/标点膨胀回退」两道门。
+  // v0.9.99：force 不解锁正式稿句界——论文英文摘要/目录会被下游标点清理插入中文句号
+  // （实测 `KEY WORDS ... Financial risk。`）。强改档只解除低风险冻结与低改动/标点回退。
   const boundaryLocked = officialDoc || procedureDoc || narrativeHybrid;
   const denseFictionDoc = hasDenseFictionTells(text);
   const denseScenarioDoc = hasDenseScenarioSlop(text);

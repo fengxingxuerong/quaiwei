@@ -362,7 +362,12 @@ export function boostBurstinessByCutting(
         s,
         L: s.replace(/[\s。！？!?…—\-，、；：""''「」（）《》【】]/g, "").length,
       }))
-      .filter((x) => x.L >= 22)
+      .filter((x) => {
+        // 2026-12-24：中文切句器不切英文句——force 强改正式稿时实测把
+        // 「KEY WORDS: ... Financial risk」切成「Financial risk。」。
+        const ascii = (x.s.match(/[A-Za-z]/g) ?? []).length;
+        return x.L >= 22 && ascii / Math.max(1, x.L) < 0.3;
+      })
       .sort((a, b) => b.L - a.L);
     if (ranked.length === 0) break;
     const t = ranked[0];

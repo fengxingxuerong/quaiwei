@@ -355,4 +355,10 @@ describe("boostBurstinessInBlock：尾挂锚的三种收尾（293-296）", () =>
       expect(after).toBe(before);
     });
   });
+
+  it("中文切句器不切英文句（force 长文实测 KEY WORDS 被插中文句号）", () => {
+    const en =
+      "KEY WORDS: Light asset operation mode; Financial risk; Clothing industry; Entropy weight-topsis method; Dissertation type; Application category; Subject source: Other.";
+    expect(boostBurstinessByCutting(en, 0.95, 3)).toBe(en);
+  });
 });
