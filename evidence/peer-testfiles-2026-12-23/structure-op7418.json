@@ -1,0 +1,13 @@
+{
+  "preserved": {
+    "frontmatter": true,
+    "fenced_code": true,
+    "inline_code": true,
+    "headings": true,
+    "link_targets": true,
+    "table_rows": true,
+    "ordered_steps": true,
+    "explicit_ids": true
+  },
+  "passed": true
+}

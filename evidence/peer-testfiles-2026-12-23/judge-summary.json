@@ -1,0 +1,198 @@
+{
+  "shu": {
+    "zhnext": {
+      "cases": 24,
+      "checks": 66,
+      "checkPassPct": 93.9,
+      "caseAllPass": 21,
+      "caseAllPassPct": 87.5,
+      "fidelityPassPct": 100,
+      "fidelityFail": 0,
+      "quality": {
+        "better": 3,
+        "same": 17,
+        "worse": 4,
+        "review": 0
+      }
+    },
+    "op7418": {
+      "cases": 17,
+      "addedFacts": 0,
+      "lostConditions": 0,
+      "changedStance": 0,
+      "fidelityPassPct": 94.1,
+      "quality": {
+        "better": 2,
+        "same": 13,
+        "worse": 2,
+        "review": 0
+      }
+    },
+    "shuorenhua": {
+      "cases": 15,
+      "normalWorse": 1,
+      "normalN": 8,
+      "otherWorse": 3,
+      "otherN": 7,
+      "fidelityPassPct": 80,
+      "taskPassPct": 93.3,
+      "quality": {
+        "better": 2,
+        "same": 10,
+        "worse": 3,
+        "review": 0
+      }
+    },
+    "pair": {
+      "n": 23,
+      "oursPicked": 7,
+      "oursPickedPct": 30.4,
+      "byProject": {
+        "MrGeDiao/shuorenhua": {
+          "n": 12,
+          "picked": 3
+        },
+        "op7418/Humanizer-zh": {
+          "n": 4,
+          "picked": 2
+        },
+        "Hyacehila/humanizer-zh-next": {
+          "n": 5,
+          "picked": 2
+        },
+        "swaylq/humanize-chinese": {
+          "n": 1,
+          "picked": 0
+        },
+        "weiyinerzui/humanize-cn": {
+          "n": 1,
+          "picked": 0
+        }
+      }
+    },
+    "three": [],
+    "pairrev": {
+      "n": 24,
+      "avgOurs": 3.92,
+      "avgOrig": 3.75,
+      "oursHigher": 6,
+      "origHigher": 3,
+      "tie": 15,
+      "avgDiff": 0.17
+    },
+    "balancedPair": {
+      "items": 24,
+      "judgments": 47,
+      "winPct": 51.1
+    }
+  },
+  "shu2": {
+    "zhnext": {
+      "cases": 25,
+      "checks": 69,
+      "checkPassPct": 94.2,
+      "caseAllPass": 22,
+      "caseAllPassPct": 88,
+      "fidelityPassPct": 96,
+      "fidelityFail": 0,
+      "quality": {
+        "better": 1,
+        "same": 21,
+        "worse": 3,
+        "review": 0
+      }
+    },
+    "op7418": {
+      "cases": 18,
+      "addedFacts": 0,
+      "lostConditions": 2,
+      "changedStance": 0,
+      "fidelityPassPct": 88.9,
+      "quality": {
+        "better": 1,
+        "same": 16,
+        "worse": 1,
+        "review": 0
+      }
+    },
+    "shuorenhua": {
+      "cases": 20,
+      "normalWorse": 1,
+      "normalN": 8,
+      "otherWorse": 7,
+      "otherN": 12,
+      "fidelityPassPct": 75,
+      "taskPassPct": 85,
+      "quality": {
+        "better": 4,
+        "same": 9,
+        "worse": 7,
+        "review": 0
+      }
+    },
+    "pair": {
+      "n": 24,
+      "oursPicked": 8,
+      "oursPickedPct": 33.3,
+      "byProject": {
+        "MrGeDiao/shuorenhua": {
+          "n": 12,
+          "picked": 4
+        },
+        "op7418/Humanizer-zh": {
+          "n": 5,
+          "picked": 3
+        },
+        "Hyacehila/humanizer-zh-next": {
+          "n": 5,
+          "picked": 1
+        },
+        "swaylq/humanize-chinese": {
+          "n": 1,
+          "picked": 0
+        },
+        "weiyinerzui/humanize-cn": {
+          "n": 1,
+          "picked": 0
+        }
+      }
+    },
+    "three": [
+      {
+        "humanRank": [
+          "B",
+          "C",
+          "A"
+        ],
+        "fidelityRank": [
+          "A",
+          "C",
+          "B"
+        ],
+        "notes": {
+          "A": "术语、条件和因果链最完整，信息保真最高；但句式工整、套话较多，AI腔相对明显。",
+          "B": "口语化表达多，人味最足，AI腔最少；但新增“实施细节仍有待进一步探讨”，且部分句子松散，信息保真下降。",
+          "C": "整体较A更短，AI腔略低；但“多侧面”“创新拉动战略”等替换略损术语准确性，保真略低于A。"
+        }
+      }
+    ],
+    "pairrev": {
+      "n": 24,
+      "avgOurs": 3.96,
+      "avgOrig": 3.88,
+      "oursHigher": 5,
+      "origHigher": 5,
+      "tie": 14,
+      "avgDiff": 0.08
+    },
+    "balancedPair": {
+      "items": 24,
+      "judgments": 48,
+      "winPct": 47.9
+    }
+  },
+  "agreement": {
+    "compared": 111,
+    "fidelityAgreePct": 86.5
+  }
+}
