@@ -228,6 +228,12 @@ export function replaceVocab(
         // 基石 → 固定「根基」：底子/地基在技术/公文体里是口语降级，
         // 而体裁判定可能把科普文判成 narrative（formal 门控失效），所以在这里兜底。
         if (from === "基石") rep = "根基";
+        // 2026-12-24 复评：「有轻微/明显改善」是状态描述，换成「改好」搭配别扭（300b 知乎稿）。
+        if (
+          from === "改善" &&
+          /(?:有|有所|明显|显著|轻微|小幅|持续)$/.test(base.slice(Math.max(0, idx - 3), idx))
+        )
+          rep = from;
         // 2026-12-24 复评：「亟需」是紧迫性限定，随机落到「需要」会弱化（paper_chunk）。
         if (from === "亟需") rep = "急需";
         // 2026-12-18：「产品矩阵→产品排布」搭配生硬，产品/品牌/渠道/内容等具体名词统一落到「组合」。
@@ -293,7 +299,7 @@ export function replaceVocab(
           const keepOriginal =
             style === "academic" ||
             (protectedVerb && style !== "casual") ||
-            /^(?:地|性|了|过|着|高温|低温|干旱|降雨|降水|大风|大雾|阴雨|高湿|紧张|繁荣|低迷|稳定|健康|快速|平稳|高速)/.test(
+            /^(?:地|性|了|过|着|时间|时长|高温|低温|干旱|降雨|降水|大风|大雾|阴雨|高湿|紧张|繁荣|低迷|稳定|健康|快速|平稳|高速)/.test(
               next,
             );
           rep = keepOriginal ? from : "继续";

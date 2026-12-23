@@ -285,4 +285,16 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(out).not.toContain("实际效果");
     expect(out).not.toContain("行业体系");
   });
+
+  it("医学术语与持续时间：颈椎牵引/持续时间不拆（竞品 300b 知乎稿）", () => {
+    const src =
+      "项目是颈椎牵引加低频脉冲电疗。手指麻木的频率降到一周一两次，而且持续时间短了很多。医生说曲度有轻微改善。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("牵引");
+    expect(out).toContain("持续时间");
+    expect(out).toContain("改善");
+    expect(out).not.toContain("拽着");
+    expect(out).not.toContain("还继续时间");
+    expect(out).not.toContain("改好");
+  });
 });
