@@ -85,6 +85,30 @@ describe("工程术语不被口语化替换", () => {
     });
     expect(out).not.toContain("全链路");
   });
+
+  it("「核心链路/查询链路」不换流程（B-54/B-120）", () => {
+    const a = humanize("稳稳把核心链路兜住，别让它断。", { intensity: INTENSITY, seed: SEED });
+    const b = humanize("这次主要处理了查询链路，延迟还没测。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    const c = humanize("再补一刀，把这轮链路锁住，基本就闭环了。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(a).toContain("核心链路");
+    expect(b).toContain("查询链路");
+    expect(c).toContain("这轮链路");
+  });
+});
+
+describe("程度副词不丢", () => {
+  it("「进一步加强」不被削成「强化」（B-93）", () => {
+    const src = "系统被全面优化后，性能被显著提升，安全性被进一步加强。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("进一步");
+    expect(out).not.toMatch(/(?<!进一步)强化/);
+  });
 });
 
 describe("报告体不注设问、限定不被折叠", () => {

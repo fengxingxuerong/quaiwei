@@ -99,6 +99,10 @@ const ACADEMIC_FROZEN = new Set([
   "诸如",
 ]);
 
+// 2026-12-23 横评第三轮：「核心链路/查询链路」这类工程搭配即使不在技术稿里也不换
+const CHAIN_KEEP_PREFIX_RE =
+  /(?:核心|查询|内容生产|整条|业务|数据|调用|服务|这轮|本轮|全|长|短|上下游)$/;
+
 /** 替换文本里命中 VOCAB 的词（单趟收集命中、每词条一次线性拼接，避免逐命中整串重建） */
 export function replaceVocab(
   text: string,
@@ -194,6 +198,8 @@ export function replaceVocab(
         // 前窗取 6 字而非 3 字：够着"受到广泛"这类隔了状语的搭配。
         // judgeGuardBlocks 里所有前缀判据都是尾锚定（endsWith / /…$/），加宽不改变既有行为。
         !guardBlocks(from, base.slice(end, end + 8), base.slice(Math.max(0, idx - 6), idx)) &&
+        // 2026-12-23 横评第三轮：「核心/查询…+链路」是工程搭配，不换流程/链条
+        !(from === "链路" && CHAIN_KEEP_PREFIX_RE.test(base.slice(Math.max(0, idx - 4), idx))) &&
         // v0.9.24 前缀闭包：本词条是某个「助词结尾词条」的前缀 → 一起让位。
         // 见 PARTICLE_PREFIX_BLOCK 注释：不加这条，守卫拦住「取得了」的那一刻，
         // 「取得」会立刻在同一位置顶上来，替换词干并把助词留成病句。
@@ -585,7 +591,7 @@ export function softenPassive(text: string, rng: () => number, p: number, formal
 }
 
 /** 强化副词+动词搭配修残 */
-const INTENSIFIER_ADV = ["大幅", "非常", "特别", "极为", "格外", "十分", "高度", "进一步", "不断"];
+const INTENSIFIER_ADV = ["大幅", "非常", "特别", "极为", "格外", "十分", "高度", "不断"];
 const INTENSIFIER_VERB = ["提高", "提升", "增强", "加强", "降低", "减少", "优化"];
 /** 预编译：强化副词+动词搭配正则（热路径免 join 重组） */
 const INTENSIFIER_RE = new RegExp(
