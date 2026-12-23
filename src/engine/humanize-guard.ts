@@ -446,6 +446,8 @@ function judgeGuardBlocks(from: string, context: string, before: string): boolea
   // 过度拦截——"通过各部门协作，效率得到提升"里「提升」离「通过」隔 8 字也被算中，
   // 实测 17/20 被误跳过。动词短语判据要的是**紧邻**，所以在此按词定制。
   if (from === "通过" && VERB_PHRASE_AFTER.test(context)) return true;
+  // 2026-12-24：「可通过实时监测」换成「可用实时监测」会丢谓语（paper_chunk）。
+  if (from === "通过" && /可$/.test(before)) return true;
   // 「通过对需求进行深入分析」精简后仍是介词加动词短语，不能再改成「用深入分析需求」。
   if (from === "通过" && DIRECT_ACTION_HEAD.test(context)) return true;
   // 「不断提升/不断完善/不断发展」等表达持续趋势，不是频次；替换成「一直/接连/不停」

@@ -229,6 +229,12 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     const out = humanize(src, { intensity: INTENSITY, seed: SEED });
     expect(out).toContain("通过");
     expect(out).not.toMatch(/借深度|靠深度/);
+    const c = humanize("风险可通过实时监测提前识别，并充分释放预警能力。", {
+      intensity: INTENSITY,
+      seed: SEED,
+      genre: "main",
+    });
+    expect(c).toContain("通过");
   });
 
   it("紧迫性与针对性术语：亟需/针对性防范/持续投喂（paper_chunk/paper_04）", () => {
@@ -264,5 +270,19 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(out).toContain("系统性升级");
     expect(out).not.toContain("多侧面");
     expect(out).not.toContain("系统升级");
+  });
+
+  it("评价与机制词：价值闭环/先进的/行业生态/有效地协调/核心诉求（B-36/B-44）", () => {
+    const src =
+      "先进的规则体系形成了价值闭环，也提升了企业在行业生态中的位置。团队有效地协调资源，稳稳兜住核心诉求。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED, genre: "main" });
+    expect(out).toContain("价值闭环");
+    expect(out).toContain("先进的规则体系");
+    expect(out).toContain("行业生态");
+    expect(out).toContain("有效地协调");
+    expect(out).toContain("稳稳兜住");
+    expect(out).toMatch(/核心诉求|核心需求/);
+    expect(out).not.toContain("实际效果");
+    expect(out).not.toContain("行业体系");
   });
 });
