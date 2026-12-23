@@ -58,6 +58,8 @@ import {
   stripWhenFrame,
 } from "./humanize-replace.ts";
 
+import { collapseNonNegationPivots, looksTechnicalDoc } from "./pivot-collapse.ts";
+
 import {
   SCENE_BLOCK_LINE_RE,
   citationSpans,
@@ -896,8 +898,11 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   // 论说文/观点文：把「不是A，而是B」直接收成正面陈述 B（删掉假对比 A），
   // 不再倒装成「是B，而非A」；句首无主语/双否定/含数字等保守跳过，详见 pivot-collapse.ts。
   // 公文/法律/学术/叙事/对话不动否定语气。
+  // 2026-12-23：技术说明/文档稿也不动——同类测试集 B-45/B-49/B-66 都是「不是一个库，
+  // 是一个检查器」被折叠成「是一个检查器」，否定被反转。判据见 looksTechnicalDoc。
   if (!writtenDocument && !isAcademic && opts.genre !== "dialogue" && opts.genre !== "narrative") {
-    result = reframePivotClauses(result);
+    const skipNegationFold = opts.technicalDoc === true || looksTechnicalDoc(text);
+    result = skipNegationFold ? collapseNonNegationPivots(result) : reframePivotClauses(result);
     // 外部检查器把「从来不是」列为翻案腔变形；论说文里「并不是」语义等价且更平实。
     result = result.replace(/从来都不是|从来不是/g, "并不是");
   }

@@ -1,0 +1,79 @@
+/**
+ * 竞品测试集横评（2026-12-23）外溢回归。
+ *
+ * 语料与结论：docs/竞品测试集横评-2026-12-23.md
+ * 这里只锁三类被竞品测试集抓到的真缺陷：
+ *   1) 无前导竖线的 GFM 表格被段落拼接插空行（humanizer-zh-next structure fixture）；
+ *   2) 技术稿里的「不是A，是B」被论说文折叠规则反转成「是B」（shuorenhua B-45/B-66）；
+ *   3) 内容几乎没改、只把逗号改句号，却因为“改了”而通过门禁（句末标点膨胀）。
+ */
+import { describe, expect, it } from "vitest";
+import { humanize } from "./humanize";
+
+const SEED = 20261223;
+const INTENSITY = 0.9;
+
+describe("无前导竖线表格（zh-next fixture）", () => {
+  it("三行都不以 | 开头时，行间仍是单换行，不插空行", () => {
+    const src = "数量 | 状态\n--- | ---\n5 | 未验证";
+    expect(humanize(src, { intensity: INTENSITY, seed: SEED })).toBe(src);
+  });
+
+  it("表格正文行前不出现空行（断表的最小复现）", () => {
+    const src = "编号 | 负责人\n--- | ---\n3 | 周航";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).not.toContain("---\n\n3 |");
+    expect(out.split("\n").filter(Boolean)).toHaveLength(3);
+  });
+
+  it("带前导竖线的表格不受影响", () => {
+    const src = "| 数量 | 状态 |\n| --- | --- |\n| 5 | 未验证 |";
+    expect(humanize(src, { intensity: INTENSITY, seed: SEED })).toBe(src);
+  });
+});
+
+describe("技术稿的否定不被「不是A而是B」折叠反转", () => {
+  it("带行内代码与工程术语时保留否定（B-45）", () => {
+    const src = "`retry-guard` 不是一个重试库，是一个重试策略的检查器。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("不是一个重试库");
+  });
+
+  it("多句技术说明里，证据不在同一句也不折叠（B-49）", () => {
+    const src =
+      "折腾这个工具一个月后，我意识到，中文 AI 写作治理不是一次简单的词表扩张，而是一场系统性重塑。我们从用户痛点出发，覆盖 README、release note、issue 回复等场景。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toMatch(/不是一次简单的词表扩张|而不是一次简单的词表扩张/);
+  });
+
+  it("框架/库/工具这类工程名词同样保留否定（B-66）", () => {
+    const src = "它不是一个框架，不是一个库，也不是一个工具——它是一种全新的开发范式。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("不是一个框架");
+  });
+
+  it("论说文的假对比仍按设计折叠（不因修复而全局关闭）", () => {
+    const src = "成长不是短跑，而是旷日持久的马拉松。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("旷日持久的马拉松");
+    expect(out).not.toContain("不是短跑");
+  });
+});
+
+describe("场景套话替换不许留下空壳/丢宾语", () => {
+  it("绝绝子作谓语时换成实词，不删成「就是！」（B-54）", () => {
+    const src =
+      "诚然，这个 feature 的实现确实存在一定的技术复杂度。不过说白了就是绝绝子！我们需要进一步深入探讨其底层逻辑，稳稳把核心链路兜住。综上所述，建议收藏。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).not.toMatch(/就是[！!。]/);
+    expect(out).toContain("确实不错");
+  });
+
+  it("「保姆级干货」保留中心词，不变成「拆解一个真不错」（B-81）", () => {
+    const src =
+      "姐妹们！今天给大家拆解一个保姆级干货！真的绝绝子！谁懂啊，这个工具狠狠提升了我的效率！强烈建议收藏！";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("干货");
+    expect(out).not.toContain("拆解一个真不错");
+  });
+});

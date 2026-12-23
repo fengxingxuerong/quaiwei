@@ -56,10 +56,184 @@ const NEG_START_RE = /^[不没无未非]/;
 const FACTUAL_A_RE =
   /[\d０-９A-Za-z%％]|由[^，。]{1,8}(?:引起|导致|造成)|导致|造成|引起|因为|由于|发生|位于|来自|包含|包括|涉及|超过|低于|高于|达到|数据|证据|研究|报告|记录|文件|合同|测试|实验|故障|事故|错误|操作|硬件|软件|版本|价格|成本|收入|利润|时间|日期/;
 
+/* ------------------------------------------------------------------
+ * 技术/文档稿判定（2026-12-23 竞品测试集横评后补）
+ *
+ * 背景：`reframePivotClauses` 的设计目标是论说文的「假对比」——「成长不是短跑，
+ * 而是马拉松」删掉短跑没有信息损失。但同一规则落到技术说明里会**反转否定**：
+ *   `retry-guard 不是一个重试库，是一个重试策略的检查器`
+ * → `retry-guard 是一个重试策略的检查器`
+ * 竞品 shuorenhua 主集里 B-45/B-49/B-66/B-86 四条都栽在这。
+ *
+ * 判据宁可保守：命中代码/URL/技术术语任一族就**不折叠**，最多损失一次风格改写，
+ * 不会把语义改反。论说文（无代码、无技术词）仍走原逻辑。
+ * ------------------------------------------------------------------ */
+const TECH_LATIN = new Set([
+  "api",
+  "sdk",
+  "cli",
+  "http",
+  "https",
+  "json",
+  "yaml",
+  "url",
+  "uri",
+  "qps",
+  "tps",
+  "cpu",
+  "gpu",
+  "ram",
+  "ttl",
+  "sql",
+  "nosql",
+  "redis",
+  "kafka",
+  "docker",
+  "k8s",
+  "linux",
+  "git",
+  "github",
+  "readme",
+  "issue",
+  "pr",
+  "id",
+  "uuid",
+  "jwt",
+  "oauth",
+  "tcp",
+  "udp",
+  "dns",
+  "cdn",
+  "mcp",
+  "llm",
+  "release",
+]);
+const TECH_TERMS = [
+  "接口",
+  "服务",
+  "系统",
+  "模块",
+  "组件",
+  "协议",
+  "算法",
+  "模型",
+  "数据库",
+  "缓存",
+  "队列",
+  "索引",
+  "配置",
+  "参数",
+  "字段",
+  "权限",
+  "网关",
+  "集群",
+  "节点",
+  "容器",
+  "镜像",
+  "部署",
+  "发布",
+  "回滚",
+  "灰度",
+  "重试",
+  "超时",
+  "并发",
+  "吞吐",
+  "延迟",
+  "带宽",
+  "日志",
+  "监控",
+  "告警",
+  "故障",
+  "事故",
+  "错误率",
+  "版本",
+  "分支",
+  "提交",
+  "代码",
+  "函数",
+  "脚本",
+  "依赖",
+  "编译",
+  "构建",
+  "测试",
+  "用例",
+  "运维",
+  "链路",
+  "管道",
+  "线程",
+  "进程",
+  "事务",
+  "状态码",
+  "端口",
+  "域名",
+  "证书",
+  "密钥",
+  "加密",
+  "校验",
+  "解析",
+  "请求",
+  "响应",
+  "上传",
+  "下载",
+  "同步",
+  "异步",
+  "轮询",
+  "心跳",
+  "限流",
+  "熔断",
+  "降级",
+  "框架",
+  "插件",
+  "引擎",
+  "库",
+  "工具",
+];
+
+/** 这段文本是不是技术说明/文档稿（是则不做「不是A而是B」否定折叠） */
+export function looksTechnicalDoc(text: string): boolean {
+  if (!text.trim()) return false;
+  // 硬信号：代码、URL/邮箱
+  if (/```|~~~|`[^`\n]+`|https?:\/\/\S+|[\w.+-]+@[\w-]+\.[\w.]+/.test(text)) return true;
+  // 定义式否定：「不是一个库/框架/工具」——这是在划技术品类，不是修辞假靶子
+  if (
+    /(?:不是|并非)[^，。；\n]{0,12}(?:库|框架|工具|服务|系统|平台|产品|方案|组件|引擎|插件)/.test(
+      text,
+    )
+  )
+    return true;
+  const latin = new Set(
+    (text.match(/[A-Za-z][A-Za-z0-9._-]{1,}/g) ?? []).map((w) => w.toLowerCase()),
+  );
+  const latinHits = [...latin].filter((w) => TECH_LATIN.has(w)).length;
+  const termHits = TECH_TERMS.filter((t) => text.includes(t)).length;
+  // 软信号必须成对：只有术语堆叠、没有英文标识/代码的长文（论说文写技术话题）不算
+  return latinHits >= 2 || (latinHits >= 1 && termHits >= 2);
+}
+
 function sentencePrefixBefore(text: string, offset: number): string {
   let i = offset - 1;
   while (i >= 0 && !/[。！？!?；;\n]/.test(text[i])) i--;
   return text.slice(i + 1, offset);
+}
+
+/** 只做不涉及否定的两件：表面翻案改中性并列 + 「价值闭环」去黑话。
+ *  技术/文档稿走这条，避免「不是A，而是B」被收成 B 导致否定反转。 */
+export function collapseNonNegationPivots(text: string): string {
+  return text
+    .replace(SURFACE_PIVOT_RE, (match, a: string, b: string) => {
+      const rawA = a.trim().replace(/[。；;，,、]+$/, "");
+      const rawB = b.trim().replace(/^[，,]\s*/, "");
+      if (!rawA || !rawB) return match;
+      const bLead = /^(?:也|还|是|能|会|要|需要|可以|关系|涉及|影响|决定|意味着|指向)/.test(rawB)
+        ? rawB
+        : `是${rawB}`;
+      const joiner = bLead.startsWith("也") || bLead.startsWith("还") ? "" : "也";
+      return `这既是${rawA}，${joiner}${bLead}`;
+    })
+    .replace(
+      VALUE_LOOP_RE,
+      (_match, subj: string, obj: string) => `${subj.trim()}让${obj.trim()}前后贯通起来`,
+    );
 }
 
 /** 把可安全折叠的翻案句改成正面陈述；导出给候选评审复用同一转化。 */

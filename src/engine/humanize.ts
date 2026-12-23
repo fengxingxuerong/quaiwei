@@ -113,6 +113,8 @@ import {
   humanizeSingle,
   injectDialect,
 } from "./humanize-enhancement-apply.ts";
+// 2026-12-23：技术/文档稿全文判定（供「不是A而是B」折叠规则整篇跳过）
+import { looksTechnicalDoc } from "./pivot-collapse.ts";
 // v0.9.54：围栏代码块整块冻结（判据与区间表都在 text-shield.ts）
 import {
   fencedCodeSpans,
@@ -577,6 +579,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       ...opts,
       intensity,
       genre: effectiveGenre,
+      technicalDoc: looksTechnicalDoc(text),
       officialDoc,
       formalRegister,
       enhancementMode: false,
@@ -657,6 +660,9 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 冻结 = 该段不进 humanizeSingle，且相邻两个冻结段之间沿用**原文分隔符**。
   // 无围栏输入：frozen 全 false ⇒ 分隔符恒为 "\n\n"，与改动前逐字一致（零回归）。
   const chunks = splitParagraphChunks(text);
+  // 2026-12-23：技术稿判定用**全文**做一次，逐段透传。逐段判会漏：像「不是一次简单的
+  // 词表扩张」这种句子本身不含代码/README，真正的技术证据在下一段。
+  const docTechnical = looksTechnicalDoc(text);
   // 四类整块冻结：围栏代码块 / YAML frontmatter / **裸代码行**（无围栏的代码片段）
   // 都是事实性内容 + 结构一散就失效。
   // v0.9.65 补第三类：中文技术文档里「调用示例：」下面直接跟两行代码、从不带 ``` 的情况极其常见，
@@ -729,6 +735,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
           ...opts,
           intensity,
           genre: workGenre,
+          technicalDoc: docTechnical,
           officialDoc: officialDoc || procedureDoc,
           formalRegister,
           forceFictionRewrite: denseFictionDoc,
@@ -742,6 +749,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
         ...opts,
         intensity,
         genre: workGenre,
+        technicalDoc: docTechnical,
         para: i,
         officialDoc: officialDoc || procedureDoc,
         formalRegister,
@@ -1332,6 +1340,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
         ...opts,
         intensity,
         genre: effectiveGenre,
+        technicalDoc: docTechnical,
         officialDoc,
         formalRegister,
         enhancementMode: false,

@@ -75,6 +75,14 @@ export interface HumanizeOptions {
    */
   genre?: "main" | "narrative" | "dialogue" | "humanHand";
   /**
+   * 内部诊断（2026-12-23）：整篇是不是技术说明/文档稿。
+   *
+   * 段落级调用时单段可能只剩一句（不含代码/README 等证据），逐段重判会漏；
+   * humanize() 用全文判一次后透传，供「不是A而是B」折叠规则统一跳过。
+   * 不对外暴露 CLI / MCP。
+   */
+  technicalDoc?: boolean;
+  /**
    * v0.8.9 P0：是否强制剥离中英/中数之间的空格（默认 false = 尊重原文排版）。
    *
    * 背景：无条件剥离会毁掉技术文档的可读性——
