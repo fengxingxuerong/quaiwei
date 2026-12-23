@@ -435,7 +435,15 @@ export function hasWrittenHeader(text: string): boolean {
  * 都不在 VOCAB 里，用原文是最稳的），且注入决策本就该看"用户给的是什么稿"。
  */
 export function suppressSelfQA(text: string): boolean {
+  // 2026-12-24 复评：第一人称职业复盘（「从程序员转产品经理，第一年…」）
+  // 注入「这个判断可靠吗？至少目前的数据支持它。」= 凭空添事实，判官按保真记 fail。
+  // 只收**职业/成长复盘**标记，不收普通生活叙事（超市/草莓这类日记仍按原策略）。
+  const firstPerson = (text.match(/我(?:们)?/g) ?? []).length;
+  const narrativeFirstPerson =
+    firstPerson >= 5 &&
+    /(?:第一年|转型|入职|刚毕业|职场|产品经理|从程序员|职业发展|职业生涯)/.test(text);
   return (
+    narrativeFirstPerson ||
     hasWrittenHeader(text) ||
     OFFICIAL_DOC_RE.test(text) ||
     ACADEMIC_DOC_RE.test(text) ||

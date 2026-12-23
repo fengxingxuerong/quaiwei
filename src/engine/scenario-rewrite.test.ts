@@ -77,7 +77,8 @@ describe("场景改写规则：接住体 / 经典 AI 开头 / 发布稿套话", 
     expect(out).toContain("feat:");
     expect(out).not.toContain("全面优化");
     expect(out).not.toContain("打造");
-    expect(out).not.toContain("面向未来的系统性升级");
+    // 2026-12-24：程度/定位保真策略——「系统性」是范围限定，不再降成「系统升级」。
+    expect(out).toContain("系统性升级");
     expect(out).not.toContain("完美闭环");
     expect(out).not.toContain("不懈努力");
     expect(out).toContain("3-5 倍");

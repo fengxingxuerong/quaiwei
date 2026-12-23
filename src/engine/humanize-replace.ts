@@ -228,6 +228,8 @@ export function replaceVocab(
         // 基石 → 固定「根基」：底子/地基在技术/公文体里是口语降级，
         // 而体裁判定可能把科普文判成 narrative（formal 门控失效），所以在这里兜底。
         if (from === "基石") rep = "根基";
+        // 2026-12-24 复评：「亟需」是紧迫性限定，随机落到「需要」会弱化（paper_chunk）。
+        if (from === "亟需") rep = "急需";
         // 2026-12-18：「产品矩阵→产品排布」搭配生硬，产品/品牌/渠道/内容等具体名词统一落到「组合」。
         if (
           from === "矩阵" &&
@@ -235,6 +237,31 @@ export function replaceVocab(
           /(?:产品|品牌|业务|服务|渠道|内容|课程|门店)$/.test(base.slice(Math.max(0, idx - 2), idx))
         ) {
           rep = "组合";
+        }
+        // 2026-12-24 复评：领域术语不能拆。「协同过滤」被换成「配合过滤」、
+        // 「数据驱动」被换成「数据拉动」，都是把技术名词改成了错误事实。
+        if (from === "协同" && base.startsWith("过滤", end)) rep = from;
+        // 2026-12-24 复评：「多维度评价体系」是评价方法术语，不降成「多侧面」。
+        if (from === "维度" && /多$/.test(base.slice(Math.max(0, idx - 1), idx))) rep = from;
+        // 「个性化模型/推荐/算法」是技术术语，不泛化成「有针对性的」。
+        if (from === "个性化" && /^(?:模型|推荐|算法|服务)/.test(base.slice(end, end + 2)))
+          rep = from;
+        if (
+          from === "整合" &&
+          /(?:资源|业务|系统|数据|组织|渠道|团队|供应链)$/.test(
+            base.slice(Math.max(0, idx - 5), idx),
+          )
+        ) {
+          rep = from;
+        }
+        if (
+          from === "驱动" &&
+          (base.startsWith("的", end) ||
+            /(?:数据|技术|创新|业务|模型|算法|学习|需求|市场|智能|产品|价值|AI)$/.test(
+              base.slice(Math.max(0, idx - 4), idx),
+            ))
+        ) {
+          rep = from;
         }
         if (research && style !== "casual" && from === "不仅" && rep === "不光") rep = "不但";
         // 2026-12-20 全项目黑盒实测：此前只保护「持续优化/完善…」等 26 个动词，
@@ -246,7 +273,7 @@ export function replaceVocab(
         if (from === "持续") {
           const next = base.slice(end, end + 2);
           const protectedVerb =
-            /^(?:优化|改进|改善|完善|健全|提升|提高|增强|加强|强化|深化|推进|推动|助力|赋能|积累|总结|沉淀|拓展|壮大|丰富|夯实|巩固|规范|升级|激发|培育|发展)/.test(
+            /^(?:优化|改进|改善|完善|健全|提升|提高|增强|加强|强化|深化|推进|推动|助力|赋能|积累|总结|沉淀|拓展|壮大|丰富|夯实|巩固|规范|升级|激发|培育|发展|加速|专注|投喂)/.test(
               next,
             );
           const keepOriginal =
@@ -448,7 +475,10 @@ export function replaceOpener(
 
 /** 预编译：冗余动词前缀正则（热路径免循环内重复构造） */
 const RELAX_REDUNDANT_RES = ["进行", "予以", "加以"].map(
-  (pre) => new RegExp("(?<![正在未不没有])" + pre + "(?![了到下])([\\u4e00-\\u9fa5]{2,4})", "g"),
+  (pre) =>
+    // 2026-12-24：「高效地进行任务规划」删掉「进行」会留下「高效地任务规划」，
+    // 副词「地」后必须有动词。前置「地」时不拆。
+    new RegExp("(?<![正在未不没有地])" + pre + "(?![了到下])([\\u4e00-\\u9fa5]{2,4})", "g"),
 );
 
 /**
@@ -589,7 +619,10 @@ export function softenPassive(text: string, rng: () => number, p: number, formal
 }
 
 /** 强化副词+动词搭配修残 */
-const INTENSIFIER_ADV = ["大幅", "非常", "特别", "极为", "格外", "十分", "高度", "不断"];
+// 2026-12-24 全量复评：`大幅/不断` 是程度与连续性标记，不属于「语气强度副词」。
+// 旧表把它俩按概率拆掉，产出「显著提升→提升」「不断优化迭代→优化迭代」，
+// 判官按保真记 fail（B-25/swaylq sample_social）。只保留纯语气类。
+const INTENSIFIER_ADV = ["非常", "特别", "极为", "格外", "十分", "高度"];
 const INTENSIFIER_VERB = ["提高", "提升", "增强", "加强", "降低", "减少", "优化"];
 /** 预编译：强化副词+动词搭配正则（热路径免 join 重组） */
 const INTENSIFIER_RE = new RegExp(

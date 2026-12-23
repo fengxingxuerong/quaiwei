@@ -180,4 +180,89 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(out.endsWith("\r\n")).toBe(true);
     expect(out).toContain("````\r\n");
   });
+
+  it("领域术语不拆：协同过滤 / 数据驱动 / 净资产价值", () => {
+    const src =
+      "论文用协同过滤做了基线，数据驱动的策略在每股净资产价值上更稳，也比强化学习驱动的对照组更容易复现。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED, genre: "main" });
+    expect(out).toContain("协同过滤");
+    expect(out).toContain("数据驱动");
+    expect(out).toContain("强化学习驱动");
+    expect(out).toContain("价值");
+    expect(out).not.toContain("配合过滤");
+    expect(out).not.toContain("数据拉动");
+    expect(out).not.toContain("用处");
+  });
+
+  it("「不断/大幅」不被当语气副词拆掉（B-25/sample_social）", () => {
+    const src = "团队不断优化迭代，大幅提升了稳定性，也持续降低了排查成本。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("不断");
+    expect(out).toContain("大幅");
+  });
+
+  it("领域术语与语法：资源整合/持续专注/高效地任务规划", () => {
+    const a = humanize("公司的资源整合能力和持续专注时长都在提升。", {
+      intensity: INTENSITY,
+      seed: SEED,
+      genre: "main",
+    });
+    expect(a).toContain("资源整合");
+    expect(a).toContain("持续专注");
+    const b = humanize("团队能够更加高效地进行任务规划和进度追踪。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(b).not.toMatch(/高效地任务规划/);
+  });
+
+  it("第一人称复盘不注入自问自答（sample_long_blog）", () => {
+    const src =
+      "从程序员转产品经理，第一年学到的三件事。\n\n在技术领域工作多年后，我决定转型为产品经理。在过去的一年里，我经历了从写代码到推动产品发展的转变。我发现用户在某个关键功能上遇到了使用障碍，这直接影响了他们的使用体验。后来我们重新设计了流程，也踩过不少坑。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).not.toContain("这个判断可靠吗");
+    expect(out).not.toContain("至少目前的数据支持它");
+  });
+
+  it("「通过+动词短语」不降成「借/靠」（sample_social）", () => {
+    const src = "通过深度融合这些数字化工具，团队能够更加高效地进行任务规划和进度追踪。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("通过");
+    expect(out).not.toMatch(/借深度|靠深度/);
+  });
+
+  it("紧迫性与针对性术语：亟需/针对性防范/持续投喂（paper_chunk/paper_04）", () => {
+    const a = humanize("M公司亟需构建科学的财务风险防控体系，形成针对性防范策略。", {
+      intensity: INTENSITY,
+      seed: SEED,
+      genre: "main",
+    });
+    expect(a).toContain("针对性防范");
+    expect(a).not.toContain("M公司需要构建");
+    expect(a).not.toContain("专门方向防范");
+    const b = humanize("平台通过持续投喂高唤醒度内容重塑用户的注意力结构。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(b).toContain("通过");
+    expect(b).toContain("持续投喂");
+    expect(b).not.toContain("靠继续投喂");
+  });
+
+  it("「稳稳接住」保留稳稳，不降成覆盖（B-49）", () => {
+    const src = "这个产品稳稳接住了用户的核心诉求，也把交付质量稳稳兜住。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("稳稳");
+    expect(out).not.toContain("覆盖用户");
+  });
+
+  it("方法/模型术语：多维度评价/个性化模型/系统性升级", () => {
+    const src = "研究运用熵权-TOPSIS法构建了多维度评价体系，并用个性化模型评估系统性升级的效果。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED, genre: "main" });
+    expect(out).toContain("多维度");
+    expect(out).toContain("个性化模型");
+    expect(out).toContain("系统性升级");
+    expect(out).not.toContain("多侧面");
+    expect(out).not.toContain("系统升级");
+  });
 });

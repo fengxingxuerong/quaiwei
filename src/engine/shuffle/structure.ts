@@ -883,9 +883,12 @@ export function replaceGuardedFormulaicDerivs(text: string): string {
   const masked = maskCodeSpans(text);
   // 只替换组合词，不碰原本"针对/系统/有效"单字（避免破坏 guard 语义）
   const out = masked.text
-    .replace(/针对性的(?=[\u4e00-\u9fa5，。！？；：、])/g, "专门的")
+    .replace(/(?<!有)针对性的(?=[\u4e00-\u9fa5，。！？；：、])/g, "专门的")
     .replace(/针对性地(?=[\u4e00-\u9fa5])/g, "专门地")
-    .replace(/针对性(?!词汇|治疗|培训|训练|广告)/g, "专门方向")
+    .replace(
+      /(?<!有)针对性(?!词汇|治疗|培训|训练|广告|防范|策略|措施|方案|建议|指导|帮扶|整改|监管|检查|服务|行动)/g,
+      "专门方向",
+    )
     .replace(/系统性的(?!风险|问题|隐患|矛盾|危机|能)/g, "全盘的")
     .replace(/系统性地(?=[\u4e00-\u9fa5])/g, "从头到脚地")
     .replace(
