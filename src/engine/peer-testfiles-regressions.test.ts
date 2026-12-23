@@ -297,4 +297,36 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(out).not.toContain("还继续时间");
     expect(out).not.toContain("改好");
   });
+
+  it("邮件/论文/报告搭配：力求、设计与实现、持续写作、普惠、通过验收", () => {
+    const a = humanize("确保服务无缝衔接，力求为贵司提供更高效、更贴心的支持。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(a).toContain("力求");
+    expect(a).not.toContain("尽量");
+    const b = humanize("第三章 系统设计与实现。本章介绍整体方案。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(b).toContain("设计与实现");
+    expect(b).not.toContain("实现了");
+    const c = humanize("写作是一项需要持续写作才能提升的能力。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(c).toContain("持续写作");
+    const d = humanize("研究表明数字经济具有一定普惠性，主要通过促进就业带动增长。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(d).toContain("普惠性");
+    expect(d).toContain("通过促进");
+    const e = humanize("项目已通过研发中心组织的专家组验收，进入试运行阶段。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(e).toContain("通过研发中心");
+    expect(e).not.toContain("用研发中心");
+  });
 });
