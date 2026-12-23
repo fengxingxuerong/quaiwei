@@ -138,4 +138,13 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(out).toContain("干货");
     expect(out).not.toContain("拆解一个真不错");
   });
+
+  it("兜住类改写不吞保护词：README 不被拆成 READM/E（B-64）", () => {
+    const src =
+      "本次版本是一次面向真实场景的系统性升级。我们不仅全面优化了改写体验，更通过全新的能力矩阵稳稳兜住了用户在 README、release note、论坛长帖和 issue 回复里的核心表达诉求。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("README");
+    expect(out).not.toContain("READM处理好E");
+    expect(out).not.toMatch(/把了用户/);
+  });
 });
