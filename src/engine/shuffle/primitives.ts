@@ -694,7 +694,13 @@ export function stripAICliches(text: string): string {
 }
 
 export function stripLeadingConnectivesHard(text: string): string {
-  let out = text
+  // 2026-12-24 全量复评 B-10：直接删「更重要的是」会把递进强调一起删掉。
+  // 换成同义强调「更关键的是」，既保留力度，又不再命中万能过渡词指纹。
+  let out = text.replace(
+    /([。！？!?]|^)[ \t]*更重要的是[，,]?/g,
+    (_m, lead) => `${lead}更关键的是，`,
+  );
+  out = out
     .replace(
       /([。！？!?\n])[ \t]*(然而|因此|此外|与此同时|更重要的是|另外|而且)[，,]?(?!\s*[或及和与])/g,
       "$1",

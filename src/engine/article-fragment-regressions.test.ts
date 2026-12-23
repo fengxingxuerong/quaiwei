@@ -262,7 +262,9 @@ describe("第二十五轮：清除同类检测器仍报的软告警", () => {
     for (const seed of [1, 2, 3, 20261221]) {
       const out = humanize(ARTICLE, { intensity: 0.8, seed, style: "plain" });
       expect(out, `seed=${seed}`).not.toContain("闭环");
-      expect(out, `seed=${seed}`).not.toContain("真正");
+      // 2026-12-24：策略改为「保留真正」——它是确认/程度强调，删掉会改变语义。
+      // 这里只锁「真正价值」这类套话路标必须消失。
+      expect(out, `seed=${seed}`).not.toContain("真正价值");
       expect(out, `seed=${seed}`).not.toContain("关键在于");
       expect(out, `seed=${seed}`).not.toContain("配置治理的优化");
       expect(out, `seed=${seed}`).not.toContain("让我们一起拥抱变化");

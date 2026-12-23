@@ -147,4 +147,28 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(out).not.toContain("READM处理好E");
     expect(out).not.toMatch(/把了用户/);
   });
+
+  it("正式稿不把「显著」降成「明显」（B-23/B-25/B-35）", () => {
+    const src = "这套策略在稳定性和交付效率上都取得了显著提升，接口响应问题也显著改善。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED, genre: "main" });
+    expect(out).toContain("显著");
+    expect(out).not.toContain("明显");
+  });
+
+  it("「更重要的是」保留递进强调，改说「更关键的是」（B-10）", () => {
+    const src =
+      "这次把 onboarding 流程改了一遍，新用户从注册到完成首次导入少走了两步。更重要的是，这也说明我们开始真正理解用户在第一天最容易卡住的地方。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toMatch(/更关键的是|更重要的是/);
+    expect(out).toContain("真正理解");
+  });
+
+  it("「真正/面向未来」不被删除（B-36/B-122）", () => {
+    const src =
+      "在 AI 改变开发方式的今天，我们做了一款真正面向未来的中文表达优化工具。它要真正解决用户的问题，而不是堆功能。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("真正");
+    expect(out).toMatch(/朝前看|面向未来/);
+    expect(out).toContain("真正解决");
+  });
 });
