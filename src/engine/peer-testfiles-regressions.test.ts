@@ -93,6 +93,7 @@ describe("报告体不注设问、限定不被折叠", () => {
       "这次改造不是一次简单的配置调整，而是一套面向未来的系统性升级。研究表明，采用这一策略的团队在稳定性和交付效率上都能取得显著提升。我们通过对网关、缓存层和任务队列进行全链路治理。";
     const out = humanize(src, { intensity: INTENSITY, seed: SEED });
     expect(out).not.toMatch(/是不是只有这一种解释|未必，但这一种最直接/);
+    expect(out).not.toMatch(/升级了/);
     expect(out).toMatch(/而不是一次简单的配置调整|不是一次简单的配置调整/);
   });
 });
