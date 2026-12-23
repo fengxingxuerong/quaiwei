@@ -310,4 +310,11 @@ describe("标点膨胀只在正式稿拦截（2026-12-24）", () => {
     expect(gate.action).not.toBe("rollback");
     expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(false);
   });
+
+  it("长文容差：200 句只多 3 个句号不整篇回退（6.5 万字论文场景）", () => {
+    const longSrc = "内容保持不变，继续推进此项工作。".repeat(200);
+    const longOut = longSrc.replace(/，/g, (_m: string, i: number) => (i < 3 ? "。" : _m));
+    const gate = rewriteGate(longSrc, longOut, { documentLike: true });
+    expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(false);
+  });
 });

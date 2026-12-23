@@ -435,7 +435,9 @@ export function rewriteGate(
     const ends = (t: string) => (t.match(/[。！？!?]/g) ?? []).length;
     const srcEnds = ends(source);
     const outEnds = ends(rewritten);
-    if (change.rate < 5 && outEnds > srcEnds) {
+    // 只有净增达到 max(3, 句子数 2%) 才视为「批量切碎」；长文 +3 属噪声。
+    const inflation = outEnds - srcEnds;
+    if (change.rate < 5 && inflation >= Math.max(3, Math.ceil(srcEnds * 0.02))) {
       degeneration.unshift({
         code: "punctuation-inflation",
         severity: "blocking",
