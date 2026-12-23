@@ -97,6 +97,7 @@ import {
   stripEraOpeners,
   stripLeadingConnectivesHard,
 } from "./humanize-shuffle.ts";
+import { stripAiTells } from "./ai-tells.ts";
 
 import { isSceneMetaSentence, isSpecTableParagraph } from "./anti-fingerprint.ts";
 import { condensePlain, outsideProtected } from "./plain-writing";
@@ -876,6 +877,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
   // 4) 确定性套话兜底
   const tCliche = on ? nowMs() : 0;
   result = stripAICliches(result);
+  if (!isAcademic) result = stripAiTells(result);
   result = stripLeadingConnectivesHard(result);
   // 第十一轮（lieflat 规则 4）：确定性去掉「当 X 时，」配对壳里的「当」，保留时间关系。
   result = outsideProtected(result, stripWhenFrame);

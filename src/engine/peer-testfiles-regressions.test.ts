@@ -298,6 +298,19 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(out).not.toContain("改好");
   });
 
+  it("AI 口头禅/聊天残留：专家指出、希望对你有所帮助、非常非常、难道…吗（元真 24 类）", () => {
+    const src =
+      "这次把接口切到新网关，压测五千并发没有报错，旧方案凌晨偶发超时的问题也查清了，是连接池太小。感谢阅读。专家指出，这个问题非常非常重要。我们希望对你有所帮助。难道不是最好的选择吗？其实，完善和优化流程就够了。限于篇幅，这里不再赘述。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).not.toContain("专家指出");
+    expect(out).not.toContain("非常非常");
+    expect(out).not.toContain("希望对你有所帮助");
+    expect(out).not.toContain("难道");
+    expect(out).not.toContain("其实");
+    expect(out).not.toContain("完善和优化");
+    expect(out).not.toContain("限于篇幅");
+  });
+
   it("计划/目标不补「了」；协同平台/前瞻性/增强子/全链路保持（300a/300b 草稿）", () => {
     const a = humanize("确保全年5.6亿元目标顺利达成，四季度冲刺。", {
       intensity: INTENSITY,

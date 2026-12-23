@@ -101,6 +101,7 @@ import {
   hasWrittenHeader,
   ACADEMIC_DOC_RE,
 } from "./classify-genre.ts";
+import { stripAiTells } from "./ai-tells.ts";
 // v0.9.82：受限句序重排（--structural，默认关；守卫与设计缘由见模块头注释）
 import { structuralSentenceShuffle } from "./structural-shuffle.ts";
 // v0.9.99：改写后质量门禁（改动率预算 + 退化检查），默认在最终返回前生效
@@ -612,10 +613,15 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
     // 纯噪声句只有整篇规则能安全删掉；逐句保边界看到空串会当成失败而回退。
     // 删完噪声后的文本再进逐句保边界；末尾句界守卫也以这份「场景清理底稿」为准，
     // 这样只放行套话删句，不放行逐句改写层新增/挪动句界。
-    const preserveSource =
+    const preserveSourceRaw =
       denseScenarioDoc && intensity >= 0.5 && opts.style !== "academic" && !opts.conservative
         ? rewriteScenarioSlop(text, true)
         : text;
+    // 2026-12-24 元真 24 类：聊天残留整句删除也允许发生在保边界路径（以清理后底稿为句界基线）。
+    const preserveSource =
+      opts.style !== "academic" && !opts.conservative
+        ? stripAiTells(preserveSourceRaw)
+        : preserveSourceRaw;
     const preserved = humanizePreserve(preserveSource, {
       ...opts,
       intensity,
@@ -1353,6 +1359,9 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
   }
   result = restoreProtectedSpans(text, result);
   result = restoreNumericSeparators(text, result);
+  // 2026-12-24 竞品对照（元真 24 类）：整句聊天残留要拿到全文再删一次——
+  // 逐句处理时删空单句会被「空结果回退」还原，整篇后置清理才吃得掉。
+  if (opts.style !== "academic" && !officialDoc && !academicDocLike) result = stripAiTells(result);
   if (onStage)
     emitStage(
       onStage,
