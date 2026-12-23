@@ -349,6 +349,11 @@ export function isParallelShiCut(s: string, k: number): boolean {
 
 export function findSplitPoint(s: string, minLen: number): number {
   if (s.length < minLen) return -1;
+  // 2026-12-24 草稿复评：「住在…小区里，三十二岁的程序员…」左半是无主语的处所状语，
+  // 切开成「住在…里。」会留下残句。
+  if (/^(?:住在|位于|地处|来自)/.test(s.trim()) && /[里内中]，/.test(s)) return -1;
+  // 「当…时，」时间状语从句整体不切（切开后条件与结论分家）。
+  if (/当[^。！？\n]{2,40}时[，,]/.test(s)) return -1;
   // 2026-10-22：问/答标签句不切——C15 法规问答实测「问：企业…污染物。应当承担何种
   // 法律责任？」把一个问题切成半句陈述 + 半句疑问。标点松弛会把「：」换成「，」，
   // 所以标签判据同时认冒号和逗号；另外问句整体不切（半句陈述+半句疑问不是人话）。
@@ -375,6 +380,9 @@ export function findSplitPoint(s: string, minLen: number): number {
       c > s.length * 0.3 &&
       c < s.length * 0.7 &&
       !isParallelShiCut(s, c) &&
+      // 时间状语从句「当…时，」后不切；条件「若…，那么/就」不切（草稿复评实测）。
+      !/[时候]$/.test(s.slice(0, c).trim()) &&
+      !(/[若如]/.test(s.slice(0, c)) && /^(?:那么|就|则|便)/.test(s.slice(c + 1).trim())) &&
       fragmentFrontCanStand(s.slice(0, c).trim()),
   );
   if (mid === undefined) return -1;
@@ -388,6 +396,8 @@ export function findGuardedCutNear(s: string, preferPos: number): number {
   if (!s) return -1;
   if (/^(?:问|答)[：:，,]/.test(s.trim())) return -1;
   if (/[？?]\s*$/.test(s.trim())) return -1;
+  if (/^(?:住在|位于|地处|来自)/.test(s.trim()) && /[里内中]，/.test(s)) return -1;
+  if (/当[^。！？\n]{2,40}时[，,]/.test(s)) return -1;
   const depth = new Array<number>(s.length).fill(0);
   {
     let d = 0;

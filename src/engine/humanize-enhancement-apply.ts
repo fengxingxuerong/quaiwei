@@ -818,7 +818,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
         //   与上面两处注释（0.06×intensity 很低）全部相悖。现对齐文档：
         //   只保留 SOFT_ENDINGS 的 0.06。行为变化方向=只减少注入，由 regress12
         //   E 棘轮 + scan-bugs 全种子 + realcase 矩阵共同看守。
-        if (r < SOFT_ENDING_PROB * eff) {
+        if (r < SOFT_ENDING_PROB * eff && !/\d/.test(s)) {
           s = s.replace(/[。！？!?]+$/, "") + pick(rng, SOFT_ENDINGS) + "。";
         }
       }

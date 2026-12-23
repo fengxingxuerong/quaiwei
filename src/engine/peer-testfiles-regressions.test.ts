@@ -298,6 +298,36 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(out).not.toContain("改好");
   });
 
+  it("计划/目标不补「了」；协同平台/前瞻性/增强子/全链路保持（300a/300b 草稿）", () => {
+    const a = humanize("确保全年5.6亿元目标顺利达成，四季度冲刺。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(a).not.toContain("达成了");
+    const b = humanize("项目预计12月5日前修复，随后进入复测。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(b).not.toContain("修复了");
+    const c = humanize("该领域仍需在数据共享等方面进一步突破。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(c).not.toContain("突破了");
+    const d = humanize("数据协同平台上线，采用前瞻性队列，靶向BCL11A红系增强子。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(d).toContain("协同平台");
+    expect(d).toContain("前瞻性队列");
+    expect(d).toContain("增强子");
+    const e = humanize("全链路压测覆盖链路带宽与时延。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(e).toContain("全链路压测");
+  });
+
   it("邮件/论文/报告搭配：力求、设计与实现、持续写作、普惠、通过验收", () => {
     const a = humanize("确保服务无缝衔接，力求为贵司提供更高效、更贴心的支持。", {
       intensity: INTENSITY,

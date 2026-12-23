@@ -169,7 +169,9 @@ export function replaceVocab(
     base = softReplace(base, /关键在于/g, () => "要紧的是");
     // 「全链路」在同类 human-writing 黑话表与本地 register-metrics 里都算行话；
     // 概率替换在 0.6 档会漏，这里在非学术/非 research 语境确定性收成「全流程」。
-    base = softReplace(base, /全链路/g, () => "全流程");
+    // 2026-12-24 草稿复评：「全链路压测/带宽」是技术限定，泛化成「全流程」会丢范围。
+    if (!/(?:压测|带宽|时延|丢包|链路追踪)/.test(base))
+      base = softReplace(base, /全链路/g, () => "全流程");
   }
   for (const [from, candidates] of REPLACE_VOCAB_CANDIDATES) {
     if (from === "让飞轮转起来" && !business) continue;
@@ -235,9 +237,44 @@ export function replaceVocab(
         )
           rep = from;
         if (from === "力求") rep = "力求";
+        // 2026-12-24 草稿复评：「确保」是承诺/目标语气，降成「保证」会弱化（两篇报告稿）。
+        if (from === "确保") rep = "确保";
         if (
           from === "改善" &&
           /(?:有|有所|明显|显著|轻微|小幅|持续)$/.test(base.slice(Math.max(0, idx - 3), idx))
+        )
+          rep = from;
+        // 2026-12-24 全量草稿：名词性搭配不换口语词（数据协同平台/场景生态/红系增强子/与努力相称）。
+        if (
+          from === "协同" &&
+          /^(?:平台|机制|办公|治理|创新|发展|育人|会议)/.test(base.slice(end, end + 8))
+        )
+          rep = from;
+        if (from === "共享" && base.slice(end, end + 3) === "文件夹") rep = from;
+        if (from === "稳步") rep = from;
+        if (
+          from === "生态" &&
+          /(?:场景|产业|行业|商业|内容|平台|应用|学术)$/.test(base.slice(Math.max(0, idx - 2), idx))
+        )
+          rep = from;
+        if (
+          from === "增强" &&
+          (base.slice(end, end + 1) === "子" ||
+            /[与和]$/.test(base.slice(Math.max(0, idx - 1), idx)))
+        )
+          rep = from;
+        if (from === "努力" && /[与和的靠凭]$/.test(base.slice(Math.max(0, idx - 1), idx)))
+          rep = from;
+        // 「能力/学历/水平提升」是名词性宾语，补成「提高了」会破坏比较结构（知乎稿实测）。
+        if (
+          from === "提升" &&
+          /(?:能力|学历|水平|技术|质量|效率)$/.test(base.slice(Math.max(0, idx - 2), idx))
+        )
+          rep = from;
+        // 「人才价值/学历价值」是名词中心语，换成「意义」改变原意（草稿复评实测）。
+        if (
+          from === "价值" &&
+          /(?:人才|学历|核心|社会|经济|文化)$/.test(base.slice(Math.max(0, idx - 2), idx))
         )
           rep = from;
         // 2026-12-24 复评：「亟需」是紧迫性限定，随机落到「需要」会弱化（paper_chunk）。
@@ -299,7 +336,7 @@ export function replaceVocab(
         if (from === "持续") {
           const next = base.slice(end, end + 2);
           const protectedVerb =
-            /^(?:优化|改进|改善|完善|健全|提升|提高|增强|加强|强化|深化|推进|推动|助力|赋能|积累|总结|沉淀|拓展|壮大|丰富|夯实|巩固|规范|升级|激发|培育|发展|加速|专注|投喂|写作)/.test(
+            /^(?:优化|改进|改善|完善|健全|提升|提高|增强|加强|强化|深化|推进|推动|助力|赋能|积累|总结|沉淀|拓展|壮大|丰富|夯实|巩固|规范|升级|激发|培育|发展|加速|专注|投喂|写作|跟踪)/.test(
               next,
             );
           const keepOriginal =
@@ -504,7 +541,12 @@ const RELAX_REDUNDANT_RES = ["进行", "予以", "加以"].map(
   (pre) =>
     // 2026-12-24：「高效地进行任务规划」删掉「进行」会留下「高效地任务规划」，
     // 副词「地」后必须有动词。前置「地」时不拆。
-    new RegExp("(?<![正在未不没有地])" + pre + "(?![了到下])([\\u4e00-\\u9fa5]{2,4})", "g"),
+    new RegExp(
+      "(?<![正在未不没有地])" +
+        pre +
+        "(?![了到下])([\\u4e00-\\u9fa5]{2,3})(?![\\u4e00-\\u9fa5]{0,4}(?:实验|自查|检测|检查|评估|测试))",
+      "g",
+    ),
 );
 
 /**
@@ -696,7 +738,7 @@ export const NORMATIVE_LE_RE =
 
 /** 预编译：补"了"口语化正则（依赖导入的 LE_VERBS） */
 const LE_RE = new RegExp(
-  "(?<!\u7684[\\u4e00-\\u9fa5]{0,3})(?<!\u4e86[\\u4e00-\\u9fa5]{0,3})(?<![\u4e0e\u548c])(" +
+  "(?<!\u7684[\\u4e00-\\u9fa5]{0,3})(?<!\u4e86[\\u4e00-\\u9fa5]{0,3})(?<![\u4e0e\u548c])(?<!\u80fd\u529b)(?<!\u5b66\u5386)(?<!\u6c34\u5e73)(" +
     LE_VERBS.join("|") +
     ")([\u3002\uff01\uff1f!?])",
   "g",
@@ -717,6 +759,14 @@ export function relaxLe(text: string, rng: () => number, p: number): string {
     );
     const candidateClause = str.slice(clauseStart + 1, offset) + verb + "\u4e86" + end;
     const beforeClause = str.slice(clauseStart + 1, offset);
+    // 2026-12-24 全量草稿：计划/目标/预计/仍需等未完成语境不补「了」
+    //（「确保目标顺利达成」「预计12月5日前修复」「仍需进一步突破」被误写成完成态）。
+    if (
+      /(?:预计|计划|目标|力争|争取|确保|将于|年底前|之前|日前|截至|下一步|仍需|尚需|有待|亟待)/.test(
+        beforeClause,
+      )
+    )
+      return m;
     if (
       // 2026-12-21 第二十八轮场景样本：「本次提交是一次升级。」「交付效率可得到 3-5 倍提升。」
       // 句末的「升级/提升」是名词或数量补语，补「了」会变成「是一次升级了」「倍提升了」。
