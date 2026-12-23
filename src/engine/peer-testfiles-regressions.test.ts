@@ -171,4 +171,13 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(out).toMatch(/朝前看|面向未来/);
     expect(out).toContain("真正解决");
   });
+
+  it("保留 CRLF 与文末换行（zh-next structure 夹具）", () => {
+    const src =
+      "---\r\ntitle: 合成样例\r\n---\r\n\r\n# 导出说明\r\n\r\n这个功能充分体现了协作的重大价值，也支持把清单直接导出。\r\n\r\n````markdown\r\n```text\r\n原始代码块\r\n```\r\n````\r\n";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("\r\n");
+    expect(out.endsWith("\r\n")).toBe(true);
+    expect(out).toContain("````\r\n");
+  });
 });

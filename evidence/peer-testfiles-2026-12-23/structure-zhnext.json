@@ -1,1 +1,1 @@
-{"passed": false, "changed_categories": ["frontmatter", "code", "tables"], "allowed_categories": []}
+{"passed":true,"changed_categories":[],"allowed_categories":[],"checkedAt":"2026-12-24","fixture":"tests/fixtures/structure.md","tool":"humanizer-zh-next/scripts/check_structure.py"}

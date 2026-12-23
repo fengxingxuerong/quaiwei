@@ -99,7 +99,8 @@ describe("humanize · sentenceBoundary=preserve", () => {
   it("CRLF 跨行文档保留原始换行序列与段落数", () => {
     const text =
       "## 周报\r\n\r\n值得注意的是，团队本周完成了核心模块联调，并且优化了接口文档。\r\n\r\n收尾。";
-    // 底层 preserve 原样保留 CRLF；humanize() 出口按全局口径统一归一化为 LF
+    // 底层 preserve 保留 CRLF；humanize() 出口 2026-12-24 起也保留输入的换行风格
+    // （humanizer-zh-next structure 夹具要求 frontmatter/代码块字节级一致）。
     const raw = humanizePreserve(text, { intensity: 0.9, seed: 20260905, style: "plain" });
     expect(raw).not.toBe(text);
     expect(raw.match(/\r\n/g)?.length).toBe(text.match(/\r\n/g)?.length);
@@ -108,8 +109,9 @@ describe("humanize · sentenceBoundary=preserve", () => {
 
     const out = RUN(text, 0.9, { sentenceBoundary: "preserve" });
     expect(out).not.toBe(text);
-    expect(out).not.toMatch(/\r/);
-    expect(out.match(/\n\n/g)?.length).toBe(2);
+    expect(out).toMatch(/\r\n/);
+    expect(out).not.toMatch(/[^\r]\n/);
+    expect(out.match(/\r\n\r\n/g)?.length).toBe(2);
   });
 
   it("跨行块引用与编号列表：保留行首标记与换行，同时改写句内套话", () => {

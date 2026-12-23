@@ -142,7 +142,7 @@ function violations(input: string, output: string): string[] {
   if (!eq(tableShapes(input), tableShapes(output))) bad.push("表格行竖线数被改动");
   if (quoteLines(input) !== quoteLines(output)) bad.push("引用行数被改动");
   if (!eq(indentedLines(input), indentedLines(output))) bad.push("缩进块被改动");
-  if (output.includes("\r")) bad.push("输出出现裸 CR");
+  if (output.replace(/\r\n/g, "").includes("\r")) bad.push("输出出现裸 CR");
   return bad;
 }
 

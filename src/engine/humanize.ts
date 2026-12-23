@@ -342,7 +342,26 @@ function isLowRiskMarkdownDoc(text: string): boolean {
 }
 
 /** 入口：按段落拆分逐段处理、保留原文分段 */
+/**
+ * 2026-12-24 结构保真（humanizer-zh-next 结构夹具）：
+ * 引擎内部统一用 \n 处理，但**交付层**必须还原输入的换行风格与文末换行。
+ * 否则 CRLF 文档会被整篇改成 LF（frontmatter 字节级比对直接红），
+ * 文末代码围栏少了收尾换行，`check_structure.py` 的 code 类也会红。
+ */
+function restoreDocShape(src: string, out: string): string {
+  if (!out) return out;
+  const crlf = /\r\n/.test(src);
+  const trailing = (src.match(/\n+$/) ?? [""])[0].length;
+  let body = out.replace(/\r\n/g, "\n").replace(/\n+$/, "");
+  body += "\n".repeat(trailing);
+  return crlf ? body.replace(/\n/g, "\r\n") : body;
+}
+
 export function humanize(text: string, opts: HumanizeOptions = {}): string {
+  return restoreDocShape(text, humanizeCore(text, opts));
+}
+
+function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
   const onStage = opts.onStage;
   const rawIntensity = opts.intensity ?? 0.6;
   const editScope =

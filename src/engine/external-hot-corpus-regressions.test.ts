@@ -957,9 +957,11 @@ describe("竞品 18 例二次扫描：并计划不落句首、三项顿号不破
         `${cfg.style}/${cfg.intensity}: ${bOut.slice(0, 120)}`,
       ).toBe(true);
       const cOut = humanize(crlfDoc, cfg);
-      expect(cOut.includes("\r"), `${cfg.style}/${cfg.intensity}`).toBe(false);
-      expect(cOut).toContain("---\ntitle: 项目——周报\n---");
-      expect(cOut).toContain("~~~js\nconst x = a ?? b; // 气息——像旧书\n~~~");
+      // 2026-12-24：保留输入换行风格（structure 夹具要求 frontmatter/代码块字节级一致）。
+      expect(cOut.includes("\r\n"), `${cfg.style}/${cfg.intensity}`).toBe(true);
+      expect(cOut).not.toMatch(/[^\r]\n/);
+      expect(cOut).toContain("---\r\ntitle: 项目——周报\r\n---");
+      expect(cOut).toContain("~~~js\r\nconst x = a ?? b; // 气息——像旧书\r\n~~~");
     }
   });
 
