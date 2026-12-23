@@ -663,6 +663,13 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 2026-12-23：技术稿判定用**全文**做一次，逐段透传。逐段判会漏：像「不是一次简单的
   // 词表扩张」这种句子本身不含代码/README，真正的技术证据在下一段。
   const docTechnical = looksTechnicalDoc(text);
+  // 2026-12-23 竞品测试集 B-44：事故复盘/报告里被插入「是不是只有这一种解释？未必……」
+  // 这类表演型自问自答，替作者加了态度。报告体、研究体、发布说明一律不注自问自答；
+  // 论说文/日常稿不受影响（「为什么呢？原因其实不复杂。」仍保留）。
+  const reportLike =
+    /研究(?:表明|发现|显示)|实验结果|本文|本研究|摘要[：:]|复盘|事故报告|评审|上线|发布说明|README|本次(?:改造|升级|版本)/.test(
+      text,
+    );
   // 四类整块冻结：围栏代码块 / YAML frontmatter / **裸代码行**（无围栏的代码片段）
   // 都是事实性内容 + 结构一散就失效。
   // v0.9.65 补第三类：中文技术文档里「调用示例：」下面直接跟两行代码、从不带 ``` 的情况极其常见，
@@ -820,7 +827,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     // v0.9.8 P0 收敛（七）：兜底风格 casual → plain（与 DEFAULT_API.style 对齐）。
     result = applyExpressionFeatures(result, intensity, opts.seed, opts.style ?? "plain", {
       skipSceneInject: knobs.skipSceneInject,
-      skipSelfQA: knobs.skipSelfQA || officialDoc,
+      skipSelfQA: knobs.skipSelfQA || officialDoc || reportLike,
     });
     zqRan = true;
   }
@@ -881,7 +888,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
       enhancementMode: enhancementOn,
       expoForceP3: knobs.expoForceP3(intensity),
       skipSceneInject: knobs.skipSceneInject,
-      skipSelfQA: knobs.skipSelfQA || officialDoc || opts.conservative, // v0.9.1：narrative/humanHand 跳过结构层自问自答；v0.9.49：公文/学术签名同样跳过
+      skipSelfQA: knobs.skipSelfQA || officialDoc || opts.conservative || reportLike, // v0.9.1：narrative/humanHand 跳过结构层自问自答；v0.9.49：公文/学术签名同样跳过；2026-12-23：报告体不注设问
       // v0.9 专家修复 P5：文风透传到结构层（academic 禁口语承接头/自问自答）
       // v0.9.8 P0 收敛（七）：兜底风格对齐 DEFAULT_API（casual → plain）
       style: opts.style ?? "plain",

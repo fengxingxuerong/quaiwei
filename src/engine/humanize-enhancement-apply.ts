@@ -488,7 +488,7 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
     const b = working;
     const t0 = on ? nowMs() : 0;
     const before = on ? countVocabTokens(b) : 0;
-    working = replaceVocab(b, rng, intensity, style, formalRegister);
+    working = replaceVocab(b, rng, intensity, style, formalRegister, opts.technicalDoc === true);
     if (docPreserve && !sameSentenceBoundaries(b, working)) {
       working = b;
       if (opts.boundaryLedger) (opts.boundaryLedger.rejectedStages ??= []).push("vocab");

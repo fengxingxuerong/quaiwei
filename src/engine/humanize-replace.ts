@@ -107,6 +107,8 @@ export function replaceVocab(
   style: RewriteStyle = "casual",
   /** 正式语体（main / academic）：VOCAB 的口语替身在替换阶段直接否掉，见 FORMAL_FORBIDDEN_SUBSTITUTES */
   formal = false,
+  /** 技术/文档稿：工程名词（目前是「链路」）不走口语替身，见 pivot-collapse.looksTechnicalDoc */
+  technical = false,
 ): string {
   const p = intensity <= 0 ? 0 : Math.min(1, REPLACE_VOCAB_BASE + REPLACE_VOCAB_SLOPE * intensity);
   const academic = style === "academic";
@@ -169,6 +171,8 @@ export function replaceVocab(
   }
   for (const [from, candidates] of REPLACE_VOCAB_CANDIDATES) {
     if (from === "让飞轮转起来" && !business) continue;
+    // 2026-12-23 竞品测试集横评：技术稿里的「链路」是工程名词，不换「流程/链条」
+    if (technical && from === "链路") continue;
     if (hasTitle) inCitedTitle = spanGuard(citedTitleSpans(base));
     let idx = base.indexOf(from);
     if (idx === -1) continue;

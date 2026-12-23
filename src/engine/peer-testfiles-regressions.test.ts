@@ -60,6 +60,43 @@ describe("技术稿的否定不被「不是A而是B」折叠反转", () => {
   });
 });
 
+describe("工程术语不被口语化替换", () => {
+  it("「内容生产链路」保持原词（B-18）", () => {
+    const src =
+      "在当今快速发展的 AI 时代，我们致力于重塑开发者的内容生产链路。上个月把改写流程接进 CI 后，README 首次整理时间从 18 分钟降到 6 分钟。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("内容生产链路");
+    expect(out).not.toContain("内容生产链条");
+    expect(out).not.toContain("内容生产流程");
+  });
+
+  it("「深度赋能开发者…链路」改成「帮助开发者优化…链路」（B-36）", () => {
+    const src =
+      "在 AI 全面重塑开发范式的今天，我们打造了一款真正面向未来的中文表达优化工具。它以先进的规则体系为底座，深度赋能开发者的内容生产链路，帮助团队在复杂协作场景中实现自然表达、效率提升与价值闭环。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).toContain("帮助开发者优化内容生产链路");
+    expect(out).not.toContain("帮助开发者的内容生产");
+  });
+
+  it("AI 套话「全链路」仍收成「全流程」", () => {
+    const out = humanize("构建全链路数据闭环，对核心业务流程进行了全面梳理。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(out).not.toContain("全链路");
+  });
+});
+
+describe("报告体不注设问、限定不被折叠", () => {
+  it("事故复盘不插「是不是只有这一种解释」（B-44）", () => {
+    const src =
+      "这次改造不是一次简单的配置调整，而是一套面向未来的系统性升级。研究表明，采用这一策略的团队在稳定性和交付效率上都能取得显著提升。我们通过对网关、缓存层和任务队列进行全链路治理。";
+    const out = humanize(src, { intensity: INTENSITY, seed: SEED });
+    expect(out).not.toMatch(/是不是只有这一种解释|未必，但这一种最直接/);
+    expect(out).toMatch(/而不是一次简单的配置调整|不是一次简单的配置调整/);
+  });
+});
+
 describe("场景套话替换不许留下空壳/丢宾语", () => {
   it("绝绝子作谓语时换成实词，不删成「就是！」（B-54）", () => {
     const src =

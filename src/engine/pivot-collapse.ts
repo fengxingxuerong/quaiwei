@@ -54,7 +54,11 @@ const NEG_START_RE = /^[不没无未非]/;
 // A 带数量/单位（含中文数字，如「百米」「三成」）或具体事实时不能整段删，
 // 走句尾「而不是 A」保留信息；这是 stress-alltypes 抓出「百米→消失」后补的守卫。
 const FACTUAL_A_RE =
-  /[\d０-９A-Za-z%％]|由[^，。]{1,8}(?:引起|导致|造成)|导致|造成|引起|因为|由于|发生|位于|来自|包含|包括|涉及|超过|低于|高于|达到|数据|证据|研究|报告|记录|文件|合同|测试|实验|故障|事故|错误|操作|硬件|软件|版本|价格|成本|收入|利润|时间|日期/;
+  /[\d０-９A-Za-z%％]|由[^，。]{1,8}(?:引起|导致|造成)|导致|造成|引起|因为|由于|发生|位于|来自|包含|包括|涉及|超过|低于|高于|达到|数据|证据|研究|报告|记录|文件|合同|测试|实验|故障|事故|错误|操作|硬件|软件|版本|价格|成本|收入|利润|时间|日期|配置|参数|网关|缓存|队列|接口|字段|权限|部署|灰度|回滚|链路/;
+// 2026-12-23 竞品测试集 B-44：「不是一次简单的配置调整，而是一套系统性升级」里
+// 「简单的」是限定，不是假靶子；整段删掉会把「不是简单调整」降级成「是一套升级」。
+const QUALIFIED_A_RE =
+  /^(?:一次|一项|一个|一场|一种)?(?:简单|单纯|仅仅|只是|普通|一般|表面|形式)的/;
 
 /* ------------------------------------------------------------------
  * 技术/文档稿判定（2026-12-23 竞品测试集横评后补）
@@ -252,7 +256,8 @@ export function collapsePivotClauses(text: string): string {
         let lead = "是";
         if (pronounSubject && STATE_PREDICATE_RE.test(cleanB)) lead = "";
         else if (!pronounSubject && VERB_LEAD_RE.test(cleanB)) lead = "";
-        const factualA = quantityFacts(rawA).length > 0 || FACTUAL_A_RE.test(rawA);
+        const factualA =
+          quantityFacts(rawA).length > 0 || FACTUAL_A_RE.test(rawA) || QUALIFIED_A_RE.test(rawA);
         if (factualA) return `${lead}${cleanB}，而不是${rawA}`;
         return `${lead}${cleanB}`;
       },
@@ -262,7 +267,8 @@ export function collapsePivotClauses(text: string): string {
       if (!rawA || NEG_START_RE.test(rawA)) return match;
       const prefix = sentencePrefixBefore(whole, offset);
       if (!prefix.trim()) return match;
-      const factualA = quantityFacts(rawA).length > 0 || FACTUAL_A_RE.test(rawA);
+      const factualA =
+        quantityFacts(rawA).length > 0 || FACTUAL_A_RE.test(rawA) || QUALIFIED_A_RE.test(rawA);
       return factualA ? `在于${b.trim()}，而不在于${rawA}` : `在于${b.trim()}`;
     })
     .replace(SURFACE_PIVOT_RE, (match, a: string, b: string) => {
