@@ -94,7 +94,13 @@ import {
 } from "./anti-fingerprint.ts";
 
 // P7 引擎级体裁联动：自动体裁识别 + 每体裁参数旋钮
-import { classifyGenre, AutoGenre, suppressSelfQA, hasWrittenHeader } from "./classify-genre.ts";
+import {
+  classifyGenre,
+  AutoGenre,
+  suppressSelfQA,
+  hasWrittenHeader,
+  ACADEMIC_DOC_RE,
+} from "./classify-genre.ts";
 // v0.9.82：受限句序重排（--structural，默认关；守卫与设计缘由见模块头注释）
 import { structuralSentenceShuffle } from "./structural-shuffle.ts";
 // v0.9.99：改写后质量门禁（改动率预算 + 退化检查），默认在最终返回前生效
@@ -503,6 +509,9 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
   // 判据取原始输入 text：签名词理论上可能被管线中途改写，且注入决策本就该看
   // "用户给的是什么稿"。实测分离见 classify-genre.ts 两个签名的注释。
   const officialDoc = suppressSelfQA(text);
+  // v0.9.99：长学术稿（≥2000 字且命中摘要/关键词/参考文献签名）也纳入正式稿标点门禁。
+  // 否则 6.5 万字论文会被切成 725→1307 句、句号净增 582 个，门禁却因 officialDoc=false 放行。
+  const academicDocLike = text.trim().length >= 2000 && ACADEMIC_DOC_RE.test(text);
   // 2026-12-20 全项目黑盒实测（C13 操作步骤）：含「第一步，…」「第二步，…」的步骤说明，
   // 句读承载操作顺序；切句/并句会把第二步的后半截变成无编号独立句，读者不知道
   // 「点击首页…」属于哪一步。与正式公文同样锁句界，只做词句润色。
@@ -517,6 +526,8 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
     narrativeParagraphs >= 2 &&
     quotedChars >= 20;
   const workGenre: EffectiveGenre = narrativeHybrid ? "narrative" : effectiveGenre;
+  // v0.9.99：force 不解锁正式稿句界——论文里的英文摘要/目录会被切坏（实测 KEY WORDS
+  // 被插入中文句号）。强改档只解除「低风险冻结」与「低改动/标点膨胀回退」两道门。
   const boundaryLocked = officialDoc || procedureDoc || narrativeHybrid;
   const denseFictionDoc = hasDenseFictionTells(text);
   const denseScenarioDoc = hasDenseScenarioSlop(text);
@@ -544,6 +555,7 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
     editScope === "structural" &&
     opts.enhancementMode !== true &&
     opts.convergence !== true &&
+    opts.force !== true &&
     !narrativeHybrid &&
     !templateEssay &&
     !/^\s*【场景[：:]/m.test(text) &&
@@ -642,6 +654,7 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
       const gate = rewriteGate(text, finalPreserved, {
         ...rewriteGateBudget,
         documentLike: officialDoc,
+        force: opts.force,
       });
       opts.onRewriteGate?.(gate);
       if (gate.action === "rollback") {
@@ -1396,7 +1409,9 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
     const gate = rewriteGate(text, normalized, {
       ...rewriteGateBudget,
       // 显式 legacy 是用户主动退回旧切句路径的逃生口，不再用正式稿标点门禁拦它
-      documentLike: (officialDoc || reportLike) && opts.sentenceBoundary !== "legacy",
+      documentLike:
+        (officialDoc || reportLike || academicDocLike) && opts.sentenceBoundary !== "legacy",
+      force: opts.force,
     });
     opts.onRewriteGate?.(gate);
     if (gate.action === "rollback") {

@@ -180,6 +180,8 @@ interface Args {
   out: string;
   intensity: number;
   enhancement: boolean;
+  /** v0.9.99：长文强改档（--force-rewrite）：解除低风险冻结与低改动回退，硬退化仍拦。 */
+  forceRewrite?: boolean;
   style: "casual" | "plain" | "academic";
   suffix: string;
   /** v0.9.15：本地引擎种子。此前硬编码 20260905 且不可改，批量结果无法与 UI 对齐复现。 */
@@ -359,7 +361,7 @@ const USAGE =
   " [--long-check [--against <改写稿>]] [--sentence-review --against <改写稿> [--restore 1,3]]" +
   " [--plain-writing] [--interview] [--notes <作者材料文件> --api [--answers <answers.json>]]" +
   " [--detector-url <url> [--detector-key <key>] [--detector-path <json.path>] [--detector-scale 0-100|0-1]]..." +
-  " [--recursive] [--jobs <n>] [--dry-run] [--skip-low-risk] [--force-low-risk]\n" +
+  " [--recursive] [--jobs <n>] [--dry-run] [--skip-low-risk] [--force-low-risk] [--force-rewrite]\n" +
   "  输入参数给 - 或整个省略时走标准输入：cat 稿.txt | ai-humanizer --intensity 0.8（正文 stdout，诊断 stderr）\n" +
   "  --base-url 填网关绝对地址（如 https://token.sensenova.cn/v1）。UI 设置里的 /sensenova/v1" +
   " 是同源代理专用写法（代理会剥掉 /sensenova 前缀再转发），CLI 直连勿带这段前缀。\n" +
@@ -458,6 +460,8 @@ const USAGE =
   "stdout 只输出一份 JSON（含每篇 text、去味自评分 aiScore 前后分、保真、lowYieldRisk/skippedLowRisk）；" +
   "低收益风险稿（书面标记密度≤8/千字）默认原样退回不改写（同文件批量；--force-low-risk 可强制改写）；" +
   "上限 100 篇且合计 ≤20 万字，不接受 --api。" +
+  "\n  --force-rewrite：长文强改档。解除低风险边界冻结与「内容几乎未改、句号净增」回退；" +
+  "截断/复读/语言漂移等硬退化仍会回退。用于 6 万字以上论文、报告默认改动率过低时。" +
   "\n  --audit-structure：篇章结构审计。**不落盘、不改一个字**，只报骨架问题：" +
   "标题承诺没兑现（说三个方法只写了一个）、论点后置（结论落在 60% 之后）、首尾复述、" +
   "小标题过密、无人称解说腔、编号步骤化、段落长度过于均匀。判据全是可数特征，" +
@@ -808,6 +812,10 @@ function parseArgs(argv: string[]): Args {
       case "--force-low-risk":
         // v0.9.90：恢复旧默认——强制改写低收益稿（默认已改为跳过）
         args.skipLowRisk = false;
+        break;
+      case "--force-rewrite":
+        // v0.9.99：长文强改档，解除低风险冻结与低改动/标点膨胀回退
+        args.forceRewrite = true;
         break;
       case "--persona":
         args.persona = a[++i] || "default";
@@ -1361,6 +1369,7 @@ async function runStdinMode(args: Args): Promise<void> {
         structural: args.structural,
         sentenceBoundary: args.sentenceBoundary,
         editScope: args.editScope,
+        force: args.forceRewrite,
         onRewriteGate: (g) => {
           stdinGate = g;
         },
@@ -1464,6 +1473,7 @@ async function runAcademicCheck(args: Args): Promise<void> {
       enhancementMode: args.enhancement,
       style,
       structural: args.structural,
+      force: args.forceRewrite,
     });
   }
 
@@ -2049,6 +2059,7 @@ async function runBatchJson(args: Args): Promise<void> {
           structural: args.structural,
           sentenceBoundary: args.sentenceBoundary,
           editScope: args.editScope,
+          force: args.forceRewrite,
           onEditScope: (r) => {
             batchScope = r;
           },
@@ -2367,6 +2378,7 @@ async function main() {
               seed: args.seed,
               enhancementMode: args.enhancement,
               style: args.style,
+              force: args.forceRewrite,
             }),
         });
         const dest = path.join(args.out, name.replace(/\.docx$/i, "") + args.suffix + ".docx");
@@ -2516,6 +2528,7 @@ async function main() {
           structural: args.structural,
           sentenceBoundary: args.sentenceBoundary,
           editScope: args.editScope,
+          force: args.forceRewrite,
           boundaryLedger,
           onStructuralApplied: (applied) => {
             rep.structuralApplied = applied;

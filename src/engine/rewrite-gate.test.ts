@@ -317,4 +317,10 @@ describe("标点膨胀只在正式稿拦截（2026-12-24）", () => {
     const gate = rewriteGate(longSrc, longOut, { documentLike: true });
     expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(false);
   });
+
+  it("force 强改档：同样的低改动切句不再回退（长文强改场景）", () => {
+    const gate = rewriteGate(src, out, { documentLike: true, force: true });
+    expect(gate.action).not.toBe("rollback");
+    expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(false);
+  });
 });

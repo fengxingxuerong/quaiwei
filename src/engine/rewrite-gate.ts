@@ -420,6 +420,8 @@ export interface RewriteGateOptions {
    * 回退误伤（对话多段 8→3、H1/H2 被回退、forceLowRisk changed=false）。
    */
   documentLike?: boolean;
+  /** v0.9.99：长文强改档。跳过低改动/标点膨胀回退，硬退化（截断/复读/语言漂移）仍拦。 */
+  force?: boolean;
 }
 
 export function rewriteGate(
@@ -431,7 +433,7 @@ export function rewriteGate(
   const degeneration = degenerationIssues(source, rewritten);
   // 2026-12-24：正式说明/报告才拦「只切标点」——内容改动率 <5% 且句末标点净增。
   // 对话/随笔/人写稿不传 documentLike，保持原行为（上次全局回退误伤见 §10.3）。
-  if (opts.documentLike) {
+  if (opts.documentLike && opts.force !== true) {
     const ends = (t: string) => (t.match(/[。！？!?]/g) ?? []).length;
     const srcEnds = ends(source);
     const outEnds = ends(rewritten);
