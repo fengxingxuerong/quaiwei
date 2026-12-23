@@ -372,4 +372,73 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(e).toContain("通过研发中心");
     expect(e).not.toContain("用研发中心");
   });
+
+  it("报告/论文/知乎：当天不删、部分—整体不切、不是A是B不折叠", () => {
+    const a = humanize("受9月17日短时降雨影响，当天室外吊装作业暂停约4小时，但未造成材料损失。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(a).toContain("当天室外吊装");
+    expect(a).not.toContain("影响，天室外吊装");
+    const b = humanize(
+      "30名具有足够随访的患者中，29名（97%）连续至少12个月未发生严重血管阻塞危象。",
+      { intensity: INTENSITY, seed: SEED },
+    );
+    expect(b).toContain("患者中，29名");
+    expect(b).not.toContain("患者中。29名");
+    const c = humanize("存钱最难的不是方法，是心态。2023年春节我差点破功。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(c).toContain("不是方法，是心态");
+    expect(c).not.toContain("最难的是心态");
+  });
+
+  it("论文/报告补丁：近年来、数据增强、期号、孤立连词", () => {
+    const a = humanize("近年来，种子扩增测定法在帕金森病早期诊断中受到关注。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(a).toContain("近年来");
+    const b = humanize("模型更依赖大规模预训练或数据增强。总体而言，轻量模块更适合。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(b).toContain("数据增强");
+    expect(b).not.toContain("数据强化");
+    expect(b).not.toContain("总的说");
+    const c = humanize("编辑部出版校刊《星火》第12期，共刊登原创作品47篇。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(c).toContain("第12期，共刊登");
+    const d = humanize("该疗法已进入临床。然而，其伦理争议同样突出：需强化化疗。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(d).not.toContain("可是。其伦理");
+    expect(d).toContain("其伦理争议");
+    const e = humanize("研究者采集CD34⁺细胞，利用CRISPR-Cas9切割BCL11A增强子。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(e).toContain("CD34⁺细胞，利用CRISPR");
+    expect(e).not.toContain("细胞。利用");
+    const f = humanize("然而，现有标志物仍受疾病异质性、检测标准化不足等制约。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(f).not.toContain("可是");
+    expect(f).toContain("现有标志物");
+    const g = humanize("张伟组织施工班组、监理单位和物业于9月14日召开周例会。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(g).toContain("施工班组、监理单位和物业");
+    const h = humanize("副业只是锦上添花，别指望它立刻改变收入结构。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(h).toContain("锦上添花");
+  });
 });

@@ -270,6 +270,7 @@ export function aiScore(text: string): ScoreBreakdown {
   let hits = 0;
   const haystack = text;
   for (const phrase of ALL_FORMULAIC) {
+    if (SCORING_EXCLUDE.has(phrase)) continue; // 正常书面语/单项时间框不计分
     if (!(phrase in VOCAB) && haystack.includes(phrase)) hits++;
   }
   for (const from of Object.keys(VOCAB)) {

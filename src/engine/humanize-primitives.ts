@@ -381,6 +381,9 @@ export function findSplitPoint(s: string, minLen: number): number {
       c < s.length * 0.7 &&
       !isParallelShiCut(s, c) &&
       !ORPHAN_TOTAL_HEAD_RE.test(s.slice(c + 1).trim()) &&
+      !isPartitiveNumberCut(s.slice(0, c), s.slice(c + 1)) &&
+      !isMaterialPurposeCut(s.slice(0, c), s.slice(c + 1)) &&
+      !ORDINAL_UNIT_TAIL_RE.test(s.slice(0, c).trim()) &&
       // 时间状语从句「当…时，」后不切；条件「若…，那么/就」不切（草稿复评实测）。
       !/[时候]$/.test(s.slice(0, c).trim()) &&
       !(/[若如]/.test(s.slice(0, c)) && /^(?:那么|就|则|便)/.test(s.slice(c + 1).trim())) &&
@@ -395,6 +398,27 @@ export function findSplitPoint(s: string, minLen: number): number {
  * 但不对公众开放」中间切开后，「但」会被读成修饰面积，否定范围漂移。
  * 句首是总量名词时不在其前切。 */
 const ORPHAN_TOTAL_HEAD_RE = /^(?:总面积|总价|总额|总量|总计|合计|共计)/;
+
+/** 2026-12-24（102 篇草稿 `zh_paper_03_luna`）：「30 名…患者中，29 名（97%）…」
+ * 从「中，」切开后，29 名的范围限定（这 30 名里）被句号切断。部分—整体结构不切。 */
+const PARTITIVE_TAIL_RE = /(?:中|内)$/;
+const PARTITIVE_NUMBER_HEAD_RE =
+  /^(?:[\d０-９]{1,4}|[一二三四五六七八九十百千]{1,4})(?:名|例|人|位|项|个|家|条|份|种|组)/;
+
+/** 「第12期，共刊登…」「第3版，…」：期号/版号是后句的限定语，不在其后切。 */
+const ORDINAL_UNIT_TAIL_RE = /第[一二三四五六七八九十百千\d]+(?:期|版|页|章|节)$/;
+
+function isPartitiveNumberCut(front: string, back: string): boolean {
+  return PARTITIVE_TAIL_RE.test(front.trim()) && PARTITIVE_NUMBER_HEAD_RE.test(back.trim());
+}
+
+/** 2026-12-24（102 篇草稿 `zh_paper_03_luna`）：「研究者采集CD34⁺细胞，利用CRISPR…」
+ * 切成「…细胞。利用…」后，后句成了无主语的悬空目的状语。实验材料宾语 + 利用/采用/借助
+ * 引导的顺承动作不切。 */
+const MATERIAL_TAIL_RE = /(?:细胞|样本|组织|血液|血清|DNA|RNA|质粒|载体)$/;
+function isMaterialPurposeCut(front: string, back: string): boolean {
+  return MATERIAL_TAIL_RE.test(front.trim()) && /^(?:利用|采用|借助|通过|使用)/.test(back.trim());
+}
 
 /** v0.9 专家修复 P2/P3 配套：在 s 中找离 preferPos 最近、且前后半句均能独立成句的
  *  「，；：」切点。括号内不切、顿号并列不切、状语/名词残片/光杆谓语均否决。无则 -1。 */
@@ -424,6 +448,9 @@ export function findGuardedCutNear(s: string, preferPos: number): number {
       (k) =>
         !isParallelShiCut(s, k) &&
         !ORPHAN_TOTAL_HEAD_RE.test(s.slice(k + 1).trim()) &&
+        !isPartitiveNumberCut(s.slice(0, k), s.slice(k + 1)) &&
+        !isMaterialPurposeCut(s.slice(0, k), s.slice(k + 1)) &&
+        !ORDINAL_UNIT_TAIL_RE.test(s.slice(0, k).trim()) &&
         fragmentFrontCanStand(s.slice(0, k).trim()) &&
         fragmentCanStand(
           s

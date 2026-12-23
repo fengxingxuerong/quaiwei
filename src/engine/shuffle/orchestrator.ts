@@ -51,6 +51,12 @@ export function crossChunkCleanup(text: string, stripCJKSpaces = false): string 
   out = limitPunctuation(out, "……", 1, "。");
   out = stripLeadingConnectivesHard(out);
   out = stripAICliches(out);
+  // 2026-12-24（102 篇草稿 `zh_paper_03_luna`）：「然而，其伦理争议…」换词后在长稿里
+  // 被切成「可是。其伦理争议…」——孤立的转折连词不能独立成句，接回逗号。
+  out = out.replace(
+    /(可是|但是|然而|不过|所以|因此|而且|并且|同时|此外|另外)。(?=[^”"」』\s])/g,
+    "$1，",
+  );
   out = stripCJKEdgeSpaces(out, stripCJKSpaces);
   return masked.restore(out);
 }
