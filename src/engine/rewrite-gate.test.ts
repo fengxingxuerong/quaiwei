@@ -294,3 +294,20 @@ describe("引擎接入", () => {
     expect(r.gate.action).toBe("pass");
   });
 });
+
+describe("标点膨胀只在正式稿拦截（2026-12-24）", () => {
+  const src = "本次评审认为，方案总体可行，风险基本可控，后续按计划推进。";
+  const out = "本次评审认为。方案总体可行。风险基本可控。后续按计划推进。";
+
+  it("documentLike=true：内容几乎未改、句末标点 1→4 → rollback", () => {
+    const gate = rewriteGate(src, out, { documentLike: true });
+    expect(gate.action).toBe("rollback");
+    expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(true);
+  });
+
+  it("documentLike=false：同样的切句不拦（对话/随笔保持原行为）", () => {
+    const gate = rewriteGate(src, out);
+    expect(gate.action).not.toBe("rollback");
+    expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(false);
+  });
+});

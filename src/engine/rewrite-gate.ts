@@ -45,7 +45,8 @@ export type DegenerationCode =
   | "markdown-bold-residue"
   | "repetition"
   | "truncation"
-  | "language-drift";
+  | "language-drift"
+  | "punctuation-inflation";
 
 export interface DegenerationIssue {
   code: DegenerationCode;
@@ -411,6 +412,14 @@ export interface RewriteGateOptions {
    * 退化检查（空输出/截断/复读/拒答/语言漂移）不受影响。
    */
   changeRateBudget?: { warningAt: number; rollbackAt: number };
+  /**
+   * 2026-12-24：正式说明/报告体（officialDoc 或 reportLike）。
+   *
+   * 只在这类文本上拦「内容几乎没改、句末标点净增」——短报告被逗号批量改句号
+   * 是纯切碎；对话稿、真人随笔、MCP 低风险样本不传这个开关，避免上次全局
+   * 回退误伤（对话多段 8→3、H1/H2 被回退、forceLowRisk changed=false）。
+   */
+  documentLike?: boolean;
 }
 
 export function rewriteGate(
@@ -420,6 +429,20 @@ export function rewriteGate(
 ): RewriteGateReport {
   const change = changeRateGate(source, rewritten, opts.changeRateBudget);
   const degeneration = degenerationIssues(source, rewritten);
+  // 2026-12-24：正式说明/报告才拦「只切标点」——内容改动率 <5% 且句末标点净增。
+  // 对话/随笔/人写稿不传 documentLike，保持原行为（上次全局回退误伤见 §10.3）。
+  if (opts.documentLike) {
+    const ends = (t: string) => (t.match(/[。！？!?]/g) ?? []).length;
+    const srcEnds = ends(source);
+    const outEnds = ends(rewritten);
+    if (change.rate < 5 && outEnds > srcEnds) {
+      degeneration.unshift({
+        code: "punctuation-inflation",
+        severity: "blocking",
+        message: `正式稿内容几乎未改（改动率 ${change.rate}%），句末标点却从 ${srcEnds} 增到 ${outEnds}：只切碎句子、没有编辑收益，回退原文`,
+      });
+    }
+  }
   const blocking = degeneration.filter((i) => i.severity === "blocking");
   const warnings = degeneration.filter((i) => i.severity === "warning");
 

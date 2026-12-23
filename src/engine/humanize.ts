@@ -620,7 +620,10 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
     // v0.9.97 第九轮：低强度 0.3 / 显式 preserve 以前在这里提前 return，绕过了 rewriteGate；
     // 现在与主路径同口径评估门禁（含回调），rollback 时回退原文。
     if (opts.rewriteGate !== false) {
-      const gate = rewriteGate(text, finalPreserved, rewriteGateBudget);
+      const gate = rewriteGate(text, finalPreserved, {
+        ...rewriteGateBudget,
+        documentLike: officialDoc,
+      });
       opts.onRewriteGate?.(gate);
       if (gate.action === "rollback") {
         finalPreserved = normalizeOutputLineEndings(text);
@@ -1371,7 +1374,11 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // v0.9.99：改写后质量门禁。退化项（拒答/元话语、粗体残留、复读、截断、语言漂移）
   // 或改动率超过回退线时，整篇回退原文——宁可不改，也不交付比原文更差的稿。
   if (opts.rewriteGate !== false) {
-    const gate = rewriteGate(text, normalized, rewriteGateBudget);
+    const gate = rewriteGate(text, normalized, {
+      ...rewriteGateBudget,
+      // 显式 legacy 是用户主动退回旧切句路径的逃生口，不再用正式稿标点门禁拦它
+      documentLike: (officialDoc || reportLike) && opts.sentenceBoundary !== "legacy",
+    });
     opts.onRewriteGate?.(gate);
     if (gate.action === "rollback") {
       normalized = normalizeOutputLineEndings(text);
