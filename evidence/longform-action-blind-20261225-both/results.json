@@ -1,0 +1,276 @@
+{
+  "generatedAt": "2026-12-24T19:17:43.648Z",
+  "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+  "models": [
+    "DeepSeek-V4.1-Flash"
+  ],
+  "seed": 20261225,
+  "bothOrders": true,
+  "pairs": [
+    {
+      "id": "paper.txt#11",
+      "file": "paper.txt",
+      "blockIndex": 11,
+      "beforeHash": "b1bd4bf14472",
+      "afterHash": "ca833fd39dc9",
+      "visibleChars": 10814
+    },
+    {
+      "id": "paper.txt#21",
+      "file": "paper.txt",
+      "blockIndex": 21,
+      "beforeHash": "92e6ebfdd9cd",
+      "afterHash": "81df428d40d3",
+      "visibleChars": 3360
+    },
+    {
+      "id": "paper.txt#28",
+      "file": "paper.txt",
+      "blockIndex": 28,
+      "beforeHash": "fffef8c4c34c",
+      "afterHash": "9c761de486e8",
+      "visibleChars": 4620
+    },
+    {
+      "id": "paper.txt#41",
+      "file": "paper.txt",
+      "blockIndex": 41,
+      "beforeHash": "73977ddf1f07",
+      "afterHash": "37338348f302",
+      "visibleChars": 3562
+    },
+    {
+      "id": "paper.txt#42",
+      "file": "paper.txt",
+      "blockIndex": 42,
+      "beforeHash": "7ce67486210b",
+      "afterHash": "b49089bb0a9a",
+      "visibleChars": 7047
+    },
+    {
+      "id": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#17",
+      "file": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt",
+      "blockIndex": 17,
+      "beforeHash": "5dbda92a060f",
+      "afterHash": "63495fdef131",
+      "visibleChars": 366
+    },
+    {
+      "id": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#332",
+      "file": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt",
+      "blockIndex": 332,
+      "beforeHash": "accb5828ab83",
+      "afterHash": "a6e19ed64831",
+      "visibleChars": 184
+    },
+    {
+      "id": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#437",
+      "file": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt",
+      "blockIndex": 437,
+      "beforeHash": "8c7085ce5713",
+      "afterHash": "69324af13f99",
+      "visibleChars": 253
+    },
+    {
+      "id": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#518",
+      "file": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt",
+      "blockIndex": 518,
+      "beforeHash": "fa39e55ceeac",
+      "afterHash": "ed4930a36cac",
+      "visibleChars": 415
+    }
+  ],
+  "byModel": {
+    "DeepSeek-V4.1-Flash": {
+      "valid": 18,
+      "errors": 0,
+      "errorVotes": [],
+      "human": {
+        "original": 2,
+        "action-only": 13,
+        "tie": 3
+      },
+      "fidelity": {
+        "original": 1,
+        "action-only": 0,
+        "tie": 17
+      },
+      "breaks": {
+        "none": 17,
+        "minor": 1,
+        "major": 0
+      },
+      "consistency": {
+        "actionBoth": 5,
+        "originalBoth": 0,
+        "split": 3,
+        "tieBoth": 1,
+        "incomplete": 0
+      },
+      "votes": [
+        {
+          "pairId": "paper.txt#11",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "original-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "B删去“综上所述”“一是”等套话，衔接自然，事实数字未变"
+        },
+        {
+          "pairId": "paper.txt#11",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "action-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "A少用“首先/最后”等套话，行文更自然；两段事实数字一致，无断裂。"
+        },
+        {
+          "pairId": "paper.txt#21",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "original-first",
+          "human": "tie",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "两段几乎逐字相同，仅删去“其一/其二”，未影响指代与逻辑"
+        },
+        {
+          "pairId": "paper.txt#21",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "action-first",
+          "human": "tie",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "两段几乎逐字相同，仅B加“其一/其二”，无实质文风或事实差异"
+        },
+        {
+          "pairId": "paper.txt#28",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "original-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "B删去“一方面/二是/首先会”等套话，行文更自然；事实数字未变，指代清晰。"
+        },
+        {
+          "pairId": "paper.txt#28",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "action-first",
+          "human": "original",
+          "fidelity": "original",
+          "breaks": "none",
+          "reason": "B补了一方面/另一方面、一是二是等承接，逻辑更顺，事实数字未变"
+        },
+        {
+          "pairId": "paper.txt#41",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "original-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "B删去“其一/首先/其次”等套话，行文更自然；事实与逻辑未变，指代清晰。"
+        },
+        {
+          "pairId": "paper.txt#41",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "action-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "A少用“其一/首先”等模板连接词，行文更自然；B仅加序数词，事实未变。"
+        },
+        {
+          "pairId": "paper.txt#42",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "original-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "B删去“一方面/首先/其一”等套话，行文更自然；事实数字未变，指代清晰。"
+        },
+        {
+          "pairId": "paper.txt#42",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "action-first",
+          "human": "tie",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "两段仅增删“首先/其次/最后”“一方面/另一方面”等连接词，事实与逻辑未变，文风差异极小。"
+        },
+        {
+          "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#17",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "original-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "minor",
+          "reason": "B删去首先其次再次的套话更自然，但末段仍留“再次”致承接略断"
+        },
+        {
+          "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#17",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "action-first",
+          "human": "original",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "B补上首先/其次，承接更顺；两段事实数字一致，无断裂。"
+        },
+        {
+          "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#332",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "original-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "B删去“一方面/另一方面”套话，更简洁自然；事实与逻辑未变。"
+        },
+        {
+          "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#332",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "action-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "A删去“一方面/另一方面”套话，更自然；事实与逻辑两段一致。"
+        },
+        {
+          "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#437",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "original-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "B删去“一方面/另一方面”等套话，更自然；事实与逻辑未变。"
+        },
+        {
+          "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#437",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "action-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "A少用“一方面/另一方面”套话，更自然；两段事实与逻辑一致。"
+        },
+        {
+          "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#518",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "original-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "B删去首先其次最后等套话，更自然；事实与逻辑两段一致。"
+        },
+        {
+          "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#518",
+          "model": "DeepSeek-V4.1-Flash",
+          "order": "action-first",
+          "human": "action-only",
+          "fidelity": "tie",
+          "breaks": "none",
+          "reason": "A删去首先/其次/最后等套话，更自然；事实与逻辑两段一致。"
+        }
+      ]
+    }
+  }
+}

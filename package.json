@@ -75,6 +75,7 @@
     "compare": "tsx scripts/fidelity-compare.ts",
     "longform": "tsx scripts/longform-rewrite.ts",
     "audit:longform": "tsx scripts/audit-longform-actions.ts",
+    "eval:longform:action": "tsx scripts/eval-longform-action-only.ts",
     "bench": "tsx scripts/bench.ts",
     "test": "vitest run",
     "test:cov": "tsx scripts/coverage-gate.ts",

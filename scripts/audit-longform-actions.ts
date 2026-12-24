@@ -191,7 +191,7 @@ function auditFile(file: string, full: boolean): FileAudit | null {
     }
 
     if (full && out.targetCount > 0) {
-      const result = rewriteLongform(text, { maxTargets: plan.targets.length });
+      const result = rewriteLongform(text, { maxTargets: plan.targets.length, seed: 20261225 });
       out.full = {
         targetCount: result.report.targetCount,
         changedTargets: result.report.changedTargets,
@@ -243,6 +243,7 @@ function main(): void {
     docsWithTargets: audited.filter((a) => a.targetCount > 0).length,
     docsWithActionChanges: audited.filter((a) => a.actionLayerChangedTargets > 0).length,
     fullRewrite: args.full,
+    seed: 20261225,
     totalTargets: allTargets.length,
     changedTargets: changed.length,
     actionLayerChangedTargets: changed.length,

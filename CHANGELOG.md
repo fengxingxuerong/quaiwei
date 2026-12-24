@@ -9,7 +9,8 @@
 > - **跨行枚举**：`applyLongPlanActions` 的序列判定从“逐行”改为“整块未保护行”，修复「其一，…」「其二，…」各占一行时单行永远凑不齐、整块不执行；`humanize-cn/test/paper.txt` 的实际动作改动因此生效。
 > - **目标选择**：拒绝 YAML frontmatter、目录/章节清单/列表块，目标段从 117 降到 89，避免改坏元数据和 TOC。
 > - **收尾动作**：`下一步→接下来`、`将继续→会继续`、`只有这样→这样`；括号/引号里的枚举或套话、词表/禁用/黑名单/常用词/套话标签行继续保护。
-> - **真实回退首次命中**：完整 rewrite 89 段，改动 58 段，动作 19 段，`actionOnly=11`（此前真实语料 0），compare block 0 / review 1（HUMAN-05 拒绝），切墙 91。humanize-cn `paper.txt` 8 段全部接受，其中 6 段走 action-only；两篇长论文合计 11 段动作回退。
+> - **真实回退首次命中**：固定 seed 20261225 的完整 rewrite 89 段，改动 51 段，动作 19 段，`actionOnly=9`（此前真实语料 0），compare block 0 / review 1（HUMAN-05 拒绝），切墙 91。humanize-cn `paper.txt` 8 段全部接受，其中 5 段走 action-only；两篇长论文合计 9 段动作回退。
+> - **action-only 双向盲评**：9 段原文/动作稿打乱 A/B，DeepSeek-V4.1-Flash 判官各评正反两遍（18 票）：更像真人 **action-only 13 / 原文 2 / 平 3**；按段一致性 **5 段两遍都选 action-only，3 段分票，1 段两遍都平**；保真 17 平 1 原文，语义断裂 17 none / 1 minor。没有一段两遍都判原文更好。仍是单判官、小样本，不当作人工结论。
 > - **测试**：全量 **185 文件 / 3,230 用例全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.5% / Lines 95.6%；MCP 58 条、`smoke:mcp` 18/18；`test:quality`、`test:realcase` 硬/软缺陷 0，`test:regress12` D10/10、E8/8；`tsc --noEmit`、ESLint、Prettier 通过。
 > - 提交 `b9e12f8`；未 push；发布包未重打。
 

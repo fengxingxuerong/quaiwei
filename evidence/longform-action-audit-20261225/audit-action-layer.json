@@ -5,6 +5,7 @@
   "docsWithTargets": 45,
   "docsWithActionChanges": 6,
   "fullRewrite": true,
+  "seed": 20261225,
   "totalTargets": 89,
   "changedTargets": 19,
   "actionLayerChangedTargets": 19,
@@ -14,9 +15,9 @@
   "actionExecutionRate": 32.8,
   "fullRewriteTotals": {
     "targets": 89,
-    "changedTargets": 58,
+    "changedTargets": 51,
     "actionsApplied": 19,
-    "actionOnlyTargets": 11,
+    "actionOnlyTargets": 9,
     "fidelityBlocks": 0,
     "fidelityReviews": 1,
     "splitWalls": 91
@@ -374,7 +375,7 @@
       ],
       "full": {
         "targetCount": 2,
-        "changedTargets": 1,
+        "changedTargets": 0,
         "actionsApplied": 0,
         "actionOnlyTargets": 0,
         "fidelityBlocks": 0,
@@ -632,7 +633,7 @@
         "targetCount": 8,
         "changedTargets": 8,
         "actionsApplied": 8,
-        "actionOnlyTargets": 7,
+        "actionOnlyTargets": 5,
         "fidelityBlocks": 0,
         "fidelityReviews": 0,
         "splitWalls": 20
@@ -3316,7 +3317,7 @@
       ],
       "full": {
         "targetCount": 6,
-        "changedTargets": 4,
+        "changedTargets": 3,
         "actionsApplied": 0,
         "actionOnlyTargets": 0,
         "fidelityBlocks": 0,
@@ -3412,7 +3413,7 @@
       ],
       "full": {
         "targetCount": 1,
-        "changedTargets": 1,
+        "changedTargets": 0,
         "actionsApplied": 0,
         "actionOnlyTargets": 0,
         "fidelityBlocks": 0,
@@ -4632,7 +4633,7 @@
       ],
       "full": {
         "targetCount": 1,
-        "changedTargets": 1,
+        "changedTargets": 0,
         "actionsApplied": 0,
         "actionOnlyTargets": 0,
         "fidelityBlocks": 0,
@@ -4829,7 +4830,7 @@
       ],
       "full": {
         "targetCount": 6,
-        "changedTargets": 4,
+        "changedTargets": 3,
         "actionsApplied": 0,
         "actionOnlyTargets": 0,
         "fidelityBlocks": 0,
@@ -5268,7 +5269,7 @@
       ],
       "full": {
         "targetCount": 1,
-        "changedTargets": 1,
+        "changedTargets": 0,
         "actionsApplied": 0,
         "actionOnlyTargets": 0,
         "fidelityBlocks": 0,
@@ -5297,7 +5298,7 @@
       ],
       "full": {
         "targetCount": 1,
-        "changedTargets": 1,
+        "changedTargets": 0,
         "actionsApplied": 0,
         "actionOnlyTargets": 0,
         "fidelityBlocks": 0,
