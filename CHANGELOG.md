@@ -2,6 +2,17 @@
 
 > 完整版本历史，细节以对应 Git 提交为准。
 
+> **2026-12-25 第四十四轮（未发版，计入 v0.9.98）：长文动作审计 + 跨行枚举修复**
+>
+> - **新增审计脚本** `scripts/audit-longform-actions.ts` 与 `npm run audit:longform`：扫描 800 篇 Markdown，>1200 可见字 506 篇，45 篇有目标段（89 段）；只读，不调用模型，输出动作改动、未改动原因和完整 rewrite 统计。
+> - **修正计划口径**：`plannedActionsOf` 不再用宽泛的 `PARALLEL_MARKERS` 判 `collapse-enumeration`，改用 `hasEnumerationSequence`。此前 117 段里有 41 段计划了 collapse，却因为「不仅…与此同时…」不是成组枚举而永远执行不了；审计后 89 段中计划动作 58 段、纯 humanize 31 段，动作改动 19 段（占计划动作段 32.8%）。
+> - **跨行枚举**：`applyLongPlanActions` 的序列判定从“逐行”改为“整块未保护行”，修复「其一，…」「其二，…」各占一行时单行永远凑不齐、整块不执行；`humanize-cn/test/paper.txt` 的实际动作改动因此生效。
+> - **目标选择**：拒绝 YAML frontmatter、目录/章节清单/列表块，目标段从 117 降到 89，避免改坏元数据和 TOC。
+> - **收尾动作**：`下一步→接下来`、`将继续→会继续`、`只有这样→这样`；括号/引号里的枚举或套话、词表/禁用/黑名单/常用词/套话标签行继续保护。
+> - **真实回退首次命中**：完整 rewrite 89 段，改动 58 段，动作 19 段，`actionOnly=11`（此前真实语料 0），compare block 0 / review 1（HUMAN-05 拒绝），切墙 91。humanize-cn `paper.txt` 8 段全部接受，其中 6 段走 action-only；两篇长论文合计 11 段动作回退。
+> - **测试**：全量 **185 文件 / 3,230 用例全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.5% / Lines 95.6%；MCP 58 条、`smoke:mcp` 18/18；`test:quality`、`test:realcase` 硬/软缺陷 0，`test:regress12` D10/10、E8/8；`tsc --noEmit`、ESLint、Prettier 通过。
+> - 提交 `b9e12f8`；未 push；发布包未重打。
+
 > **2026-12-25 第四十三轮（未发版，计入 v0.9.98）：长文计划动作真正执行**
 >
 > - **`rewriteLongform()` 开始消费 `target.actions`**：不再只按 `blockIndex` 选段后一律 `humanize`。`collapse-enumeration` 删掉成组的「一是/二是」「首先/其次/最后」「一方面/另一方面」路标；`rewrite-opening` 删段首公式化路标；`rewrite-closing` 删「综上所述/总而言之/由此可见」；`tighten-formulaic` 仍交给 humanize 词表，并由 `compareFidelity` 兜底。动作只做“删路标、不改命题”，事实、数字、断言仍原样保留。
