@@ -536,7 +536,10 @@ export function injectHalfWidth(text: string, rng: () => number, p: number): str
   if (p <= 0) return text;
   const cjk = (text.match(/[\u3400-\u9fff]/g) || []).length;
   const latin = (text.match(/[A-Za-z]/g) || []).length;
-  if (cjk > latin * 2) return text;
+  // 2026-12-24（102 篇草稿 `zh_paper_03_luna`）：中英混排的论文里拉丁字符可能多于汉字，
+  // 旧判据 `cjk > latin*2` 会放行，把「住院，显示出」换成「住院,显示出」，判官直接判
+  // quality worse。只有英文占绝对多数（latin ≥ cjk*2）时才掺半角逗号。
+  if (latin < cjk * 2) return text;
   const total = (text.match(/，/g) || []).length;
   if (total < 10) return text;
   const cap = Math.max(1, Math.floor(total * 0.05));

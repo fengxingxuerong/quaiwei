@@ -17,6 +17,7 @@ import {
   limitPunctuation,
   splitOnConnectors,
   varyParagraphs,
+  injectHalfWidth,
 } from "./primitives.ts";
 
 /** 全 0：门限必过、下标必取 0 */
@@ -228,6 +229,16 @@ describe("relaxDunhao（顿号放松）：编号守卫", () => {
   it("门限不过（rng≥p）→ 顿号原样", () => {
     const t = "要加强制度建设、能力建设和作风建设，不断提升治理水平。";
     expect(relaxDunhao(t, () => 1, 0.5)).toBe(t);
+  });
+});
+
+describe("injectHalfWidth（半角逗号反指纹）", () => {
+  it("中英混排但汉字仍占多数：一个逗号都不换", () => {
+    const t =
+      "CRISPR-Cas9编辑CD34细胞后，PCR验证BCL11A增强子，流式检测胎儿血红蛋白，" +
+      "测序确认脱靶位点，动物实验观察造血重建，临床评估输血依赖，随访记录不良反应，" +
+      "统计比较血红蛋白水平，分析聚合风险，复核血管阻塞危象，整理数据，撰写报告。";
+    expect(injectHalfWidth(t, rng0, 1)).toBe(t);
   });
 });
 
