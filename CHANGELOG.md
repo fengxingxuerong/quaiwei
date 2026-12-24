@@ -10,9 +10,10 @@
 > - **目标选择**：拒绝 YAML frontmatter、目录/章节清单/列表块，目标段从 117 降到 89，避免改坏元数据和 TOC。
 > - **收尾动作**：`下一步→接下来`、`将继续→会继续`、`只有这样→这样`；括号/引号里的枚举或套话、词表/禁用/黑名单/常用词/套话标签行继续保护。
 > - **真实回退首次命中**：固定 seed 20261225 的完整 rewrite 89 段，改动 51 段，动作 19 段，`actionOnly=9`（此前真实语料 0），compare block 0 / review 1（HUMAN-05 拒绝），切墙 91。humanize-cn `paper.txt` 8 段全部接受，其中 5 段走 action-only；两篇长论文合计 9 段动作回退。
-> - **action-only 双向盲评**：9 段原文/动作稿打乱 A/B，DeepSeek-V4.1-Flash 判官各评正反两遍（18 票）：更像真人 **action-only 13 / 原文 2 / 平 3**；按段一致性 **5 段两遍都选 action-only，3 段分票，1 段两遍都平**；保真 17 平 1 原文，语义断裂 17 none / 1 minor。没有一段两遍都判原文更好。仍是单判官、小样本，不当作人工结论。
-> - **测试**：全量 **185 文件 / 3,230 用例全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.5% / Lines 95.6%；MCP 58 条、`smoke:mcp` 18/18；`test:quality`、`test:realcase` 硬/软缺陷 0，`test:regress12` D10/10、E8/8；`tsc --noEmit`、ESLint、Prettier 通过。
-> - 提交 `b9e12f8`；未 push；发布包未重打。
+> - **action-only 双向盲评**：9 段原文/动作稿打乱 A/B，DeepSeek-V4.1-Flash 与 Qwen3.8-Flash-Next 各评正反两遍（36 票）：更像真人 **action-only 30 / 原文 2 / 平 4**；事实保真 **平 32 / 原文 4 / action-only 0**；语义断裂 **none 29 / minor 7 / major 0**；按段一致性 13 段两遍都选 action-only、4 段分票、1 段两遍都平，没有一段两遍都选原文。
+> - **`再次` 残留修复**：第一版盲评里 `轻资产…#17` 删掉「首先/其次」后仍残留「再次」，被 Qwen 判为“再次突兀”。现在只把带标点的 `再次，/再次：` 当枚举路标删除，`再次运行/再次确认` 这类普通副词保留，并补单测。复评后 Qwen 的“原文保真胜出”从 9 票降到 3 票、`minor` 断裂从 10 票降到 7 票，DeepSeek 的 `minor` 从 1 票降到 0 票；剩余异议是“连接词减少、承接略弱”，不是事实缺失。
+> - **测试**：全量 **185 文件 / 3,230 用例全过**；覆盖率 Stmt 94.5% / Branch 91.0% / Func 96.5% / Lines 95.6%；MCP 58 条、`smoke:mcp` 18/18；`test:quality`、`test:realcase` 硬/软缺陷 0，`test:regress12` D10/10、E8/8；`tsc --noEmit`、ESLint、Prettier 通过。
+> - 提交 `b9e12f8`、`3e0dfec`、`c8a8eea`；未 push；发布包未重打。
 
 > **2026-12-25 第四十三轮（未发版，计入 v0.9.98）：长文计划动作真正执行**
 >

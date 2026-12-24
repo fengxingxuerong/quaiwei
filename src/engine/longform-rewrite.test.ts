@@ -67,6 +67,12 @@ describe("rewriteLongform", () => {
     expect(applyLongPlanActions("首先，甲；其次，乙；最后，丙。", ["collapse-enumeration"])).toBe(
       "甲；乙；丙。",
     );
+    expect(applyLongPlanActions("首先，甲；其次，乙；再次，丙。", ["collapse-enumeration"])).toBe(
+      "甲；乙；丙。",
+    );
+    expect(
+      applyLongPlanActions("首先运行 A；其次，再次运行 B；最后收尾。", ["collapse-enumeration"]),
+    ).toBe("运行 A；再次运行 B；收尾。");
     expect(applyLongPlanActions("综上所述，方案可行。", ["rewrite-closing"])).toBe("方案可行。");
     expect(applyLongPlanActions("下一步，将继续完善服务。", ["rewrite-closing"])).toBe(
       "接下来，会继续完善服务。",

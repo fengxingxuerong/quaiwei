@@ -119,6 +119,9 @@ function applyLineActions(
     // 「其次来自…」直接删会变成两个并列的「来自…」，用「也」承接更自然；
     // 后面带逗号的枚举仍走删路标，不插入额外连接词。
     out = out.replace(/其次(?=[\u4e00-\u9fa5])/g, "也");
+    // 「再次」只在带标点时当枚举路标删；「再次运行/再次确认」是普通副词，
+    // 不能因为同段有「首先/其次」就被误删。
+    out = out.replace(/再次[、，,：:；;]\s*/g, "");
     out = out.replace(
       /(一是|二是|三是|四是|五是|其一|其二|其三|首先|其次|最后|然后|接着|一方面|另一方面)([、，,：:]?\s*)/g,
       (match, marker: string, _tail: string, offset: number, whole: string) => {

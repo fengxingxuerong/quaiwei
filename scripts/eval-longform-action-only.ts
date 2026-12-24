@@ -137,16 +137,19 @@ async function callJudge(args: Args, key: string, model: string, user: string): 
           { role: "user", content: user },
         ],
         temperature: 0,
-        max_tokens: 512,
+        max_tokens: 1024,
       }),
       signal: ctrl.signal,
     });
     const text = await res.text();
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 160)}`);
     const data = JSON.parse(text) as {
-      choices?: Array<{ message?: { content?: string } }>;
+      choices?: Array<{ message?: { content?: string; reasoning_content?: string } }>;
     };
-    const content = data.choices?.[0]?.message?.content ?? "";
+    // 推理型模型（Qwen3.8-Flash-Next/GLM-5.3-Flash）可能把正文塞进
+    // reasoning_content，content 为空；两者取其一，避免把有效票记成空响应。
+    const message = data.choices?.[0]?.message;
+    const content = message?.content || message?.reasoning_content || "";
     if (!content) throw new Error("空响应");
     return content;
   } finally {
