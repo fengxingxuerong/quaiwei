@@ -2,6 +2,15 @@
 
 > 完整版本历史，细节以对应 Git 提交为准。
 
+> **2026-12-25 第四十一轮（未发版，计入 v0.9.98）：长文定向重写 + 墙段切分**
+>
+> - **新增 `rewriteLongform()`**：只处理可见字 >1200 的长文；用 `buildLongEditPlan` 挑模板密度最高的段落，逐段 `humanize`（`style:"academic"`、`formalRegister:true`、`sentenceBoundary:"preserve"`），每段必须过 `compareFidelity` 且 **block/review 都为 0** 才接受，否则整段回退。>420 字且 ≥6 句的墙段只在句末切成两段，只加空行不改字；标题、列表、表格、引用块、缩进代码块不切。
+> - **CLI**：新增 `npm run longform -- <原稿> [--out 改稿] [--json] [--no-split] [--force] [--intensity] [--seed]`。
+> - **修复 CRLF 长文失效**：`splitParagraphBlocks` 旧正则只认 `\n{2,}`，Windows `\r\n\r\n` 文档整篇被当成一个块，13,252 字调研报告出现 `targetCount=0`、`splitWalls=0`。改为 `/\r?\n(?:[ \t]*\r?\n)+/` 后同一篇变成 4 个目标段 + 1 个墙段；切墙保留 `\r\n\r\n`。
+> - **竞品实测**：qu-ai-wei 16 号长文（1,234 字）目标段 1/1、切墙 0、compare 0/0、句数 31→31；humanize-cn 13,252 字调研报告目标段 4/4、切墙 1、compare 0/0、句数 160→160。CHANGELOG 类长文若目标段带 review 会被拒绝，不自动放行语义漂移。
+> - **测试与门禁**：`longform-rewrite.test.ts` 6 条、`long-targets.test.ts` 补 CRLF；全量 **184 文件 / 3,223 用例全过**，Branch **91.0%**，覆盖率四项通过；`test:regress12` D10/10、E8/8，`test:quality`、`test:realcase` 硬/软缺陷 0，`tsc --noEmit`、ESLint、Prettier、`check:regex`、`check:version` 通过。
+> - 提交 `d4c2bda`；未 push，发布包待本轮验收后重打。
+
 ## v0.9.98 更新（版本发布治理：唯一版本号 + 构建指纹 + 强制清旧包；新增 24 条留出双盲人评基准，2026-12-22）
 
 > **2026-12-22 第二十九轮：发布流程防呆 + 独立人评基准**
@@ -129,7 +138,7 @@
 > **2026-12-21 第十九轮（未发版，计入 v0.9.97）：多候选修复链结构保护 + 本地硬门槛结构误报修复 + 真 LLM 复测**：
 >
 > - 修复 `processCandidate` 质检打回后的修复轮不带结构保护：新增 `CandidateRepairGuard`，单轮多候选与深度路径的修复提示词均只给结构标记（`⟦逐字保留Qn⟧`），修复稿缺标记/重复直接丢弃，草稿本身缺标记则跳过修复，绝不交付被改坏代码/表格的修复稿。
-> - 修复 `deletionStubIssues` 误报：代码块闭合围栏 ```` ``` ```` 会被当成 2~6 字孤词残片，导致任何含围栏代码的稿（甚至原文自身）命中「疑似删减残留」，多候选全部过不了本地硬门槛；现先 `maskCodeSpans` 掩掉代码/表格/frontmatter 再判孤词并跳过掩码占位符，真实删减残留仍照拦。
+> - 修复 `deletionStubIssues` 误报：代码块闭合围栏 ` ``` ` 会被当成 2~6 字孤词残片，导致任何含围栏代码的稿（甚至原文自身）命中「疑似删减残留」，多候选全部过不了本地硬门槛；现先 `maskCodeSpans` 掩掉代码/表格/frontmatter 再判孤词并跳过掩码占位符，真实删减残留仍照拦。
 > - 修复 `localHardGate` 指纹检测扫 raw 稿：代码注释/表格单元格/缩进代码里的「需要说明的是/此外/综上所述」被当成 AI 套话/过渡词残留，而这些结构被标记保护不改，候选永远无法通过；现 `fingerprintCheck` 改扫 `maskCodeSpans(rewritten).text` 的散文部分。C21/C22/C23 自身跑 `localHardGate(text,text)` 修复前分别报 AI 套话/ AI 套话/段首过渡词（代码块样本并含删减残留），修复后均为 `[]`。
 > - 真 LLM 多候选复测（`contestSamples=2`，`DeepSeek-V4.1-Flash`，温度 0.9，强度 0.6，`style=plain`）：C21 `engine=llm` 26→24（453→426，两稿质检通过 judge 0/21，144.5s）、C22 `engine=llm` 26→26（248→197，两稿 75/62 选第 2 稿，169.4s，表格逐字保留）、C23 `engine=llm` 12→12（252→222，两稿质检通过，第 1 稿 judge 62，第 2 稿评委无分，215.3s）；三篇守卫 clean、本地保真 pass、结构全 true、无占位符残留。去 AI 味代理分仅小幅改善或持平（结构内套话按规则不改），不宣称能力显著提升。
 > - CLI 默认深度路径（C21，`--api --strict --force-low-risk`，不带 `--no-deep`）首次真 API 验证：深度两轮评委分 48→0，但随后严格模式编造复核遇 10 次调用/240s 上限，整稿回退本地引擎 453→440（detectAI 41→34，代理分 26→22，240.1s）；`pins.requested=2/applied=2/missingTokens=[]/fallbackToOriginal=false`、结构全 true、守卫 clean、本地保真 pass、无占位符残留，边界在严格模式预算分配。
