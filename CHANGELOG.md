@@ -11,6 +11,14 @@
 > - **测试与门禁**：`longform-rewrite.test.ts` 6 条、`long-targets.test.ts` 补 CRLF；全量 **184 文件 / 3,223 用例全过**，Branch **91.0%**，覆盖率四项通过；`test:regress12` D10/10、E8/8，`test:quality`、`test:realcase` 硬/软缺陷 0，`tsc --noEmit`、ESLint、Prettier、`check:regex`、`check:version` 通过。
 > - 提交 `d4c2bda`；未 push，发布包待本轮验收后重打。
 
+> **2026-12-25 第四十二轮（未发版，计入 v0.9.98）：长文重写接进 MCP**
+>
+> - **新增 MCP 工具 `longform_rewrite`**：输入 `text` / `intensity` / `style` / `seed` / `protect` / `splitWalls` / `maxTargets` / `force`；>1200 可见字才处理，模板段逐段 `compareFidelity`，block/review 任一非 0 就整段回退；墙段按句末切分，引用块、列表、表格、缩进代码块不切；不够门槛原样返回 `eligible=false`。
+> - **工具表扩到 13 个**：`tools/list`、`instructions`、README、`docs/mcp-server.md` 同步；`longform_check` 仍是只读体检，`longform_rewrite` 是改后正文入口。
+> - **冒烟与单测**：`smoke:mcp` **18/18 通过**（新增短稿透传断言）；MCP 单测 **58 条全过**（新增短稿、长文改写、splitWalls/maxTargets/force 参数校验）；`npm run build:cli` 重新产出 `dist-cli/quaiwei-mcp.mjs`（875 KB）。
+> - **回归**：全量 **184 文件 / 3,227 用例全过**；覆盖率 Stmt 94.5% / Branch 91.0% / Func 96.5% / Lines 95.6%，四项通过；`tsc --noEmit`、ESLint、Prettier 通过。
+> - 提交 `f528832`；未 push，发布包未重打。
+
 ## v0.9.98 更新（版本发布治理：唯一版本号 + 构建指纹 + 强制清旧包；新增 24 条留出双盲人评基准，2026-12-22）
 
 > **2026-12-22 第二十九轮：发布流程防呆 + 独立人评基准**
