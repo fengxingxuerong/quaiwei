@@ -236,6 +236,13 @@ export function replaceVocab(
           /^[^，。；！？\n]{0,20}(?:验收|评审|审核|审批|认证|鉴定)/.test(base.slice(end, end + 20))
         )
           rep = from;
+        // 2026-12-24（humanize-zh SFT 语料 row 30）：「通过将 BOOST 与 CHEMKIN 耦合」
+        // 被换成「靠将…」，介词后直接挂「将/把/对/在」时口语替身全部不成立。
+        if (
+          from === "通过" &&
+          /^(?:将|把|对|在|与|以|使|进行|采用|利用)/.test(base.slice(end, end + 4))
+        )
+          rep = from;
         if (from === "力求") rep = "力求";
         // 2026-12-24 草稿复评：「确保」是承诺/目标语气，降成「保证」会弱化（两篇报告稿）。
         if (from === "确保") rep = "确保";
@@ -568,7 +575,10 @@ export function stripWhenFrame(text: string): string {
  * 不动引语里的「可是。」。
  */
 export function repairOrphanConjunctions(text: string): string {
-  return text.replace(
+  // 2026-12-24（humanize-zh SFT 语料 row 57）：「…积极作用。及其在构建…」
+  // 「及其」不能起句，句号切开后必须并回前句；用「以及其」保持“及其”的原义。
+  const merged = text.replace(/([。！？])\s*及其/g, "，以及其");
+  return merged.replace(
     /(可是|但是|然而|不过|所以|因此|而且|并且|同时|此外|另外)。(?=[^”"」』\s])/g,
     "$1，",
   );

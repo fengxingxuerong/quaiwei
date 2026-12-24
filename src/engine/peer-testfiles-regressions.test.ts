@@ -440,5 +440,17 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
       seed: SEED,
     });
     expect(h).toContain("锦上添花");
+    const i = humanize("文章肯定了这项技术的地位与作用。及其在产业升级中的桥梁作用也被提及。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(i).not.toContain("。及其");
+    expect(i).toContain("以及其");
+    const j = humanize("通过将发动机模型与化学反应机理耦合，构建了燃烧数值模型。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(j).toContain("通过将");
+    expect(j).not.toContain("靠将");
   });
 });
