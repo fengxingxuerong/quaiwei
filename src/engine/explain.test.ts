@@ -213,4 +213,12 @@ describe("formatExplain（渲染边角）", () => {
     expect(txt).not.toContain("确定归因");
     expect(txt.match(/（推断）/g)?.length).toBe(2);
   });
+
+  it("推断项排在确定项之前，便于先复核猜的改动", () => {
+    const txt = formatExplain([
+      item({ before: "确定前", after: "确定后", certain: true }),
+      item({ before: "推断前", after: "推断后", certain: false }),
+    ]);
+    expect(txt.indexOf("推断前")).toBeLessThan(txt.indexOf("确定前"));
+  });
 });

@@ -298,7 +298,9 @@ export function explainSummary(items: ExplainItem[]): Record<string, number> {
 /** 供 UI/CLI 直接渲染的一行文本（人读优先，不做结构化） */
 export function formatExplain(items: ExplainItem[]): string {
   if (!items.length) return "（两稿一致，没有改动）";
-  const lines = items.map((it) => {
+  // 2026-12-24（说人话 3.0）：推断项先列，用户先复核“可能是猜的”改动，再看确定项。
+  const ordered = [...items].sort((a, b) => (a.certain === b.certain ? 0 : a.certain ? 1 : -1));
+  const lines = ordered.map((it) => {
     const arrow =
       it.before && it.after
         ? `${it.before} → ${it.after}`
