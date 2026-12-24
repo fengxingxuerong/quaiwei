@@ -506,5 +506,21 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
       seed: SEED,
     });
     expect(r).not.toContain("随着社会的发展");
+    const s1 = humanize("该交易使用了 10 倍杠杆（leverage），通过做空期货合约对冲现货风险。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(s1).toContain("杠杆");
+    expect(s1).not.toContain("撬棍");
+    const s2 = humanize("根因分析：OOM 触发了 pod 重启。内存泄漏点在 WebSocket 连接未释放。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(s2).not.toMatch(/[呀呢吧嘛]。?$/);
+    const s3 = humanize("先补 benchmark 和归并规则，再看要不要单独收录进词表。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(s3).not.toMatch(/[呀呢吧嘛]。?$/);
   });
 });

@@ -733,10 +733,15 @@ export function humanizeSingle(text: string, opts: HumanizeOptions = {}): string
       }
     }
 
+    // 2026-12-24（huorengan SNF-13/14）：技术状态/复盘里「内存稳定…呀」「单独收录呀」
+    // 是语体错位。含技术标记的句子不加句尾语气词。
+    const technicalTail =
+      /(?:根因|OOM|API|WebSocket|benchmark|词表|修复方案|内存|pod|连接|报错|日志|配置)/i.test(s);
     // 句尾偶尔软化
     if (
       !isAcademic &&
       !orderedStepPara &&
+      !technicalTail &&
       /[。！]+$/.test(s) &&
       !lastWasInterjection &&
       !/[吗呢吧么啊]$/.test(s.slice(0, -1)) &&
