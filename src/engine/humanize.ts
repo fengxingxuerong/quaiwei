@@ -108,6 +108,7 @@ import {
   isAcademicAbstractLike,
 } from "./classify-genre.ts";
 import { stripAiTells } from "./ai-tells.ts";
+import { stripArtifactLeakage } from "./artifact-clean.ts";
 // v0.9.82：受限句序重排（--structural，默认关；守卫与设计缘由见模块头注释）
 import { structuralSentenceShuffle } from "./structural-shuffle.ts";
 // v0.9.99：改写后质量门禁（改动率预算 + 退化检查），默认在最终返回前生效
@@ -381,6 +382,9 @@ function restoreDocShape(src: string, out: string): string {
 }
 
 export function humanize(text: string, opts: HumanizeOptions = {}): string {
+  // 2026-12-25：先清 AI 引用/聊天残留（turn0search0 / oaicite / AI 来源参数 / 零宽字符）。
+  // 放在最前：后续改写、评分、回退都以清理后的正文为基线；围栏代码原样保留。
+  text = stripArtifactLeakage(text);
   // 2026-12-24：科研摘要的分号/逗号链是结果并列骨架，默认切句会把 4 句拆成 7 句。
   // 未显式指定句界策略时，科研文本默认走 preserve：只换词，不动句界。
   const effectiveOpts: HumanizeOptions =
