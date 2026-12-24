@@ -709,12 +709,13 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
   const structureBlocked = preserveBoundaries || procedureDoc;
   // 自动识别为对话时用文档特征纠偏。手选对话体时，正文里的零散公文词不能冻结整篇。
   const formalRegister =
-    effectiveGenre === "main" ||
-    opts.style === "academic" ||
-    // 2026-12-25 竞品 qu-ai-wei 12 号长文：复盘/评审/上线说明即使被分到叙事体，
-    // 也应按正式体冻结口语替身（「由此可见→照这么说」「体现→看得出来」）。
-    /复盘|事故报告|发布说明|README|本次(?:改造|升级|版本)/.test(text) ||
-    (opts.style !== "casual" && (opts.genre ? hasWrittenHeader(text) : officialDoc));
+    opts.formalRegister ??
+    (effectiveGenre === "main" ||
+      opts.style === "academic" ||
+      // 2026-12-25 竞品 qu-ai-wei 12 号长文：复盘/评审/上线说明即使被分到叙事体，
+      // 也应按正式体冻结口语替身（「由此可见→照这么说」「体现→看得出来」）。
+      /复盘|事故报告|发布说明|README|本次(?:改造|升级|版本)/.test(text) ||
+      (opts.style !== "casual" && (opts.genre ? hasWrittenHeader(text) : officialDoc)));
   // P7-D：humanHand 强约束——强度硬钳制到 ≤0.48，避免过度改写
   const intensity = Math.min(Math.max(0, Math.min(1, opts.intensity ?? 0.6)), knobs.intensityCap);
   // 第二十一轮：密集网文套式改写会动到大量内容字符，给 rewriteGate 传专用改动率预算；

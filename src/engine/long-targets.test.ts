@@ -37,6 +37,14 @@ describe("long-targets（长文段落级定向去模板选取）", () => {
     expect(splitParagraphBlocks("")).toEqual([{ raw: "", sep: "" }]);
   });
 
+  it("Windows CRLF 空行同样切段，且逐字还原", () => {
+    const crlf = "# 标题\r\n\r\n第一段。\r\n\r\n第二段。";
+    const blocks = splitParagraphBlocks(crlf);
+    expect(blocks.length).toBe(3);
+    expect(blocks.map((b) => b.raw)).toEqual(["# 标题", "第一段。", "第二段。"]);
+    expect(joinParagraphBlocks(blocks)).toBe(crlf);
+  });
+
   it("小节编号标题与短标题永不入选", () => {
     expect(isHeadingLine("一、基本情况")).toBe(true);
     expect(isHeadingLine("## 二、存在问题")).toBe(true);

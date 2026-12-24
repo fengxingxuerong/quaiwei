@@ -1,0 +1,112 @@
+/**
+ * 2026-12-25 第 41 轮：长文定向重写回归。
+ *
+ * 守住三件事：
+ *  1) <1200 字不做长文重写；
+ *  2) 模板段改写必须过 compareFidelity，有 block 就整段回退；
+ *  3) 墙段只按句末切段，标题/数字/引用不被改。
+ */
+import { describe, it, expect } from "vitest";
+import { rewriteLongform } from "./longform-rewrite";
+import { compareFidelity } from "./fidelity-compare";
+
+const TEMPLATE_PARA =
+  "首先，团队紧紧围绕年度目标持续加大投入，不断完善协同机制，取得了显著成效。其次，各项工作进一步深入推进，切实提升了整体效率。综上所述，下一步将继续坚定不移地推进高质量发展。";
+
+const WALL = Array.from(
+  { length: 8 },
+  (_, i) =>
+    `第 ${i + 1} 项事实记录显示，该模块在 2026 年 3 月完成了第 ${i + 1} 轮验证，参与人数为 ${10 + i} 人，记录编号为 R-${100 + i}，结论与上一轮保持一致。`,
+).join("");
+
+const EXTRA = Array.from(
+  { length: 14 },
+  (_, i) =>
+    `补充记录 ${i + 1}：该模块在 2026 年 4 月完成了第 ${i + 1} 次复核，参与人数为 ${20 + i} 人，记录编号为 S-${200 + i}，结论与上一轮保持一致。`,
+).join("");
+
+/** 引用块不是「墙段」：切开会破坏 Markdown 引用连续性，必须原样保留。 */
+const QUOTE = `> ${Array.from(
+  { length: 7 },
+  (_, i) => `引用第 ${i + 1} 句说明该结论来自历史记录，编号 Q-${300 + i}。`,
+).join("")}`;
+
+/** 四空格缩进代码块同样不能切：插空行会改变代码块语义。 */
+const INDENTED_CODE = `    ${Array.from(
+  { length: 7 },
+  (_, i) => `代码第 ${i + 1} 行说明该步骤的输入参数，编号 C-${400 + i}。`,
+).join("")}`;
+
+const DOC = `# 长文重写测试
+
+## 一、背景
+
+${TEMPLATE_PARA}
+
+## 二、事实
+
+${WALL}
+
+${EXTRA}
+
+${QUOTE}
+
+${INDENTED_CODE}
+
+## 三、结论
+
+以上记录均已归档，后续按计划复核。`;
+
+describe("rewriteLongform", () => {
+  it("短于门槛原样返回", () => {
+    const short = "# 标题\n\n这是一段不到一千二百字的短文。";
+    const r = rewriteLongform(short, { intensity: 0.8, seed: 1 });
+    expect(r.text).toBe(short);
+    expect(r.report.eligible).toBe(false);
+  });
+
+  it("模板段改写过 compare；墙段按句末切分且不改事实", () => {
+    const r = rewriteLongform(DOC, { intensity: 0.8, seed: 20261224 });
+    expect(r.report.eligible).toBe(true);
+    expect(r.report.changedTargets).toBeGreaterThanOrEqual(1);
+    expect(r.report.splitWalls).toBeGreaterThanOrEqual(1);
+    expect(compareFidelity(DOC, r.text).blocks).toBe(0);
+    expect(r.text).toContain("# 长文重写测试");
+    expect(r.text).toContain("2026 年 3 月");
+    expect(r.text).toContain("R-100");
+    expect(r.text).toContain(QUOTE);
+    expect(r.text).toContain(INDENTED_CODE);
+  });
+
+  it("关闭 splitWalls 时不切墙段", () => {
+    const r = rewriteLongform(DOC, { intensity: 0.8, seed: 20261224, splitWalls: false });
+    expect(r.report.splitWalls).toBe(0);
+  });
+
+  it("强度 0：目标段 humanize 原样返回，记为拒绝而不是假改动", () => {
+    const r = rewriteLongform(DOC, { intensity: 0, seed: 20261224 });
+    expect(r.report.changedTargets).toBe(0);
+    expect(r.report.rejectedTargets).toBeGreaterThanOrEqual(1);
+  });
+
+  it("没有句末标点的长段不硬切", () => {
+    const noPunct = `# 长文重写测试
+
+## 一、背景
+
+${"甲".repeat(1300)}
+
+## 二、结论
+
+以上记录均已归档，后续按计划复核。`;
+    const r = rewriteLongform(noPunct, { intensity: 0.8, seed: 20261224 });
+    expect(r.report.splitWalls).toBe(0);
+  });
+
+  it("CRLF 文档保留 Windows 行尾，不混入裸 LF 空行", () => {
+    const crlf = DOC.replace(/\n/g, "\r\n");
+    const r = rewriteLongform(crlf, { intensity: 0.8, seed: 20261224 });
+    expect(r.text).toContain("\r\n\r\n");
+    expect(r.text).not.toMatch(/[^\r]\n\n/);
+  });
+});

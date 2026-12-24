@@ -70,7 +70,9 @@ export const LONG_TARGET_THRESHOLD = 4;
 const HEADING_LOOKBACK = 3;
 
 export function splitParagraphBlocks(text: string): ParagraphBlock[] {
-  const parts = text.split(/(\n{2,})/);
+  // Windows CRLF（\r\n\r\n）也必须算空行；旧版只认 \n\n，整篇会被当成一个块，
+  // 长文定向改写/墙段切分在 CRLF 文档上直接失效（2026-12-25 竞品 real 报告实测）。
+  const parts = text.split(/(\r?\n(?:[ \t]*\r?\n)+)/);
   const out: ParagraphBlock[] = [];
   for (let i = 0; i < parts.length; i += 2) {
     out.push({ raw: parts[i] ?? "", sep: parts[i + 1] ?? "" });
