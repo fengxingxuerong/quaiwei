@@ -46,12 +46,14 @@ export interface LongformRewriteReport {
   splitWalls: number;
   rejectedTargets: number;
   actionsApplied: number;
+  actionOnlyTargets: number;
   actionDetails: LongformActionDetail[];
   fidelityBlocks: number;
   fidelityReviews: number;
   targetDetails: Array<{
     blockIndex: number;
     accepted: boolean;
+    mode: "humanize" | "action-only";
     blocks: number;
     reviews: number;
     before: string;
@@ -187,6 +189,7 @@ export function rewriteLongform(
     splitWalls: 0,
     rejectedTargets: 0,
     actionsApplied: 0,
+    actionOnlyTargets: 0,
     actionDetails: [],
     fidelityBlocks: 0,
     fidelityReviews: 0,
@@ -207,7 +210,7 @@ export function rewriteLongform(
     const before = block.raw;
     const acted = applyLongPlanActions(before, target.actions);
     const actionChanged = acted !== before;
-    const after = humanize(acted, {
+    const humanized = humanize(acted, {
       ...opts,
       // 目标段脱离全文后没有「复盘/报告」上下文；默认 academic 语体，
       // 确保「不仅」不被降成「不光」、正式名词不被口语化。
@@ -218,17 +221,31 @@ export function rewriteLongform(
       structural: false,
       convergence: false,
     });
+    let after = humanized;
+    let cmp: FidelityReport = compareFidelity(before, after);
+    let mode: "humanize" | "action-only" = "humanize";
+    let accepted = cmp.blocks === 0 && cmp.reviews === 0;
+
+    // humanize 没过 compare 时，不要把已经通过 compare 的动作改动一起丢掉。
+    // 只回退到“动作层结果”，并再次用同一把尺验收；动作层不通过则整段回退。
+    if (!accepted && actionChanged) {
+      const actionCmp = compareFidelity(before, acted);
+      if (actionCmp.blocks === 0 && actionCmp.reviews === 0) {
+        after = acted;
+        cmp = actionCmp;
+        mode = "action-only";
+        accepted = true;
+        baseReport.actionOnlyTargets++;
+      }
+    }
     if (after === before) {
       baseReport.rejectedTargets++;
       continue;
     }
-    const cmp: FidelityReport = compareFidelity(before, after);
-    // block 是硬事实（数字/引用/URL/代码），review 是语义信号（否定/因果/让步/hedge）。
-    // 长文自动改写不允许“带 review 也放行”：宁可不改，也不让语义在无人复核时漂移。
-    const accepted = cmp.blocks === 0 && cmp.reviews === 0;
     baseReport.targetDetails.push({
       blockIndex: target.blockIndex,
       accepted,
+      mode,
       blocks: cmp.blocks,
       reviews: cmp.reviews,
       before,

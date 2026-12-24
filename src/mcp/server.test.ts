@@ -549,6 +549,7 @@ ${EXTRA}
     expect(sc.visibleChars).toBeGreaterThan(1200);
     expect(sc.changedTargets).toBeGreaterThanOrEqual(1);
     expect(sc.actionsApplied).toBeGreaterThanOrEqual(1);
+    expect(typeof sc.actionOnlyTargets).toBe("number");
     expect(Array.isArray(sc.actionDetails)).toBe(true);
     expect(sc.fidelityBlocks).toBe(0);
     expect(sc.fidelityReviews).toBe(0);
