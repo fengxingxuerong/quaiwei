@@ -132,10 +132,20 @@ describe("humanize 接入（实验性，默认关）", () => {
     );
   });
 
-  it("显式开启时句读密度低于默认，且只改标点", () => {
+  it("显式开启时句读密度低于 legacy 切句，且只改标点", () => {
     const { orig } = longPair(50);
-    const on = humanize(orig, { intensity: 0.6, seed: 20260905, convergence: true });
-    const off = humanize(orig, { intensity: 0.6, seed: 20260905 });
+    const on = humanize(orig, {
+      intensity: 0.6,
+      seed: 20260905,
+      convergence: true,
+      sentenceBoundary: "legacy",
+    });
+    // 收敛器只改标点，词面必须与同参数的 legacy 基线一致。
+    const off = humanize(orig, {
+      intensity: 0.6,
+      seed: 20260905,
+      sentenceBoundary: "legacy",
+    });
     expect(count(on)).toBeLessThan(count(off));
     expect(strip(on)).toBe(strip(off));
   });

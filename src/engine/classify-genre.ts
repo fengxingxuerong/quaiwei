@@ -62,7 +62,7 @@ export interface GenreResult {
 }
 
 /** 极简中文分句子（避免对 splitSentences 的循环依赖，分类器要能单独使用）*/
-function splitSentencesLight(text: string): string[] {
+export function splitSentencesLight(text: string): string[] {
   if (!text) return [];
   // v0.9.25：跳过落在 URL/邮箱内部的切点（与 humanize-text.ts 同一判据）。
   //
@@ -391,6 +391,40 @@ export const OFFICIAL_DOC_RE =
 
 /** 学术/技术文档签名（刻意收紧：只收论文不改写就用、观点文不会用的标记） */
 export const ACADEMIC_DOC_RE = /(本文档?|本研究|实验结果表明|消融实验|基线模型|提出了?一种|数据集)/;
+
+/**
+ * 短学术摘要判定（2026-12-24 第 32 轮）。
+ *
+ * 背景：humanize-zh 18k 摘要里大量 200~600 字的论文摘要没有「本文/研究表明」
+ * 这类显式签名，只有「以…为背景 / 针对…问题 / 采用了… / 分析了…」。
+ * 旧逻辑只认 ACADEMIC_DOC_RE，导致这些摘要走普通论说文管线：
+ * 逗号被大量切成句号，甚至注入「是不是只有这一种解释？」。
+ *
+ * 判据取「两类以上学术动作」或「一类动作 + 两个以上正式连接词」，
+ * 并要求无口语标记；宁可漏判（少一次学术保护），不把聊天稿误判成论文。
+ */
+export function isAcademicAbstractLike(text: string): boolean {
+  const t = text.trim();
+  if (t.length < 60 || t.length > 2500) return false;
+  // 对话/剧本：人物提示行和场景块不是学术摘要，哪怕含「建议/作用」等词。
+  if (/【场景|（[^）]{1,10}）[：:]/.test(t)) return false;
+  // Markdown 表格/列表/标题是结构化文档，不按论文摘要处理。
+  if (/\|\s*---|^\s*[-*]\s|^\s*#{1,6}\s/m.test(t)) return false;
+  if (/哈哈|咋|啥|哥们|姐妹们|说白了|老实说|我觉得|你懂的/.test(t)) return false;
+  const hits = [
+    /本文|本研究|笔者/,
+    /研究(?:表明|发现|显示|证实|结果)|结果表明|研究发现|研究证实/,
+    /以.{0,30}为(?:背景|对象|基础|例|案例|切入点)/,
+    /针对.{0,30}(?:问题|现状|困境|挑战|需求)/,
+    /(?:采用|运用|基于|借助|结合).{0,30}(?:方法|数据|模型|理论|视角|框架)/,
+    /(?:分析|探讨|梳理|概述|考察|构建|提出|揭示|阐释|论述)了/,
+    /(?:对策|建议|路径|机制|特征|规律|影响因素|作用|意义)/,
+  ].filter((re) => re.test(t)).length;
+  const formal = (
+    t.match(/因此|此外|然而|不仅|而且|以及|从而|进而|据此|由此可见|一方面|另一方面/g) ?? []
+  ).length;
+  return hits >= 2 || (hits >= 1 && formal >= 2);
+}
 
 /**
  * 致辞/讲话签名（v0.9.51，C20 大会致辞实测新增）。

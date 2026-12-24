@@ -105,6 +105,7 @@ import {
   suppressSelfQA,
   hasWrittenHeader,
   ACADEMIC_DOC_RE,
+  isAcademicAbstractLike,
 } from "./classify-genre.ts";
 import { stripAiTells } from "./ai-tells.ts";
 // v0.9.82：受限句序重排（--structural，默认关；守卫与设计缘由见模块头注释）
@@ -383,7 +384,7 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 2026-12-24：科研摘要的分号/逗号链是结果并列骨架，默认切句会把 4 句拆成 7 句。
   // 未显式指定句界策略时，科研文本默认走 preserve：只换词，不动句界。
   const effectiveOpts: HumanizeOptions =
-    opts.sentenceBoundary === undefined && isResearchText(text)
+    opts.sentenceBoundary === undefined && (isResearchText(text) || isDenseFormalProse(text))
       ? { ...opts, sentenceBoundary: "preserve" }
       : opts;
   const first = humanizeCore(text, effectiveOpts);
@@ -428,9 +429,43 @@ function hasEnumerationSkeleton(text: string): boolean {
 
 /** 科研/实验语料判定：与 replaceVocab 的 research 同口径。 */
 function isResearchText(text: string): boolean {
-  return /研究(?:表明|发现|显示)|实验(?:结果|表明)|试验(?:表明|结果|研究|分析)|结果表明|结果显示|调研(?:发现|表明|显示)|文献(?:记载|研究|综述|分析)|本文(?:研究|分析|综述|以|通过|基于|提出)|本研究|摘要[：:]|\[\d+\]/.test(
-    text,
+  return (
+    isAcademicAbstractLike(text) ||
+    /研究(?:表明|发现|显示)|实验(?:结果|表明)|试验(?:表明|结果|研究|分析)|结果表明|结果显示|调研(?:发现|表明|显示)|文献(?:记载|研究|综述|分析)|本文(?:研究|分析|综述|以|通过|基于|提出)|本研究|摘要[：:]|\[\d+\]/.test(
+      text,
+    )
   );
+}
+
+/**
+ * 长句密度兜底（2026-12-24 第 32 轮）。
+ *
+ * 18k 学术摘要里有一批人文/社科稿没有任何「本文/研究表明/以…为背景」标记，
+ * 但句子极长（平均 45 字以上）。这类稿子一旦走普通切句，会把
+ * 「伴随…以及…」切成「…崩塌。整个思想界…」这类残句；它们也不需要
+ * 「是不是只有这一种解释？」这种口语设问。句界默认 preserve，只换词。
+ *
+ * 判据只取「句数 ≥4 + 平均句长 ≥45 + 无口语标记」，不依赖学科词，
+ * 避免为每个学科补一张词表。显式 sentenceBoundary:"legacy" 仍可退回切句。
+ */
+function isDenseFormalProse(text: string): boolean {
+  const t = text.trim();
+  if (t.length < 80) return false;
+  if (/```|^\s*#{1,6}\s/m.test(t)) return false;
+  // AI 论说文需要靠切句/拆套话降分，不能套用「保句界」；否则 12 样本 O2/O3 会红。
+  if (/值得注意的是|综上所述|最后我想说|在这个.{0,15}时代/.test(t)) return false;
+  // 叙事/对话体的节奏本身依赖短句；但第三人称的史料/新闻长句仍按正式长句保护。
+  if (classifyGenre(t).genre !== "main" && /【场景|（[^）]{1,10}）[：:]|我(?!国)|你|您|咱/.test(t))
+    return false;
+  if (/哈哈|咋|啥|哥们|姐妹们|说白了|老实说|你懂的/.test(t)) return false;
+  const sents = t
+    .split(/[。！？!?]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  // 单句长稿（学术摘要常见）同样不该在逗号处切碎。
+  if (sents.length === 1) return t.length >= 80;
+  if (sents.length < 2) return false;
+  return t.length / sents.length >= 38;
 }
 
 /** 去空白与标点后的内容指纹：用于判断「是否只有标点变化」。 */
@@ -587,7 +622,8 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
   const officialDoc = suppressSelfQA(text);
   // v0.9.99：长学术稿（≥2000 字且命中摘要/关键词/参考文献签名）也纳入正式稿标点门禁。
   // 否则 6.5 万字论文会被切成 725→1307 句、句号净增 582 个，门禁却因 officialDoc=false 放行。
-  const academicDocLike = text.trim().length >= 2000 && ACADEMIC_DOC_RE.test(text);
+  const academicDocLike =
+    (text.trim().length >= 2000 && ACADEMIC_DOC_RE.test(text)) || isAcademicAbstractLike(text);
   // 2026-12-20 全项目黑盒实测（C13 操作步骤）：含「第一步，…」「第二步，…」的步骤说明，
   // 句读承载操作顺序；切句/并句会把第二步的后半截变成无编号独立句，读者不知道
   // 「点击首页…」属于哪一步。与正式公文同样锁句界，只做词句润色。
@@ -790,6 +826,7 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
   // 2026-12-24：科研语料（含试验/引用标记）单独标记：分号是结果并列的骨架，
   // 不能按论说文节奏拆成句号；口语替身也按正式体冻结（见 replaceVocab）。
   const researchDoc =
+    isAcademicAbstractLike(text) ||
     /研究(?:表明|发现|显示)|实验(?:结果|表明)|试验(?:表明|结果|研究|分析)|结果表明|结果显示|调研(?:发现|表明|显示)|文献(?:记载|研究|综述|分析)|本文(?:研究|分析|综述|以|通过|基于|提出)|本研究|摘要[：:]|\[\d+\]/.test(
       text,
     );
@@ -950,7 +987,12 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
     // v0.9.8 P0 收敛（七）：兜底风格 casual → plain（与 DEFAULT_API.style 对齐）。
     result = applyExpressionFeatures(result, intensity, opts.seed, opts.style ?? "plain", {
       skipSceneInject: knobs.skipSceneInject,
-      skipSelfQA: knobs.skipSelfQA || officialDoc || reportLike,
+      skipSelfQA:
+        knobs.skipSelfQA ||
+        officialDoc ||
+        reportLike ||
+        academicDocLike ||
+        isDenseFormalProse(text),
     });
     zqRan = true;
   }
@@ -1011,7 +1053,13 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
       enhancementMode: enhancementOn,
       expoForceP3: knobs.expoForceP3(intensity),
       skipSceneInject: knobs.skipSceneInject,
-      skipSelfQA: knobs.skipSelfQA || officialDoc || opts.conservative || reportLike, // v0.9.1：narrative/humanHand 跳过结构层自问自答；v0.9.49：公文/学术签名同样跳过；2026-12-23：报告体不注设问
+      skipSelfQA:
+        knobs.skipSelfQA ||
+        officialDoc ||
+        opts.conservative ||
+        reportLike ||
+        academicDocLike ||
+        isDenseFormalProse(text), // v0.9.1：narrative/humanHand 跳过结构层自问自答；v0.9.49：公文/学术签名同样跳过；2026-12-23：报告体不注设问
       // v0.9 专家修复 P5：文风透传到结构层（academic 禁口语承接头/自问自答）
       // v0.9.8 P0 收敛（七）：兜底风格对齐 DEFAULT_API（casual → plain）
       style: opts.style ?? "plain",

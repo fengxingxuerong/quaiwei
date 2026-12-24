@@ -89,6 +89,10 @@ async function runCli(argv: string[], input: string): Promise<RunResult> {
 const AI_TEXT =
   "本文首先阐述了人工智能技术的发展现状，其次分析了其在各行各业中的广泛应用。综上所述，人工智能技术具有广阔的发展前景，值得我们高度重视。";
 
+/** 强度透传探针：不含「本文/研究」等学术签名，避免走默认保句界分支。 */
+const INTENSITY_TEXT =
+  "首先，人工智能技术的发展现状值得关注，其次，它在各行各业中有着广泛应用。综上所述，人工智能技术具有广阔的发展前景，值得我们高度重视。";
+
 /** v0.9.84：人写口语稿，探针实测 aiScore=6（人写带 ≤27）。
  *  注意 AI_TEXT 的 aiScore 也只有 11——这正是「不能用 aiScore 一刀切跳过」的实物证据。 */
 const HUMAN_TEXT =
@@ -117,8 +121,8 @@ describe("humanize-cli stdin 模式", () => {
   }, 60_000);
 
   it("强度参数透传：--intensity 0.9 与 0.3 输出不同（同一 seed）", async () => {
-    const strong = await runCli(["-", "--intensity", "0.9", "--seed", "5"], AI_TEXT);
-    const mild = await runCli(["-", "--intensity", "0.3", "--seed", "5"], AI_TEXT);
+    const strong = await runCli(["-", "--intensity", "0.9", "--seed", "5"], INTENSITY_TEXT);
+    const mild = await runCli(["-", "--intensity", "0.3", "--seed", "5"], INTENSITY_TEXT);
     expect(strong.code).toBe(0);
     expect(mild.code).toBe(0);
     expect(strong.stdout).not.toBe(mild.stdout);

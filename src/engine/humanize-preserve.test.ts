@@ -70,16 +70,22 @@ describe("humanize · sentenceBoundary=preserve", () => {
     expect(sameSentenceBoundaries(doc, out)).toBe(true);
   });
 
-  it("默认 legacy 行为不被 preserve 分支改变", () => {
+  it("默认长句保护：正式长句走 preserve，显式 legacy 仍可退回", () => {
     const text = LONG.repeat(4);
-    const legacy = RUN(text, 0.9, { enhancementMode: true, structural: true });
-    const explicit = RUN(text, 0.9, {
+    const def = RUN(text, 0.9, { enhancementMode: true, structural: true });
+    const preserve = RUN(text, 0.9, {
+      enhancementMode: true,
+      structural: true,
+      sentenceBoundary: "preserve",
+    });
+    const legacy = RUN(text, 0.9, {
       enhancementMode: true,
       structural: true,
       sentenceBoundary: "legacy",
     });
-    expect(explicit).toBe(legacy);
-    expect(sameSentenceBoundaries(text, legacy)).toBe(false);
+    expect(def).toBe(preserve);
+    expect(def).not.toBe(legacy);
+    expect(sameSentenceBoundaries(text, def)).toBe(true);
   });
 
   it("Markdown 标题+首段跨行 span：保留标题与空行，同时改写首段套话", () => {
