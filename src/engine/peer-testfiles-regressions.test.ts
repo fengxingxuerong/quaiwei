@@ -495,5 +495,16 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     });
     expect(p).toContain("最低，介于");
     expect(p).not.toContain("最低。介于");
+    const q = humanize("随着GIS技术的发展，地理信息系统在土地管理中的应用日益广泛。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(q).toContain("GIS");
+    expect(q).not.toContain("随着社会的发展");
+    const r = humanize("随着社会的发展，人们的阅读方式发生了变化。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(r).not.toContain("随着社会的发展");
   });
 });

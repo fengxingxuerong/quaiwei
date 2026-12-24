@@ -42,7 +42,16 @@ export function stripAiTells(text: string): string {
     .split(/(?<=[。！？!?])/)
     .filter((s) => !CHAT_RESIDUE.test(s.trim()))
     .join("");
-  kept = kept.replace(WITH_PREFIX, "$1").replace(EMPTY_LEADS, "$1");
+  kept = kept
+    .replace(WITH_PREFIX, (m: string, pre: string) => {
+      // 2026-12-24（humanize-zh 农业工程摘要）：「随着 GIS 技术的发展，…」
+      // 整段删会把 GIS 这个术语一起删掉。含拉丁/数字，或框架中心词过长（具体议题）
+      // 时保留原句；只删「随着社会/经济/时代的发展」这类纯空壳。
+      const inner = m.slice(pre.length).replace(/^随着/, "").split("的")[0].replace(/\s/g, "");
+      if (/[A-Za-z0-9]/.test(m) || inner.length > 8) return m;
+      return pre;
+    })
+    .replace(EMPTY_LEADS, "$1");
   for (const [re, to] of NOMINALIZATION) kept = kept.replace(re, to);
   return kept
     .replace(/非常非常/g, "非常")
