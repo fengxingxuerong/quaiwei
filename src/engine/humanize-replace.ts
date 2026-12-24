@@ -582,7 +582,7 @@ export function stripWhenFrame(text: string): string {
  */
 export function mergeResearchFragments(text: string): string {
   return text.replace(
-    /。((?:提示|其中(?!，)|在[^，。]{0,12}(?:达到|呈现|显示|出现|保持|升高|降低)|随机|分别|共同|进而|从而|以期|以便)[^。！？]{0,40})。/g,
+    /。((?:提示|其中(?!，)|在[^，。]{0,12}(?:达到|呈现|显示|出现|保持|升高|降低)|正逐渐|正逐步|已逐步|最终|随机|分别|共同|进而|从而|以期|以便)[^。！？]{0,40})。/g,
     "，$1。",
   );
 }

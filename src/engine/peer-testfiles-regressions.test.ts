@@ -459,5 +459,16 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(kMerged).toContain("奶牛，随机分为三组");
     expect(kMerged).toContain("趋势，在产后14天达到峰值");
     expect(kMerged).toContain("表达，提示产前");
+    const kMerged2 = mergeResearchFragments(
+      "该疗法因起效快等优势。正逐渐被接受。软骨损伤持续扩大。最终导致关节炎。",
+    );
+    expect(kMerged2).toContain("优势，正逐渐被接受");
+    expect(kMerged2).toContain("扩大，最终导致关节炎");
+    const l = humanize("该机制进而引起软骨损伤，应着力提高防范意识。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(l).not.toContain("再往下");
+    expect(l).toContain("着力");
   });
 });
