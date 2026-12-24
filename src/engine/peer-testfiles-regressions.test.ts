@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { humanize } from "./humanize";
-import { mergeResearchFragments } from "./humanize-replace";
+import { mergeFormalParallelFragments, mergeResearchFragments } from "./humanize-replace";
 
 const SEED = 20261223;
 const INTENSITY = 0.9;
@@ -470,5 +470,11 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     });
     expect(l).not.toContain("再往下");
     expect(l).toContain("着力");
+    const m = mergeFormalParallelFragments(
+      "双鸭山市应借鉴这一经验。坚持城乡一体化发展，夯实物质基础。强化农民主体地位，着力提高农民素质。重点改善农村环境，创新经营体制。选准着力点，扎实推进新农村建设。",
+    );
+    expect(m.split("。").filter(Boolean)).toHaveLength(1);
+    expect(m).toContain("借鉴这一经验，坚持城乡一体化发展");
+    expect(m).toContain("创新经营体制，选准着力点，扎实推进新农村建设");
   });
 });

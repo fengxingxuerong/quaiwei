@@ -587,6 +587,26 @@ export function mergeResearchFragments(text: string): string {
   );
 }
 
+/**
+ * 2026-12-24（humanize-zh 农林经济管理摘要）：政策/报告体里的并列谓语链
+ * 「…借鉴这一经验。坚持城乡一体化发展，夯实物质基础。强化农民主体地位…」
+ * 被逐项切成短句后，主语只在第一句，后面全是光杆谓语。只在政策词密度足够高的
+ * 文本里，把「坚持/夯实/强化/着力/重点/…」开头的短句并回前句。
+ */
+const FORMAL_PARALLEL_VERBS =
+  "坚持|夯实|强化|着力|重点|创新|选准|扎实|加快|完善|提升|推动|落实|健全|构建|打造|统筹|加强|优化|深化|扩大|促进|保障|维护|推进|实施|建立|形成";
+export function mergeFormalParallelFragments(text: string): string {
+  const re = new RegExp(`。((?:${FORMAL_PARALLEL_VERBS})[^。！？]{4,40})。`, "g");
+  let out = text;
+  // 并列链可能有三四段，单次 replace 只能并一段；循环到不再变化。
+  for (let i = 0; i < 8; i++) {
+    const next = out.replace(re, "，$1。");
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
 export function repairOrphanConjunctions(text: string): string {
   // 2026-12-24（humanize-zh SFT 语料 row 57）：「…积极作用。及其在构建…」
   // 「及其」不能起句，句号切开后必须并回前句；用「以及其」保持“及其”的原义。
