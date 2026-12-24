@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { humanize } from "./humanize.ts";
-import { replaceWithDevelopment, replaceVocab, softenPassive } from "./humanize-replace.ts";
+import {
+  replaceWithDevelopment,
+  replaceVocab,
+  softenPassive,
+  relaxIntensifierVerb,
+} from "./humanize-replace.ts";
 import { fragmentCanStand } from "./humanize-vocab.ts";
 import { fragmentFrontCanStand } from "./humanize-primitives.ts";
 import { classifyGenre } from "./classify-genre.ts";
@@ -242,9 +247,22 @@ describe("replaceWithDevelopment：保留内容而不是删除整条状语", () 
     expect(out).toBe("时代发展。");
   });
 
+  it("文本以「随着…发展」结尾（无标点）不补逗号", () => {
+    expect(replaceWithDevelopment("随着时代的发展", () => 0, 1)).toBe("时代发展");
+  });
+
   it("后接代词主语时保持原样（既有悬空代词守卫）", () => {
     const src = "随着人工智能技术的不断发展，其在各个领域的应用越来越广泛。";
     expect(replaceWithDevelopment(src, () => 0, 1)).toBe(src);
+  });
+});
+
+describe("relaxIntensifierVerb：程度副词+动词的两条分支", () => {
+  it("命中概率 → 去程度副词", () => {
+    expect(relaxIntensifierVerb("非常提升效率", () => 0, 1)).toBe("提升效率");
+  });
+  it("未命中概率 → 原样", () => {
+    expect(relaxIntensifierVerb("非常提升效率", () => 1, 0.5)).toBe("非常提升效率");
   });
 });
 
