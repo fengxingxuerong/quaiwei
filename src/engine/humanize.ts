@@ -421,6 +421,11 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   return restoreDocShape(text, out);
 }
 
+/** 公文/讲话的「一、二、三、」编号骨架：必须交给结构层打散，不能被低风险保边界跳过。 */
+function hasEnumerationSkeleton(text: string): boolean {
+  return /(?:^|[。！？\n])\s*[一二三四五六七八九十]+、/.test(text);
+}
+
 /** 科研/实验语料判定：与 replaceVocab 的 research 同口径。 */
 function isResearchText(text: string): boolean {
   return /研究(?:表明|发现|显示)|实验(?:结果|表明)|试验(?:表明|结果|研究|分析)|结果表明|结果显示|本文(?:研究|分析|综述|以|通过|基于|提出)|本研究|摘要[：:]|\[\d+\]/.test(
@@ -627,6 +632,7 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
     opts.enhancementMode !== true &&
     opts.convergence !== true &&
     opts.force !== true &&
+    !hasEnumerationSkeleton(text) &&
     !narrativeHybrid &&
     !templateEssay &&
     !/^\s*【场景[：:]/m.test(text) &&
