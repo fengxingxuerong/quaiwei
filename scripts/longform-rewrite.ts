@@ -58,11 +58,11 @@ if (json) {
 } else if (out) {
   fs.writeFileSync(out, result.text, "utf8");
   console.error(
-    `已写入 ${out} · 可见 ${result.report.visibleChars} 字 · 目标段 ${result.report.changedTargets}/${result.report.targetCount} · 切墙 ${result.report.splitWalls} · fidelity block ${result.report.fidelityBlocks}`,
+    `已写入 ${out} · 可见 ${result.report.visibleChars} 字 · 目标段 ${result.report.changedTargets}/${result.report.targetCount} · 动作 ${result.report.actionsApplied} · 切墙 ${result.report.splitWalls} · fidelity block ${result.report.fidelityBlocks}`,
   );
 } else {
   process.stdout.write(result.text);
   console.error(
-    `可见 ${result.report.visibleChars} 字 · 目标段 ${result.report.changedTargets}/${result.report.targetCount} · 切墙 ${result.report.splitWalls} · fidelity block ${result.report.fidelityBlocks}`,
+    `可见 ${result.report.visibleChars} 字 · 目标段 ${result.report.changedTargets}/${result.report.targetCount} · 动作 ${result.report.actionsApplied} · 切墙 ${result.report.splitWalls} · fidelity block ${result.report.fidelityBlocks}`,
   );
 }

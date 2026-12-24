@@ -1,10 +1,11 @@
 /**
  * 2026-12-25 第 41 轮：长文定向重写（确定性，零模型调用）。
  *
- * 不是整篇重写，而是两步：
- *  1) 用 buildLongEditPlan 挑出模板密度最高的段落，逐段 humanize；只有
- *     compareFidelity 无 block 才接受，否则保留原段；
- *  2) 把 >420 字、≥6 句的「墙段」在句末切成两段（仅排版，不改字）。
+ * 不是整篇重写，而是三步：
+ *  1) 用 buildLongEditPlan 挑出模板密度最高的段落，先执行可确定的路标动作
+ *     （删“一是/二是/首先/其次”“综上所述”等）；
+ *  2) 再逐段 humanize；只有 compareFidelity 无 block/review 才接受，否则保留原段；
+ *  3) 把 >420 字、≥6 句的「墙段」在句末切成两段（仅排版，不改字）。
  *
  * 这样结构改动有边界：标题、数字、引用、代码不动；每次改动都能被 compare 复核。
  */
@@ -15,6 +16,7 @@ import {
   isHeadingLine,
   joinParagraphBlocks,
   splitParagraphBlocks,
+  type LongPlanAction,
 } from "./long-targets";
 
 export const LONGFORM_REWRITE_MIN_VISIBLE = 1200;
@@ -28,6 +30,14 @@ export interface LongformRewriteOptions extends HumanizeOptions {
   splitWalls?: boolean;
 }
 
+export interface LongformActionDetail {
+  blockIndex: number;
+  actions: LongPlanAction[];
+  changed: boolean;
+  before: string;
+  after: string;
+}
+
 export interface LongformRewriteReport {
   visibleChars: number;
   eligible: boolean;
@@ -35,6 +45,8 @@ export interface LongformRewriteReport {
   changedTargets: number;
   splitWalls: number;
   rejectedTargets: number;
+  actionsApplied: number;
+  actionDetails: LongformActionDetail[];
   fidelityBlocks: number;
   fidelityReviews: number;
   targetDetails: Array<{
@@ -54,13 +66,100 @@ export interface LongformRewriteResult {
 
 const sentenceEnds = (s: string): number => (s.match(/[。！？!?]/g) ?? []).length;
 
+const ENUM_NOUN_AFTER_FINAL = /^(?:阶段|一步|一期|一天|一次|一点|期限|结果|结论|机会|时刻|才|的)/;
+
+/** 这些行是示例/引用/代码/表格，删路标会破坏语义，动作层直接跳过。 */
+function isActionProtectedLine(line: string): boolean {
+  if (
+    /^\s*>/.test(line) ||
+    /^\s*\|/.test(line) ||
+    /^\s*(?:```|~~~)/.test(line) ||
+    /^\s{4,}\S/.test(line) ||
+    /^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:\*\*)?(?:改写前|改写后|触发词|原始文本|示例|反例|骨架|触发|保护|动作|复扫)(?:\*\*)?\s*[:：]/.test(
+      line,
+    )
+  ) {
+    return true;
+  }
+  // 代码行、模板字符串、行内代码：里面出现的“首先/其次”是数据，不是行文路标。
+  if (
+    /^\s*(?:const|let|var|function|import|export|class|if|for|while|return|console)\b/.test(line) ||
+    /=>|`|\{|\}|;\s*$/.test(line)
+  ) {
+    return true;
+  }
+  // 括号/引号里的枚举通常是“举例”或“词表”，删了会改变示例本身。
+  if (/[（(][^）)]*(?:首先|其次|最后|一是|二是|一方面)[^）)]*[）)]/.test(line)) return true;
+  if (
+    /[“”"'「」][^“”"'「」]*(?:首先|其次|最后|一是|二是|一方面)[^“”"'「」]*[“”"'「」]/.test(line)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/** 只有成组的枚举/分点才值得collapse；孤立的“再次”“最后”不是路标。 */
+function hasEnumerationSequence(line: string): boolean {
+  const has = (re: RegExp): boolean => re.test(line);
+  return (
+    (has(/一是/) && has(/二是/)) ||
+    (has(/其一/) && has(/其二/)) ||
+    (has(/一方面/) && has(/另一方面/)) ||
+    (has(/首先/) && (has(/其次/) || has(/最后/) || has(/然后/)))
+  );
+}
+
+function applyLineActions(line: string, actions: LongPlanAction[]): string {
+  let out = line;
+  if (actions.includes("collapse-enumeration") && hasEnumerationSequence(out)) {
+    out = out.replace(
+      /(一是|二是|三是|四是|五是|其一|其二|其三|首先|其次|最后|然后|接着|一方面|另一方面)([、，,：:]?\s*)/g,
+      (match, marker: string, _tail: string, offset: number, whole: string) => {
+        // “最后阶段/最后一步/最后的结果”里的最后是实义词，不是收尾路标。
+        if (marker === "最后" && ENUM_NOUN_AFTER_FINAL.test(whole.slice(offset + match.length))) {
+          return match;
+        }
+        return "";
+      },
+    );
+  }
+  if (actions.includes("rewrite-opening")) {
+    out = out.replace(
+      /^\s*(?:首先|其次|再次|最后|此外|另外|总的来说|综上所述|总而言之|总之)[、，,：:]\s*/,
+      "",
+    );
+  }
+  if (actions.includes("rewrite-closing")) {
+    out = out.replace(
+      /(^|[。！？]\s*)(?:综上所述|总而言之|总的来说|总之|由此可见)[、，,：:]\s*/g,
+      "$1",
+    );
+  }
+  return out;
+}
+
+/**
+ * 执行长文计划里的确定性动作。
+ *
+ * 这里只做“删路标、不改命题”的部分：一是/二是、首先/其次、综上所述这类
+ * 枚举与收尾标记可以删，事实、数字、断言都保持原样；真正的同义改写仍交给
+ * humanize，并由 compareFidelity 兜底。rewrite-opening/tighten-formulaic
+ * 目前主要作为 humanize 的选择依据，不在这里做语义级重写。
+ */
+export function applyLongPlanActions(text: string, actions: LongPlanAction[]): string {
+  if (actions.length === 0) return text;
+  return text
+    .split("\n")
+    .map((line) => (isActionProtectedLine(line) ? line : applyLineActions(line, actions)))
+    .join("\n");
+}
+
 /** 在句末把墙段切成两段；切点取最接近中点、且两侧各 ≥2 句的位置。 */
 function splitWallParagraph(raw: string): string[] | null {
   if (raw.length < WALL_PARAGRAPH_MIN_CHARS) return null;
   if (sentenceEnds(raw) < WALL_PARAGRAPH_MIN_SENTENCES) return null;
   const sentences = raw.match(/[^。！？!?]*[。！？!?]+|[^。！？!?]+$/g) ?? [];
-  if (sentences.length < WALL_PARAGRAPH_MIN_SENTENCES) return null;
-  let best = -1;
+  let best = 2;
   let bestDist = Infinity;
   for (let i = 2; i <= sentences.length - 2; i++) {
     const left = sentences.slice(0, i).join("").trim();
@@ -70,10 +169,8 @@ function splitWallParagraph(raw: string): string[] | null {
       bestDist = dist;
     }
   }
-  if (best < 0) return null;
   const first = sentences.slice(0, best).join("").trim();
   const second = sentences.slice(best).join("").trim();
-  if (!first || !second) return null;
   return [first, second];
 }
 
@@ -89,11 +186,15 @@ export function rewriteLongform(
     changedTargets: 0,
     splitWalls: 0,
     rejectedTargets: 0,
+    actionsApplied: 0,
+    actionDetails: [],
     fidelityBlocks: 0,
     fidelityReviews: 0,
     targetDetails: [],
   };
   if (!baseReport.eligible) return { text, report: baseReport };
+  // 强度 0 是明确的“不改”契约：连墙段排版和动作剥离都不做。
+  if ((opts.intensity ?? 0.6) <= 0) return { text, report: baseReport };
 
   const plan = buildLongEditPlan(text, { maxTargets: opts.maxTargets });
   const blocks = splitParagraphBlocks(text);
@@ -104,7 +205,9 @@ export function rewriteLongform(
     const block = blocks[target.blockIndex];
     if (!block || isHeadingLine(block.raw)) continue;
     const before = block.raw;
-    const after = humanize(before, {
+    const acted = applyLongPlanActions(before, target.actions);
+    const actionChanged = acted !== before;
+    const after = humanize(acted, {
       ...opts,
       // 目标段脱离全文后没有「复盘/报告」上下文；默认 academic 语体，
       // 确保「不仅」不被降成「不光」、正式名词不被口语化。
@@ -136,6 +239,16 @@ export function rewriteLongform(
     if (accepted) {
       block.raw = after;
       baseReport.changedTargets++;
+      if (actionChanged) {
+        baseReport.actionsApplied++;
+        baseReport.actionDetails.push({
+          blockIndex: target.blockIndex,
+          actions: target.actions,
+          changed: true,
+          before,
+          after: acted,
+        });
+      }
     } else {
       baseReport.rejectedTargets++;
     }

@@ -548,10 +548,13 @@ ${EXTRA}
     expect(sc.eligible).toBe(true);
     expect(sc.visibleChars).toBeGreaterThan(1200);
     expect(sc.changedTargets).toBeGreaterThanOrEqual(1);
+    expect(sc.actionsApplied).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(sc.actionDetails)).toBe(true);
     expect(sc.fidelityBlocks).toBe(0);
     expect(sc.fidelityReviews).toBe(0);
     expect(sc.text).toContain("# 长文重写测试");
     expect(r.content[0].text).toContain("长文定向重写");
+    expect(r.content[0].text).toContain("动作 ");
   });
 
   it("splitWalls 非法值报参数错", async () => {

@@ -421,6 +421,8 @@ export const TOOLS: ToolDef[] = [
         changedTargets: NUM,
         rejectedTargets: NUM,
         splitWalls: NUM,
+        actionsApplied: NUM,
+        actionDetails: { type: "array", items: { type: "object" } },
         fidelityBlocks: NUM,
         fidelityReviews: NUM,
         targetDetails: { type: "array", items: { type: "object" } },
@@ -1272,7 +1274,7 @@ function toolLongformRewrite(args: Record<string, unknown>): ToolResult {
       force: args.force === true,
     });
     const summary = r.report.eligible
-      ? `可见 ${r.report.visibleChars} 字 · 目标段 ${r.report.changedTargets}/${r.report.targetCount} · 切墙 ${r.report.splitWalls} · compare block ${r.report.fidelityBlocks} / review ${r.report.fidelityReviews}`
+      ? `可见 ${r.report.visibleChars} 字 · 目标段 ${r.report.changedTargets}/${r.report.targetCount} · 动作 ${r.report.actionsApplied} · 切墙 ${r.report.splitWalls} · compare block ${r.report.fidelityBlocks} / review ${r.report.fidelityReviews}`
       : `可见 ${r.report.visibleChars} 字，未超过 ${1200} 字门槛，原样返回`;
     const lines = [
       "# 长文定向重写（离线）",

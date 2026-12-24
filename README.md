@@ -54,13 +54,13 @@ npx tsx scripts/humanize-cli.ts in.txt --out out --intensity 0.6 --seed 20260905
 
 输出写在 `out/in.humanized.txt`——`--out` 收的是目录，不是文件名。
 
-长文（可见字 >1200）先跑定向重写：只改模板密度高的段落，墙段按句末切开，每段过 `compare` 保真才接受；`--out` 收的是文件名：
+长文（可见字 >1200）先跑定向重写：先执行计划里的枚举/收尾路标动作，再逐段 humanize；墙段按句末切开，每段过 `compare` 保真才接受；`--out` 收的是文件名：
 
 ```bash
 npm run longform -- in.txt --out out/longform.txt
 ```
 
-不够门槛会原样输出；`--json` 可看目标段、切墙数和逐段接受情况。
+不够门槛会原样输出；`--json` 可看目标段、动作执行、切墙数和逐段接受情况。
 
 ### 在编辑器里逐句选择
 

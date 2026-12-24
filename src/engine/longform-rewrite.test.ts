@@ -1,17 +1,22 @@
 /**
  * 2026-12-25 第 41 轮：长文定向重写回归。
  *
- * 守住三件事：
+ * 守住四件事：
  *  1) <1200 字不做长文重写；
- *  2) 模板段改写必须过 compareFidelity，有 block 就整段回退；
- *  3) 墙段只按句末切段，标题/数字/引用不被改。
+ *  2) 计划动作只删枚举/收尾路标，引用、示例、代码行不动；
+ *  3) 模板段改写必须过 compareFidelity，有 block/review 就整段回退；
+ *  4) 墙段只按句末切段，标题/数字/引用不被改。
  */
 import { describe, it, expect } from "vitest";
-import { rewriteLongform } from "./longform-rewrite";
+import { rewriteLongform, applyLongPlanActions } from "./longform-rewrite";
 import { compareFidelity } from "./fidelity-compare";
 
 const TEMPLATE_PARA =
   "首先，团队紧紧围绕年度目标持续加大投入，不断完善协同机制，取得了显著成效。其次，各项工作进一步深入推进，切实提升了整体效率。综上所述，下一步将继续坚定不移地推进高质量发展。";
+
+/** 没有“首先/其次/一是/综上所述”的模板段：动作层不动，只走 humanize。 */
+const PLAIN_TEMPLATE_PARA =
+  "团队紧紧围绕年度目标持续加大投入，不断完善协同机制，取得了显著成效。各项工作进一步深入推进，切实提升了整体效率。";
 
 const WALL = Array.from(
   { length: 8 },
@@ -58,6 +63,58 @@ ${INDENTED_CODE}
 以上记录均已归档，后续按计划复核。`;
 
 describe("rewriteLongform", () => {
+  it("计划动作只删枚举/收尾路标，不改命题", () => {
+    expect(applyLongPlanActions("首先，甲；其次，乙；最后，丙。", ["collapse-enumeration"])).toBe(
+      "甲；乙；丙。",
+    );
+    expect(applyLongPlanActions("综上所述，方案可行。", ["rewrite-closing"])).toBe("方案可行。");
+    expect(applyLongPlanActions("近年来的变化值得关注。", ["rewrite-opening"])).toBe(
+      "近年来的变化值得关注。",
+    );
+    expect(applyLongPlanActions("首先做 A，最后阶段复盘。", ["collapse-enumeration"])).toBe(
+      "做 A，最后阶段复盘。",
+    );
+    expect(applyLongPlanActions("**触发词：** 一方面……另一方面……", ["collapse-enumeration"])).toBe(
+      "**触发词：** 一方面……另一方面……",
+    );
+    expect(applyLongPlanActions("> 首先，甲；其次，乙。", ["collapse-enumeration"])).toBe(
+      "> 首先，甲；其次，乙。",
+    );
+    expect(
+      applyLongPlanActions("const text = '首先...其次...最后...';", ["collapse-enumeration"]),
+    ).toBe("const text = '首先...其次...最后...';");
+    expect(applyLongPlanActions("词汇：套话（首先其次最后）", ["collapse-enumeration"])).toBe(
+      "词汇：套话（首先其次最后）",
+    );
+    expect(applyLongPlanActions("再次打开，再次退出。", ["collapse-enumeration"])).toBe(
+      "再次打开，再次退出。",
+    );
+    expect(applyLongPlanActions("“首先，甲；其次，乙。”", ["collapse-enumeration"])).toBe(
+      "“首先，甲；其次，乙。”",
+    );
+    expect(applyLongPlanActions("原文", [])).toBe("原文");
+    expect(applyLongPlanActions("其一，甲；其二，乙。", ["collapse-enumeration"])).toBe("甲；乙。");
+    expect(applyLongPlanActions("一方面甲，另一方面乙。", ["collapse-enumeration"])).toBe(
+      "甲，乙。",
+    );
+    expect(applyLongPlanActions("首先甲，然后乙，最后丙。", ["collapse-enumeration"])).toBe(
+      "甲，乙，丙。",
+    );
+    expect(applyLongPlanActions("首先甲，然后乙。", ["collapse-enumeration"])).toBe("甲，乙。");
+    expect(
+      applyLongPlanActions("它首先来自材料，其次来自说话位置，最后才是语气。", [
+        "collapse-enumeration",
+      ]),
+    ).toBe("它来自材料，来自说话位置，最后才是语气。");
+    expect(
+      applyLongPlanActions("- 骨架：硬凑三个层面、首先其次最后、每点「标签：解释」。", [
+        "collapse-enumeration",
+      ]),
+    ).toBe("- 骨架：硬凑三个层面、首先其次最后、每点「标签：解释」。");
+    expect(applyLongPlanActions("首先，甲。", ["rewrite-opening"])).toBe("甲。");
+    expect(applyLongPlanActions("由此可见，方案可行。", ["rewrite-closing"])).toBe("方案可行。");
+  });
+
   it("短于门槛原样返回", () => {
     const short = "# 标题\n\n这是一段不到一千二百字的短文。";
     const r = rewriteLongform(short, { intensity: 0.8, seed: 1 });
@@ -69,6 +126,7 @@ describe("rewriteLongform", () => {
     const r = rewriteLongform(DOC, { intensity: 0.8, seed: 20261224 });
     expect(r.report.eligible).toBe(true);
     expect(r.report.changedTargets).toBeGreaterThanOrEqual(1);
+    expect(r.report.actionsApplied).toBeGreaterThanOrEqual(1);
     expect(r.report.splitWalls).toBeGreaterThanOrEqual(1);
     expect(compareFidelity(DOC, r.text).blocks).toBe(0);
     expect(r.text).toContain("# 长文重写测试");
@@ -78,15 +136,23 @@ describe("rewriteLongform", () => {
     expect(r.text).toContain(INDENTED_CODE);
   });
 
+  it("没有可执行动作的模板段只走 humanize，动作计数为 0", () => {
+    const plainDoc = DOC.replace(TEMPLATE_PARA, PLAIN_TEMPLATE_PARA);
+    const r = rewriteLongform(plainDoc, { intensity: 0.8, seed: 20261224 });
+    expect(r.report.changedTargets).toBeGreaterThanOrEqual(1);
+    expect(r.report.actionsApplied).toBe(0);
+  });
+
   it("关闭 splitWalls 时不切墙段", () => {
     const r = rewriteLongform(DOC, { intensity: 0.8, seed: 20261224, splitWalls: false });
     expect(r.report.splitWalls).toBe(0);
   });
 
-  it("强度 0：目标段 humanize 原样返回，记为拒绝而不是假改动", () => {
+  it("强度 0：整篇原样返回，不剥动作也不切墙", () => {
     const r = rewriteLongform(DOC, { intensity: 0, seed: 20261224 });
+    expect(r.text).toBe(DOC);
     expect(r.report.changedTargets).toBe(0);
-    expect(r.report.rejectedTargets).toBeGreaterThanOrEqual(1);
+    expect(r.report.splitWalls).toBe(0);
   });
 
   it("没有句末标点的长段不硬切", () => {
