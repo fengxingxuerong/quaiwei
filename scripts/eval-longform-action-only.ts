@@ -9,6 +9,7 @@
  *   $env:AMD_API_KEY="..."
  *   npx tsx scripts/eval-longform-action-only.ts --out evidence/longform-action-blind-20261225
  *   npx tsx scripts/eval-longform-action-only.ts --source "D:/.../paper.txt" --models DeepSeek-V4.1-Flash,Qwen3.8-27B
+ *   npx tsx scripts/eval-longform-action-only.ts --collapse-style connective
  *
  * 注意：脚本只读取 Key 环境变量，不写入仓库；输出只保留 hash/长度/投票，不落原文。
  */
@@ -27,6 +28,7 @@ interface Args {
   maxPairs: number;
   delayMs: number;
   bothOrders: boolean;
+  collapseStyle: "delete" | "connective";
 }
 
 interface Pair {
@@ -74,6 +76,7 @@ function parseArgs(argv: string[]): Args {
   let maxPairs = 0;
   let delayMs = 16000;
   let bothOrders = false;
+  let collapseStyle: "delete" | "connective" = "delete";
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => argv[++i] ?? "";
@@ -86,6 +89,13 @@ function parseArgs(argv: string[]): Args {
     else if (a === "--max-pairs") maxPairs = Number(next()) || 0;
     else if (a === "--delay-ms") delayMs = Math.max(0, Number(next()) || 0);
     else if (a === "--both-orders") bothOrders = true;
+    else if (a === "--collapse-style") {
+      const v = next();
+      if (v !== "delete" && v !== "connective") {
+        throw new Error(`--collapse-style 只能是 delete 或 connective，收到：${v}`);
+      }
+      collapseStyle = v;
+    }
   }
   return {
     sources: sources.length ? sources : DEFAULT_SOURCES,
@@ -100,6 +110,7 @@ function parseArgs(argv: string[]): Args {
     maxPairs,
     delayMs,
     bothOrders,
+    collapseStyle,
   };
 }
 
@@ -196,7 +207,12 @@ function collectPairs(args: Args): Pair[] {
   for (const source of args.sources) {
     if (!fs.existsSync(source)) throw new Error(`源文件不存在：${source}`);
     const text = fs.readFileSync(source, "utf8");
-    const result = rewriteLongform(text, args.seed > 0 ? { seed: args.seed } : {});
+    const result = rewriteLongform(
+      text,
+      args.seed > 0
+        ? { seed: args.seed, collapseStyle: args.collapseStyle }
+        : { collapseStyle: args.collapseStyle },
+    );
     for (const target of result.report.targetDetails) {
       if (target.mode !== "action-only") continue;
       pairs.push({
@@ -322,6 +338,7 @@ async function main(): Promise<void> {
     models: args.models,
     seed: args.seed,
     bothOrders: args.bothOrders,
+    collapseStyle: args.collapseStyle,
     pairs: pairs.map((p) => ({
       id: p.id,
       file: p.file,

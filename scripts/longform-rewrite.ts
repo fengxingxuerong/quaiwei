@@ -23,9 +23,11 @@ const intensityIdx = argv.indexOf("--intensity");
 const intensity = intensityIdx >= 0 ? Number(argv[intensityIdx + 1]) : 0.8;
 const seedIdx = argv.indexOf("--seed");
 const seed = seedIdx >= 0 ? Number(argv[seedIdx + 1]) : 20261224;
+const collapseIdx = argv.indexOf("--collapse-style");
+const collapseStyle = collapseIdx >= 0 ? argv[collapseIdx + 1] : "delete";
 
 const skip = new Set<number>();
-for (const i of [outIdx, intensityIdx, seedIdx]) {
+for (const i of [outIdx, intensityIdx, seedIdx, collapseIdx]) {
   if (i >= 0) {
     skip.add(i);
     skip.add(i + 1);
@@ -33,9 +35,14 @@ for (const i of [outIdx, intensityIdx, seedIdx]) {
 }
 const files = argv.filter((a, i) => !a.startsWith("--") && !skip.has(i));
 
-if (files.length !== 1 || !Number.isFinite(intensity) || !Number.isFinite(seed)) {
+if (
+  files.length !== 1 ||
+  !Number.isFinite(intensity) ||
+  !Number.isFinite(seed) ||
+  (collapseStyle !== "delete" && collapseStyle !== "connective")
+) {
   console.error(
-    "用法: npm run longform -- <原稿> [--out 改稿] [--json] [--no-split] [--force] [--intensity 0.8] [--seed 20261224]",
+    "用法: npm run longform -- <原稿> [--out 改稿] [--json] [--no-split] [--force] [--intensity 0.8] [--seed 20261224] [--collapse-style delete|connective]",
   );
   process.exit(2);
 }
@@ -51,6 +58,7 @@ const result = rewriteLongform(source, {
   seed,
   force,
   splitWalls: !noSplit,
+  collapseStyle: collapseStyle as "delete" | "connective",
 });
 
 if (json) {

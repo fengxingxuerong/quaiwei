@@ -24,11 +24,15 @@ export const LONGFORM_REWRITE_MIN_VISIBLE = 1200;
 export const WALL_PARAGRAPH_MIN_CHARS = 420;
 export const WALL_PARAGRAPH_MIN_SENTENCES = 6;
 
+export type CollapseStyle = "delete" | "connective";
+
 export interface LongformRewriteOptions extends HumanizeOptions {
   /** 最多改几个模板段；默认沿用 buildLongEditPlan 的 4/5/6/7/8 档 */
   maxTargets?: number;
   /** 是否做墙段切分，默认 true */
   splitWalls?: boolean;
+  /** 枚举处理：delete=只删路标；connective=用“同时/此外/最终”保留层次，默认 delete */
+  collapseStyle?: CollapseStyle;
 }
 
 export interface LongformActionDetail {
@@ -113,15 +117,31 @@ function applyLineActions(
   line: string,
   actions: LongPlanAction[],
   collapseSequence: boolean,
+  collapseStyle: CollapseStyle,
 ): string {
   let out = line;
   if (actions.includes("collapse-enumeration") && collapseSequence) {
     // 「其次来自…」直接删会变成两个并列的「来自…」，用「也」承接更自然；
     // 后面带逗号的枚举仍走删路标，不插入额外连接词。
     out = out.replace(/其次(?=[\u4e00-\u9fa5])/g, "也");
-    // 「再次」只在带标点时当枚举路标删；「再次运行/再次确认」是普通副词，
-    // 不能因为同段有「首先/其次」就被误删。
-    out = out.replace(/再次[、，,：:；;]\s*/g, "");
+    if (collapseStyle === "connective") {
+      // 带标点的枚举不“全删”，改成有层次的承接：第二项“同时”，第三项“此外”，
+      // 收尾“最终”。只处理显式标点，避免把“再次运行”这类副词改成连接词。
+      out = out
+        .replace(/其次([、，,：:；;]\s*)/g, "同时$1")
+        .replace(/再次([、，,：:；;]\s*)/g, "此外$1")
+        .replace(/然后([、，,：:；;]\s*)/g, "随后$1")
+        .replace(/接着([、，,：:；;]\s*)/g, "随后$1")
+        .replace(/最后([、，,：:；;]\s*)/g, "最终$1")
+        .replace(/二是([、，,：:；;]\s*)/g, "同时$1")
+        .replace(/(?:三是|四是|五是|其三)([、，,：:；;]\s*)/g, "此外$1")
+        .replace(/其二([、，,：:；;]\s*)/g, "同时$1")
+        .replace(/另一方面([、，,：:；;]\s*)/g, "同时$1");
+    } else {
+      // 删除模式：「再次」只在带标点时当枚举路标删；「再次运行/再次确认」是
+      // 普通副词，不能因为同段有「首先/其次」就被误删。
+      out = out.replace(/再次[、，,：:；;]\s*/g, "");
+    }
     out = out.replace(
       /(一是|二是|三是|四是|五是|其一|其二|其三|首先|其次|最后|然后|接着|一方面|另一方面)([、，,：:]?\s*)/g,
       (match, marker: string, _tail: string, offset: number, whole: string) => {
@@ -161,7 +181,11 @@ function applyLineActions(
  * humanize，并由 compareFidelity 兜底。rewrite-opening/tighten-formulaic
  * 目前主要作为 humanize 的选择依据，不在这里做语义级重写。
  */
-export function applyLongPlanActions(text: string, actions: LongPlanAction[]): string {
+export function applyLongPlanActions(
+  text: string,
+  actions: LongPlanAction[],
+  opts: { collapseStyle?: CollapseStyle } = {},
+): string {
   if (actions.length === 0) return text;
   // 枚举组可能跨行（「其一，…」「其二，…」各占一行）；序列判定必须看整块，
   // 否则单行永远凑不齐一组，动作层会把整块安全地“什么都不做”。
@@ -172,10 +196,13 @@ export function applyLongPlanActions(text: string, actions: LongPlanAction[]): s
     .join("\n");
   const collapseSequence =
     actions.includes("collapse-enumeration") && hasEnumerationSequence(actionable);
+  const collapseStyle = opts.collapseStyle ?? "delete";
   return text
     .split("\n")
     .map((line) =>
-      isActionProtectedLine(line) ? line : applyLineActions(line, actions, collapseSequence),
+      isActionProtectedLine(line)
+        ? line
+        : applyLineActions(line, actions, collapseSequence, collapseStyle),
     )
     .join("\n");
 }
@@ -205,6 +232,7 @@ export function rewriteLongform(
   opts: LongformRewriteOptions = {},
 ): LongformRewriteResult {
   const visibleChars = text.replace(/\s+/g, "").length;
+  const { collapseStyle = "delete", ...humanizeOpts } = opts;
   const baseReport: LongformRewriteReport = {
     visibleChars,
     eligible: visibleChars > LONGFORM_REWRITE_MIN_VISIBLE,
@@ -232,10 +260,10 @@ export function rewriteLongform(
     const block = blocks[target.blockIndex];
     if (!block || isHeadingLine(block.raw)) continue;
     const before = block.raw;
-    const acted = applyLongPlanActions(before, target.actions);
+    const acted = applyLongPlanActions(before, target.actions, { collapseStyle });
     const actionChanged = acted !== before;
     const humanized = humanize(acted, {
-      ...opts,
+      ...humanizeOpts,
       // 目标段脱离全文后没有「复盘/报告」上下文；默认 academic 语体，
       // 确保「不仅」不被降成「不光」、正式名词不被口语化。
       style: opts.style ?? "academic",
