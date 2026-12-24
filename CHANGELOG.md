@@ -13,6 +13,7 @@
 > - **action-only 双向盲评**：9 段原文/动作稿打乱 A/B，DeepSeek-V4.1-Flash 与 Qwen3.8-Flash-Next 各评正反两遍（36 票）：更像真人 **action-only 30 / 原文 2 / 平 4**；事实保真 **平 32 / 原文 4 / action-only 0**；语义断裂 **none 29 / minor 7 / major 0**；按段一致性 13 段两遍都选 action-only、4 段分票、1 段两遍都平，没有一段两遍都选原文。
 > - **`再次` 残留修复**：第一版盲评里 `轻资产…#17` 删掉「首先/其次」后仍残留「再次」，被 Qwen 判为“再次突兀”。现在只把带标点的 `再次，/再次：` 当枚举路标删除，`再次运行/再次确认` 这类普通副词保留，并补单测。复评后 Qwen 的“原文保真胜出”从 9 票降到 3 票、`minor` 断裂从 10 票降到 7 票，DeepSeek 的 `minor` 从 1 票降到 0 票；剩余异议是“连接词减少、承接略弱”，不是事实缺失。
 > - **承接增强 A/B（否定）**：实验档 `collapseStyle:"connective"` 把带标点的 `其次/再次/最后` 改成 `同时/此外/最终`，同一 9 段双判官 36 票：更像真人 action-only 25 / 原文 4 / 平 7（基线 30/2/4），保真不变（平 32 / 原文 4），`minor` 仅从 7 降到 6，按段一致性从 13 段 actionBoth 降到 8 段。结论：不启用，默认仍为全删；机械补连接词不等于更像人。
+> - **人工盲评包**：新增 `scripts/make-longform-blind-kit.ts` 与 `npm run blind:longform`，把原文/全删/承接三稿甲乙丙随机，生成短集 6 项、全集 9 项的匿名盲评包、评分表和答案键；用于语义合并前的人工 gate。盲评包含竞品原文，落在项目目录，不入库。
 > - **测试**：全量 **185 文件 / 3,230 用例全过**；覆盖率 Stmt 94.5% / Branch 91.0% / Func 96.5% / Lines 95.7%；MCP 58 条、`smoke:mcp` 18/18；`test:quality`、`test:realcase` 硬/软缺陷 0，`test:regress12` D10/10、E8/8；`tsc --noEmit`、ESLint、Prettier 通过。
 > - 提交 `b9e12f8`、`3e0dfec`、`c8a8eea`、`e21fe41`、`1731793`；未 push；发布包未重打。
 
