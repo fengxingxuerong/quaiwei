@@ -8,9 +8,10 @@
 > - **动作边界**：引用块、示例标签、表格、围栏/缩进代码、`const`/`=>` 等代码行、括号或引号里的枚举一律不碰；`最后阶段/最后一步/最后才……` 里的“最后”是实义词，不删；只有成组枚举才触发，孤立“再次”不误删。
 > - **报告**：新增 `actionsApplied`、`actionOnlyTargets` 与 `actionDetails`（blockIndex/actions/before/after），MCP `longform_rewrite` 的 `outputSchema`、CLI 汇总和 `docs/mcp-server.md` 同步。
 > - **humanize 失败不再连带丢掉安全动作**：目标段的 humanize 稿若 compare 有 block/review，会回退到已经通过同一把尺的动作稿（`mode:"action-only"`）；动作稿也不过 compare 才整段放弃。
+> - **承接**：`其次来自…` 这类无标点承接，删标记后会变成两个并列“来自”，改写成“也来自”，不硬删。
 > - **强度 0 契约**：整篇原样返回，不再剥动作或切墙。
 > - **实测**：humanize-cn 13,252 字调研报告目标段 4/4、动作 1、切墙 1、compare 0/0；humanizer-zh-academic `SKILL_full.md` 10,637 字目标段 4 个、接受 2 个、动作 0（示例行已保护）；44 篇带动作计划的竞品长文中动作实际生效 2 篇、compare review 0。动作层抓到的真 bug：早期实现会把代码字符串 `'首先...其次...最后...'` 和“骨架：首先其次最后”词表一起删掉，现由保护行 + 成组判定拦住。
-> - **测试**：`longform-rewrite.test.ts` 8 条、`longform-rewrite-action-fallback.test.ts` 1 条（mock humanize 丢事实，验证回退到 action-only）；全量 **185 文件 / 3,230 用例全过**；MCP 58 条、`smoke:mcp` 18/18；`tsc --noEmit`、ESLint、Prettier、`check:regex`、`check:version` 通过。
+> - **测试**：`longform-rewrite.test.ts` 8 条、`longform-rewrite-action-fallback.test.ts` 1 条（mock humanize 丢事实，验证回退到 action-only）；全量 **185 文件 / 3,230 用例全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.5% / Lines 95.6%，四项通过；MCP 58 条、`smoke:mcp` 18/18；`tsc --noEmit`、ESLint、Prettier、`check:regex`、`check:version` 通过。
 > - 未 push；发布包未重打。
 
 > **2026-12-25 第四十一轮（未发版，计入 v0.9.98）：长文定向重写 + 墙段切分**

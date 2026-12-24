@@ -105,7 +105,7 @@ describe("rewriteLongform", () => {
       applyLongPlanActions("它首先来自材料，其次来自说话位置，最后才是语气。", [
         "collapse-enumeration",
       ]),
-    ).toBe("它来自材料，来自说话位置，最后才是语气。");
+    ).toBe("它来自材料，也来自说话位置，最后才是语气。");
     expect(
       applyLongPlanActions("- 骨架：硬凑三个层面、首先其次最后、每点「标签：解释」。", [
         "collapse-enumeration",

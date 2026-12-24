@@ -114,6 +114,9 @@ function hasEnumerationSequence(line: string): boolean {
 function applyLineActions(line: string, actions: LongPlanAction[]): string {
   let out = line;
   if (actions.includes("collapse-enumeration") && hasEnumerationSequence(out)) {
+    // 「其次来自…」直接删会变成两个并列的「来自…」，用「也」承接更自然；
+    // 后面带逗号的枚举仍走删路标，不插入额外连接词。
+    out = out.replace(/其次(?=[\u4e00-\u9fa5])/g, "也");
     out = out.replace(
       /(一是|二是|三是|四是|五是|其一|其二|其三|首先|其次|最后|然后|接着|一方面|另一方面)([、，,：:]?\s*)/g,
       (match, marker: string, _tail: string, offset: number, whole: string) => {
