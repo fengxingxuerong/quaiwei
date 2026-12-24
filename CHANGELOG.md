@@ -8,8 +8,8 @@
 > - **动作边界**：引用块、示例标签、表格、围栏/缩进代码、`const`/`=>` 等代码行、括号或引号里的枚举一律不碰；`最后阶段/最后一步/最后才……` 里的“最后”是实义词，不删；只有成组枚举才触发，孤立“再次”不误删。
 > - **报告**：新增 `actionsApplied` 与 `actionDetails`（blockIndex/actions/before/after），MCP `longform_rewrite` 的 `outputSchema`、CLI 汇总和 `docs/mcp-server.md` 同步。
 > - **强度 0 契约**：整篇原样返回，不再剥动作或切墙。
-> - **实测**：humanize-cn 13,252 字调研报告目标段 4/4、动作 1、切墙 1、compare 0/0；humanizer-zh-academic `SKILL_full.md` 10,637 字目标段 4 个、接受 2 个、动作 0（示例行已保护）；44 篇带动作计划的竞品长文中动作实际生效 3 篇、compare review 0。动作层抓到的真 bug：早期实现会把代码字符串 `'首先...其次...最后...'` 和“骨架：首先其次最后”词表一起删掉，现由保护行 + 成组判定拦住。
-> - **测试**：`longform-rewrite.test.ts` 8 条（新增动作边界、代码/引号/示例保护、无动作模板段、强度 0）；全量 **184 文件 / 3,229 用例全过**；MCP 58 条、`smoke:mcp` 18/18；`tsc --noEmit`、ESLint、Prettier、`check:regex`、`check:version` 通过。
+> - **实测**：humanize-cn 13,252 字调研报告目标段 4/4、动作 1、切墙 1、compare 0/0；humanizer-zh-academic `SKILL_full.md` 10,637 字目标段 4 个、接受 2 个、动作 0（示例行已保护）；44 篇带动作计划的竞品长文中动作实际生效 2 篇、compare review 0。动作层抓到的真 bug：早期实现会把代码字符串 `'首先...其次...最后...'` 和“骨架：首先其次最后”词表一起删掉，现由保护行 + 成组判定拦住。
+> - **测试**：`longform-rewrite.test.ts` 8 条（新增动作边界、代码/引号/示例保护、无动作模板段、强度 0）；全量 **184 文件 / 3,229 用例全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.5% / Lines 95.6%，四项通过；MCP 58 条、`smoke:mcp` 18/18；`tsc --noEmit`、ESLint、Prettier、`check:regex`、`check:version` 通过。
 > - 未 push；发布包未重打。
 
 > **2026-12-25 第四十一轮（未发版，计入 v0.9.98）：长文定向重写 + 墙段切分**
