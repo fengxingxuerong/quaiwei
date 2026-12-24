@@ -348,6 +348,9 @@ const UNIVERSAL_COLLOCATION_FIXES: Array<[RegExp, string]> = [
   [/理解升级/g, "认知升级"],
   // ④ 「是一次系统性升级了」：判断句尾不需要完成体「了」。
   [/系统性升级了/g, "系统性升级"],
+  // ⑤ 「重要里程碑→重要节点」若替身自带「重要」会叠词；「具有影响深远的意义」也属搭配冗余。
+  [/重要重要节点/g, "重要节点"],
+  [/具有影响深远的意义/g, "影响深远"],
 ];
 
 export function fixBrokenCollocations(text: string): string {
