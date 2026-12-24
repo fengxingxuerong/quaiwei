@@ -221,3 +221,18 @@ describe("错别字项：不误伤「大家」，且命中数可外露诊断（v
     }
   });
 });
+
+describe("weak alone：短稿单条弱信号不判 AI（2026-12-25）", () => {
+  it("两句里只有一句带语气词，不当成引擎污染", () => {
+    const human =
+      "昨天踩了个大坑，Next.js 的 app router 在 production build 里 cache 行为和 dev 完全不一样，调了三小时。谁懂那种崩溃感啊。";
+    const r = aiScore(human);
+    expect(r.structureHits).toBeLessThan(16);
+    expect(r.score).toBeLessThan(AI_SCORE_CUTOFF);
+  });
+
+  it("两条独立弱信号同时出现，仍按污染计分", () => {
+    const machine = "说真的，这事挺好。你懂的。";
+    expect(aiScore(machine).score).toBeGreaterThanOrEqual(AI_SCORE_CUTOFF);
+  });
+});

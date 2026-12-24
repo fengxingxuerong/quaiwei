@@ -392,7 +392,10 @@ export function aiScore(text: string): ScoreBreakdown {
   //   - 语气词跟在汉字后 + 标点（…很大嗼。）
   //   - 碎片词独立成句（就这样。/你懂的。）
   const polluted = countPollutedSentences(text);
-  if (polluted.ratio >= POLLUTION_SENTENCE_THRESHOLD) {
+  // 2026-12-25 竞品「weak alone」簇判据：单条弱信号不判罪。
+  // 2 句短稿里 1 句带语气词（「谁懂那种崩溃感啊。」）不足以定性为引擎产物；
+  // 要求至少 2 句被污染，或全文 ≥4 句且污染率过线。
+  if (polluted.ratio >= POLLUTION_SENTENCE_THRESHOLD && (polluted.polluted >= 2 || n >= 4)) {
     // v0.9.7：分段给分（初版线性公式给分过保守，M1/M2/M3 污染率 0.5~1.0 只拿到 7~14 分，
     // 全部卡在 40 阈值下方）。分段依据：污染率越高，越不可能是自然写作。
     //   0.25~0.40 → 16 分（少数句子带痕迹，可能只是风格）
