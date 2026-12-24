@@ -1,0 +1,190 @@
+{
+  "generatedAt": "2026-12-24T21:28:37.435Z",
+  "args": {
+    "sources": [
+      "D:/projects/_peerrepos-20261223/humanize-cn/test/paper.txt",
+      "D:/projects/_peerrepos-20261223/humanize-cn/test/轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt"
+    ],
+    "out": "D:\\projects\\quaiwei\\evidence\\longform-semantic-merge-20261225-pilot3-v2",
+    "baseUrl": "https://developer.amd.com.cn/radeon/api/v1",
+    "keyEnv": "AMD_API_KEY",
+    "rewriteModel": "DeepSeek-V4.1-Flash",
+    "judgeModels": [
+      "Qwen3.8-Flash-Next"
+    ],
+    "seed": 20261225,
+    "maxPairs": 3,
+    "delayMs": 3500,
+    "bothOrders": true
+  },
+  "candidates": [
+    {
+      "id": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#332",
+      "file": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt",
+      "blockIndex": 332,
+      "beforeHash": "accb5828ab83",
+      "deleteHash": "a6e19ed64831",
+      "candidateHash": "6b90b4e815af",
+      "beforeChars": 184,
+      "deleteChars": 175,
+      "candidateChars": 176,
+      "status": "accepted",
+      "reason": "compare pass",
+      "issues": []
+    },
+    {
+      "id": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#437",
+      "file": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt",
+      "blockIndex": 437,
+      "beforeHash": "8c7085ce5713",
+      "deleteHash": "69324af13f99",
+      "candidateHash": "b5453e4f5617",
+      "beforeChars": 253,
+      "deleteChars": 244,
+      "candidateChars": 243,
+      "status": "accepted",
+      "reason": "compare pass",
+      "issues": []
+    },
+    {
+      "id": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#17",
+      "file": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt",
+      "blockIndex": 17,
+      "beforeHash": "5dbda92a060f",
+      "deleteHash": "384c9a7c2dec",
+      "candidateHash": "891ff49bdd3d",
+      "beforeChars": 366,
+      "deleteChars": 357,
+      "candidateChars": 369,
+      "status": "fallback",
+      "reason": "compare block=0 review=1",
+      "issues": [
+        {
+          "code": "meaning.causal_dropped",
+          "severity": "review",
+          "message": "因果信号 0 → 1，需人工复核是否改变原意"
+        }
+      ]
+    }
+  ],
+  "byComparison": {
+    "Qwen3.8-Flash-Next|candidate-vs-delete": {
+      "valid": 4,
+      "human": {
+        "candidate": 2,
+        "other": 0,
+        "tie": 2
+      },
+      "fidelity": {
+        "candidate": 0,
+        "other": 0,
+        "tie": 4
+      },
+      "breaks": {
+        "none": 2,
+        "minor": 2,
+        "major": 0
+      }
+    },
+    "Qwen3.8-Flash-Next|candidate-vs-original": {
+      "valid": 4,
+      "human": {
+        "candidate": 3,
+        "other": 0,
+        "tie": 1
+      },
+      "fidelity": {
+        "candidate": 0,
+        "other": 2,
+        "tie": 2
+      },
+      "breaks": {
+        "none": 4,
+        "minor": 0,
+        "major": 0
+      }
+    }
+  },
+  "votes": [
+    {
+      "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#332",
+      "comparison": "candidate-vs-delete",
+      "model": "Qwen3.8-Flash-Next",
+      "order": "candidate-first",
+      "human": "tie",
+      "fidelity": "tie",
+      "breaks": "none",
+      "reason": "两段仅标点与连接词微调，事实逻辑一致，无明显断裂。"
+    },
+    {
+      "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#332",
+      "comparison": "candidate-vs-delete",
+      "model": "Qwen3.8-Flash-Next",
+      "order": "other-first",
+      "human": "tie",
+      "fidelity": "tie",
+      "breaks": "none",
+      "reason": "仅标点与“则”差异，事实逻辑一致，均偏套话。"
+    },
+    {
+      "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#332",
+      "comparison": "candidate-vs-original",
+      "model": "Qwen3.8-Flash-Next",
+      "order": "candidate-first",
+      "human": "tie",
+      "fidelity": "other",
+      "breaks": "none",
+      "reason": "B并列更清晰，事实逻辑完整；改写无断裂。"
+    },
+    {
+      "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#332",
+      "comparison": "candidate-vs-original",
+      "model": "Qwen3.8-Flash-Next",
+      "order": "other-first",
+      "human": "candidate",
+      "fidelity": "tie",
+      "breaks": "none",
+      "reason": "B去套话更自然，事实未变，无断裂。"
+    },
+    {
+      "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#437",
+      "comparison": "candidate-vs-delete",
+      "model": "Qwen3.8-Flash-Next",
+      "order": "candidate-first",
+      "human": "candidate",
+      "fidelity": "tie",
+      "breaks": "minor",
+      "reason": "A连接更自然；B分号后主语省略略生硬，事实基本一致。"
+    },
+    {
+      "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#437",
+      "comparison": "candidate-vs-delete",
+      "model": "Qwen3.8-Flash-Next",
+      "order": "other-first",
+      "human": "candidate",
+      "fidelity": "tie",
+      "breaks": "minor",
+      "reason": "B衔接更自然；A分号后主语略弱，事实基本一致。"
+    },
+    {
+      "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#437",
+      "comparison": "candidate-vs-original",
+      "model": "Qwen3.8-Flash-Next",
+      "order": "candidate-first",
+      "human": "candidate",
+      "fidelity": "other",
+      "breaks": "none",
+      "reason": "A更自然，B结构更清晰，无断裂。"
+    },
+    {
+      "pairId": "轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt#437",
+      "comparison": "candidate-vs-original",
+      "model": "Qwen3.8-Flash-Next",
+      "order": "other-first",
+      "human": "candidate",
+      "fidelity": "tie",
+      "breaks": "none",
+      "reason": "B更自然少套话；信息基本一致，无断裂。"
+    }
+  ]
+}

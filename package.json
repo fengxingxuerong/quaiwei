@@ -76,6 +76,7 @@
     "longform": "tsx scripts/longform-rewrite.ts",
     "audit:longform": "tsx scripts/audit-longform-actions.ts",
     "eval:longform:action": "tsx scripts/eval-longform-action-only.ts",
+    "eval:longform:semantic": "tsx scripts/eval-longform-semantic-merge.ts",
     "blind:longform": "tsx scripts/make-longform-blind-kit.ts",
     "bench": "tsx scripts/bench.ts",
     "test": "vitest run",
