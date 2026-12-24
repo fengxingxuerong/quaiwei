@@ -355,6 +355,9 @@ export function isParallelShiCut(s: string, k: number): boolean {
 
 export function findSplitPoint(s: string, minLen: number): number {
   if (s.length < minLen) return -1;
+  // 2026-12-25 qu-ai-wei 21 号：「第一本…，第二本…，第三本…」三项并列，
+  // 从中间切开会让第一项单独成句、后两项粘在一起，三项节奏失去对称。
+  if ((s.match(/第[一二三四五六七八九十百\d]+/g) ?? []).length >= 3) return -1;
   // 2026-12-24 草稿复评：「住在…小区里，三十二岁的程序员…」左半是无主语的处所状语，
   // 切开成「住在…里。」会留下残句。
   if (/^(?:住在|位于|地处|来自)/.test(s.trim()) && /[里内中]，/.test(s)) return -1;
@@ -437,6 +440,7 @@ function isMaterialPurposeCut(front: string, back: string): boolean {
  *  「，；：」切点。括号内不切、顿号并列不切、状语/名词残片/光杆谓语均否决。无则 -1。 */
 export function findGuardedCutNear(s: string, preferPos: number): number {
   if (!s) return -1;
+  if ((s.match(/第[一二三四五六七八九十百\d]+/g) ?? []).length >= 3) return -1;
   if (/^(?:问|答)[：:，,]/.test(s.trim())) return -1;
   if (/[？?]\s*$/.test(s.trim())) return -1;
   if (/^(?:住在|位于|地处|来自)/.test(s.trim()) && /[里内中]，/.test(s)) return -1;

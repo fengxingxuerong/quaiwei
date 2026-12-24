@@ -26,4 +26,13 @@ describe("拔高意义套话：降调但不叠词、不改事实", () => {
     expect(out).toContain("这次发布");
     expect(out).toContain("公司发展史");
   });
+
+  it("第一/第二/第三三项并列不被切开", () => {
+    const src =
+      "第一本让我明白耐心的重要性，第二本让我理解节俭的价值，第三本则让我体会分享的意义。";
+    const out = humanize(src, { intensity: 0.8, seed: 20261224 });
+    expect(out).toContain("第一本");
+    expect(out).toMatch(/第一本[^。]*第二本[^。]*第三本/);
+    expect((out.match(/[。！？]/g) ?? []).length).toBe(1);
+  });
 });
