@@ -380,14 +380,20 @@ function restoreDocShape(src: string, out: string): string {
 }
 
 export function humanize(text: string, opts: HumanizeOptions = {}): string {
-  const first = humanizeCore(text, opts);
+  // 2026-12-24：科研摘要的分号/逗号链是结果并列骨架，默认切句会把 4 句拆成 7 句。
+  // 未显式指定句界策略时，科研文本默认走 preserve：只换词，不动句界。
+  const effectiveOpts: HumanizeOptions =
+    opts.sentenceBoundary === undefined && isResearchText(text)
+      ? { ...opts, sentenceBoundary: "preserve" }
+      : opts;
+  const first = humanizeCore(text, effectiveOpts);
   let out = first;
   // 2026-12-24 第十九轮：只动标点、aiScore 没降的改法没有阅读收益（202 基准实测 12 行），
   // 直接退回原文，避免「为改而改」的标点膨胀。
   if (
     out !== text &&
-    opts.force !== true &&
-    opts.allowPunctuationOnly !== true &&
+    effectiveOpts.force !== true &&
+    effectiveOpts.allowPunctuationOnly !== true &&
     text.trim().length >= 30 &&
     contentOnly(out) === contentOnly(text) &&
     sentenceEndCount(out) > sentenceEndCount(text) &&
@@ -400,15 +406,26 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 降到 56，且不再产生「逼着/财务巧劲」这类结构层语体错。只有降分才接受。
   if (
     out === text &&
-    opts.editScope === undefined &&
-    opts.force !== true &&
+    effectiveOpts.editScope === undefined &&
+    effectiveOpts.force !== true &&
     text.trim().length >= 600 &&
     aiScore(text).score >= 50
   ) {
-    const retry = humanizeCore(text, { ...opts, editScope: "in-place", rewriteGate: false });
+    const retry = humanizeCore(text, {
+      ...effectiveOpts,
+      editScope: "in-place",
+      rewriteGate: false,
+    });
     if (retry !== text && aiScore(retry).score < aiScore(text).score) out = retry;
   }
   return restoreDocShape(text, out);
+}
+
+/** 科研/实验语料判定：与 replaceVocab 的 research 同口径。 */
+function isResearchText(text: string): boolean {
+  return /研究(?:表明|发现|显示)|实验(?:结果|表明)|试验(?:表明|结果|研究|分析)|结果表明|结果显示|本文(?:研究|分析|综述|以|通过|基于|提出)|本研究|摘要[：:]|\[\d+\]/.test(
+    text,
+  );
 }
 
 /** 去空白与标点后的内容指纹：用于判断「是否只有标点变化」。 */
@@ -764,6 +781,12 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
     /研究(?:表明|发现|显示)|实验结果|本文|本研究|摘要[：:]|复盘|事故报告|评审|上线|发布说明|README|本次(?:改造|升级|版本)/.test(
       text,
     );
+  // 2026-12-24：科研语料（含试验/引用标记）单独标记：分号是结果并列的骨架，
+  // 不能按论说文节奏拆成句号；口语替身也按正式体冻结（见 replaceVocab）。
+  const researchDoc =
+    /研究(?:表明|发现|显示)|实验(?:结果|表明)|试验(?:表明|结果|研究|分析)|结果表明|结果显示|本文(?:研究|分析|综述|以|通过|基于|提出)|本研究|摘要[：:]|\[\d+\]/.test(
+      text,
+    );
   // 四类整块冻结：围栏代码块 / YAML frontmatter / **裸代码行**（无围栏的代码片段）
   // 都是事实性内容 + 结构一散就失效。
   // v0.9.65 补第三类：中文技术文档里「调用示例：」下面直接跟两行代码、从不带 ``` 的情况极其常见，
@@ -1050,6 +1073,7 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
     if (
       intensity >= 0.5 &&
       !officialDoc &&
+      !researchDoc &&
       (opts.style ?? "plain") !== "academic" &&
       effectiveGenre !== "dialogue"
     ) {
@@ -1406,8 +1430,7 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
   // 逐句处理时删空单句会被「空结果回退」还原，整篇后置清理才吃得掉。
   if (opts.style !== "academic" && !officialDoc && !academicDocLike) result = stripAiTells(result);
   result = repairOrphanConjunctions(result);
-  if (/(?:研究|试验|结果表明|结果显示|本文|摘要|对照组|显著性|\[\d+\])/.test(text))
-    result = mergeResearchFragments(result);
+  if (researchDoc) result = mergeResearchFragments(result);
   const policyHits = (
     text.match(/坚持|推进|建设|目标|举措|政策|落实|强化|夯实|着力|统筹|健全|完善|提升|加强/g) ?? []
   ).length;

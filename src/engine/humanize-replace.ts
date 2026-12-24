@@ -119,7 +119,7 @@ export function replaceVocab(
   // 2026-12-24（humanize-zh 200 条学术摘要）：科研语料里「针对→就」「此外→还有」
   // 「增强→变强」都是语体崩。研究文本即使调用方没显式传 academic，也必须冻结口语替身。
   const research =
-    /研究(?:表明|发现|显示)|实验(?:结果|表明)|试验(?:表明|结果|研究|分析)|结果表明|结果显示|本文|本研究|摘要[：:]|\[\d+\]/.test(
+    /研究(?:表明|发现|显示)|实验(?:结果|表明)|试验(?:表明|结果|研究|分析)|结果表明|结果显示|本文(?:研究|分析|综述|以|通过|基于|提出)|本研究|摘要[：:]|\[\d+\]/.test(
       text,
     );
   const formalSubstituteBlocked = formal || academic || research;
@@ -586,7 +586,9 @@ export function stripWhenFrame(text: string): string {
  * 避免把正常议论文的短句也合并。
  */
 export function mergeResearchFragments(text: string): string {
-  return text.replace(
+  // 「其中」不能起句；科研结果里「…呈现多样性。其中闪烁噪声…」必须并回。
+  const merged = text.replace(/([。！？])\s*其中(?![，,])/g, "，其中");
+  return merged.replace(
     /。((?:提示|其中(?!，)|在[^，。]{0,12}(?:达到|呈现|显示|出现|保持|升高|降低)|正逐渐|正逐步|已逐步|最终|随机|分别|共同|进而|从而|以期|以便)[^。！？]{0,40})。/g,
     "，$1。",
   );

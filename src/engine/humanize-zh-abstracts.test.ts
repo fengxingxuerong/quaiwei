@@ -40,6 +40,8 @@ describe("humanize-zh 学术摘要语料（XiangJinyu/Qwen3.5-9B-Humanize-Datase
       expect(missing, `${c.id} 丢了术语/数字：${missing.join(",")}`).toEqual([]);
       expect(out, `${c.id} 出现句首「及其」`).not.toMatch(/[。！？]及其/);
       expect(aiScore(out).score, `${c.id} aiScore 反升`).toBeLessThanOrEqual(aiScore(c.text).score);
+      const ends = (s: string) => (s.match(/[。！？]/g) ?? []).length;
+      expect(ends(out), `${c.id} 科研稿句界被拆多`).toBeLessThanOrEqual(ends(c.text) + 1);
     }
     // 20 条里至少 12 条应有实际改动，防止“为了保真全部透传”让测试假绿。
     expect(changed).toBeGreaterThanOrEqual(12);
