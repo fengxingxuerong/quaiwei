@@ -800,7 +800,9 @@ function runHumanize(
   // 之前只有 CLI 文件/stdin 路径生效，MCP 会把真人稿切碎并把 4 分改到 8 分。
   const lowYield = isLowYieldRisk(text);
   const skip = lowYield && !forceLowRisk;
-  const base = skip ? text : humanize(text, opts);
+  const base = skip
+    ? text
+    : humanize(text, forceLowRisk ? { ...opts, allowPunctuationOnly: true } : opts);
   // v0.9.81：地区校正排在引擎之后——它是后处理，不进去味管线，也不动标定
   // v0.9.96：跳过改写时连地区校正也不跑，保证返回正文与输入逐字一致（同 CLI stdin）
   const regional = skip ? undefined : applyRegionalVariant(base, variant);
@@ -957,7 +959,9 @@ function runReport(
   const before = aiScore(text).score;
   const lowYield = isLowYieldRisk(text);
   const skip = lowYield && !forceLowRisk;
-  const base = skip ? text : humanize(text, opts);
+  const base = skip
+    ? text
+    : humanize(text, forceLowRisk ? { ...opts, allowPunctuationOnly: true } : opts);
   const regional = skip ? undefined : applyRegionalVariant(base, variant);
   const out = regional ? regional.text : base;
   const after = aiScore(out).score;

@@ -46,6 +46,12 @@ export interface HumanizeOptions {
    */
   force?: boolean;
   /**
+   * 2026-12-24：显式允许「只动标点、aiScore 没降」的产出。
+   * 仅供 CLI `--force-low-risk` / MCP `forceLowRisk` 这类用户主动强改入口使用；
+   * 默认 false，避免 202 基准里 12 行「为改而改」的标点膨胀。
+   */
+  allowPunctuationOnly?: boolean;
+  /**
    * 句子边界策略：
    * - legacy（默认）：保持原有切句、并句、结构重切与标点清理行为；
    *   但 0 < intensity < 0.35 且未显式传 sentenceBoundary 时，humanize() 会自动走

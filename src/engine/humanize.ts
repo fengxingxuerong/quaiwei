@@ -376,7 +376,45 @@ function restoreDocShape(src: string, out: string): string {
 }
 
 export function humanize(text: string, opts: HumanizeOptions = {}): string {
-  return restoreDocShape(text, humanizeCore(text, opts));
+  const first = humanizeCore(text, opts);
+  let out = first;
+  // 2026-12-24 第十九轮：只动标点、aiScore 没降的改法没有阅读收益（202 基准实测 12 行），
+  // 直接退回原文，避免「为改而改」的标点膨胀。
+  if (
+    out !== text &&
+    opts.force !== true &&
+    opts.allowPunctuationOnly !== true &&
+    text.trim().length >= 30 &&
+    contentOnly(out) === contentOnly(text) &&
+    sentenceEndCount(out) > sentenceEndCount(text) &&
+    aiScore(out).score >= aiScore(text).score
+  ) {
+    out = text;
+  }
+  // 2026-12-24 第二十轮：高 AI 长文被结构层整篇回退时，走一次「保句界、只换词」的安全重试。
+  // 典型：humanize-cn/test/worst_para（1097 字，aiScore 62）默认逐字不动；in-place 重试
+  // 降到 56，且不再产生「逼着/财务巧劲」这类结构层语体错。只有降分才接受。
+  if (
+    out === text &&
+    opts.editScope === undefined &&
+    opts.force !== true &&
+    text.trim().length >= 600 &&
+    aiScore(text).score >= 50
+  ) {
+    const retry = humanizeCore(text, { ...opts, editScope: "in-place", rewriteGate: false });
+    if (retry !== text && aiScore(retry).score < aiScore(text).score) out = retry;
+  }
+  return restoreDocShape(text, out);
+}
+
+/** 去空白与标点后的内容指纹：用于判断「是否只有标点变化」。 */
+function contentOnly(s: string): string {
+  return s.replace(/[\s\p{P}\p{S}]/gu, "");
+}
+
+/** 句末标点数：只有「切句变多」才触发无收益回退，冒号→逗号这类等量替换不拦。 */
+function sentenceEndCount(s: string): number {
+  return (s.match(/[。！？!?]/g) ?? []).length;
 }
 
 function humanizeCore(text: string, opts: HumanizeOptions = {}): string {

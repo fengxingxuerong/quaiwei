@@ -1370,6 +1370,7 @@ async function runStdinMode(args: Args): Promise<void> {
         sentenceBoundary: args.sentenceBoundary,
         editScope: args.editScope,
         force: args.forceRewrite,
+        allowPunctuationOnly: !args.skipLowRisk,
         onRewriteGate: (g) => {
           stdinGate = g;
         },
@@ -2060,6 +2061,7 @@ async function runBatchJson(args: Args): Promise<void> {
           sentenceBoundary: args.sentenceBoundary,
           editScope: args.editScope,
           force: args.forceRewrite,
+          allowPunctuationOnly: !args.skipLowRisk,
           onEditScope: (r) => {
             batchScope = r;
           },
@@ -2529,6 +2531,7 @@ async function main() {
           sentenceBoundary: args.sentenceBoundary,
           editScope: args.editScope,
           force: args.forceRewrite,
+          allowPunctuationOnly: !args.skipLowRisk,
           boundaryLedger,
           onStructuralApplied: (applied) => {
             rep.structuralApplied = applied;

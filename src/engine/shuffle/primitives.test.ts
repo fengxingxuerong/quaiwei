@@ -226,6 +226,11 @@ describe("relaxDunhao（顿号放松）：编号守卫", () => {
     );
   });
 
+  it("作者名单后接年份：顿号原样（引用格式）", () => {
+    const t = "王龔、郭子增（2019）根据对银行业的研究发现。";
+    expect(relaxDunhao(t, rng0, 1)).toBe(t);
+  });
+
   it("门限不过（rng≥p）→ 顿号原样", () => {
     const t = "要加强制度建设、能力建设和作风建设，不断提升治理水平。";
     expect(relaxDunhao(t, () => 1, 0.5)).toBe(t);
