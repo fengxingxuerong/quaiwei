@@ -108,3 +108,7 @@ electron-app/preset-keys.txt
 # 不是源，也不该让 `git add -A` 捎带进仓库
 scripts/eval-dual/__pycache__/
 
+
+# 2026-12-24：判官逐条输出（zhcases-*.out.txt）是运行产物，不是可复现证据；
+# 未跟踪时会让 build-stamp 判定工作区 dirty，整条构建链被误拦。
+evidence/**/*.out.txt
