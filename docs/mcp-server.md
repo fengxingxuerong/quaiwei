@@ -1,4 +1,4 @@
-# MCP 服务端（v0.9.81；v0.9.95 起九个工具 + outputSchema；v0.9.97 候选扩到十二个；v0.9.96 起低收益风险对齐与两套分口径区分）
+# MCP 服务端（v0.9.81；v0.9.95 起九个工具 + outputSchema；v0.9.99 候选扩到十三个；v0.9.96 起低收益风险对齐与两套分口径区分）
 
 > 类型：当前口径。改了 `src/mcp/server.ts` 就同步改这份。
 > 一句话：把本仓的**本地引擎与可选 LLM 通道**做成 MCP 工具，让 Claude Code / Codex / Cursor / DSH 里
@@ -27,53 +27,57 @@ Claude Desktop / Claude Code / Cursor 里登记一个 stdio server 即可，命�
 // 以 Claude Desktop 的 claude_desktop_config.json 为例
 {
   "mcpServers": {
-    "quaiwei": { "command": "node", "args": ["D:/projects/quaiwei/dist-cli/quaiwei-mcp.mjs"] }
-  }
+    "quaiwei": { "command": "node", "args": ["D:/projects/quaiwei/dist-cli/quaiwei-mcp.mjs"] },
+  },
 }
 ```
 
 不需要 Key、不联网。`initialize` 回给客户端的 `instructions` 里已经写明边界，
 agent 一接上就知道「本地分不是检测器官方分」。
 
-## 3. 十二个工具（全部带 `outputSchema`）
+## 3. 十三个工具（全部带 `outputSchema`）
 
-| 工具 | 干什么 | 返回 |
-|---|---|---|
-| `humanize_text` | 去味，只换词/断句/删套话；低收益风险稿默认原样退回（`forceLowRisk:true` 才强改） | 第一块是改后正文（可直接用），有风险时追加一块说明；`skippedLowRisk`/`lowYieldRisk` 记账 |
-| `detect_ai` | 只读自检，不动原文 | 本地**检测分（detectAI）**、档位、风险最高的句子与命中原因 |
-| `quality_report` | 去味 + 交稿前自检报告；低收益风险稿同样默认退回 | 前后**去味自评分（aiScore）**、逐条改动（含「是否推断」）、结构保真、数字保真、可读性小结 |
-| `academic_report` | 论文场景硬出口：判 READY / NOT READY | 阻断项（数字/单位、引用键、结构）、提醒项（断言变重、残留套话）、这轮查了什么 |
-| `longform_check` | 离线长文体检（**不改原文、不调模型**） | 模板标记/每千字密度/冒号并列数、本地**检测分（detectAI）**、语体指数、段落级目标段；给 `rewritten` 附 delta |
-| `review_sentences` | 逐句审阅：原稿 ↔ 改写稿按句对齐 | 每组的原句/改句/改动标记/风险提示；`restore` 指定保留原文的组，`composedText` 为组合稿 |
-| `condense_plain` | 精简书面表达（规则句式） | 精简后正文、字数变化、保真检查；不是 AI 改写，命中不了原样返回 |
-| `humanize_with_llm` | LLM 深度改写通道（会出网/花钱） | 改后正文、`engine`/`usedApi`/`degrade`/`note`、轮次分、前后**去味自评分（aiScore）**、保真检查 |
-| `batch_humanize` | 本地引擎批量去味（1~50 篇，合计 ≤20 万字）；低收益稿逐篇默认原样退回 | 逐篇 `text`、前后**去味自评分（aiScore）**、字数、保真、数字提示与 `skippedLowRisk` |
-| `interview_gaps` | v0.9.97 候选：离线找「换个人也能写」的无锚点句 | `shouldInterview` / `shouldChange`（复用低收益判据）、≤5 个问题（引用待替换原句）、`reason` / `note`。不替作者回答、不改写 |
-| `fact_lock` | v0.9.97 候选：离线双向事实锁（**只作报告，不参与门禁**） | `items`（kept/dropped/strengthChanged/added + major/minor）、`summary`、`note`；同义写法归一，不误报「尚未→还没」 |
-| `compose_from_notes` | v0.9.97 候选：作者笔记当骨架重组（会出网/花钱，显式 Key） | `text`、未答上的 `pending`（【待补：…】）、`chars`；AI 草稿只当要点清单 |
+| 工具                 | 干什么                                                                                     | 返回                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `humanize_text`      | 去味，只换词/断句/删套话；低收益风险稿默认原样退回（`forceLowRisk:true` 才强改）           | 第一块是改后正文（可直接用），有风险时追加一块说明；`skippedLowRisk`/`lowYieldRisk` 记账                                                                      |
+| `detect_ai`          | 只读自检，不动原文                                                                         | 本地**检测分（detectAI）**、档位、风险最高的句子与命中原因                                                                                                    |
+| `quality_report`     | 去味 + 交稿前自检报告；低收益风险稿同样默认退回                                            | 前后**去味自评分（aiScore）**、逐条改动（含「是否推断」）、结构保真、数字保真、可读性小结                                                                     |
+| `academic_report`    | 论文场景硬出口：判 READY / NOT READY                                                       | 阻断项（数字/单位、引用键、结构）、提醒项（断言变重、残留套话）、这轮查了什么                                                                                 |
+| `longform_check`     | 离线长文体检（**不改原文、不调模型**）                                                     | 模板标记/每千字密度/冒号并列数、本地**检测分（detectAI）**、语体指数、段落级目标段；给 `rewritten` 附 delta                                                   |
+| `longform_rewrite`   | 长文定向重写（**离线、不调模型**）：>1200 字才处理，模板段逐段过 `compare`，墙段按句末切分 | 改后正文 `text`、`visibleChars`/`eligible`/`targetCount`/`changedTargets`/`rejectedTargets`/`splitWalls`、`fidelityBlocks`/`fidelityReviews`、`targetDetails` |
+| `review_sentences`   | 逐句审阅：原稿 ↔ 改写稿按句对齐                                                            | 每组的原句/改句/改动标记/风险提示；`restore` 指定保留原文的组，`composedText` 为组合稿                                                                        |
+| `condense_plain`     | 精简书面表达（规则句式）                                                                   | 精简后正文、字数变化、保真检查；不是 AI 改写，命中不了原样返回                                                                                                |
+| `humanize_with_llm`  | LLM 深度改写通道（会出网/花钱）                                                            | 改后正文、`engine`/`usedApi`/`degrade`/`note`、轮次分、前后**去味自评分（aiScore）**、保真检查                                                                |
+| `batch_humanize`     | 本地引擎批量去味（1~50 篇，合计 ≤20 万字）；低收益稿逐篇默认原样退回                       | 逐篇 `text`、前后**去味自评分（aiScore）**、字数、保真、数字提示与 `skippedLowRisk`                                                                           |
+| `interview_gaps`     | v0.9.97 候选：离线找「换个人也能写」的无锚点句                                             | `shouldInterview` / `shouldChange`（复用低收益判据）、≤5 个问题（引用待替换原句）、`reason` / `note`。不替作者回答、不改写                                    |
+| `fact_lock`          | v0.9.97 候选：离线双向事实锁（**只作报告，不参与门禁**）                                   | `items`（kept/dropped/strengthChanged/added + major/minor）、`summary`、`note`；同义写法归一，不误报「尚未→还没」                                             |
+| `compose_from_notes` | v0.9.97 候选：作者笔记当骨架重组（会出网/花钱，显式 Key）                                  | `text`、未答上的 `pending`（【待补：…】）、`chars`；AI 草稿只当要点清单                                                                                       |
 
 参数（共通选项之外的）：
 
-| 参数 | 取值 | 说明 |
-|---|---|---|
-| `text` | 字符串，必填 | 纯文本，≤20 万字；再大请走 CLI（`humanize_with_llm` 单次 ≤3 万字） |
-| `intensity` | 0~1，默认 0.6 | 0.9 会动更多句式；正式稿别超过 0.6 |
-| `style` | `plain`/`casual`/`academic`，默认 `plain` | 论文、公文用 plain 或 academic |
-| `seed` | 整数，默认 20260905 | 固定后同一段文本每次产出逐字相同 |
-| `enhancement` | 布尔，默认 false | 表达增强特征（方言/插入语/句式碎片） |
-| `sentenceBoundary` | `legacy`（默认）/ `preserve` | `preserve` 按原文句子区间逐句润色，保留句间空白，不增删句界；跳过结构重排、表达增强、切句/并句和语气整句删除。代码、frontmatter、表格等保护区不改。`variant` 是独立后处理，可能另行调整标点 |
-| `editScope` | `structural`（默认）/ `bounded` / `in-place` | v0.9.97 第九轮 编辑范围契约：`bounded` 段落数不变、不删整句、不并句、不重排（允许拆长句）；`in-place` 只在句内改，另要求句界数量与末尾状态不变。越界自动兜底逐句保边界稿，仍越界回退原文；`bounded`/`in-place` 下 `structural` 不生效。第十轮补充 `paragraph-reordered` 段级重排检测与跨行 preserve 按行安全改写（保留换行与 Markdown 前缀） |
-| `structural` | 布尔，默认 false | 受限相邻句交换；`preserve` 下不生效 |
-| `variant` | `zh-TW`，默认不传 | 地区用词校正：软件→软体、信息→资讯，半角标点转全角。不做简繁转换（见 [`regional-zh.md`](regional-zh.md)） |
-| `top` | 1~8，默认 5 | 只给 `detect_ai`：列几条高风险句 |
-| `rewritten` | 字符串，可选 | 给 `academic_report` / `longform_check`：待检/待对比的改写稿。`academic_report` 给了就审这一份（引擎不参与改写），不给就由引擎按 academic 跑一遍再审 |
-| `draft` | 字符串，必填（`review_sentences`） | 改写稿，与 `text` 按句对齐 |
-| `restore` | 整数数组（1 起） | 只给 `review_sentences`：这些改动组保留原文，其余采用 `draft` |
-| `texts` | 字符串数组，1~50 篇 | 只给 `batch_humanize`：逐篇同参数去味，纯本地 |
-| `forceLowRisk` | 布尔，默认 false | 给 `humanize_text` / `quality_report` / `batch_humanize`：低收益风险稿（书面标记密度 ≤8/千字，同 CLI `--skip-low-risk`）默认原样退回不改写；传 true 才强制改写 |
-| `apiKey` / `baseUrl` / `model` | 字符串 | 只给 `humanize_with_llm`：必须显式给 `apiKey`/`baseUrl`，或由用户在 MCP 配置里显式设置 `QUAIWEI_API_KEY` / `QUAIWEI_BASE_URL`；`baseUrl` 必须是 http(s) 绝对地址 |
-| `deep` / `strict` / `longAggressive` / `target` / `maxCalls` / `maxWaitSeconds` / `requestTimeoutSec` | 见工具描述 | 只给 `humanize_with_llm`：默认单轮、最多 4 次调用、等待上限 120 秒；`deep=true` 走深度闭环（默认 12 次调用） |
-| `judgeModel` / `altModel` | 字符串，可选 | 只给 `humanize_with_llm`：交叉评判 / 备选改写模型 |
+| 参数                                                                                                  | 取值                                         | 说明                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`                                                                                                | 字符串，必填                                 | 纯文本，≤20 万字；再大请走 CLI（`humanize_with_llm` 单次 ≤3 万字）                                                                                                                                                                                                                                                                           |
+| `intensity`                                                                                           | 0~1，默认 0.6                                | 0.9 会动更多句式；正式稿别超过 0.6                                                                                                                                                                                                                                                                                                           |
+| `style`                                                                                               | `plain`/`casual`/`academic`，默认 `plain`    | 论文、公文用 plain 或 academic                                                                                                                                                                                                                                                                                                               |
+| `seed`                                                                                                | 整数，默认 20260905                          | 固定后同一段文本每次产出逐字相同                                                                                                                                                                                                                                                                                                             |
+| `enhancement`                                                                                         | 布尔，默认 false                             | 表达增强特征（方言/插入语/句式碎片）                                                                                                                                                                                                                                                                                                         |
+| `sentenceBoundary`                                                                                    | `legacy`（默认）/ `preserve`                 | `preserve` 按原文句子区间逐句润色，保留句间空白，不增删句界；跳过结构重排、表达增强、切句/并句和语气整句删除。代码、frontmatter、表格等保护区不改。`variant` 是独立后处理，可能另行调整标点                                                                                                                                                  |
+| `editScope`                                                                                           | `structural`（默认）/ `bounded` / `in-place` | v0.9.97 第九轮 编辑范围契约：`bounded` 段落数不变、不删整句、不并句、不重排（允许拆长句）；`in-place` 只在句内改，另要求句界数量与末尾状态不变。越界自动兜底逐句保边界稿，仍越界回退原文；`bounded`/`in-place` 下 `structural` 不生效。第十轮补充 `paragraph-reordered` 段级重排检测与跨行 preserve 按行安全改写（保留换行与 Markdown 前缀） |
+| `structural`                                                                                          | 布尔，默认 false                             | 受限相邻句交换；`preserve` 下不生效                                                                                                                                                                                                                                                                                                          |
+| `variant`                                                                                             | `zh-TW`，默认不传                            | 地区用词校正：软件→软体、信息→资讯，半角标点转全角。不做简繁转换（见 [`regional-zh.md`](regional-zh.md)）                                                                                                                                                                                                                                    |
+| `top`                                                                                                 | 1~8，默认 5                                  | 只给 `detect_ai`：列几条高风险句                                                                                                                                                                                                                                                                                                             |
+| `rewritten`                                                                                           | 字符串，可选                                 | 给 `academic_report` / `longform_check`：待检/待对比的改写稿。`academic_report` 给了就审这一份（引擎不参与改写），不给就由引擎按 academic 跑一遍再审                                                                                                                                                                                         |
+| `draft`                                                                                               | 字符串，必填（`review_sentences`）           | 改写稿，与 `text` 按句对齐                                                                                                                                                                                                                                                                                                                   |
+| `restore`                                                                                             | 整数数组（1 起）                             | 只给 `review_sentences`：这些改动组保留原文，其余采用 `draft`                                                                                                                                                                                                                                                                                |
+| `texts`                                                                                               | 字符串数组，1~50 篇                          | 只给 `batch_humanize`：逐篇同参数去味，纯本地                                                                                                                                                                                                                                                                                                |
+| `forceLowRisk`                                                                                        | 布尔，默认 false                             | 给 `humanize_text` / `quality_report` / `batch_humanize`：低收益风险稿（书面标记密度 ≤8/千字，同 CLI `--skip-low-risk`）默认原样退回不改写；传 true 才强制改写                                                                                                                                                                               |
+| `splitWalls`                                                                                          | 布尔，默认 true                              | 只给 `longform_rewrite`：是否切 ≥420 字、≥6 句的墙段；false 只改模板段                                                                                                                                                                                                                                                                       |
+| `maxTargets`                                                                                          | 1~12 的整数，可选                            | 只给 `longform_rewrite`：最多改几个模板段；不传按篇幅自动（4~8）                                                                                                                                                                                                                                                                             |
+| `force`                                                                                               | 布尔，默认 false                             | 只给 `longform_rewrite`：强改档，跳过低风险边界冻结；`compare` 的 block/review 仍必须为 0                                                                                                                                                                                                                                                    |
+| `apiKey` / `baseUrl` / `model`                                                                        | 字符串                                       | 只给 `humanize_with_llm`：必须显式给 `apiKey`/`baseUrl`，或由用户在 MCP 配置里显式设置 `QUAIWEI_API_KEY` / `QUAIWEI_BASE_URL`；`baseUrl` 必须是 http(s) 绝对地址                                                                                                                                                                             |
+| `deep` / `strict` / `longAggressive` / `target` / `maxCalls` / `maxWaitSeconds` / `requestTimeoutSec` | 见工具描述                                   | 只给 `humanize_with_llm`：默认单轮、最多 4 次调用、等待上限 120 秒；`deep=true` 走深度闭环（默认 12 次调用）                                                                                                                                                                                                                                 |
+| `judgeModel` / `altModel`                                                                             | 字符串，可选                                 | 只给 `humanize_with_llm`：交叉评判 / 备选改写模型                                                                                                                                                                                                                                                                                            |
 
 每个工具都带 `outputSchema`（MCP 2025-06-18），`tools/list` 原样返回，`structuredContent` 按它给字段；
 `humanize_text` 的 `structuredContent` 里另有 `scoreBefore` / `scoreAfter` /
@@ -112,7 +116,8 @@ agent 一接上就知道「本地分不是检测器官方分」。
   `humanize_text` / `quality_report` / `batch_humanize` 默认原样退回、`skippedLowRisk:true`、`changed:false`，
   避免把真人手写稿切碎、分数反而改高；确需强改传 `forceLowRisk:true`。`humanize_with_llm` 是显式付费通道，不做此跳过。
 - **不承诺通过任何检测器**，`initialize` 的 `instructions` 里明写。
-- **默认离线，唯一例外是 `humanize_with_llm`**。前八个工具只跑本地引擎/本地规则；`humanize_with_llm`
+- **默认离线，例外是 `humanize_with_llm` 与 `compose_from_notes`**。其余 11 个工具只跑本地引擎/本地规则；
+  `longform_rewrite` 也是纯本地确定性改写；`humanize_with_llm`
   与 CLI `--api` 同一条 `runHumanize` 链路（单轮/深度闭环、长文定向去模板、严格保真、失败回退本地），
   必须显式给 `apiKey`/`baseUrl` 或由用户在 MCP 配置里设置 `QUAIWEI_API_KEY`/`QUAIWEI_BASE_URL`；
   **不读其它 Key 文件，没有 Key 直接报错**，避免「在编辑器里默默花钱」。单次上限 3 万字、默认单轮 4 次调用 / 120 秒等待上限。
@@ -127,11 +132,11 @@ agent 一接上就知道「本地分不是检测器官方分」。
 
 ## 6. 怎么验
 
-| 命令 | 验的是什么 |
-|---|---|
-| `npx vitest run src/mcp/server.test.ts` | 协议契约与工具语义（51 例：十二个工具与 outputSchema、坏 JSON 不崩、通知不回包、seed 可复现、超长报错、variant 透传、低收益风险跳过与 forceLowRisk、学术判定、长文体检/逐句审阅/精简/LLM 无 Key 与 mock 网关/批量闸门、访谈缺口/事实锁/材料重组三工具） |
-| `npm run smoke:mcp` | **打包产物**本身：shebang、esbuild 打进来还能不能跑、stdout 有没有被别的东西污染（含五个新工具冒烟） |
-| `npx tsc -b` / `npx eslint src/mcp` | 类型与 lint |
+| 命令                                    | 验的是什么                                                                                                                                                                                                                                                       |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx vitest run src/mcp/server.test.ts` | 协议契约与工具语义（58 例：十三个工具与 outputSchema、坏 JSON 不崩、通知不回包、seed 可复现、超长报错、variant 透传、低收益风险跳过与 forceLowRisk、学术判定、长文体检/长文重写/逐句审阅/精简/LLM 无 Key 与 mock 网关/批量闸门、访谈缺口/事实锁/材料重组三工具） |
+| `npm run smoke:mcp`                     | **打包产物**本身：shebang、esbuild 打进来还能不能跑、stdout 有没有被别的东西污染（含五个新工具冒烟）                                                                                                                                                             |
+| `npx tsc -b` / `npx eslint src/mcp`     | 类型与 lint                                                                                                                                                                                                                                                      |
 
 改 `scripts/build-cli.mjs` 的入口列表后必须先跑 `smoke:mcp`——单元测试走的是源码 import，
 打不出 bundle 的问题它看不见。

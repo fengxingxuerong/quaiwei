@@ -39,6 +39,7 @@ import {
 } from "../engine/longform-check";
 import { formatSentenceReview, sentenceReview } from "../engine/sentence-review";
 import { condensePlain } from "../engine/plain-writing";
+import { rewriteLongform } from "../engine/longform-rewrite";
 import { shouldRewritePolicyTerms } from "../engine/long-targets";
 import { isLowYieldRisk } from "../engine/low-yield";
 import { runHumanize as runLlmHumanize } from "../api/llm";
@@ -100,6 +101,7 @@ const INSTRUCTIONS = [
   "返回的 scoreBefore/scoreAfter 是去味自评分 aiScore，同一篇稿数值会不同，不要直接相减比较。",
   "要真实刻度可给 detect_ai 传 detectorUrl 送外部检测器（不传 URL 就完全离线、不出网）。",
   "longform_check 是离线长文体检（模板标记/冒号并列/检测分 detectAI/语体指数 + 定向目标段），只读不改；",
+  "longform_rewrite 对 >1200 字长文做模板段定向改写与墙段切分，逐段 compare，block/review 不为 0 就回退；",
   "review_sentences 逐句对齐原稿与改写稿并提示风险；condense_plain 只精简公文/说明文冗句；",
   "interview_gaps 离线找「换个人也能照抄」的无锚点句并给出 ≤5 个具体问题；",
   "fact_lock 离线做双向事实审计（含新增与确定程度变化），只作报告不参与门禁；",
@@ -376,6 +378,55 @@ export const TOOLS: ToolDef[] = [
         summary: STR,
       },
       ["before", "summary"],
+    ),
+  },
+  {
+    name: "longform_rewrite",
+    title: "长文定向重写（离线，模板段 + 墙段）",
+    description:
+      "把 >1200 可见字的长文做定向重写：挑模板密度最高的段落逐段改，每段必须通过 compareFidelity，block/review 都为 0 才接受，否则整段回退；≥420 字且 ≥6 句的墙段只在句末切成两段，只加空行不改字，标题、列表、表格、引用块、缩进代码块不切。纯离线、不调模型；不够门槛原样返回（eligible=false）。返回改后正文与逐段报告；要只看体检不改原文，用 longform_check。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        text: TEXT_PROP,
+        intensity: OPTION_PROPS.intensity,
+        style: OPTION_PROPS.style,
+        seed: OPTION_PROPS.seed,
+        protect: OPTION_PROPS.protect,
+        splitWalls: {
+          type: "boolean",
+          description: "是否切墙段，默认 true；false 只改模板段",
+        },
+        maxTargets: {
+          type: "integer",
+          minimum: 1,
+          maximum: 12,
+          description: "最多改几个模板段；不传按篇幅自动（4~8）",
+        },
+        force: {
+          type: "boolean",
+          description:
+            "强改档：跳过低风险边界冻结，但 compare 的 block/review 仍必须为 0。默认 false",
+        },
+      },
+      required: ["text"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        text: STR,
+        visibleChars: NUM,
+        eligible: BOOL,
+        targetCount: NUM,
+        changedTargets: NUM,
+        rejectedTargets: NUM,
+        splitWalls: NUM,
+        fidelityBlocks: NUM,
+        fidelityReviews: NUM,
+        targetDetails: { type: "array", items: { type: "object" } },
+        summary: STR,
+      },
+      ["text", "visibleChars", "eligible", "summary"],
     ),
   },
   {
@@ -1189,6 +1240,64 @@ function toolLongformCheck(args: Record<string, unknown>): ToolResult {
   };
 }
 
+/** 长文定向重写：只改模板段 + 切墙，逐段 compare；不通过就回退原段 */
+function toolLongformRewrite(args: Record<string, unknown>): ToolResult {
+  const text = asText(args);
+  const opts = asOptions(args);
+  if (args.splitWalls !== undefined && typeof args.splitWalls !== "boolean") {
+    throw new ToolError("splitWalls 必须是布尔值");
+  }
+  let maxTargets: number | undefined;
+  if (args.maxTargets !== undefined) {
+    if (
+      typeof args.maxTargets !== "number" ||
+      !Number.isInteger(args.maxTargets) ||
+      args.maxTargets < 1 ||
+      args.maxTargets > 12
+    ) {
+      throw new ToolError("maxTargets 必须是 1~12 的整数");
+    }
+    maxTargets = args.maxTargets;
+  }
+  if (args.force !== undefined && typeof args.force !== "boolean") {
+    throw new ToolError("force 必须是布尔值");
+  }
+  const protect = asProtect(args);
+  if (protect) setProtectedTerms(protect);
+  try {
+    const r = rewriteLongform(text, {
+      ...opts,
+      splitWalls: args.splitWalls !== false,
+      maxTargets,
+      force: args.force === true,
+    });
+    const summary = r.report.eligible
+      ? `可见 ${r.report.visibleChars} 字 · 目标段 ${r.report.changedTargets}/${r.report.targetCount} · 切墙 ${r.report.splitWalls} · compare block ${r.report.fidelityBlocks} / review ${r.report.fidelityReviews}`
+      : `可见 ${r.report.visibleChars} 字，未超过 ${1200} 字门槛，原样返回`;
+    const lines = [
+      "# 长文定向重写（离线）",
+      "",
+      r.text,
+      "",
+      "---",
+      summary,
+      r.report.eligible
+        ? "边界：只改模板段与墙段排版；每段 compare block/review 必须为 0，否则回退。长文骨架的章节重排不在此工具范围内。"
+        : "边界：长文重写只处理 >1200 可见字；短稿请用 humanize_text。",
+    ];
+    return {
+      content: [{ type: "text", text: lines.join("\n") }],
+      structuredContent: {
+        text: r.text,
+        ...r.report,
+        summary,
+      },
+    };
+  } finally {
+    if (protect) setProtectedTerms([]);
+  }
+}
+
 /** 逐句审阅：原稿 ↔ 改写稿对齐，可指定 restore 编号保留原文 */
 function toolReviewSentences(args: Record<string, unknown>): ToolResult {
   const text = asText(args);
@@ -1558,6 +1667,7 @@ const HANDLERS: Record<
   quality_report: toolReport,
   academic_report: toolAcademic,
   longform_check: toolLongformCheck,
+  longform_rewrite: toolLongformRewrite,
   review_sentences: toolReviewSentences,
   condense_plain: toolCondensePlain,
   humanize_with_llm: toolHumanizeWithLlm,

@@ -72,14 +72,14 @@ npx tsx scripts/humanize-cli.ts in.txt --out out --intensity 0.6 --seed 20260905
 
 ### 快速开始
 
-| 入口                  | 适合谁                              | 怎么用                                                                                                   |
-| --------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| **网页版**（零安装）  | 想先试试                            | [在线试玩](https://fengxingxuerong.github.io/quaiwei/)，浏览器直接跑                                     |
-| **Windows 桌面版**    | 不想碰命令行                        | [release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest)下载 zip，解压双击 `QuAiWei.exe` |
-| **CLI 批量**          | 目录/多文件/.docx 进出              | `npx tsx scripts/humanize-cli.ts ./稿箱 --out ./out`                                                     |
+| 入口                  | 适合谁                              | 怎么用                                                                                                                         |
+| --------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **网页版**（零安装）  | 想先试试                            | [在线试玩](https://fengxingxuerong.github.io/quaiwei/)，浏览器直接跑                                                           |
+| **Windows 桌面版**    | 不想碰命令行                        | [release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest)下载 zip，解压双击 `QuAiWei.exe`                       |
+| **CLI 批量**          | 目录/多文件/.docx 进出              | `npx tsx scripts/humanize-cli.ts ./稿箱 --out ./out`                                                                           |
 | **LLM 深度改写**      | 要结构级去味（打散总分总/句序重排） | 设置里填 OpenAI 兼容 API，或 CLI `--api`；失败自动回退本地引擎。⚠️ 保真口径下多数会被回退（2026-12-03 实测 7 项仅 1 次真产出） |
-| **外部检测器闭环**    | 送检前自检                          | CLI `--detector-url <url> --report rep.json`，任意 POST-`{text}`→JSON 接口，可多档横向                   |
-| **MCP / Agent Skill** | Claude Code / Cursor / Codex        | `node dist-cli/quaiwei-mcp.mjs`（先 `npm run build:cli`）；Skill 见 [SKILL.md](SKILL.md)                 |
+| **外部检测器闭环**    | 送检前自检                          | CLI `--detector-url <url> --report rep.json`，任意 POST-`{text}`→JSON 接口，可多档横向                                         |
+| **MCP / Agent Skill** | Claude Code / Cursor / Codex        | `node dist-cli/quaiwei-mcp.mjs`（先 `npm run build:cli`）；Skill 见 [SKILL.md](SKILL.md)                                       |
 
 本地引擎离线运行：不联网、不需要 Key、固定 seed 同输入同产出。要保持这个特性就什么都不用配。
 
@@ -98,17 +98,17 @@ npx tsx scripts/humanize-cli.ts in.txt --out out --intensity 0.6 --seed 20260905
 
 ### 同类项目对比（2026-12-03 实时星数，`curl api.github.com/repos/<owner>/<repo>`）
 
-| 项目                              |      ★ | 更新       | 离线  | 中文  |     改写形态     | 先报告·可逐条回退 |          外部检测器接入          |      数字/格式守卫      |
-| --------------------------------- | -----: | ---------- | :---: | :---: | :--------------: | :---------------: | :------------------------------: | :---------------------: |
-| blader/humanizer                  | 76,278 | 2026-11-19 |   ✗   |   ✗   |   由 LLM 决定    |         ✗         |                ✗                 |            ✗            |
-| op7418/Humanizer-zh               | 24,240 | 2026-09-23 |   ✗   |   ✓   |   由 LLM 决定    |         ✗         |                ✗                 |            ✗            |
-| hardikpandya/stop-slop            | 19,388 | 2026-03-17 |   ✗   |   ✗   |   由 LLM 决定    |         ✗         |                ✗                 |            ✗            |
-| petergyang/no-ai-slop             | 13,970 | 2026-09-02 |   ✗   |   ✗   |   由 LLM 决定    |         ✗         |                ✗                 |            ✗            |
-| larashero3-dotcom/lieflat-less-ai-tone | 9,531 | 2026-11-11 | ✗ | ✓ | LLM + 1169 篇语料 | **✓ A/B/C/X 分级** | ✗ | ✗（但 50 万次语义标注） |
-| MrGeDiao/shuorenhua               |  2,889 | 2026-12-01 |   ✗   |   ✓   |   LLM，三级范围   | **✓ 逐条撤销**    |                ✗                 |     ✗（123 条误改基准）  |
-| sgaofen/humanizer-local-model     |  1,236 | 2026-10-19 |   ✓   |   ✓   | ✓（12B 本地权重） |         ✗         |                ✗                 | 自报 149/204 无事实问题 |
-| swaylq/humanize-chinese           |     33 | 2026-08-29 |   ✓   |   ✓   |        ✗         |         ✗         |                ✗                 |            ✗            |
-| **quaiwei（本仓）**               |  **5** | 2026-12-02 | **✓** | **✓** | 本地确定性 + LLM |   ✓ 审题与逐句审阅  | **✓ 任意 HTTP 接口，可多档横向** | **✓ 23 条不变式 + 数字守卫** |
+| 项目                                   |      ★ | 更新       | 离线  | 中文  |     改写形态      | 先报告·可逐条回退  |          外部检测器接入          |        数字/格式守卫         |
+| -------------------------------------- | -----: | ---------- | :---: | :---: | :---------------: | :----------------: | :------------------------------: | :--------------------------: |
+| blader/humanizer                       | 76,278 | 2026-11-19 |   ✗   |   ✗   |    由 LLM 决定    |         ✗          |                ✗                 |              ✗               |
+| op7418/Humanizer-zh                    | 24,240 | 2026-09-23 |   ✗   |   ✓   |    由 LLM 决定    |         ✗          |                ✗                 |              ✗               |
+| hardikpandya/stop-slop                 | 19,388 | 2026-03-17 |   ✗   |   ✗   |    由 LLM 决定    |         ✗          |                ✗                 |              ✗               |
+| petergyang/no-ai-slop                  | 13,970 | 2026-09-02 |   ✗   |   ✗   |    由 LLM 决定    |         ✗          |                ✗                 |              ✗               |
+| larashero3-dotcom/lieflat-less-ai-tone |  9,531 | 2026-11-11 |   ✗   |   ✓   | LLM + 1169 篇语料 | **✓ A/B/C/X 分级** |                ✗                 |   ✗（但 50 万次语义标注）    |
+| MrGeDiao/shuorenhua                    |  2,889 | 2026-12-01 |   ✗   |   ✓   |   LLM，三级范围   |   **✓ 逐条撤销**   |                ✗                 |     ✗（123 条误改基准）      |
+| sgaofen/humanizer-local-model          |  1,236 | 2026-10-19 |   ✓   |   ✓   | ✓（12B 本地权重） |         ✗          |                ✗                 |   自报 149/204 无事实问题    |
+| swaylq/humanize-chinese                |     33 | 2026-08-29 |   ✓   |   ✓   |         ✗         |         ✗          |                ✗                 |              ✗               |
+| **quaiwei（本仓）**                    |  **5** | 2026-12-02 | **✓** | **✓** | 本地确定性 + LLM  |  ✓ 审题与逐句审阅  | **✓ 任意 HTTP 接口，可多档横向** | **✓ 23 条不变式 + 数字守卫** |
 
 两个新对手值得单独看：`lieflat` 用 1169 篇 / 520 万字 / 50 万次语义判断筛规则，
 把一批流行规则**实测否决**（序数词小标题、「这意味着」复述、概括替代、句长参差），
@@ -291,7 +291,7 @@ npm run dev          # 打开 http://localhost:5173
 文档里的参数表 ↔ `scripts/humanize-cli.ts` 的参数由 `scripts/skill-md.test.ts` **双向锁死**：
 改了 CLI 忘改文档、或文档凭空多写一个参数，测试直接红。
 
-### 作为 MCP 工具接进 agent（v0.9.81；v0.9.95 扩到九个工具；v0.9.97 候选扩到十二个；v0.9.96 低收益对齐与分口径区分）
+### 作为 MCP 工具接进 agent（v0.9.81；v0.9.95 扩到九个工具；v0.9.99 候选扩到十三个；v0.9.96 低收益对齐与分口径区分）
 
 Claude Code / Claude Desktop / Codex / Cursor 可以直接把本仓当 MCP 服务端用——
 agent 拿到的不是「请你自己改」的提示词，而是**改后正文**：
@@ -301,15 +301,16 @@ npm run build:cli    # 产出 dist-cli/quaiwei-mcp.mjs
 npm run smoke:mcp    # 冒烟：拿打包产物跑一遍真协议
 ```
 
-九个工具（全部带 `outputSchema`）：`humanize_text`（去味，回改后正文）、`detect_ai`（只读自检）、
+十个工具（全部带 `outputSchema`）：`humanize_text`（去味，回改后正文）、`detect_ai`（只读自检）、
 `quality_report`（去味 + 逐条改动 + 结构/数字保真检查）、`academic_report`（论文硬出口：
 READY / NOT READY，可审外部改写稿）、`longform_check`（离线长文体检 + 目标段）、
+`longform_rewrite`（>1200 字长文定向改写 + 墙段切分，逐段 compare）、
 `review_sentences`（逐句审阅 + restore 组合稿）、`condense_plain`（规则精简书面表达）、
 `humanize_with_llm`（LLM 深度改写通道，必须显式给 Key/baseUrl，无 Key 直接报错）、
-`batch_humanize`（本地批量 1~50 篇）；v0.9.97 候选再加三个：`interview_gaps`（离线访谈缺口探测，
+`batch_humanize`（本地批量 1~50 篇）；v0.9.99 候选再加三个：`interview_gaps`（离线访谈缺口探测，
 找出「换个人也能写」的无锚点句并给出 ≤5 个具体问题）、`fact_lock`（离线双向事实锁，
 只作报告不参与门禁）、`compose_from_notes`（作者笔记当骨架重组，AI 草稿只当要点清单，
-需显式 Key）。前九个离线、不需要 Key、固定 seed 可复现；
+需显式 Key）。除 `humanize_with_llm` 与 `compose_from_notes` 会出网/花钱外，其余 11 个离线、不需要 Key、固定 seed 可复现；
 CLI 侧同步补了 `--long-check` / `--sentence-review` / `--plain-writing`、stdin `--api`
 与 `ai-humanizer batch` JSON 子命令。配置示例、参数表、边界与已知没做的，见 [`docs/mcp-server.md`](docs/mcp-server.md)。
 

@@ -66,7 +66,7 @@ describe("MCP 握手与工具列表", () => {
     expect(res.result.protocolVersion).toBe("2025-06-18");
   });
 
-  it("tools/list 给出十二个工具，每个都带 inputSchema 与 outputSchema", async () => {
+  it("tools/list 给出十三个工具，每个都带 inputSchema 与 outputSchema", async () => {
     const res = (await handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" })) as any;
     const names = res.result.tools.map((t: any) => t.name);
     expect(names).toEqual([
@@ -75,6 +75,7 @@ describe("MCP 握手与工具列表", () => {
       "quality_report",
       "academic_report",
       "longform_check",
+      "longform_rewrite",
       "review_sentences",
       "condense_plain",
       "humanize_with_llm",
@@ -96,7 +97,7 @@ describe("MCP 握手与工具列表", () => {
       else if (t.name === "compose_from_notes") expect(t.inputSchema.required).toEqual(["notes"]);
       else expect(t.inputSchema.required).toContain("text");
     }
-    expect(TOOLS.length).toBe(12);
+    expect(TOOLS.length).toBe(13);
   });
 
   it("通知类消息不回包（回了会让严格客户端报错）", async () => {
@@ -450,7 +451,7 @@ describe("stdio 传输", () => {
     expect(got.length).toBe(3);
     expect(got[0].result.serverInfo.name).toBe("quaiwei");
     expect(got[1].error.code).toBe(-32700);
-    expect(got[2].result.tools.length).toBe(12);
+    expect(got[2].result.tools.length).toBe(13);
   });
 });
 
@@ -501,6 +502,74 @@ describe("longform_check（v0.9.95）", () => {
     const r = (await call(3, "longform_check", { text: LONG, style: "weird" })).result!;
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toContain("style");
+  });
+});
+
+describe("longform_rewrite（v0.9.99 候选）", () => {
+  const WALL = Array.from(
+    { length: 8 },
+    (_, i) =>
+      `第 ${i + 1} 项事实记录显示，该模块在 2026 年 3 月完成了第 ${i + 1} 轮验证，参与人数为 ${10 + i} 人，记录编号为 R-${100 + i}，结论与上一轮保持一致。`,
+  ).join("");
+  const EXTRA = Array.from(
+    { length: 14 },
+    (_, i) =>
+      `补充记录 ${i + 1}：该模块在 2026 年 4 月完成了第 ${i + 1} 次复核，参与人数为 ${20 + i} 人，记录编号为 S-${200 + i}，结论与上一轮保持一致。`,
+  ).join("");
+  const LONG_DOC = `# 长文重写测试
+
+## 一、背景
+
+首先，团队紧紧围绕年度目标持续加大投入，不断完善协同机制，取得了显著成效。其次，各项工作进一步深入推进，切实提升了整体效率。综上所述，下一步将继续坚定不移地推进高质量发展。
+
+## 二、事实
+
+${WALL}
+
+${EXTRA}
+
+## 三、结论
+
+以上记录均已归档，后续按计划复核。`;
+
+  it("短稿原样返回，eligible=false", async () => {
+    const r = (await call(1, "longform_rewrite", { text: "这是一段短稿。" })).result!;
+    const sc = r.structuredContent!;
+    expect(sc.eligible).toBe(false);
+    expect(sc.text).toBe("这是一段短稿。");
+    expect(r.content[0].text).toContain("未超过 1200 字门槛");
+  });
+
+  it("长文返回改后正文与目标段报告，compare 不通过不放行", async () => {
+    const r = (
+      await call(2, "longform_rewrite", { text: LONG_DOC, intensity: 0.8, seed: 20261224 })
+    ).result!;
+    const sc = r.structuredContent!;
+    expect(sc.eligible).toBe(true);
+    expect(sc.visibleChars).toBeGreaterThan(1200);
+    expect(sc.changedTargets).toBeGreaterThanOrEqual(1);
+    expect(sc.fidelityBlocks).toBe(0);
+    expect(sc.fidelityReviews).toBe(0);
+    expect(sc.text).toContain("# 长文重写测试");
+    expect(r.content[0].text).toContain("长文定向重写");
+  });
+
+  it("splitWalls 非法值报参数错", async () => {
+    const r = (await call(3, "longform_rewrite", { text: LONG_DOC, splitWalls: "yes" })).result!;
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("splitWalls");
+  });
+
+  it("maxTargets / force 非法值报参数错，splitWalls=false 不切墙", async () => {
+    const badMax = (await call(4, "longform_rewrite", { text: LONG_DOC, maxTargets: 0 })).result!;
+    expect(badMax.isError).toBe(true);
+    expect(badMax.content[0].text).toContain("maxTargets");
+    const badForce = (await call(5, "longform_rewrite", { text: LONG_DOC, force: "yes" })).result!;
+    expect(badForce.isError).toBe(true);
+    expect(badForce.content[0].text).toContain("force");
+    const noSplit = (await call(6, "longform_rewrite", { text: LONG_DOC, splitWalls: false }))
+      .result!;
+    expect(noSplit.structuredContent!.splitWalls).toBe(0);
   });
 });
 

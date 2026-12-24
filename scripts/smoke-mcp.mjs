@@ -102,7 +102,7 @@ try {
 
   const list = await rpc("tools/list", {});
   const names = (list.result?.tools ?? []).map((t) => t.name);
-  check("tools/list", names.length === 12, names.join(" / "));
+  check("tools/list", names.length === 13, names.join(" / "));
   const allOut = (list.result?.tools ?? []).every(
     (t) =>
       t.outputSchema?.type === "object" && Object.keys(t.outputSchema?.properties ?? {}).length > 0,
@@ -197,6 +197,14 @@ try {
     typeof lf.result?.structuredContent?.before?.templateMarkers === "number" &&
       lf.result.structuredContent.before.templateMarkers > 0,
     `模板标记 ${lf.result?.structuredContent?.before?.templateMarkers}`,
+  );
+
+  const lw = await rpc("tools/call", { name: "longform_rewrite", arguments: { text: longText } });
+  check(
+    "longform_rewrite 短稿原样返回",
+    lw.result?.structuredContent?.eligible === false &&
+      lw.result.structuredContent.text === longText,
+    `可见 ${lw.result?.structuredContent?.visibleChars} 字`,
   );
 
   const rv = await rpc("tools/call", {
