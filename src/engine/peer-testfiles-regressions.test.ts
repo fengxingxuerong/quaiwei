@@ -522,5 +522,12 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
       seed: SEED,
     });
     expect(s3).not.toMatch(/[呀呢吧嘛]。?$/);
+    const t2 = humanize(
+      "调研发现，确权颁证不仅是土地流转的前提，也是农民增加收益的基础，更是农民获得公平收益的依据。",
+      { intensity: INTENSITY, seed: SEED },
+    );
+    expect(t2).toMatch(/不[光但]是土地流转的前提，也是/);
+    expect(t2).toContain("基础，更是");
+    expect(t2).not.toContain("拿到");
   });
 });
