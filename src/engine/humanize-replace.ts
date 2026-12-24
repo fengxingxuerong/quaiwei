@@ -574,6 +574,19 @@ export function stripWhenFrame(text: string): string {
  * 孤立的转折/因果连词不能独立成句；接回逗号。只处理后接正文的窄形态，
  * 不动引语里的「可是。」。
  */
+/**
+ * 2026-12-24（humanize-zh SFT 学术摘要 row 4）：科研语料的“方法/结果”句常被切成
+ * 「…奶牛。随机分为三组。」「…趋势。在产后14天达到峰值。」「…表达。提示…」。
+ * 这些句首是光杆谓语/时间状语，不能独立成句。只在研究/试验语料里并回前句，
+ * 避免把正常议论文的短句也合并。
+ */
+export function mergeResearchFragments(text: string): string {
+  return text.replace(
+    /。((?:提示|其中(?!，)|在[^，。]{0,12}(?:达到|呈现|显示|出现|保持|升高|降低)|随机|分别|共同|进而|从而|以期|以便)[^。！？]{0,40})。/g,
+    "，$1。",
+  );
+}
+
 export function repairOrphanConjunctions(text: string): string {
   // 2026-12-24（humanize-zh SFT 语料 row 57）：「…积极作用。及其在构建…」
   // 「及其」不能起句，句号切开后必须并回前句；用「以及其」保持“及其”的原义。

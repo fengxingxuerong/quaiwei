@@ -58,7 +58,7 @@ import { convergeSentenceDensity } from "./structure-convergence.ts";
 import { sameSentenceBoundaries } from "./sentence-boundary.ts";
 import { humanizePreserve } from "./humanize-preserve.ts";
 import { splitSentenceSpans } from "./sentence-spans.ts";
-import { repairOrphanConjunctions } from "./humanize-replace.ts";
+import { repairOrphanConjunctions, mergeResearchFragments } from "./humanize-replace.ts";
 
 import {
   countPadHeads,
@@ -1402,6 +1402,8 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
   // 逐句处理时删空单句会被「空结果回退」还原，整篇后置清理才吃得掉。
   if (opts.style !== "academic" && !officialDoc && !academicDocLike) result = stripAiTells(result);
   result = repairOrphanConjunctions(result);
+  if (/(?:研究|试验|结果表明|结果显示|本文|摘要|对照组|显著性)/.test(text))
+    result = mergeResearchFragments(result);
   // 2026-12-24 论文复评：词表把「然而」降成「可是」会让学术语气口语化（判官 fidelity review）。
   // 学术/正式稿统一回「然而」，其他体裁保留口语转折。
   if (academicDocLike) result = result.replace(/可是(?=[，。；])/g, "然而");

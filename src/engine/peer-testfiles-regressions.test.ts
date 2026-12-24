@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { humanize } from "./humanize";
+import { mergeResearchFragments } from "./humanize-replace";
 
 const SEED = 20261223;
 const INTENSITY = 0.9;
@@ -452,5 +453,11 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     });
     expect(j).toContain("通过将");
     expect(j).not.toContain("靠将");
+    const kSrc =
+      "本试验选取30头健康奶牛。随机分为三组，每组10头。各组相对表达量呈先升后降趋势。在产后14天达到峰值。上调脂肪表达。提示产前降低能量摄入有益。";
+    const kMerged = mergeResearchFragments(kSrc);
+    expect(kMerged).toContain("奶牛，随机分为三组");
+    expect(kMerged).toContain("趋势，在产后14天达到峰值");
+    expect(kMerged).toContain("表达，提示产前");
   });
 });
