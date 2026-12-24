@@ -68,6 +68,12 @@ describe("rewriteLongform", () => {
       "甲；乙；丙。",
     );
     expect(applyLongPlanActions("综上所述，方案可行。", ["rewrite-closing"])).toBe("方案可行。");
+    expect(applyLongPlanActions("下一步，将继续完善服务。", ["rewrite-closing"])).toBe(
+      "接下来，会继续完善服务。",
+    );
+    expect(applyLongPlanActions("只有这样，才能把事做完。", ["rewrite-closing"])).toBe(
+      "这样，才能把事做完。",
+    );
     expect(applyLongPlanActions("近年来的变化值得关注。", ["rewrite-opening"])).toBe(
       "近年来的变化值得关注。",
     );
@@ -77,6 +83,12 @@ describe("rewriteLongform", () => {
     expect(applyLongPlanActions("**触发词：** 一方面……另一方面……", ["collapse-enumeration"])).toBe(
       "**触发词：** 一方面……另一方面……",
     );
+    expect(applyLongPlanActions("**词表：** 综上所述、总而言之、下一步", ["rewrite-closing"])).toBe(
+      "**词表：** 综上所述、总而言之、下一步",
+    );
+    expect(
+      applyLongPlanActions("说明（综上所述、下一步等套话，不要照抄）", ["rewrite-closing"]),
+    ).toBe("说明（综上所述、下一步等套话，不要照抄）");
     expect(applyLongPlanActions("> 首先，甲；其次，乙。", ["collapse-enumeration"])).toBe(
       "> 首先，甲；其次，乙。",
     );
@@ -86,6 +98,11 @@ describe("rewriteLongform", () => {
     expect(applyLongPlanActions("词汇：套话（首先其次最后）", ["collapse-enumeration"])).toBe(
       "词汇：套话（首先其次最后）",
     );
+    expect(
+      applyLongPlanActions("其一，短期债务风险上升。\n其二，无息负债更脆弱。", [
+        "collapse-enumeration",
+      ]),
+    ).toBe("短期债务风险上升。\n无息负债更脆弱。");
     expect(applyLongPlanActions("再次打开，再次退出。", ["collapse-enumeration"])).toBe(
       "再次打开，再次退出。",
     );

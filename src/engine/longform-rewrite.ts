@@ -13,6 +13,7 @@ import { humanize, type HumanizeOptions } from "./humanize";
 import { compareFidelity, type FidelityReport } from "./fidelity-compare";
 import {
   buildLongEditPlan,
+  hasEnumerationSequence,
   isHeadingLine,
   joinParagraphBlocks,
   splitParagraphBlocks,
@@ -77,7 +78,7 @@ function isActionProtectedLine(line: string): boolean {
     /^\s*\|/.test(line) ||
     /^\s*(?:```|~~~)/.test(line) ||
     /^\s{4,}\S/.test(line) ||
-    /^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:\*\*)?(?:改写前|改写后|触发词|原始文本|示例|反例|骨架|触发|保护|动作|复扫)(?:\*\*)?\s*[:：]/.test(
+    /^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:\*\*)?(?:改写前|改写后|触发词|原始文本|示例|反例|骨架|触发|保护|动作|复扫|词表|禁用|黑名单|常用词|套话)(?:\*\*)?\s*[:：]/.test(
       line,
     )
   ) {
@@ -90,30 +91,31 @@ function isActionProtectedLine(line: string): boolean {
   ) {
     return true;
   }
-  // 括号/引号里的枚举通常是“举例”或“词表”，删了会改变示例本身。
-  if (/[（(][^）)]*(?:首先|其次|最后|一是|二是|一方面)[^）)]*[）)]/.test(line)) return true;
+  // 括号/引号里的枚举或套话通常是“举例/词表”，删了会改变示例本身。
   if (
-    /[“”"'「」][^“”"'「」]*(?:首先|其次|最后|一是|二是|一方面)[^“”"'「」]*[“”"'「」]/.test(line)
+    /[（(][^）)]*(?:首先|其次|最后|一是|二是|一方面|综上所述|总而言之|总的来说|总之|由此可见|下一步|将继续|只有这样)[^）)]*[）)]/.test(
+      line,
+    )
+  ) {
+    return true;
+  }
+  if (
+    /[“”"'「」][^“”"'「」]*(?:首先|其次|最后|一是|二是|一方面|综上所述|总而言之|总的来说|总之|由此可见|下一步|将继续|只有这样)[^“”"'「」]*[“”"'「」]/.test(
+      line,
+    )
   ) {
     return true;
   }
   return false;
 }
 
-/** 只有成组的枚举/分点才值得collapse；孤立的“再次”“最后”不是路标。 */
-function hasEnumerationSequence(line: string): boolean {
-  const has = (re: RegExp): boolean => re.test(line);
-  return (
-    (has(/一是/) && has(/二是/)) ||
-    (has(/其一/) && has(/其二/)) ||
-    (has(/一方面/) && has(/另一方面/)) ||
-    (has(/首先/) && (has(/其次/) || has(/最后/) || has(/然后/)))
-  );
-}
-
-function applyLineActions(line: string, actions: LongPlanAction[]): string {
+function applyLineActions(
+  line: string,
+  actions: LongPlanAction[],
+  collapseSequence: boolean,
+): string {
   let out = line;
-  if (actions.includes("collapse-enumeration") && hasEnumerationSequence(out)) {
+  if (actions.includes("collapse-enumeration") && collapseSequence) {
     // 「其次来自…」直接删会变成两个并列的「来自…」，用「也」承接更自然；
     // 后面带逗号的枚举仍走删路标，不插入额外连接词。
     out = out.replace(/其次(?=[\u4e00-\u9fa5])/g, "也");
@@ -135,6 +137,11 @@ function applyLineActions(line: string, actions: LongPlanAction[]): string {
     );
   }
   if (actions.includes("rewrite-closing")) {
+    // 这些是官方腔套式，不是事实本身；替换比删除更稳，时间/动作都保留。
+    out = out
+      .replace(/下一步/g, "接下来")
+      .replace(/将继续/g, "会继续")
+      .replace(/只有这样/g, "这样");
     out = out.replace(
       /(^|[。！？]\s*)(?:综上所述|总而言之|总的来说|总之|由此可见)[、，,：:]\s*/g,
       "$1",
@@ -153,9 +160,20 @@ function applyLineActions(line: string, actions: LongPlanAction[]): string {
  */
 export function applyLongPlanActions(text: string, actions: LongPlanAction[]): string {
   if (actions.length === 0) return text;
+  // 枚举组可能跨行（「其一，…」「其二，…」各占一行）；序列判定必须看整块，
+  // 否则单行永远凑不齐一组，动作层会把整块安全地“什么都不做”。
+  // 只看未被保护的行，避免引用/示例里的“其一/其二”给正文授权。
+  const actionable = text
+    .split("\n")
+    .filter((line) => !isActionProtectedLine(line))
+    .join("\n");
+  const collapseSequence =
+    actions.includes("collapse-enumeration") && hasEnumerationSequence(actionable);
   return text
     .split("\n")
-    .map((line) => (isActionProtectedLine(line) ? line : applyLineActions(line, actions)))
+    .map((line) =>
+      isActionProtectedLine(line) ? line : applyLineActions(line, actions, collapseSequence),
+    )
     .join("\n");
 }
 

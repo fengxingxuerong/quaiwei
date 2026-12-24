@@ -7,6 +7,7 @@ import {
   isHeadingLine,
   isParagraphTargetCandidate,
   joinParagraphBlocks,
+  looksLikeOutlineBlock,
   maxLongTargetsFor,
   plannedActionsOf,
   residualTemplateMarkers,
@@ -52,6 +53,17 @@ describe("long-targets（长文段落级定向去模板选取）", () => {
     expect(isParagraphTargetCandidate("一、基本情况")).toBe(false);
     expect(isParagraphTargetCandidate("关于城东区公共文化服务体系建设情况的调研报告")).toBe(false);
     expect(isParagraphTargetCandidate("```ts\nconst a = 1;\n```")).toBe(false);
+    expect(
+      isParagraphTargetCandidate(
+        "---\nname: demo\ndescription: 一段足够长的描述，带标点，也不该被改写。\n---",
+      ),
+    ).toBe(false);
+    expect(
+      looksLikeOutlineBlock("第一章 绪论\n第一节 研究背景和研究意义\n一、 研究背景\n二、 研究意义"),
+    ).toBe(true);
+    expect(
+      looksLikeOutlineBlock("这是一段完整的话，里面有标点。\n第二行也是完整的话，仍然有标点。"),
+    ).toBe(false);
   });
 
   it("评分识别排比骨架与公式化词，数据段得 0 分", () => {
@@ -223,6 +235,9 @@ describe("long-targets（长文段落级定向去模板选取）", () => {
     expect(sectionRoleOf("二、存在的主要问题")).toBe("problem");
     expect(sectionRoleOf("三、下一步工作建议")).toBe("suggestion");
     expect(plannedActionsOf("一是布局不均。二是供给不足。")).toContain("collapse-enumeration");
+    expect(plannedActionsOf("不仅布局不均，与此同时供给也不足。")).not.toContain(
+      "collapse-enumeration",
+    );
     expect(plannedActionsOf("下一步，将继续完善服务。")).toContain("rewrite-closing");
 
     const plan = buildLongEditPlan(DOC);

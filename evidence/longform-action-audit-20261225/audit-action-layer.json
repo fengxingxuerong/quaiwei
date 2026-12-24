@@ -1,0 +1,5478 @@
+{
+  "root": "D:\\projects\\_peerrepos-20261223",
+  "scannedMarkdown": 800,
+  "eligibleDocs": 506,
+  "docsWithTargets": 45,
+  "docsWithActionChanges": 6,
+  "fullRewrite": true,
+  "totalTargets": 89,
+  "changedTargets": 19,
+  "actionLayerChangedTargets": 19,
+  "humanizeOnlyTargets": 31,
+  "targetsWithActions": 58,
+  "changedActionTargets": 19,
+  "actionExecutionRate": 32.8,
+  "fullRewriteTotals": {
+    "targets": 89,
+    "changedTargets": 58,
+    "actionsApplied": 19,
+    "actionOnlyTargets": 11,
+    "fidelityBlocks": 0,
+    "fidelityReviews": 1,
+    "splitWalls": 91
+  },
+  "plannedCounts": {
+    "collapse-enumeration": 39,
+    "rewrite-closing": 22,
+    "rewrite-opening": 2,
+    "tighten-formulaic": 17
+  },
+  "skipCounts": {
+    "collapse-protected-or-unmatched": 21,
+    "no-action": 31,
+    "no-op": 11,
+    "opening-not-implemented": 1,
+    "closing-not-implemented": 3,
+    "tighten-only": 3
+  },
+  "errors": [],
+  "files": [
+    {
+      "file": "..\\_peerrepos-20261223\\BypassAIGC\\README.md",
+      "visibleChars": 4665,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\BypassAIGC\\package\\README.md",
+      "visibleChars": 1504,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\BypassAIGC\\package\\frontend\\public\\sample-paper-level2.md",
+      "visibleChars": 1342,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\BypassAIGC\\package\\frontend\\public\\sample-paper.md",
+      "visibleChars": 2402,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\Humanizer-zh\\README.md",
+      "visibleChars": 2766,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\Humanizer-zh\\SKILL.md",
+      "visibleChars": 7455,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 10,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 88,
+          "afterChars": 88,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\de-ai-flavor\\PUBLISH.md",
+      "visibleChars": 4093,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\de-ai-flavor\\README.md",
+      "visibleChars": 8668,
+      "eligible": true,
+      "targetCount": 4,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 20,
+          "actions": [
+            "collapse-enumeration",
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 238,
+          "afterChars": 238,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        },
+        {
+          "blockIndex": 22,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 467,
+          "afterChars": 467,
+          "protectedLines": 9,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 28,
+          "actions": [
+            "collapse-enumeration",
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 189,
+          "afterChars": 189,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        },
+        {
+          "blockIndex": 104,
+          "actions": [
+            "collapse-enumeration",
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 70,
+          "afterChars": 70,
+          "protectedLines": 2,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 4,
+        "changedTargets": 3,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\de-ai-flavor\\SKILL.md",
+      "visibleChars": 8128,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\de-ai-flavor\\output\\GPT-6_Astra_改写结果.txt",
+      "visibleChars": 1838,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\de-ai-flavor\\reference.md",
+      "visibleChars": 3869,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\essay-humanizer\\README.md",
+      "visibleChars": 13477,
+      "eligible": true,
+      "targetCount": 2,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 24,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 351,
+          "afterChars": 351,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        },
+        {
+          "blockIndex": 34,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 349,
+          "afterChars": 349,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 2,
+        "changedTargets": 2,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\essay-humanizer\\v1.2\\README.md",
+      "visibleChars": 1290,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\essay-humanizer\\v2.0\\README.md",
+      "visibleChars": 2773,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\human-writing\\AGENTS.md",
+      "visibleChars": 2658,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\human-writing\\CHANGELOG.md",
+      "visibleChars": 2044,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\human-writing\\README.md",
+      "visibleChars": 3715,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\human-writing\\human-writing\\SKILL.md",
+      "visibleChars": 5481,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 1,
+      "targets": [
+        {
+          "blockIndex": 3,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": true,
+          "beforeChars": 50,
+          "afterChars": 47,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 1,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\human-writing\\human-writing\\references\\fiction.md",
+      "visibleChars": 1855,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\human-writing\\human-writing\\references\\formats.md",
+      "visibleChars": 1505,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\human-writing\\human-writing\\references\\forum-prose.md",
+      "visibleChars": 7854,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\human-writing\\human-writing\\references\\reality.md",
+      "visibleChars": 1971,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\human-writing\\human-writing\\references\\revision.md",
+      "visibleChars": 4616,
+      "eligible": true,
+      "targetCount": 2,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 67,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 113,
+          "afterChars": 113,
+          "protectedLines": 1,
+          "skipReason": "no-op"
+        },
+        {
+          "blockIndex": 85,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 105,
+          "afterChars": 105,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 2,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\AI humanizer_implementation_plan.md",
+      "visibleChars": 3013,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\README.md",
+      "visibleChars": 2011,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\docs\\plans\\2026-05-15-adversarial-beam-v2.md",
+      "visibleChars": 11350,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 71,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 204,
+          "afterChars": 204,
+          "protectedLines": 4,
+          "skipReason": "no-op"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\papers\\AI 文本检测对抗性研究.md",
+      "visibleChars": 25317,
+      "eligible": true,
+      "targetCount": 2,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 25,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 587,
+          "afterChars": 587,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        },
+        {
+          "blockIndex": 46,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 320,
+          "afterChars": 320,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 2,
+        "changedTargets": 2,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 2
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\papers\\deep-research-report (1).md",
+      "visibleChars": 13252,
+      "eligible": true,
+      "targetCount": 4,
+      "actionLayerChangedTargets": 1,
+      "targets": [
+        {
+          "blockIndex": 1,
+          "actions": [
+            "rewrite-opening"
+          ],
+          "changed": false,
+          "beforeChars": 613,
+          "afterChars": 613,
+          "protectedLines": 0,
+          "skipReason": "opening-not-implemented"
+        },
+        {
+          "blockIndex": 8,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": true,
+          "beforeChars": 508,
+          "afterChars": 502,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 53,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 164,
+          "afterChars": 164,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 57,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 147,
+          "afterChars": 147,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 4,
+        "changedTargets": 4,
+        "actionsApplied": 1,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 1
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\test\\paper.txt",
+      "visibleChars": 61604,
+      "eligible": true,
+      "targetCount": 8,
+      "actionLayerChangedTargets": 8,
+      "targets": [
+        {
+          "blockIndex": 11,
+          "actions": [
+            "collapse-enumeration",
+            "rewrite-closing",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 11042,
+          "afterChars": 11022,
+          "protectedLines": 1,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 15,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 3485,
+          "afterChars": 3479,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 19,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 1351,
+          "afterChars": 1336,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 21,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 3635,
+          "afterChars": 3629,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 28,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 4702,
+          "afterChars": 4674,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 29,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 986,
+          "afterChars": 972,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 41,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 3631,
+          "afterChars": 3589,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 42,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 7210,
+          "afterChars": 7158,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        }
+      ],
+      "full": {
+        "targetCount": 8,
+        "changedTargets": 8,
+        "actionsApplied": 8,
+        "actionOnlyTargets": 7,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 20
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\test\\paper_chunk.txt",
+      "visibleChars": 1996,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 1,
+      "targets": [
+        {
+          "blockIndex": 0,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 2032,
+          "afterChars": 2026,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 1,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 1
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\test\\paper_chunk_detect.txt",
+      "visibleChars": 1607,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\test\\paper_detect.txt",
+      "visibleChars": 2096,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\test\\轻资产运营模式下M公司财务风险管理研究（最新版完整版）.txt",
+      "visibleChars": 61604,
+      "eligible": true,
+      "targetCount": 8,
+      "actionLayerChangedTargets": 7,
+      "targets": [
+        {
+          "blockIndex": 17,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 366,
+          "afterChars": 360,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 243,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 709,
+          "afterChars": 703,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 298,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 359,
+          "afterChars": 359,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 332,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": true,
+          "beforeChars": 184,
+          "afterChars": 175,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 357,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": true,
+          "beforeChars": 343,
+          "afterChars": 335,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 366,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 267,
+          "afterChars": 253,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 437,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": true,
+          "beforeChars": 253,
+          "afterChars": 244,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        },
+        {
+          "blockIndex": 518,
+          "actions": [
+            "collapse-enumeration",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 416,
+          "afterChars": 407,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        }
+      ],
+      "full": {
+        "targetCount": 8,
+        "changedTargets": 8,
+        "actionsApplied": 7,
+        "actionOnlyTargets": 4,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 13
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\test_phase3.txt",
+      "visibleChars": 2354,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\test_report.txt",
+      "visibleChars": 1597,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\test_snippet_report.txt",
+      "visibleChars": 1753,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 0,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 521,
+          "afterChars": 521,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-cn\\test_snippet_report_phase1.txt",
+      "visibleChars": 2318,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\CHANGELOG.md",
+      "visibleChars": 3568,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\README-zh.md",
+      "visibleChars": 9986,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\README.md",
+      "visibleChars": 13471,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\docs\\README.md",
+      "visibleChars": 1389,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\docs\\api-reference.md",
+      "visibleChars": 3497,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\docs\\configuration.md",
+      "visibleChars": 3809,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\docs\\faq.md",
+      "visibleChars": 1717,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\docs\\installation.md",
+      "visibleChars": 2408,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\docs\\lynote-comparison.md",
+      "visibleChars": 3670,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\docs\\n8n-guide.md",
+      "visibleChars": 1725,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\docs\\pipeline.md",
+      "visibleChars": 3761,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\docs\\research-notes.md",
+      "visibleChars": 3544,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\docs\\techniques.md",
+      "visibleChars": 6796,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\examples\\showcase\\README.md",
+      "visibleChars": 2033,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\examples\\showcase\\example_01.md",
+      "visibleChars": 3977,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\examples\\showcase\\example_02.md",
+      "visibleChars": 3804,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\examples\\showcase\\example_03.md",
+      "visibleChars": 4078,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\examples\\showcase\\example_04.md",
+      "visibleChars": 3940,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\examples\\showcase\\example_05.md",
+      "visibleChars": 3754,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\training-data-pipeline\\README.md",
+      "visibleChars": 6213,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\training-data-pipeline\\README.zh-CN.md",
+      "visibleChars": 3705,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\training-data-pipeline\\data\\README.md",
+      "visibleChars": 1407,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\training-data-pipeline\\docs\\ARCHITECTURE.md",
+      "visibleChars": 3702,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\training-data-pipeline\\docs\\ARCHITECTURE.zh-CN.md",
+      "visibleChars": 2126,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\training-data-pipeline\\docs\\DATA_CONSTRUCTION.md",
+      "visibleChars": 5464,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\training-data-pipeline\\docs\\DATA_CONSTRUCTION.zh-CN.md",
+      "visibleChars": 2725,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\training-data-pipeline\\docs\\PROMPTS.md",
+      "visibleChars": 3118,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-text\\training-data-pipeline\\docs\\PROMPTS.zh-CN.md",
+      "visibleChars": 2121,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-zh\\README.md",
+      "visibleChars": 2373,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanize-zh\\README_zh.md",
+      "visibleChars": 1570,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-blader\\AGENTS.md",
+      "visibleChars": 3249,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-blader\\CHANGELOG.md",
+      "visibleChars": 8571,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-blader\\README.md",
+      "visibleChars": 11314,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-blader\\SKILL.md",
+      "visibleChars": 17976,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-blader\\skills\\humanizer\\SKILL.md",
+      "visibleChars": 17976,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-blader\\tests\\edits.md",
+      "visibleChars": 4411,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\AGENTS.md",
+      "visibleChars": 17421,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\README.md",
+      "visibleChars": 28358,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\README.zh.md",
+      "visibleChars": 18136,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\app\\README.md",
+      "visibleChars": 17868,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\app\\packaging\\windows\\README.md",
+      "visibleChars": 5510,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\app\\web\\fonts\\OFL-BricolageGrotesque.txt",
+      "visibleChars": 3711,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\app\\web\\fonts\\OFL-InstrumentSans.txt",
+      "visibleChars": 3839,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\app\\web\\fonts\\OFL-JetBrainsMono.txt",
+      "visibleChars": 3825,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\docs\\DATA.md",
+      "visibleChars": 17746,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\docs\\DATA.zh.md",
+      "visibleChars": 9898,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\docs\\INSTALL.md",
+      "visibleChars": 12320,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\docs\\INSTALL.zh.md",
+      "visibleChars": 7295,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\docs\\QUANTIZATION.md",
+      "visibleChars": 11147,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\docs\\QUANTIZATION.zh.md",
+      "visibleChars": 6681,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\docs\\USAGE.md",
+      "visibleChars": 41483,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\docs\\USAGE.zh.md",
+      "visibleChars": 28940,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\README.md",
+      "visibleChars": 6058,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\blog_personal_00_glm.txt",
+      "visibleChars": 2061,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\blog_personal_02_sonnet.txt",
+      "visibleChars": 1494,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\blog_personal_04_luna.txt",
+      "visibleChars": 1659,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\blog_personal_06_glm.txt",
+      "visibleChars": 2191,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\blog_personal_08_sonnet.txt",
+      "visibleChars": 1779,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\blog_personal_10_luna.txt",
+      "visibleChars": 1942,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\blog_personal_12_glm.txt",
+      "visibleChars": 1719,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\blog_personal_14_sonnet.txt",
+      "visibleChars": 1680,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\email_prof_02_glm.txt",
+      "visibleChars": 1205,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\email_prof_11_glm.txt",
+      "visibleChars": 1270,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\email_prof_17_glm.txt",
+      "visibleChars": 1279,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\email_work_11_glm.txt",
+      "visibleChars": 1403,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\email_work_17_glm.txt",
+      "visibleChars": 1218,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_opinion_01_luna.txt",
+      "visibleChars": 1765,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_opinion_03_glm.txt",
+      "visibleChars": 1759,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_opinion_05_sonnet.txt",
+      "visibleChars": 1917,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_opinion_07_luna.txt",
+      "visibleChars": 1797,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_opinion_09_glm.txt",
+      "visibleChars": 1942,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_opinion_11_sonnet.txt",
+      "visibleChars": 1760,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_opinion_13_luna.txt",
+      "visibleChars": 1759,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_opinion_15_glm.txt",
+      "visibleChars": 1948,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_opinion_17_sonnet.txt",
+      "visibleChars": 1891,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_student_01_luna.txt",
+      "visibleChars": 1754,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_student_03_glm.txt",
+      "visibleChars": 2161,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_student_05_sonnet.txt",
+      "visibleChars": 1694,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_student_07_luna.txt",
+      "visibleChars": 1688,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_student_09_glm.txt",
+      "visibleChars": 2365,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_student_11_sonnet.txt",
+      "visibleChars": 1879,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_student_13_luna.txt",
+      "visibleChars": 2130,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_student_15_glm.txt",
+      "visibleChars": 1897,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_student_17_sonnet.txt",
+      "visibleChars": 1837,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\essay_student_19_luna.txt",
+      "visibleChars": 1683,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\forum_answer_01_luna.txt",
+      "visibleChars": 1337,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\forum_answer_03_glm.txt",
+      "visibleChars": 1708,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\forum_answer_05_sonnet.txt",
+      "visibleChars": 1343,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\forum_answer_07_luna.txt",
+      "visibleChars": 1404,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\forum_answer_09_glm.txt",
+      "visibleChars": 1514,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\forum_answer_11_sonnet.txt",
+      "visibleChars": 1505,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\forum_answer_13_luna.txt",
+      "visibleChars": 1498,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\forum_answer_15_glm.txt",
+      "visibleChars": 1721,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\forum_answer_17_sonnet.txt",
+      "visibleChars": 1719,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\memo_policy_02_sonnet.txt",
+      "visibleChars": 1874,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\memo_policy_04_luna.txt",
+      "visibleChars": 1825,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\memo_policy_06_glm.txt",
+      "visibleChars": 2192,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\memo_policy_08_sonnet.txt",
+      "visibleChars": 1664,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\memo_policy_10_luna.txt",
+      "visibleChars": 1966,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\memo_policy_12_glm.txt",
+      "visibleChars": 2159,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_00_glm.txt",
+      "visibleChars": 1992,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_02_sonnet.txt",
+      "visibleChars": 1853,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_04_luna.txt",
+      "visibleChars": 2170,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_06_glm.txt",
+      "visibleChars": 2543,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_08_sonnet.txt",
+      "visibleChars": 1508,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_10_luna.txt",
+      "visibleChars": 1763,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_12_glm.txt",
+      "visibleChars": 2042,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_14_sonnet.txt",
+      "visibleChars": 1887,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_16_luna.txt",
+      "visibleChars": 2130,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_18_glm.txt",
+      "visibleChars": 2047,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\paper_section_20_sonnet.txt",
+      "visibleChars": 1778,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\reddit_post_00_luna.txt",
+      "visibleChars": 1285,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\reddit_post_02_glm.txt",
+      "visibleChars": 1448,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\reddit_post_04_sonnet.txt",
+      "visibleChars": 1307,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\reddit_post_06_luna.txt",
+      "visibleChars": 1201,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\reddit_post_08_glm.txt",
+      "visibleChars": 1480,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\reddit_post_10_sonnet.txt",
+      "visibleChars": 1201,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\reddit_post_12_luna.txt",
+      "visibleChars": 1246,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\reddit_post_14_glm.txt",
+      "visibleChars": 1427,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\report_work_00_glm.txt",
+      "visibleChars": 1649,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\report_work_02_sonnet.txt",
+      "visibleChars": 1590,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\report_work_04_luna.txt",
+      "visibleChars": 1593,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\report_work_06_glm.txt",
+      "visibleChars": 1826,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\report_work_08_sonnet.txt",
+      "visibleChars": 1738,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\report_work_10_luna.txt",
+      "visibleChars": 1608,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\report_work_12_glm.txt",
+      "visibleChars": 1879,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\report_work_14_sonnet.txt",
+      "visibleChars": 1555,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\report_work_16_luna.txt",
+      "visibleChars": 1328,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\report_work_18_glm.txt",
+      "visibleChars": 1690,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\review_product_00_sonnet.txt",
+      "visibleChars": 1264,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\review_product_02_luna.txt",
+      "visibleChars": 1331,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\review_product_04_glm.txt",
+      "visibleChars": 1514,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\review_product_08_luna.txt",
+      "visibleChars": 1260,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300a\\review_product_10_glm.txt",
+      "visibleChars": 1443,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\blog_personal_01_luna.txt",
+      "visibleChars": 1786,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\blog_personal_03_glm.txt",
+      "visibleChars": 1776,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\blog_personal_05_sonnet.txt",
+      "visibleChars": 1732,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\blog_personal_07_luna.txt",
+      "visibleChars": 1732,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\blog_personal_09_glm.txt",
+      "visibleChars": 2044,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\blog_personal_11_sonnet.txt",
+      "visibleChars": 1469,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\blog_personal_13_luna.txt",
+      "visibleChars": 1631,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\blog_personal_15_glm.txt",
+      "visibleChars": 1915,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\email_prof_05_glm.txt",
+      "visibleChars": 1218,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\email_work_02_glm.txt",
+      "visibleChars": 1327,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\email_work_08_glm.txt",
+      "visibleChars": 1255,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\email_work_14_glm.txt",
+      "visibleChars": 1406,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\email_work_16_sonnet.txt",
+      "visibleChars": 1204,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_opinion_00_glm.txt",
+      "visibleChars": 1978,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_opinion_02_sonnet.txt",
+      "visibleChars": 1937,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_opinion_04_luna.txt",
+      "visibleChars": 1833,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_opinion_06_glm.txt",
+      "visibleChars": 1971,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_opinion_08_sonnet.txt",
+      "visibleChars": 1864,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_opinion_10_luna.txt",
+      "visibleChars": 1729,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_opinion_12_glm.txt",
+      "visibleChars": 2003,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_opinion_14_sonnet.txt",
+      "visibleChars": 1955,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_opinion_16_luna.txt",
+      "visibleChars": 1853,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_student_00_glm.txt",
+      "visibleChars": 2398,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_student_02_sonnet.txt",
+      "visibleChars": 1839,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_student_04_luna.txt",
+      "visibleChars": 1832,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_student_06_glm.txt",
+      "visibleChars": 2050,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_student_08_sonnet.txt",
+      "visibleChars": 2214,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_student_10_luna.txt",
+      "visibleChars": 1642,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_student_12_glm.txt",
+      "visibleChars": 2258,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_student_14_sonnet.txt",
+      "visibleChars": 1872,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_student_16_luna.txt",
+      "visibleChars": 2022,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\essay_student_18_glm.txt",
+      "visibleChars": 1994,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\forum_answer_00_glm.txt",
+      "visibleChars": 1641,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\forum_answer_02_sonnet.txt",
+      "visibleChars": 1526,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\forum_answer_04_luna.txt",
+      "visibleChars": 1572,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\forum_answer_06_glm.txt",
+      "visibleChars": 1881,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\forum_answer_08_sonnet.txt",
+      "visibleChars": 1570,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\forum_answer_12_glm.txt",
+      "visibleChars": 1642,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\forum_answer_14_sonnet.txt",
+      "visibleChars": 1408,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\forum_answer_16_luna.txt",
+      "visibleChars": 1486,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\memo_policy_00_glm.txt",
+      "visibleChars": 1883,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\memo_policy_03_glm.txt",
+      "visibleChars": 1936,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\memo_policy_05_sonnet.txt",
+      "visibleChars": 1593,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\memo_policy_07_luna.txt",
+      "visibleChars": 1800,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\memo_policy_09_glm.txt",
+      "visibleChars": 1932,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\memo_policy_11_sonnet.txt",
+      "visibleChars": 1812,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\memo_policy_13_luna.txt",
+      "visibleChars": 1863,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_01_luna.txt",
+      "visibleChars": 2377,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_03_glm.txt",
+      "visibleChars": 1781,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_05_sonnet.txt",
+      "visibleChars": 2079,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_07_luna.txt",
+      "visibleChars": 1838,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_09_glm.txt",
+      "visibleChars": 1988,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_11_sonnet.txt",
+      "visibleChars": 2140,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_13_luna.txt",
+      "visibleChars": 1594,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_15_glm.txt",
+      "visibleChars": 2005,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_17_sonnet.txt",
+      "visibleChars": 1712,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_19_luna.txt",
+      "visibleChars": 1965,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\paper_section_21_glm.txt",
+      "visibleChars": 2488,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\reddit_post_01_sonnet.txt",
+      "visibleChars": 1303,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\reddit_post_03_luna.txt",
+      "visibleChars": 1418,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\reddit_post_05_glm.txt",
+      "visibleChars": 1518,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\reddit_post_07_sonnet.txt",
+      "visibleChars": 1224,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\reddit_post_09_luna.txt",
+      "visibleChars": 1370,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\reddit_post_11_glm.txt",
+      "visibleChars": 1497,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\reddit_post_15_luna.txt",
+      "visibleChars": 1313,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\reddit_post_17_glm.txt",
+      "visibleChars": 1399,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\report_work_03_glm.txt",
+      "visibleChars": 1698,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\report_work_05_sonnet.txt",
+      "visibleChars": 1224,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\report_work_07_luna.txt",
+      "visibleChars": 1282,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\report_work_09_glm.txt",
+      "visibleChars": 1744,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\report_work_11_sonnet.txt",
+      "visibleChars": 1566,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\report_work_13_luna.txt",
+      "visibleChars": 1344,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\report_work_15_glm.txt",
+      "visibleChars": 1794,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\report_work_17_sonnet.txt",
+      "visibleChars": 1514,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\report_work_19_luna.txt",
+      "visibleChars": 1366,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\review_product_01_glm.txt",
+      "visibleChars": 1380,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\review_product_05_luna.txt",
+      "visibleChars": 1437,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\review_product_07_glm.txt",
+      "visibleChars": 1448,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\review_product_09_sonnet.txt",
+      "visibleChars": 1216,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\review_product_11_luna.txt",
+      "visibleChars": 1249,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\review_product_13_glm.txt",
+      "visibleChars": 1321,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\social_post_03_glm.txt",
+      "visibleChars": 1214,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\eval\\drafts\\300b\\social_post_15_glm.txt",
+      "visibleChars": 1288,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\hf\\README.md",
+      "visibleChars": 23154,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\llms.txt",
+      "visibleChars": 5410,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\space\\README.md",
+      "visibleChars": 3842,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\space\\fonts\\OFL-BricolageGrotesque.txt",
+      "visibleChars": 3711,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\space\\fonts\\OFL-InstrumentSans.txt",
+      "visibleChars": 3839,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-local-model\\space\\fonts\\OFL-JetBrainsMono.txt",
+      "visibleChars": 3825,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\CHANGELOG.md",
+      "visibleChars": 43510,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\CODE_OF_CONDUCT.md",
+      "visibleChars": 4851,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\CONTRIBUTING.md",
+      "visibleChars": 2049,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\README.md",
+      "visibleChars": 22391,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\SKILL.md",
+      "visibleChars": 18723,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\WARP.md",
+      "visibleChars": 7061,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\corpus\\RESULTS.md",
+      "visibleChars": 13997,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\eval\\cases.md",
+      "visibleChars": 3352,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\llms.txt",
+      "visibleChars": 2008,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\ai-check.md",
+      "visibleChars": 3291,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\coverage-map.md",
+      "visibleChars": 7532,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\elements-of-style-1918.md",
+      "visibleChars": 84718,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\improvement-loop.md",
+      "visibleChars": 2231,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\llm-artifacts.md",
+      "visibleChars": 8152,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\mattr-calibration.md",
+      "visibleChars": 2756,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\readability-calibration.md",
+      "visibleChars": 2144,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\registers.md",
+      "visibleChars": 3079,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\style-principles.md",
+      "visibleChars": 4491,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\tell-catalog.md",
+      "visibleChars": 30465,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\wiki-mode.md",
+      "visibleChars": 2855,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\reference\\worked-examples.md",
+      "visibleChars": 12516,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-pro\\scripts\\README.md",
+      "visibleChars": 9814,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-academic\\README.md",
+      "visibleChars": 3843,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-academic\\SKILL.md",
+      "visibleChars": 6321,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 44,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 50,
+          "afterChars": 50,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-academic\\SKILL_full.md",
+      "visibleChars": 10637,
+      "eligible": true,
+      "targetCount": 4,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 42,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 90,
+          "afterChars": 90,
+          "protectedLines": 2,
+          "skipReason": "collapse-protected-or-unmatched"
+        },
+        {
+          "blockIndex": 44,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 76,
+          "afterChars": 76,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        },
+        {
+          "blockIndex": 119,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 59,
+          "afterChars": 59,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        },
+        {
+          "blockIndex": 175,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 320,
+          "afterChars": 320,
+          "protectedLines": 3,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 4,
+        "changedTargets": 2,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-next\\README.md",
+      "visibleChars": 5597,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-next\\SKILL.md",
+      "visibleChars": 16111,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 277,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 74,
+          "afterChars": 74,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-next\\THIRD_PARTY_NOTICES.md",
+      "visibleChars": 3364,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-next\\docs\\upstream-sources.md",
+      "visibleChars": 3702,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-next\\references\\academic-writing.md",
+      "visibleChars": 3916,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-next\\references\\commercial-editing.md",
+      "visibleChars": 1286,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-next\\references\\grant-proposals.md",
+      "visibleChars": 1465,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-next\\tests\\README.md",
+      "visibleChars": 1270,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer-zh-next\\tests\\VALIDATION.md",
+      "visibleChars": 1324,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer\\AGENTS.md",
+      "visibleChars": 2185,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer\\CHANGELOG.md",
+      "visibleChars": 9332,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer\\README.md",
+      "visibleChars": 9436,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer\\SKILL.md",
+      "visibleChars": 15244,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer\\references\\do-not-flag.md",
+      "visibleChars": 5955,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer\\references\\examples.md",
+      "visibleChars": 13938,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer\\references\\tell-patterns.md",
+      "visibleChars": 21000,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer\\references\\text-hygiene.md",
+      "visibleChars": 4732,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanizer\\references\\voice-matching.md",
+      "visibleChars": 4876,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanpen-mcp\\README.ar.md",
+      "visibleChars": 11552,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanpen-mcp\\README.de.md",
+      "visibleChars": 13459,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanpen-mcp\\README.es.md",
+      "visibleChars": 13169,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanpen-mcp\\README.fr.md",
+      "visibleChars": 13625,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanpen-mcp\\README.it.md",
+      "visibleChars": 13306,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanpen-mcp\\README.ja.md",
+      "visibleChars": 8520,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanpen-mcp\\README.ko.md",
+      "visibleChars": 8604,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanpen-mcp\\README.md",
+      "visibleChars": 11482,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanpen-mcp\\README.pt.md",
+      "visibleChars": 13012,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\humanpen-mcp\\README.zh-CN.md",
+      "visibleChars": 7464,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\AGENTS.md",
+      "visibleChars": 1804,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\CHANGELOG.md",
+      "visibleChars": 1269,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\CONTRIBUTING.md",
+      "visibleChars": 2499,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\README.md",
+      "visibleChars": 7399,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\README_zh.md",
+      "visibleChars": 1930,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\SKILL.md",
+      "visibleChars": 11176,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\detector\\CATEGORIES.md",
+      "visibleChars": 4839,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\detector\\README.md",
+      "visibleChars": 2954,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\evals\\benchmark.md",
+      "visibleChars": 20550,
+      "eligible": true,
+      "targetCount": 2,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 14,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 57,
+          "afterChars": 57,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 102,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 150,
+          "afterChars": 150,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 2,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\evals\\real-samples.md",
+      "visibleChars": 14039,
+      "eligible": true,
+      "targetCount": 6,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 41,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 174,
+          "afterChars": 174,
+          "protectedLines": 3,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 63,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 224,
+          "afterChars": 224,
+          "protectedLines": 5,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 74,
+          "actions": [
+            "collapse-enumeration",
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 174,
+          "afterChars": 174,
+          "protectedLines": 5,
+          "skipReason": "collapse-protected-or-unmatched"
+        },
+        {
+          "blockIndex": 133,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 175,
+          "afterChars": 175,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 155,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 149,
+          "afterChars": 149,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 227,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 105,
+          "afterChars": 105,
+          "protectedLines": 1,
+          "skipReason": "closing-not-implemented"
+        }
+      ],
+      "full": {
+        "targetCount": 6,
+        "changedTargets": 4,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\evals\\run-eval.md",
+      "visibleChars": 4234,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\evals\\voice-samples.md",
+      "visibleChars": 1735,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 16,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 63,
+          "afterChars": 63,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\install\\claude-code.md",
+      "visibleChars": 1478,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\install\\other-platforms.md",
+      "visibleChars": 1407,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\plugins\\huorengan\\skills\\huorengan\\SKILL.md",
+      "visibleChars": 9653,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\README.md",
+      "visibleChars": 2140,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\boundary-cases.md",
+      "visibleChars": 3650,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 77,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 306,
+          "afterChars": 306,
+          "protectedLines": 9,
+          "skipReason": "no-op"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\examples.md",
+      "visibleChars": 11046,
+      "eligible": true,
+      "targetCount": 2,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 35,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 90,
+          "afterChars": 90,
+          "protectedLines": 1,
+          "skipReason": "no-op"
+        },
+        {
+          "blockIndex": 116,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 55,
+          "afterChars": 55,
+          "protectedLines": 1,
+          "skipReason": "no-op"
+        }
+      ],
+      "full": {
+        "targetCount": 2,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\human-rubric.md",
+      "visibleChars": 1472,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\operation-manual.md",
+      "visibleChars": 5860,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\phrases-en.md",
+      "visibleChars": 3130,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\phrases-zh.md",
+      "visibleChars": 4426,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\positive-style.md",
+      "visibleChars": 2673,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\protected-spans.md",
+      "visibleChars": 2017,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\quick-checklist.md",
+      "visibleChars": 1958,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 2,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 58,
+          "afterChars": 58,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\scene-guardrails.md",
+      "visibleChars": 1519,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\scene-packs.md",
+      "visibleChars": 4479,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\severity.md",
+      "visibleChars": 2079,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\skill-architecture.md",
+      "visibleChars": 4683,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\structures.md",
+      "visibleChars": 3558,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 76,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 69,
+          "afterChars": 69,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\voice-contract.md",
+      "visibleChars": 2037,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\huorengan\\references\\voice\\samples.md",
+      "visibleChars": 3271,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\no-ai-slop\\README.md",
+      "visibleChars": 2672,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\no-ai-slop\\plugin-submission.md",
+      "visibleChars": 1453,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\no-ai-slop\\skills\\no-ai-slop\\SKILL.md",
+      "visibleChars": 9102,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\no-ai-slop\\skills\\no-ai-slop\\eval.md",
+      "visibleChars": 2700,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\README.md",
+      "visibleChars": 8034,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\SKILL.md",
+      "visibleChars": 5140,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\docs\\products.md",
+      "visibleChars": 3007,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\readmes\\README.en.md",
+      "visibleChars": 3816,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\readmes\\README.es.md",
+      "visibleChars": 4189,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\readmes\\README.ja.md",
+      "visibleChars": 2426,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\readmes\\README.ko.md",
+      "visibleChars": 2227,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\references\\editing-boundaries.md",
+      "visibleChars": 4524,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 15,
+          "actions": [
+            "tighten-formulaic"
+          ],
+          "changed": false,
+          "beforeChars": 146,
+          "afterChars": 146,
+          "protectedLines": 0,
+          "skipReason": "tighten-only"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\references\\examples.md",
+      "visibleChars": 1574,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\references\\pattern-catalog.md",
+      "visibleChars": 7295,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\tests\\README.md",
+      "visibleChars": 4845,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\tests\\blind-review\\README.md",
+      "visibleChars": 2088,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\tests\\eval-manifest.txt",
+      "visibleChars": 33539,
+      "eligible": true,
+      "targetCount": 3,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 12,
+          "actions": [
+            "tighten-formulaic"
+          ],
+          "changed": false,
+          "beforeChars": 814,
+          "afterChars": 814,
+          "protectedLines": 1,
+          "skipReason": "tighten-only"
+        },
+        {
+          "blockIndex": 17,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 863,
+          "afterChars": 863,
+          "protectedLines": 2,
+          "skipReason": "collapse-protected-or-unmatched"
+        },
+        {
+          "blockIndex": 20,
+          "actions": [
+            "tighten-formulaic"
+          ],
+          "changed": false,
+          "beforeChars": 547,
+          "afterChars": 547,
+          "protectedLines": 0,
+          "skipReason": "tighten-only"
+        }
+      ],
+      "full": {
+        "targetCount": 3,
+        "changedTargets": 2,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 43
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\tests\\fixtures\\16-multisection-long-form.md",
+      "visibleChars": 1234,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 11,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 70,
+          "afterChars": 70,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\tests\\quality-review.md",
+      "visibleChars": 4145,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 5,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 244,
+          "afterChars": 244,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\tests\\reader-review.md",
+      "visibleChars": 2004,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\tests\\reference-calibration.md",
+      "visibleChars": 3598,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\tests\\zhuque-pilot.md",
+      "visibleChars": 3367,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\qu-ai-wei\\tests\\zhuque-smoke.md",
+      "visibleChars": 7480,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\remove-the-ai-vibe\\humanizer\\SKILL.md",
+      "visibleChars": 5007,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\remove-the-ai-vibe\\speak-like-human\\SKILL.md",
+      "visibleChars": 3149,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\renwei-writing\\LICENSE.md",
+      "visibleChars": 1212,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\renwei-writing\\README.en.md",
+      "visibleChars": 1542,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\renwei-writing\\SKILL.md",
+      "visibleChars": 2405,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\renwei-writing\\references\\case-study.md",
+      "visibleChars": 1254,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\renwei-writing\\references\\post-edit-checklist.md",
+      "visibleChars": 2097,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\CONTRIBUTING.md",
+      "visibleChars": 8369,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\README.ja.md",
+      "visibleChars": 12950,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\README.md",
+      "visibleChars": 17769,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\README.zh-CN.md",
+      "visibleChars": 11688,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\README.zh-TW.md",
+      "visibleChars": 11472,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\citations-narrative.md",
+      "visibleChars": 3238,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\citations-style.md",
+      "visibleChars": 9495,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\detectors.md",
+      "visibleChars": 3565,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\ecosystem.md",
+      "visibleChars": 2262,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\hemingway.md",
+      "visibleChars": 9939,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\newswriting-guides.md",
+      "visibleChars": 7571,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\platforms.md",
+      "visibleChars": 1774,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\rhythm-syntax.md",
+      "visibleChars": 8224,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\sources.md",
+      "visibleChars": 81416,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\storyscope.md",
+      "visibleChars": 6229,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\research\\zh-news-corpus.md",
+      "visibleChars": 6700,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia-hemingway\\SKILL.md",
+      "visibleChars": 1540,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\SKILL.md",
+      "visibleChars": 15110,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\discourse-pass.md",
+      "visibleChars": 4521,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\domains\\dev-replies.md",
+      "visibleChars": 2087,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\domains\\journalism.md",
+      "visibleChars": 7510,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\domains\\postmortems.md",
+      "visibleChars": 2093,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\domains\\release-notes.md",
+      "visibleChars": 1740,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\domains\\tech-articles.md",
+      "visibleChars": 2502,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\domains\\tickets.md",
+      "visibleChars": 1454,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\languages\\zh.md",
+      "visibleChars": 24177,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\model-fingerprints.md",
+      "visibleChars": 16419,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\narrative-pass.md",
+      "visibleChars": 11308,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\professional-pass.md",
+      "visibleChars": 7744,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\rubric.md",
+      "visibleChars": 8175,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\style-pass.md",
+      "visibleChars": 15815,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\voice-skills.md",
+      "visibleChars": 11172,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\voices\\PERSONA-TEMPLATE.md",
+      "visibleChars": 5767,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\voices\\hemingway.md",
+      "visibleChars": 10474,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\voices\\personas\\nyaneko.md",
+      "visibleChars": 11333,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\voices\\registry.md",
+      "visibleChars": 5153,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\sepia\\skills\\sepia\\references\\voices\\tw-journalism.md",
+      "visibleChars": 29176,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\CHANGELOG.md",
+      "visibleChars": 56126,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\CONTRIBUTING.md",
+      "visibleChars": 2171,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\README.md",
+      "visibleChars": 4188,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\automation\\eval\\README.md",
+      "visibleChars": 3591,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\benchmark-blind.md",
+      "visibleChars": 15418,
+      "eligible": true,
+      "targetCount": 3,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 47,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 351,
+          "afterChars": 351,
+          "protectedLines": 5,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 111,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 80,
+          "afterChars": 80,
+          "protectedLines": 1,
+          "skipReason": "no-op"
+        },
+        {
+          "blockIndex": 173,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 55,
+          "afterChars": 55,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 3,
+        "changedTargets": 2,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\benchmark-map.md",
+      "visibleChars": 3345,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\benchmark-tiers.md",
+      "visibleChars": 1894,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\benchmark.md",
+      "visibleChars": 40892,
+      "eligible": true,
+      "targetCount": 2,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 15,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 57,
+          "afterChars": 57,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 113,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 150,
+          "afterChars": 150,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 2,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 2
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\HUMAN-01.txt",
+      "visibleChars": 4437,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\HUMAN-02.txt",
+      "visibleChars": 2156,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 4,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 150,
+          "afterChars": 150,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\HUMAN-03.txt",
+      "visibleChars": 9037,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 11,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 173,
+          "afterChars": 173,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\HUMAN-04.txt",
+      "visibleChars": 3026,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 6,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 745,
+          "afterChars": 745,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 3
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\HUMAN-05.txt",
+      "visibleChars": 3786,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 7,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 1263,
+          "afterChars": 1263,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 1,
+        "splitWalls": 4
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\HUMAN-06.txt",
+      "visibleChars": 7973,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\HUMAN-07.txt",
+      "visibleChars": 6178,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\HUMAN-08.txt",
+      "visibleChars": 5613,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 8,
+          "actions": [
+            "rewrite-opening"
+          ],
+          "changed": false,
+          "beforeChars": 314,
+          "afterChars": 314,
+          "protectedLines": 0,
+          "skipReason": "no-op"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 1
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\HUMAN-09.txt",
+      "visibleChars": 1882,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\HUMAN-10.txt",
+      "visibleChars": 3153,
+      "eligible": true,
+      "targetCount": 2,
+      "actionLayerChangedTargets": 1,
+      "targets": [
+        {
+          "blockIndex": 2,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 581,
+          "afterChars": 581,
+          "protectedLines": 0,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 21,
+          "actions": [
+            "rewrite-closing",
+            "tighten-formulaic"
+          ],
+          "changed": true,
+          "beforeChars": 352,
+          "afterChars": 352,
+          "protectedLines": 0,
+          "skipReason": "changed"
+        }
+      ],
+      "full": {
+        "targetCount": 2,
+        "changedTargets": 1,
+        "actionsApplied": 1,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 1
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\human-corpus\\README.md",
+      "visibleChars": 4381,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\SKILL.md.txt",
+      "visibleChars": 11905,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\automation\\eval\\rewrite-prompt.md.txt",
+      "visibleChars": 2789,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\boundary-cases.md.txt",
+      "visibleChars": 3527,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 77,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 306,
+          "afterChars": 306,
+          "protectedLines": 9,
+          "skipReason": "no-op"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\examples.md.txt",
+      "visibleChars": 7201,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 35,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 134,
+          "afterChars": 134,
+          "protectedLines": 1,
+          "skipReason": "no-op"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\operation-manual.md.txt",
+      "visibleChars": 10376,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\phrases-en.md.txt",
+      "visibleChars": 3218,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\phrases-zh.md.txt",
+      "visibleChars": 5225,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\positive-style.md.txt",
+      "visibleChars": 3678,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\protected-spans.md.txt",
+      "visibleChars": 2227,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\scene-guardrails.md.txt",
+      "visibleChars": 1513,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\scene-packs.md.txt",
+      "visibleChars": 4060,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\severity.md.txt",
+      "visibleChars": 2251,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\legacy-v2.4.1\\references\\structures.md.txt",
+      "visibleChars": 8421,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 85,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 69,
+          "afterChars": 69,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\real-samples.md",
+      "visibleChars": 15566,
+      "eligible": true,
+      "targetCount": 6,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 41,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 174,
+          "afterChars": 174,
+          "protectedLines": 3,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 63,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 224,
+          "afterChars": 224,
+          "protectedLines": 5,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 74,
+          "actions": [
+            "collapse-enumeration",
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 174,
+          "afterChars": 174,
+          "protectedLines": 5,
+          "skipReason": "collapse-protected-or-unmatched"
+        },
+        {
+          "blockIndex": 133,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 175,
+          "afterChars": 175,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 155,
+          "actions": [],
+          "changed": false,
+          "beforeChars": 149,
+          "afterChars": 149,
+          "protectedLines": 1,
+          "skipReason": "no-action"
+        },
+        {
+          "blockIndex": 227,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 105,
+          "afterChars": 105,
+          "protectedLines": 1,
+          "skipReason": "closing-not-implemented"
+        }
+      ],
+      "full": {
+        "targetCount": 6,
+        "changedTargets": 4,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.3.0.md",
+      "visibleChars": 1697,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 14,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 89,
+          "afterChars": 89,
+          "protectedLines": 1,
+          "skipReason": "no-op"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.4.3.md",
+      "visibleChars": 1969,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.5.0.md",
+      "visibleChars": 2597,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.7.1.md",
+      "visibleChars": 3657,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.7.4.md",
+      "visibleChars": 5305,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.8.0.md",
+      "visibleChars": 1877,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.8.3.md",
+      "visibleChars": 1686,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.8.5.md",
+      "visibleChars": 2030,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.8.6.md",
+      "visibleChars": 1803,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.9.0.md",
+      "visibleChars": 3500,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.9.1.md",
+      "visibleChars": 1842,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v1.9.2.md",
+      "visibleChars": 1679,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.1.0.md",
+      "visibleChars": 5933,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.2.1.md",
+      "visibleChars": 4602,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.3.0.md",
+      "visibleChars": 6366,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.3.1.md",
+      "visibleChars": 7217,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 22,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 346,
+          "afterChars": 346,
+          "protectedLines": 1,
+          "skipReason": "closing-not-implemented"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.4.0.md",
+      "visibleChars": 12000,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.4.1.md",
+      "visibleChars": 7437,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.5.0-initial.md",
+      "visibleChars": 3234,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.5.0.md",
+      "visibleChars": 2253,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.6.0.md",
+      "visibleChars": 2137,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.7.0.md",
+      "visibleChars": 8954,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.7.1.md",
+      "visibleChars": 3412,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v2.8.0.md",
+      "visibleChars": 3450,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v3.0.0-recheck.md",
+      "visibleChars": 2683,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\results-v3.0.0.md",
+      "visibleChars": 2568,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\run-manifest.md",
+      "visibleChars": 26376,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\v2.5\\criteria.md",
+      "visibleChars": 2430,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\v3.0\\criteria.md",
+      "visibleChars": 1791,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\evals\\v3.0\\gates.md",
+      "visibleChars": 2857,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\install\\antigravity-and-shortcuts.md",
+      "visibleChars": 2550,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\install\\chatgpt.md",
+      "visibleChars": 2206,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\install\\claude-code.md",
+      "visibleChars": 2100,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\install\\codex.md",
+      "visibleChars": 1986,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\install\\cursor.md",
+      "visibleChars": 1645,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\install\\openclaw.md",
+      "visibleChars": 1483,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\skills\\shuorenhua\\SKILL.md",
+      "visibleChars": 3614,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\skills\\shuorenhua\\references\\editing-guide.md",
+      "visibleChars": 3415,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\skills\\shuorenhua\\references\\examples.md",
+      "visibleChars": 2993,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\shuorenhua\\skills\\shuorenhua\\references\\revision.md",
+      "visibleChars": 4278,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\stop-slop\\README.md",
+      "visibleChars": 1548,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\stop-slop\\SKILL.md",
+      "visibleChars": 2242,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\stop-slop\\references\\examples.md",
+      "visibleChars": 1425,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\stop-slop\\references\\phrases.md",
+      "visibleChars": 2387,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\stop-slop\\references\\structures.md",
+      "visibleChars": 4318,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\talk-normal\\CHANGELOG.md",
+      "visibleChars": 4040,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\talk-normal\\README.md",
+      "visibleChars": 19081,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 17,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 8704,
+          "afterChars": 8704,
+          "protectedLines": 449,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\talk-normal\\README_CN.md",
+      "visibleChars": 17394,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 17,
+          "actions": [
+            "collapse-enumeration"
+          ],
+          "changed": false,
+          "beforeChars": 8704,
+          "afterChars": 8704,
+          "protectedLines": 449,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\talk-normal\\TEST_RESULTS.md",
+      "visibleChars": 46018,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\talk-normal\\prompt.md",
+      "visibleChars": 2971,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\talk-normal\\regressions\\rule-17-negation-frame.md",
+      "visibleChars": 9483,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\talk-normal\\skill-hermes\\SKILL.md",
+      "visibleChars": 2664,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\talk-normal\\skill-hermes\\prompt.md",
+      "visibleChars": 2971,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\talk-normal\\skill\\SKILL.md",
+      "visibleChars": 3154,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\talk-normal\\skill\\prompt.md",
+      "visibleChars": 2971,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\yotta-humanize\\CHANGELOG.md",
+      "visibleChars": 2930,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\yotta-humanize\\README.md",
+      "visibleChars": 9690,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 20,
+          "actions": [
+            "collapse-enumeration",
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 577,
+          "afterChars": 577,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\yotta-humanize\\README.zh-CN.md",
+      "visibleChars": 5439,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 20,
+          "actions": [
+            "collapse-enumeration",
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 238,
+          "afterChars": 238,
+          "protectedLines": 1,
+          "skipReason": "collapse-protected-or-unmatched"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 1,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\yotta-humanize\\SKILL.md",
+      "visibleChars": 2237,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\yotta-humanize\\references\\faq.md",
+      "visibleChars": 1409,
+      "eligible": true,
+      "targetCount": 1,
+      "actionLayerChangedTargets": 0,
+      "targets": [
+        {
+          "blockIndex": 16,
+          "actions": [
+            "rewrite-closing"
+          ],
+          "changed": false,
+          "beforeChars": 104,
+          "afterChars": 104,
+          "protectedLines": 1,
+          "skipReason": "no-op"
+        }
+      ],
+      "full": {
+        "targetCount": 1,
+        "changedTargets": 0,
+        "actionsApplied": 0,
+        "actionOnlyTargets": 0,
+        "fidelityBlocks": 0,
+        "fidelityReviews": 0,
+        "splitWalls": 0
+      }
+    },
+    {
+      "file": "..\\_peerrepos-20261223\\yotta-humanize\\references\\patterns.md",
+      "visibleChars": 1434,
+      "eligible": true,
+      "targetCount": 0,
+      "actionLayerChangedTargets": 0,
+      "targets": []
+    }
+  ]
+}

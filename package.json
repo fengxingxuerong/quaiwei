@@ -74,6 +74,7 @@
     "check:release": "npm run check:env && npm run check:version && npm run check:regex && npm run test:cov && npm run test:regress && npm run test:realcase && npm run test:regress12 && npm run test:quality && npm run test:improve && npm run test:open-source && npm run sweep:format && npm run smoke:pack",
     "compare": "tsx scripts/fidelity-compare.ts",
     "longform": "tsx scripts/longform-rewrite.ts",
+    "audit:longform": "tsx scripts/audit-longform-actions.ts",
     "bench": "tsx scripts/bench.ts",
     "test": "vitest run",
     "test:cov": "tsx scripts/coverage-gate.ts",

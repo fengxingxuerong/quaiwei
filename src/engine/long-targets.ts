@@ -102,9 +102,44 @@ export function isParagraphTargetCandidate(raw: string): boolean {
   if (t.length < 50) return false;
   if (!/[。！？；.!?]/.test(t)) return false;
   if (isHeadingLine(t)) return false;
+  // YAML frontmatter / 分隔线块不是正文段落，改写会破坏元数据。
+  if (/^---(?:\r?\n|$)/.test(t)) return false;
   // 代码块 / 表格 / Markdown 标题行不碰
   if (/^(?:```|\|)/.test(t) || /^#{1,6}\s/m.test(t)) return false;
+  // 目录、章节清单、列表块不是“段落”：整块重写会把结构拆坏。
+  if (looksLikeOutlineBlock(t)) return false;
   return true;
+}
+
+/** 多行目录/清单/列表块：行首是章节号、编号或项目符号，且有足够多的短行。 */
+export function looksLikeOutlineBlock(raw: string): boolean {
+  const t = raw.trim();
+  if (!t.includes("\n")) return false;
+  const lines = t
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.length < 4) return false;
+  const outline = lines.filter(
+    (line) =>
+      /^(?:第[一二三四五六七八九十百]+[章节]|[一二三四五六七八九十]+、|（[一二三四五六七八九十]+）|\d+(?:[.、)）]|-\s)|[-*+]\s)/.test(
+        line,
+      ) ||
+      /\t/.test(line) ||
+      /\s{2,}\d+$/.test(line),
+  ).length;
+  return outline >= 3 && outline / lines.length >= 0.5;
+}
+
+/** 只有成组的枚举/分点才值得 collapse；孤立的“再次”“最后”不是路标。 */
+export function hasEnumerationSequence(text: string): boolean {
+  const has = (re: RegExp): boolean => re.test(text);
+  return (
+    (has(/一是/) && has(/二是/)) ||
+    (has(/其一/) && has(/其二/)) ||
+    (has(/一方面/) && has(/另一方面/)) ||
+    (has(/首先/) && (has(/其次/) || has(/最后/) || has(/然后/)))
+  );
 }
 
 export function scoreLongParagraph(raw: string): number {
@@ -224,7 +259,9 @@ export function sectionRoleOf(heading: string): LongSectionRole {
 export function plannedActionsOf(text: string): LongPlanAction[] {
   const t = text.trim();
   const actions: LongPlanAction[] = [];
-  if ((t.match(PARALLEL_MARKERS) ?? []).length >= 2) actions.push("collapse-enumeration");
+  // 计划动作必须和动作层可执行条件一致：只有“一是/二是”“首先/其次”这类
+  // 成组枚举才排 collapse；否则会把「不仅…与此同时…」误报成可折叠排比。
+  if (hasEnumerationSequence(t)) actions.push("collapse-enumeration");
   if (FORMULAIC_OPENING.test(t)) actions.push("rewrite-opening");
   if (/(?:下一步|将继续|综上所述|总而言之|只有这样)/.test(t)) actions.push("rewrite-closing");
   if ((t.match(FORMULAIC_WORDS) ?? []).length >= 2) actions.push("tighten-formulaic");
