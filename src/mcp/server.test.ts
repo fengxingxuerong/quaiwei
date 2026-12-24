@@ -111,6 +111,29 @@ describe("MCP 握手与工具列表", () => {
     })) as any;
     expect(res.error.code).toBe(-32601);
   });
+
+  it("未知工具回 -32602，并列出可用工具名（客户端能自纠）", async () => {
+    const res = (await handleMessage({
+      jsonrpc: "2.0",
+      id: 10,
+      method: "tools/call",
+      params: { name: "no_such_tool", arguments: {} },
+    })) as any;
+    expect(res.error.code).toBe(-32602);
+    expect(res.error.message).toContain("未知工具");
+    expect(res.error.message).toContain("humanize_text");
+  });
+
+  it("缺 arguments 不把服务端弄崩，走工具级 isError", async () => {
+    const res = (await handleMessage({
+      jsonrpc: "2.0",
+      id: 11,
+      method: "tools/call",
+      params: { name: "humanize_text" },
+    })) as any;
+    expect(res.result?.isError).toBe(true);
+    expect(res.result?.content?.[0]?.text).toContain("text");
+  });
 });
 
 describe("humanize_text", () => {
