@@ -390,6 +390,8 @@ export function findSplitPoint(s: string, minLen: number): number {
       !isPartitiveNumberCut(s.slice(0, c), s.slice(c + 1)) &&
       !isMaterialPurposeCut(s.slice(0, c), s.slice(c + 1)) &&
       !ORDINAL_UNIT_TAIL_RE.test(s.slice(0, c).trim()) &&
+      !PP_FRAME_TAIL_RE.test(s.slice(0, c).trim()) &&
+      !RANGE_HEAD_RE.test(s.slice(c + 1).trim()) &&
       // 时间状语从句「当…时，」后不切；条件「若…，那么/就」不切（草稿复评实测）。
       !/[时候]$/.test(s.slice(0, c).trim()) &&
       !(/[若如]/.test(s.slice(0, c)) && /^(?:那么|就|则|便)/.test(s.slice(c + 1).trim())) &&
@@ -404,6 +406,11 @@ export function findSplitPoint(s: string, minLen: number): number {
  * 但不对公众开放」中间切开后，「但」会被读成修饰面积，否定范围漂移。
  * 句首是总量名词时不在其前切。 */
 const ORPHAN_TOTAL_HEAD_RE = /^(?:总面积|总价|总额|总量|总计|合计|共计)/;
+
+/** 2026-12-24（humanize-zh 矿业/环境摘要）：「在凝固过程中，内部会…」「最低，介于 5.43～6.00 之间」
+ * 前半是介词框架/范围补语，切开后前半无谓语。框架尾与「介于」句首都不切。 */
+const PP_FRAME_TAIL_RE = /(?:过程中|条件下|情况下|环境中|背景下|时期内)$/;
+const RANGE_HEAD_RE = /^(?:介于|约为|大致在)/;
 
 /** 2026-12-24（102 篇草稿 `zh_paper_03_luna`）：「30 名…患者中，29 名（97%）…」
  * 从「中，」切开后，29 名的范围限定（这 30 名里）被句号切断。部分—整体结构不切。 */
@@ -457,6 +464,8 @@ export function findGuardedCutNear(s: string, preferPos: number): number {
         !isPartitiveNumberCut(s.slice(0, k), s.slice(k + 1)) &&
         !isMaterialPurposeCut(s.slice(0, k), s.slice(k + 1)) &&
         !ORDINAL_UNIT_TAIL_RE.test(s.slice(0, k).trim()) &&
+        !PP_FRAME_TAIL_RE.test(s.slice(0, k).trim()) &&
+        !RANGE_HEAD_RE.test(s.slice(k + 1).trim()) &&
         fragmentFrontCanStand(s.slice(0, k).trim()) &&
         fragmentCanStand(
           s

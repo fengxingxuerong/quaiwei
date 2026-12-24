@@ -116,8 +116,13 @@ export function replaceVocab(
 ): string {
   const p = intensity <= 0 ? 0 : Math.min(1, REPLACE_VOCAB_BASE + REPLACE_VOCAB_SLOPE * intensity);
   const academic = style === "academic";
-  const formalSubstituteBlocked = formal || academic;
-  const research = /研究(?:表明|发现|显示)|实验结果|本文|本研究|摘要[：:]/.test(text);
+  // 2026-12-24（humanize-zh 200 条学术摘要）：科研语料里「针对→就」「此外→还有」
+  // 「增强→变强」都是语体崩。研究文本即使调用方没显式传 academic，也必须冻结口语替身。
+  const research =
+    /研究(?:表明|发现|显示)|实验(?:结果|表明)|试验(?:表明|结果|研究|分析)|结果表明|结果显示|本文|本研究|摘要[：:]|\[\d+\]/.test(
+      text,
+    );
+  const formalSubstituteBlocked = formal || academic || research;
   // v0.9.50 书名号保护：《…》内的字面不得改写（文件标题改一个字就是篡改事实，
   // 比语体崩严重一档，与 URL 不得丢同性质）。
   // ⚠️ 每个词条重算一次：替换会平移下标，用循环外的旧区间会错位。

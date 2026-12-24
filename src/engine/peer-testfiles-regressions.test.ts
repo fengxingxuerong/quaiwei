@@ -476,5 +476,24 @@ describe("场景套话替换不许留下空壳/丢宾语", () => {
     expect(m.split("。").filter(Boolean)).toHaveLength(1);
     expect(m).toContain("借鉴这一经验，坚持城乡一体化发展");
     expect(m).toContain("创新经营体制，选准着力点，扎实推进新农村建设");
+    const n = humanize("大量试验表明，该材料可增强混凝土韧性。针对这一特点，提出了替代方案。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(n).toContain("针对");
+    expect(n).toMatch(/增强|强化/);
+    expect(n).not.toContain("变强");
+    const o = humanize("素混凝土喷层在凝固过程中，内部会自然形成微裂缝。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(o).toContain("过程中，内部");
+    expect(o).not.toContain("过程中。内部");
+    const p = humanize("出水pH始终最低，介于5.43～6.00之间。", {
+      intensity: INTENSITY,
+      seed: SEED,
+    });
+    expect(p).toContain("最低，介于");
+    expect(p).not.toContain("最低。介于");
   });
 });
