@@ -41,4 +41,16 @@ describe("学术长句默认保句界（18k 全量回归）", () => {
     expect(classifyGenre("").genre).toBe("main");
     expect(splitSentencesLight("")).toEqual([]);
   });
+
+  it("带小标题的复盘稿默认保句界，且不产出「理解升级/系统性升级了」", () => {
+    const review = `# 改版复盘
+
+3 月 4 日，测试版向 27 名用户开放，其中 19 人完成了创建项目的任务，8 人在搜索入口处离开。
+
+从按钮到流程，从页面到认知，这次改版带来的并非只是局部优化，更是一次系统性升级。团队在 3 月 11 日把「工作台」改名为「项目」。`;
+    const out = humanize(review, { intensity: 0.8, seed: 20261224 });
+    expect(sentenceEnds(out)).toBeLessThanOrEqual(sentenceEnds(review));
+    expect(out).not.toMatch(/理解升级|系统性升级了/);
+    expect(out).toContain("27 名用户");
+  });
 });

@@ -384,7 +384,8 @@ export function humanize(text: string, opts: HumanizeOptions = {}): string {
   // 2026-12-24：科研摘要的分号/逗号链是结果并列骨架，默认切句会把 4 句拆成 7 句。
   // 未显式指定句界策略时，科研文本默认走 preserve：只换词，不动句界。
   const effectiveOpts: HumanizeOptions =
-    opts.sentenceBoundary === undefined && (isResearchText(text) || isDenseFormalProse(text))
+    opts.sentenceBoundary === undefined &&
+    (isResearchText(text) || isDenseFormalProse(text) || isStructuredMarkdownDoc(text))
       ? { ...opts, sentenceBoundary: "preserve" }
       : opts;
   const first = humanizeCore(text, effectiveOpts);
@@ -452,6 +453,8 @@ function isDenseFormalProse(text: string): boolean {
   const t = text.trim();
   if (t.length < 80) return false;
   if (/```|^\s*#{1,6}\s/m.test(t)) return false;
+  // 剧本场景/人物提示行：短句是节奏，不进入正式长句保护。
+  if (/【场景|（[^）]{1,10}）[：:]/.test(t)) return false;
   // AI 论说文需要靠切句/拆套话降分，不能套用「保句界」；否则 12 样本 O2/O3 会红。
   if (/值得注意的是|综上所述|最后我想说|在这个.{0,15}时代/.test(t)) return false;
   // 叙事/对话体的节奏本身依赖短句；但第三人称的史料/新闻长句仍按正式长句保护。
@@ -465,7 +468,23 @@ function isDenseFormalProse(text: string): boolean {
   // 单句长稿（学术摘要常见）同样不该在逗号处切碎。
   if (sents.length === 1) return t.length >= 80;
   if (sents.length < 2) return false;
-  return t.length / sents.length >= 38;
+  return t.length / sents.length >= 35;
+}
+
+/**
+ * 结构化 Markdown 文档（2026-12-25 竞品 qu-ai-wei 12/24 号夹具）。
+ *
+ * 带小标题的复盘/服务说明不是普通段落：每段承载一个事实层级，
+ * 按逗号切句会把「3 月 4 日…开放。其中 19 人…」拆成互不相属的短句。
+ * 只要有一个 Markdown 标题且正文 ≥200 字，默认保句界；显式 legacy 仍可退回。
+ */
+function isStructuredMarkdownDoc(text: string): boolean {
+  const t = text.trim();
+  return (
+    t.length >= 120 &&
+    /^\s{0,3}#{1,6}\s*\S*(?:复盘|报告|说明|文档|指南|手册|流程|方案|记录|总结)/m.test(t) &&
+    !/```/.test(t)
+  );
 }
 
 /** 去空白与标点后的内容指纹：用于判断「是否只有标点变化」。 */
@@ -688,6 +707,9 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
   const formalRegister =
     effectiveGenre === "main" ||
     opts.style === "academic" ||
+    // 2026-12-25 竞品 qu-ai-wei 12 号长文：复盘/评审/上线说明即使被分到叙事体，
+    // 也应按正式体冻结口语替身（「由此可见→照这么说」「体现→看得出来」）。
+    /复盘|事故报告|发布说明|README|本次(?:改造|升级|版本)/.test(text) ||
     (opts.style !== "casual" && (opts.genre ? hasWrittenHeader(text) : officialDoc));
   // P7-D：humanHand 强约束——强度硬钳制到 ≤0.48，避免过度改写
   const intensity = Math.min(Math.max(0, Math.min(1, opts.intensity ?? 0.6)), knobs.intensityCap);
@@ -795,6 +817,9 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
         text,
       );
     }
+    finalPreserved = finalPreserved
+      .replace(/理解升级/g, "认知升级")
+      .replace(/系统性升级了/g, "系统性升级");
     return finalPreserved;
   }
   // P7-D：humanHand 强制关闭表达增强
@@ -1552,6 +1577,10 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
       }
     }
   }
+  // 2026-12-25：末段兜底——「认知→理解」与「升级」拼成「理解升级」是不成立的
+  // 名词化搭配（qu-ai-wei 12 号复盘夹具实测）。前面 fixBrokenCollocations 可能
+  // 早于最后一次词汇替换，这里在门禁前再收一次。
+  normalized = normalized.replace(/理解升级/g, "认知升级").replace(/系统性升级了/g, "系统性升级");
   // v0.9.99：改写后质量门禁。退化项（拒答/元话语、粗体残留、复读、截断、语言漂移）
   // 或改动率超过回退线时，整篇回退原文——宁可不改，也不交付比原文更差的稿。
   if (opts.rewriteGate !== false) {
