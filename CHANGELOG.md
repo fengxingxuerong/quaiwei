@@ -9,7 +9,8 @@
 > - **如实报告**：note 由 `LongformRewriteReport` 生成，写清目标段 `changed/total`、动作数（含纯动作）、切墙数、保真拦截；不在 0 目标时输出 `0/0` 假进度。
 > - **引擎边界**：未改 `rewriteLongform` 的默认策略；`collapseStyle` 仍为 `delete`，`connective` 和 LLM 语义承接仍默认关闭。桌面端这轮只补“能用到”，不改变已验证的引擎结论。
 > - **测试**：新增 `api/longform-local.test.ts` 5 条（报告文案、未达门槛、0 目标、RunResult 形状）与 App 3 条（开关持久化、长稿走长文入口、短稿回退）；全量 **186 文件 / 3,239 用例全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.5% / Lines 95.7%；`tsc --noEmit` 通过；`npm run build` 在提交后重跑。
-> - 未 push；发布包未重打。
+> - **发布产物**：`electron-dist/QuAiWei-win32-x64/` 510.5 MiB / 2,291 个文件；`QuAiWei-win32-x64-v0.9.98.zip` **217,723,769 bytes（207.6 MiB）**，sha256 `f93ff3d05a1692246f6351db0e3d719a4699fc7ac95f3188f4f2f69db85d5952`；包内 `build-info.json` 为 `head=6754ed2 / dirty=false / 288 files`。解压到独立目录后 `smoke:desktop` 通过，包内 UI bundle 命中“长文定向”、worker bundle 命中 `longform`。
+> - 未 push。
 
 > **2026-12-25 第四十四轮（未发版，计入 v0.9.98）：长文动作审计 + 跨行枚举修复**
 >
