@@ -4,6 +4,58 @@
 
 把 AI 稿里成片的套话和公式化表达改掉，**不新增事实、不联网也能跑**。
 
+## 新手先看：3 分钟用起来
+
+**一句话**：把觉得“AI 味重”的中文稿贴进去，点一次「去味」；默认本地离线，不需要 API Key，改完可以逐句对比、保留原文、复制或导出。
+
+**它不是什么**：不是“一键变成真人”的魔法，也不承诺通过任何 AI 检测器。它做的是**去套话、去公式化表达、保留事实和格式**；最终能不能用，要你自己读一遍。
+
+### 我该用哪个入口？
+
+| 你的情况 | 用这个 | 要装什么 |
+| --- | --- | --- |
+| 只想先试试 | [在线版](https://fengxingxuerong.github.io/quaiwei/) | 什么都不用装，浏览器打开 |
+| 不想碰命令行 | [Windows 免安装包](https://github.com/fengxingxuerong/quaiwei/releases/latest) | 下载 zip，解压后双击 `QuAiWei.exe` |
+| 要批量处理文件/文件夹 | CLI（见下方“批量处理”） | Node.js 20.19+ |
+| 要在 Claude Code / Cursor / Codex 里用 | MCP 或 Skill（见下方） | 按对应客户端配置 |
+| 要做二次开发 | 从源码跑 Web 版 | Node.js 20.19+ |
+
+### Windows 桌面版：3 步
+
+1. 打开 [release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest)，下载最新的 `QuAiWei-win32-x64-v*.zip`（约 208MB）。
+2. **先解压到一个普通文件夹**，不要在压缩包预览窗口里直接双击。
+3. 双击 `QuAiWei.exe`。如果闪退或白屏，改双击包内的 `启动 QuAiWei.bat`（带兼容参数）。
+
+> 当前 exe 未做代码签名，Windows 可能提示“未知发布者”。请确认下载来源是本项目 release 页，并核对同目录 `.sha256` 后再运行。
+
+### 第一次去味：4 步
+
+1. 把原文粘进左侧「原文」，或点「导入」选 txt/docx。
+2. 默认设置就可以：本地引擎、强度 0.6、平实文风。先不要开 API，也不要开表达增强。
+3. 点「去味」，等结果出现在右侧。
+4. 想看逐处改动，点右上角「专业」→「对比」；也可以直接在结果区点「逐句审阅」，逐条选择保留原文或采用改写。满意后点「复制」或「导出」。
+
+第一次建议拿一篇 **500～2000 字**的稿子试，不要一上来跑 6 万字论文。
+
+### 新手常见问题
+
+- **一定要 API Key 吗？** 不需要。默认本地引擎离线、零成本；只有想要结构级重写时才需要接 LLM。
+- **为什么有的稿子没变化？** 可能原文 AI 味本来就低，或长文没有命中模板段。长文定向只服务模板密度高的学术/政策/报告；技术说明、README、营销稿可能 0 目标，改用普通去味即可。
+- **改完能直接交吗？** 不要。先看「对比」，重点核对数字、条件、指代和术语；LLM 通道尤其要人工复核。
+- **会覆盖原文吗？** 不会。原文和结果分开，只有你点「复制/导出」才会带走结果；清空或换稿前会保留草稿（隐私模式除外）。
+
+### 继续看
+
+- 手把手图文教程：[使用教程.md](使用教程.md)
+- 能做什么/不能做什么：[成绩页 SCORECARD](SCORECARD.md)
+- 全部命令与参数：[SKILL.md](SKILL.md)
+- English：[README_EN.md](README_EN.md)
+
+---
+
+<details>
+<summary><b>能力边界与实测记录（点开看；不展开也不影响使用）</b></summary>
+
 **能力边界先说清**：配对盲测里，改后稿被判「更像人」的票数比例**随评委席位在 56.5%~94.1% 之间跳**
 （2026-12-02 五席复测：跨度 38 个百分点，席位间两两一致率仅 57%~83%，五席齐全的 16 题里 9 题分裂）。
 ⇒ **不存在一个稳定的能力百分比**；此前写的 73.8% / 87.0% 都只是特定评委席位的读数，不是刻度。
@@ -28,10 +80,12 @@
 
 [2026-12-03 的旧测试](evidence/llm-e2e-2026-12-03/REPORT.md)包含严格模式和结构化 Markdown，7 项任务仅 1 份模型稿交付，且有语义反向。两轮模型、样本和配置不同，不能直接比较交付率。请核对改写后的数字归属、前提和因果关系。
 
+</details>
+
 定位：中文 AI 文本**去味预处理工具 + 自检清单**——可接入任意 HTTP 检测接口做外部验证。
 
 **在线试玩**（无需安装，浏览器直接跑，✅ 已上线）：<https://fengxingxuerong.github.io/quaiwei/> ｜
-**下载**：[Windows 免安装包](https://github.com/fengxingxuerong/quaiwei/releases/latest)（约 209MB zip；具体版本以 release 页为准）——解压双击 `QuAiWei.exe` 即用；若双击闪退/白屏，改用包内 `启动 QuAiWei.bat`（GPU 兼容参数） ｜
+**下载**：[Windows 免安装包](https://github.com/fengxingxuerong/quaiwei/releases/latest)（约 208MB zip；具体版本以 release 页为准）——解压双击 `QuAiWei.exe` 即用；若双击闪退/白屏，改用包内 `启动 QuAiWei.bat`（GPU 兼容参数） ｜
 [English](README_EN.md) ｜ [贡献指南](CONTRIBUTING.md) ｜ [Discussions](https://github.com/fengxingxuerong/quaiwei/discussions)
 
 **先看 [成绩页（SCORECARD）](SCORECARD.md)**：能做什么 / 不能做什么 / 已知失败 / 怎么复现——每条都附命令，跑不出来算我写错。
