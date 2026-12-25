@@ -9,7 +9,8 @@
 > - **README 瘦身**：从 900+ 行压到 182 行；新增「新手先看：3 分钟用起来」、入口选择表、Windows 三步、第一次去味四步、Mermaid 流程图、脱敏提醒和新手 FAQ。
 > - **详细内容拆出**：命令/参数/MCP/CLI/深度模式/桌面构建 → `docs/使用手册.md`；盲测边界、回归门禁、竞品矩阵 → `docs/评测与竞品.md`；隐私与存储 → `docs/隐私与存储.md`；版本与发版 → `docs/版本与发版.md`。
 > - **首屏证据**：新增真实桌面截图 `assets/readme/app-after.png`；补 release / license / language 徽章；英文 README 补徽章并同步五席盲测边界（56.5%~94.1%，不再把 73.8%/87.0% 当刻度）。
-> - **Agent 入口**：新增 `AGENTS.md`、`llms.txt`；`docs/README.md` 索引登记四份新文档。
+> - **Agent 入口**：新增 `AGENTS.md`、`llms.txt`；`docs/README.md` 索引登记五份新文档。
+> - **能力总览**：新增 `docs/能力总览-2026-12-26.md`，用真实本地跑数（67→41 / 4→0 / 6.16 万字 8/272 目标段）说明当前能力与边界。
 > - **验证**：`npm run check:version` 通过；`scripts/docs-index.test.ts` 3 条通过；全量 186 文件 / 3,241 用例通过（同步了 `scripts-logic.test.ts` 的 README 示例选择器，只改标题层级，不放宽断言）；未改产品代码、未重打包、未 push。
 
 > **2026-12-26 第四十九轮（未发版，计入 v0.9.100）：LLM 句法守卫「在…的+动词」**

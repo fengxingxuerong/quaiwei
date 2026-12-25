@@ -76,6 +76,7 @@ flowchart LR
 ### 继续看
 
 - 手把手图文教程：[使用教程.md](使用教程.md)
+- 一页看当前能力：[能力总览](docs/能力总览-2026-12-26.md)
 - 能做什么/不能做什么：[成绩页 SCORECARD](SCORECARD.md)
 - 全部命令与参数：[使用手册](docs/使用手册.md)
 - Agent / MCP 配置：[MCP 服务](docs/mcp-server.md) ｜ [SKILL.md](SKILL.md)
