@@ -65,6 +65,18 @@ describe("LLM 客观保真门禁", () => {
     expect(llmOutputIssues("最重要的是保持耐心。", "最重要的是保持耐心。")).toEqual([]);
   });
 
+  it("「在…的」后直接接动词（缺同时/情况下）要拦截，方位框架不误伤", () => {
+    const original = "即便在流动资金周转紧张的情况下，企业仍维持高额现金股利发放规模。";
+    const broken = "即便在流动资金周转紧张的筑牢资金链安全防线，企业仍维持高额现金股利发放规模。";
+    expect(llmOutputIssues(original, broken)).toContain("dangling-de-verb:在…的+动词");
+    expect(
+      llmOutputIssues("在市场的推动下，公司扩大了投入。", "在市场的推动下，公司扩大了投入。"),
+    ).toEqual([]);
+    expect(
+      llmOutputIssues("在制度的保障下，项目顺利落地。", "在制度的保障下，项目顺利落地。"),
+    ).toEqual([]);
+  });
+
   it("新增原文没有的数字必须拦截", () => {
     expect(
       llmOutputIssues(

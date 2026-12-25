@@ -294,6 +294,15 @@ export function llmOutputIssues(
   if (danglingConnective.test(rewritten) && !danglingConnective.test(original)) {
     issues.push("dangling-connective:最...的是一点");
   }
+  // 2026-12-26 真 LLM 实测：白鹿严格学术稿把「在……的同时，筑牢……」删成
+  // 「在……的筑牢……」，缺名词框架后直接接动词，factLock/语义门都抓不到。
+  // 只认「在…的 + 高频动词」且动词后不是「下/中/上/时/前/后/内/外」等方位框架，
+  // 避免误伤「在市场的推动下」「在制度的保障下」这类合法结构。
+  const danglingDeVerb =
+    /在[^。！？；\n]{2,60}的(?=(?:筑牢|守住|实现|推动|提升|加强|确保|维护|促进|保障|完成|解决|改善|构建|形成|落实|推进|打造|建立|完善|优化|提高|增强|扩大|降低|控制|防范|化解|支撑|引领|带动)(?![下中上时前后内外]))/;
+  if (danglingDeVerb.test(rewritten) && !danglingDeVerb.test(original)) {
+    issues.push("dangling-de-verb:在…的+动词");
+  }
   if (!sameList(grab(original, LINK_TARGET_RE), grab(rewritten, LINK_TARGET_RE)))
     issues.push("link-targets-changed");
   if (!sameList(grab(original, TABLE_ROW_RE), grab(rewritten, TABLE_ROW_RE)))
