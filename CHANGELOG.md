@@ -13,7 +13,7 @@
 > - **版本治理**：根包 / Electron 包 / 两份锁文件 / README / 两份使用说明 / 两个启动脚本统一升到 **0.9.99**；CHANGELOG 新增 v0.9.99 章节，避免同名同版本新旧包不可区分。
 > - **引擎边界**：未改 `rewriteLongform` 的默认策略；`collapseStyle` 仍为 `delete`，`connective` 和 LLM 语义承接仍默认关闭。桌面端这轮只补“能用到”，不改变已验证的引擎结论。
 > - **测试**：新增 `api/longform-local.test.ts` 5 条（报告文案、未达门槛、0 目标、RunResult 形状）与 App 3 条（开关持久化、长稿走长文入口、短稿回退 + 长文生效时增强开关置灰）；全量 **186 文件 / 3,239 用例全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.5% / Lines 95.7%；`tsc --noEmit` 通过。
-> - **发布包**：`v0.9.99` 重新 build → repack → make:zip；包内 `build-info.json` 记录当次 head / dirty=false / version，zip 与 sha256 以 `electron-dist/` 下同版本产物为准；解压后 `smoke:desktop` 通过。
+> - **发布包**：`electron-dist/QuAiWei-win32-x64/` 510.5 MiB / 2,291 个文件；`QuAiWei-win32-x64-v0.9.99.zip` **217,723,911 bytes（207.6 MiB）**，sha256 `2ce4dbb4dbb1d80d929d2e714b5cc8e543976ca85c3a58d2d2129cacdff7da2c`；包内 `build-info.json` 为 `head=3a3d1a8 / dirty=false / 288 files`。旧 v0.9.98 zip 已由打包脚本清理；解压到独立目录后 `smoke:desktop` 通过，包内 UI bundle 命中“长文定向”、worker bundle 命中 `longform`。
 > - 未 push。
 
 > **2026-12-25 第四十四轮（未发版，计入 v0.9.99）：长文动作审计 + 跨行枚举修复**
