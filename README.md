@@ -122,6 +122,8 @@ npx tsx scripts/humanize-cli.ts ./稿箱 --out ./out
 
 目录下所有 `.txt` 批量去味，默认强度 0.6、`plain` 书面风。完整参数见[使用手册的 CLI 章节](docs/使用手册.md#批量处理cli-v086v0915-起可选-llm-通道)。
 
+**CI 门禁**：加 `--gate 30`，产出 `detectAI` 高于 30 时退出码 1；配 `--detect-only` 则按审题分门禁。只比较本地趋势分，不冒充外部检测器。
+
 **LLM 深度模式**：在设置里填 `baseUrl / apiKey / model`，或 CLI 加 `--api`；失败自动回退本地引擎。严格保真会多一轮事实/语义复核，耗时更长。详见[使用手册的深度模式章节](docs/使用手册.md#深度去味模式v032llm-通道)。
 
 **Agent / MCP**：

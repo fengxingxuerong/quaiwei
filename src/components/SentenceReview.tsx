@@ -6,6 +6,7 @@ import {
   revisionWarnings,
   type Revision,
 } from "../engine/revision";
+import { classifyRevision } from "../engine/sentence-review";
 import { explicitConflicts } from "../engine/meaning";
 import { Icon } from "./Icon";
 import "./sentence-review.css";
@@ -47,6 +48,9 @@ function Change({
 }) {
   const { left, right } = useMemo(() => diffPassage(row.original, row.proposed), [row]);
   const warnings = useMemo(() => revisionWarnings(row), [row]);
+  const meta = useMemo(() => classifyRevision(row, warnings), [row, warnings]);
+  const labelClass =
+    meta.label === "等义" ? "equivalent" : meta.label === "猜测" ? "guess" : "delete";
   const name = !row.original
     ? "新增段落"
     : row.first === row.last
@@ -57,6 +61,9 @@ function Change({
     <section className="revision-change" aria-label={name}>
       <div className="revision-line">
         <strong>{name}</strong>
+        <span className={"review-label review-label-" + labelClass} title={meta.reason}>
+          {meta.label}
+        </span>
         {whitespace && <span>仅空白变化</span>}
         {warnings.length > 0 && <span className="review-warning">请核对{warnings.join("、")}</span>}
       </div>
@@ -94,6 +101,11 @@ export function SentenceReview({ input, draft, previous, onClose, onApply }: Pro
     () => groups.map((row, i) => ({ row, i })).filter(({ row }) => row.original !== row.proposed),
     [groups],
   );
+  const labelCounts = useMemo(() => {
+    const counts = { 等义: 0, 猜测: 0, 删除: 0 };
+    for (const { row } of changes) counts[classifyRevision(row).label]++;
+    return counts;
+  }, [changes]);
   const [restored, setRestored] = useState(() => new Set(previous));
   const [page, setPage] = useState(0);
   const pages = Math.ceil(changes.length / pageSize);
@@ -145,6 +157,9 @@ export function SentenceReview({ input, draft, previous, onClose, onApply }: Pro
           <div className="review-controls">
             <p aria-live="polite">
               共 {changes.length} 处改动，保留原文 {restored.size} 处
+              <span className="review-label-counts">
+                等义 {labelCounts.等义} · 猜测 {labelCounts.猜测} · 删除 {labelCounts.删除}
+              </span>
               {conflicts.length > 0 && (
                 <span className="review-context">合并后需核对 · {conflicts.join("、")}</span>
               )}

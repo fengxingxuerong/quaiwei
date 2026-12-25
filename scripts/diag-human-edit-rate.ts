@@ -22,10 +22,17 @@ import { isLowYieldRisk } from "../src/engine/low-yield";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = path.join(ROOT, "artifacts/human-corpus");
-const OUT = path.join(ROOT, "evidence/diag-human-edit-2026-12-03");
+const outArg = process.argv.find((a) => a.startsWith("--out="))?.split("=")[1];
+const OUT = outArg ? path.resolve(outArg) : path.join(ROOT, "evidence/diag-human-edit-2026-12-03");
 const intensity = Number(
   process.argv.find((a) => a.startsWith("--intensity="))?.split("=")[1] ?? 0.6,
 );
+const gateArg = process.argv.find((a) => a.startsWith("--gate="))?.split("=")[1];
+const gate = gateArg === undefined ? null : Number(gateArg);
+if (gate !== null && (!Number.isFinite(gate) || gate < 0 || gate > 100)) {
+  console.error(`✗ --gate 只接受 0~100 的数字，收到 "${gateArg}"`);
+  process.exit(2);
+}
 
 fs.mkdirSync(OUT, { recursive: true });
 if (!fs.existsSync(DIR)) {
@@ -76,12 +83,20 @@ for (const f of files) {
 }
 
 const pct = (n: number) => ((n / Math.max(1, totalSents)) * 100).toFixed(1) + "%";
+const editedPct = ((totalSents - survived) / Math.max(1, totalSents)) * 100;
 console.log("\n" + "─".repeat(64));
 console.log(`${files.length} 篇真人文本 · 强度 ${intensity} · 指标=原句在产出中逐字存活的比例`);
 console.log(
   `总句数 ${totalSents}｜存活 ${survived}（${pct(survived)}）｜被动过 ${pct(totalSents - survived)}`,
 );
 console.log(`默认 skipLowRisk 会跳过 ${skippedFiles}/${files.length} 篇（判据 formalPer1k≤8）`);
+if (gate !== null) {
+  const ok = editedPct <= gate;
+  console.log(
+    `${ok ? "✅" : "✗"} 真人误改门禁：${editedPct.toFixed(1)}% ${ok ? "≤" : ">"} ${gate}%`,
+  );
+  if (!ok) process.exitCode = 1;
+}
 const worst = [...rows].sort((a, b) => Number(a.keptPct) - Number(b.keptPct)).slice(0, 3);
 console.log(
   `改动最激进：${worst.map((r) => `${r.file}(${(Number(r.keptPct) * 100).toFixed(0)}%存活)`).join(" · ")}`,
@@ -89,7 +104,11 @@ console.log(
 
 fs.writeFileSync(
   path.join(OUT, `edit-rate-${intensity}.json`),
-  JSON.stringify({ intensity, seed: 20260905, totalSents, survived, skippedFiles, rows }, null, 2),
+  JSON.stringify(
+    { intensity, seed: 20260905, totalSents, survived, editedPct, gate, skippedFiles, rows },
+    null,
+    2,
+  ),
   "utf8",
 );
 console.log(`\n报告：${path.join(OUT, `edit-rate-${intensity}.json`)}`);

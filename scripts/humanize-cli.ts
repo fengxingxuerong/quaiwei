@@ -240,6 +240,8 @@ interface Args {
   skipLowRisk: boolean;
   persona: string;
   report: string;
+  /** v0.9.101：CLI 门禁——产出 detectAI 高于此分则退出码 1（未给不门禁） */
+  gate?: number;
   /**
    * v0.9.89：声口样本文件（用户本人写作节选，≥100 可见字符才生效）。
    * 只服务 --api 的 LLM 通道（注入 system prompt 的声线画像）；本地引擎不消费。
@@ -355,6 +357,7 @@ const USAGE =
   " [--voice-sample <本人写作样本.txt>] [--pin <逐字保留清单.txt>] [--docx-inplace]" +
   " [--target <1-100>] [--strict] [--long-aggressive] [--persona default|netgen|classic] [--report <file.json>]" +
   " [--out-format follow|txt|docx] [--explain] [--detect-only] [--apply-only 1,3,5] [--variant none|zh-TW]" +
+  " [--gate <0-100>]" +
   " [--academic-check [--against <改后稿>]]" +
   " [--audit-structure [--against <改后稿>]]" +
   " [--metrics [--against <对比稿>]]" +
@@ -377,6 +380,8 @@ const USAGE =
   "max_tokens 全烧在 reasoning 上、正文恒空（实测 4096 tokens / 29.9s / 0 字节），翻倍预算无效；" +
   "加这个字段后同一提示词 3.6s 出稿。**不是所有网关都认**——OFM 中继 glm/glm-5.3-flash 对 thinking.* " +
   "直接报 1210「不支持关闭思考」，那类通道改用 --reasoning-effort low。默认不开，请求体逐字不变。\n" +
+  "  --gate <0-100>：门禁。产出 detectAI 高于阈值时退出码 1；配 --detect-only 时按审题分门禁。" +
+  "只比较本地趋势分，不冒充外部检测器；不改稿、不中断已完成的批次。\n" +
   "  --strict：严格保真。除数字/格式门外，单轮与分块 LLM 稿还会对照原文复核观点、建议、使用体验等语义新增；" +
   "能修复则交付修复稿，修不掉或复核失败则回退保守本地引擎。默认关，额外增加调用。\n" +
   "  --detector-url：接**任意**外部检测器（把 {text} POST 过去，按 --detector-path 取分，" +
@@ -823,6 +828,15 @@ function parseArgs(argv: string[]): Args {
       case "--report":
         args.report = a[++i] ?? "";
         break;
+      case "--gate": {
+        const v = Number(a[++i]);
+        if (!Number.isFinite(v) || v < 0 || v > 100) {
+          console.error(`--gate 只接受 0~100 的数字，收到 "${a[i] ?? ""}"\n${USAGE}`);
+          process.exit(1);
+        }
+        args.gate = v;
+        break;
+      }
       case "--voice-sample":
         args.voiceSamplePath = a[++i] ?? "";
         break;
@@ -1181,6 +1195,17 @@ async function runPool<T>(
  *  · 输出分工：**正文一律 stdout、诊断一律 stderr**，`> 重定向` 不会把进度行混进产物。
  *  · --report/--suffix/--out-format 在 stdin 模式无意义（单篇不落盘），忽略。
  */
+/**
+ * CLI 门禁：只比较本地 detectAI（趋势分），不冒充外部检测器。
+ * 超过阈值只置退出码 1，不改写、不落盘、不中断已完成的批次。
+ */
+function applyGate(score: number, label: string, gate: number): boolean {
+  if (score <= gate) return true;
+  console.error(`✗ 门禁未过：${label} detectAI ${score} > --gate ${gate}`);
+  process.exitCode = 1;
+  return false;
+}
+
 async function runStdinMode(args: Args): Promise<void> {
   let raw: string;
   try {
@@ -1260,6 +1285,7 @@ async function runStdinMode(args: Args): Promise<void> {
     console.error(
       `✅ stdin：${before}→${after}（${Date.now() - t0}ms，${raw.length}→${out.length} 字）`,
     );
+    if (args.gate !== undefined) applyGate(after, "stdin", args.gate);
     if (skip) {
       console.error(`⏭ 低收益风险：原样输出，未改写（默认保护；--force-low-risk 可强制改写）`);
     } else if (lowYield) {
@@ -1335,6 +1361,7 @@ async function runStdinMode(args: Args): Promise<void> {
       `✅ stdin LLM 通道：engine=${r.engine} usedApi=${r.usedApi} ｜ 检测分（detectAI）${before}→${after}` +
         `（${Date.now() - t0}ms，${raw.length}→${out.length} 字）`,
     );
+    if (args.gate !== undefined) applyGate(after, "stdin", args.gate);
     if (r.note) console.error(`ⓘ ${r.note}`);
     for (const d of r.degrade) console.error(`⚠ ${d}`);
     if (r.roundScores.length) console.error(`ⓘ 轮次分：${r.roundScores.join(" → ")}`);
@@ -1342,7 +1369,9 @@ async function runStdinMode(args: Args): Promise<void> {
   }
   // v0.9.52：审题模式优先。stdin 只要痕迹地图——不做改写、不消耗额度、不改一个字
   if (args.detectOnly) {
-    process.stdout.write(`${formatReview(reviewText(raw))}\n`);
+    const review = reviewText(raw);
+    process.stdout.write(`${formatReview(review)}\n`);
+    if (args.gate !== undefined) applyGate(review.probability, "stdin 审题", args.gate);
     return;
   }
 
@@ -1397,6 +1426,7 @@ async function runStdinMode(args: Args): Promise<void> {
   console.error(
     `✅ stdin：${before}→${after}（${Date.now() - t0}ms，${raw.length}→${out.length} 字）`,
   );
+  if (args.gate !== undefined) applyGate(after, "stdin", args.gate);
   if (stdinGate && (stdinGate.action === "rollback" || stdinGate.action === "review")) {
     console.error(
       `质量门禁：${formatRewriteGate(stdinGate)} · ${stdinGate.reasons.join("；") || stdinGate.change.reason}`,
@@ -2291,6 +2321,7 @@ async function main() {
         reps.push(r);
         console.log(`${step}── ${name} ──`);
         console.log(formatReview(r));
+        if (args.gate !== undefined) applyGate(r.probability, name, args.gate);
         console.log("");
       } catch (e) {
         console.log(`${step}✗  ${name}：读失败（${(e as Error).message}）`);
@@ -2744,6 +2775,16 @@ async function main() {
           ? ` | 语体 ${regAvg((r) => r.registerBefore!.index)}→${regAvg((r) => r.registerAfter!.index)}（书面度，非 AI 味）`
           : ""),
     );
+  }
+
+  if (args.gate !== undefined) {
+    const gate = args.gate;
+    const failed = done.filter((r) => !applyGate(r.detectAfter, r.file, gate));
+    if (failed.length) {
+      console.error(`✗ 门禁：${failed.length}/${done.length} 篇 detectAI 仍高于 ${gate}`);
+    } else {
+      console.log(`✅ 门禁通过：${done.length} 篇 detectAI 均 ≤ ${gate}`);
+    }
   }
 
   if (args.report) {

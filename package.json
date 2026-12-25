@@ -79,6 +79,7 @@
     "eval:longform:semantic": "tsx scripts/eval-longform-semantic-merge.ts",
     "blind:longform": "tsx scripts/make-longform-blind-kit.ts",
     "bench": "tsx scripts/bench.ts",
+    "gate:human": "tsx scripts/diag-human-edit-rate.ts --gate=20 --out=artifacts/gate-human",
     "test": "vitest run",
     "test:cov": "tsx scripts/coverage-gate.ts",
     "lint": "eslint src/ scripts/",

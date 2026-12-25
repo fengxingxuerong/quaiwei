@@ -462,10 +462,19 @@ export const TOOLS: ToolDef[] = [
         changed: NUM,
         warningsTotal: NUM,
         groups: { type: "array", items: { type: "object" } },
+        labelCounts: {
+          type: "object",
+          properties: {
+            equivalent: NUM,
+            guess: NUM,
+            delete: NUM,
+          },
+          required: ["equivalent", "guess", "delete"],
+        },
         restored: NUM_ARR,
         composedText: STR,
       },
-      ["total", "changed", "warningsTotal", "groups", "restored", "composedText"],
+      ["total", "changed", "warningsTotal", "groups", "labelCounts", "restored", "composedText"],
     ),
   },
   {
@@ -1333,6 +1342,7 @@ function toolReviewSentences(args: Record<string, unknown>): ToolResult {
       changed: r.changed,
       warningsTotal: r.warningsTotal,
       groups: r.groups,
+      labelCounts: r.labelCounts,
       restored: r.restored,
       composedText: r.composedText,
     },

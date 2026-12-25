@@ -108,6 +108,29 @@ body:has(.sentence-review[open]) {
   font-weight: 600;
   color: var(--text-dim);
 }
+.review-label,
+.review-label-counts {
+  font-size: 12px;
+  line-height: 1.4;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.review-label {
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+}
+.review-label-equivalent {
+  color: var(--cyan);
+}
+.review-label-guess {
+  color: var(--amber);
+}
+.review-label-delete {
+  color: #ffb2bc;
+}
+.review-label-counts {
+  color: var(--muted);
+}
 .review-warning {
   color: var(--amber);
 }

@@ -16,6 +16,7 @@ npm run build:cli           # dist-cli/quaiwei-mcp.mjs
 npm run smoke:mcp           # MCP 真协议冒烟
 npm run longform -- in.txt --out out/longform.txt
 npm run check:release       # 发版前全门禁
+npm run gate:human          # 21 篇真人稿误改基线，>20% 退出码 1
 npm run make:zip            # 打 Windows 包；会校验 build-info 新鲜度
 ```
 

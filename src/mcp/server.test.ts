@@ -588,6 +588,13 @@ describe("review_sentences（v0.9.95）", () => {
     expect(groups.length).toBeGreaterThanOrEqual(1);
     expect(groups[0].index).toBe(1);
     expect(sc.changed as number).toBeGreaterThanOrEqual(1);
+    expect(sc.labelCounts).toEqual(
+      expect.objectContaining({
+        equivalent: expect.any(Number),
+        guess: expect.any(Number),
+        delete: expect.any(Number),
+      }),
+    );
     expect(sc.composedText).toBe(DRAFT);
     expect(r.content[0].text).toContain("逐句审阅");
   });

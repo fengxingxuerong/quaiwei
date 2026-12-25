@@ -30,6 +30,8 @@ function ready() {
 it("单句切换、应用、重新打开与复制", async () => {
   const { ui, left, right, click } = ready();
   expect(ui.getByText(/请核对数字归属/)).toBeTruthy();
+  expect(ui.getAllByText("猜测").length).toBeGreaterThan(0);
+  expect(ui.getByText(/等义 \d+ · 猜测 \d+ · 删除 \d+/)).toBeTruthy();
   fireEvent.click(ui.getAllByText("保留原文")[0]);
   expect(right.value).toBe(draft);
   click("应用到结果");
