@@ -38,6 +38,7 @@ import {
   longformMetrics,
 } from "../engine/longform-check";
 import { formatSentenceReview, sentenceReview } from "../engine/sentence-review";
+import { auditClaims, formatClaimAudit } from "../engine/claim-audit";
 import { condensePlain } from "../engine/plain-writing";
 import { rewriteLongform } from "../engine/longform-rewrite";
 import { shouldRewritePolicyTerms } from "../engine/long-targets";
@@ -475,6 +476,30 @@ export const TOOLS: ToolDef[] = [
         composedText: STR,
       },
       ["total", "changed", "warningsTotal", "groups", "labelCounts", "restored", "composedText"],
+    ),
+  },
+  {
+    name: "claim_audit",
+    title: "声明层审计（只报告，不改稿）",
+    description:
+      "检查模糊归因/假共识、无证据拔高、开头复述、结尾升华、模型残留/占位符、假平衡；每条带保护条件。只报告，不改写、不调模型、离线；命中不等于必须改。high 项只用于提示，不自动拒绝文本。",
+    inputSchema: {
+      type: "object",
+      properties: { text: TEXT_PROP },
+      required: ["text"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        issues: { type: "array", items: { type: "object" } },
+        stats: {
+          type: "object",
+          properties: { chars: NUM, paragraphs: NUM, sentences: NUM },
+          required: ["chars", "paragraphs", "sentences"],
+        },
+        verdict: STR,
+      },
+      ["issues", "stats", "verdict"],
     ),
   },
   {
@@ -1349,6 +1374,22 @@ function toolReviewSentences(args: Record<string, unknown>): ToolResult {
   };
 }
 
+/**
+ * 声明层审计：只报告，不改稿。与 CLI `--audit-claims` 同源。
+ */
+function toolClaimAudit(args: Record<string, unknown>): ToolResult {
+  const text = asText(args);
+  const r = auditClaims(text);
+  return {
+    content: [{ type: "text", text: formatClaimAudit(r) }],
+    structuredContent: {
+      issues: r.issues,
+      stats: r.stats,
+      verdict: r.verdict,
+    },
+  };
+}
+
 /** 精简书面表达：condensePlain 的只读出口 */
 function toolCondensePlain(args: Record<string, unknown>): ToolResult {
   const text = asText(args);
@@ -1682,6 +1723,7 @@ const HANDLERS: Record<
   longform_check: toolLongformCheck,
   longform_rewrite: toolLongformRewrite,
   review_sentences: toolReviewSentences,
+  claim_audit: toolClaimAudit,
   condense_plain: toolCondensePlain,
   humanize_with_llm: toolHumanizeWithLlm,
   batch_humanize: toolBatchHumanize,

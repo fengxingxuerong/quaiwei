@@ -102,7 +102,7 @@ try {
 
   const list = await rpc("tools/list", {});
   const names = (list.result?.tools ?? []).map((t) => t.name);
-  check("tools/list", names.length === 13, names.join(" / "));
+  check("tools/list", names.length === 14, names.join(" / "));
   const allOut = (list.result?.tools ?? []).every(
     (t) =>
       t.outputSchema?.type === "object" && Object.keys(t.outputSchema?.properties ?? {}).length > 0,
@@ -218,6 +218,17 @@ try {
     "review_sentences 逐句对齐",
     rv.result?.structuredContent?.total >= 1 && rv.result?.structuredContent?.changed >= 1,
     `共 ${rv.result?.structuredContent?.total} 组`,
+  );
+
+  const ca = await rpc("tools/call", {
+    name: "claim_audit",
+    arguments: { text: "业内人士普遍认为，这项技术会改变行业。" },
+  });
+  check(
+    "claim_audit 只报声明层问题",
+    ca.result?.structuredContent?.issues?.length >= 1 &&
+      ca.result?.structuredContent?.issues?.[0]?.protection,
+    `问题 ${ca.result?.structuredContent?.issues?.length} 条`,
   );
 
   const cp = await rpc("tools/call", {

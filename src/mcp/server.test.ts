@@ -66,7 +66,7 @@ describe("MCP 握手与工具列表", () => {
     expect(res.result.protocolVersion).toBe("2025-06-18");
   });
 
-  it("tools/list 给出十三个工具，每个都带 inputSchema 与 outputSchema", async () => {
+  it("tools/list 给出十四个工具，每个都带 inputSchema 与 outputSchema", async () => {
     const res = (await handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" })) as any;
     const names = res.result.tools.map((t: any) => t.name);
     expect(names).toEqual([
@@ -77,6 +77,7 @@ describe("MCP 握手与工具列表", () => {
       "longform_check",
       "longform_rewrite",
       "review_sentences",
+      "claim_audit",
       "condense_plain",
       "humanize_with_llm",
       "batch_humanize",
@@ -97,7 +98,7 @@ describe("MCP 握手与工具列表", () => {
       else if (t.name === "compose_from_notes") expect(t.inputSchema.required).toEqual(["notes"]);
       else expect(t.inputSchema.required).toContain("text");
     }
-    expect(TOOLS.length).toBe(13);
+    expect(TOOLS.length).toBe(14);
   });
 
   it("通知类消息不回包（回了会让严格客户端报错）", async () => {
@@ -451,7 +452,7 @@ describe("stdio 传输", () => {
     expect(got.length).toBe(3);
     expect(got[0].result.serverInfo.name).toBe("quaiwei");
     expect(got[1].error.code).toBe(-32700);
-    expect(got[2].result.tools.length).toBe(13);
+    expect(got[2].result.tools.length).toBe(14);
   });
 });
 
@@ -613,6 +614,18 @@ describe("review_sentences（v0.9.95）", () => {
       .result!;
     expect(bad.isError).toBe(true);
     expect(bad.content[0].text).toContain("越界");
+  });
+});
+
+describe("claim_audit（声明层只读审计）", () => {
+  it("返回问题、保护条件与 verdict，不改稿", async () => {
+    const text = "业内人士普遍认为，这项技术会改变行业。";
+    const r = (await call(1, "claim_audit", { text })).result!;
+    const sc = r.structuredContent!;
+    expect(sc.verdict).toContain("待核对");
+    expect((sc.issues as { code: string; protection: string }[])[0].code).toBe("vague-attribution");
+    expect((sc.issues as { protection: string }[])[0].protection).toBeTruthy();
+    expect(r.content[0].text).toContain("只报告");
   });
 });
 

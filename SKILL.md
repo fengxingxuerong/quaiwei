@@ -106,13 +106,14 @@ QUAIWEI_API_KEY=sk-xxx npx tsx scripts/humanize-cli.ts ./in --out ./out --api \
 
 `--api` 单轮模式处理长文时，先用确定性打分挑出套话/排比最密的段落（短长文最多 4 段、超长文放宽到 5~8 段），只改这些段、其余逐字保留；模型改写后按残留模板词族检测，残留未减少时返修（最多 2 次），首波后再补改最多 2 段。模板标记统计（`src/engine/long-metrics.ts`，29 项词表）可降到 0，**不等于骨架也消失**：把「一是/二是」换成「主题：说明」的冒号并列仍算残留（原段有 ≥2 枚举词且改写稿有 ≥2 处句首主题冒号时触发返修）。2026-12-18 两篇复跑冒号并列 4→1、2→1、保真通过；代理分 23→26、25→28 属同词表自评噪声，语体 100 是书面度而非 AI 味，都不能当独立结论；样本只有 2 篇且参与了调参。`--long-aggressive` 仅对可见字 >1600 的长文生效。证据 `evidence/colon-parallel-2026-12-18/README.md`、`evidence/effectiveness-2026-12-16/README.md`、`evidence/paragraph-2026-12-17/README.md`。
 
-## 作为 MCP 工具（v0.9.84；v0.9.95 扩到九个工具；v0.9.97 候选扩到十二个；v0.9.96 低收益跳过对齐与分口径区分）
+## 作为 MCP 工具（v0.9.84；v0.9.95 扩到九个工具；v0.9.97 候选扩到十二个；声明审计后共十四个）
 
 同仓还有一个 MCP 服务端（`dist-cli/quaiwei-mcp.mjs`，bin 名 `quaiwei-mcp`），把同一套引擎
-包成十二个工具（全部带 `outputSchema`）：
+包成十四个工具（全部带 `outputSchema`）：
 `humanize_text`（回改后正文）、`detect_ai`（只读自检）、`quality_report`（去味 + 逐条改动 +
 结构/数字保真）、`academic_report`（论文硬出口）、`longform_check`（离线长文体检，可带 rewritten 对比）、
-`review_sentences`（逐句审阅 + restore 组合稿）、`condense_plain`（规则精简书面表达）、
+`review_sentences`（逐句审阅 + restore 组合稿）、`claim_audit`（声明层只读审计）、
+`condense_plain`（规则精简书面表达）、
 `humanize_with_llm`（LLM 深度改写通道，**必须显式给 apiKey/baseUrl 或配 QUAIWEI_API_KEY/QUAIWEI_BASE_URL，
 无 Key 直接报错、绝不读其它 Key 文件或静默花钱**；单次 ≤3 万字）、
 `batch_humanize`（1~50 篇本地批量，合计 ≤20 万字）；v0.9.97 候选再加 `interview_gaps`（离线访谈缺口探测）、

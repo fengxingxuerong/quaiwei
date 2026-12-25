@@ -18,8 +18,8 @@
 > - **逐句审阅标签**：`sentenceReview` / UI / MCP `review_sentences` 新增「等义 / 猜测 / 删除」三类标签与 `labelCounts`；规则只按确定性风险信号分级，标签不是语义证明。删除=整句删去；猜测=有数值/语义/句序风险；等义=未检测到风险但仍需人工复核。
 > - **CLI 门禁**：新增 `--gate <0-100>`；产出 `detectAI` 高于阈值时退出码 1，配 `--detect-only` 按审题分门禁；只比较本地趋势分，不冒充外部检测器，不中断已完成批次。
 > - **真人误改基线**：`scripts/diag-human-edit-rate.ts` 支持 `--gate=20`，`npm run gate:human` 跑 21 篇真人稿；当前 4,075 句、被动过 13.8%，门禁通过。
-> - **声明层审计**：新增 `--audit-claims`（只报告、不改稿）：模糊归因/假共识、无证据拔高、开头复述、结尾升华、模型残留/占位符、假平衡；每条带保护条件，high 退出码 2。
-> - **测试**：新增 `humanize-cli-gate.test.ts`（2 条）、`humanize-cli-claim-audit.test.ts`（2 条）与 `claim-audit.test.ts`（5 条）；`sentence-review`、UI、MCP 测试同步；全量 **189 文件 / 3,251 用例通过**。
+> - **声明层审计**：新增 `--audit-claims`（只报告、不改稿）：模糊归因/假共识、无证据拔高、开头复述、结尾升华、模型残留/占位符、假平衡；每条带保护条件，high 退出码 2。专业视图新增「声明审计」面板，MCP 新增 `claim_audit`（工具总数 13→14）。
+> - **测试**：新增 `humanize-cli-gate.test.ts`（2 条）、`humanize-cli-claim-audit.test.ts`（2 条）、`claim-audit.test.ts`（5 条）与 `ClaimAuditPanel.test.tsx`（1 条）；`sentence-review`、UI、MCP 测试同步；全量 **190 文件 / 3,253 用例通过**。
 
 > **2026-12-26 第四十九轮（未发版，计入 v0.9.100）：LLM 句法守卫「在…的+动词」**
 >

@@ -12,6 +12,7 @@ import { LONGFORM_REWRITE_MIN_VISIBLE } from "./engine/longform-rewrite";
 import { runLongformLocal } from "./api/longform-local";
 import { applyRegionalVariant, formatRegionalSummary } from "./engine/regional-zh";
 import { academicAudit, type AcademicAudit } from "./engine/academic-check";
+import { auditClaims, type ClaimAuditReport } from "./engine/claim-audit";
 import type { FingerprintReport, ScoreBreakdown } from "./engine/humanize";
 import { registerIndex, type RegisterReport } from "./engine/register-metrics";
 import { detectAI, type DetectReport } from "./engine/detector";
@@ -75,6 +76,7 @@ import { BatchModal } from "./components/BatchModal";
 import { LocalDetectPanel } from "./components/LocalDetectPanel";
 import { ExplainPanel } from "./components/ExplainPanel";
 import { AcademicPanel } from "./components/AcademicPanel";
+import { ClaimAuditPanel } from "./components/ClaimAuditPanel";
 import { ReviewPanel } from "./components/ReviewPanel";
 import { reviewText, type ReviewReport } from "./engine/review";
 import { cleanInputJunk } from "./engine/input-hygiene";
@@ -147,6 +149,8 @@ export default function App({
   const [variant, setVariant] = useState<"none" | "zh-TW">(loadVariant());
   // v0.9.81：学术自检结果（两种视图共用）。null = 面板没开
   const [academic, setAcademic] = useState<{ audit: AcademicAudit; mode: string } | null>(null);
+  // 声明层审计结果；null = 面板没开
+  const [claims, setClaims] = useState<{ report: ClaimAuditReport; mode: string } | null>(null);
   const [genreOverride, setGenreOverride] = useState<
     "main" | "narrative" | "dialogue" | "humanHand" | null
   >(null);
@@ -279,6 +283,7 @@ export default function App({
     setExplainItems(null);
     setReview(null);
     setAcademic(null);
+    setClaims(null);
     setJudging(false);
     setDetecting(false);
     setPplFeature(null);
@@ -684,7 +689,22 @@ export default function App({
       audit: academicAudit(input, candidate),
       mode: hasOutput ? "审现成产出（引擎未参与改写）" : "本地引擎按 academic 文风改写后自检",
     });
+    setClaims(null);
     setReview(null); // 两块面板叠在一起会打架
+  }
+
+  /**
+   * 声明层审计：有产出就审产出，没产出就审原文；只报告，不改稿。
+   */
+  function handleClaimAudit() {
+    if (!input.trim()) return;
+    const hasOutput = Boolean(output.trim());
+    setClaims({
+      report: auditClaims(hasOutput ? output : input),
+      mode: hasOutput ? "审现成产出" : "审原文（尚未去味）",
+    });
+    setAcademic(null);
+    setReview(null);
   }
 
   function handleClear() {
@@ -695,6 +715,7 @@ export default function App({
     setNote("");
     setExplainItems(null);
     setReview(null);
+    setClaims(null);
     setBefore(null);
     setAfter(null);
     setRegisterCompare(null);
@@ -1026,6 +1047,14 @@ export default function App({
               <Icon name="school" size={19} />
               学术自检
             </button>
+            <button
+              className="ghost"
+              onClick={handleClaimAudit}
+              disabled={!inputHasText}
+              title="只报告模糊归因、无证据拔高、开头/结尾套路、模型残留和假平衡，不改稿。"
+            >
+              声明审计
+            </button>
             {progress ? (
               <button
                 className="primary run cancel-run"
@@ -1215,6 +1244,13 @@ export default function App({
             mode={academic.mode}
             onClose={() => setAcademic(null)}
             onRun={() => void handleHumanize(true)}
+          />
+        )}
+        {claims && (
+          <ClaimAuditPanel
+            report={claims.report}
+            mode={claims.mode}
+            onClose={() => setClaims(null)}
           />
         )}
         {/* 审题面板不藏进简洁档——它就是给"只想看看问题在哪"的人用的 */}
