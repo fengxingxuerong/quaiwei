@@ -17,6 +17,7 @@ import {
   loadDraft,
   loadEnhancementMode,
   loadStructuralMode,
+  loadLongformMode,
   loadDetector,
   saveViewMode,
 } from "./store";
@@ -26,6 +27,7 @@ import { encodeApiConfigLink } from "./api-config-link";
 
 const {
   runHumanizeMock,
+  runLongformLocalMock,
   readDocxTextMock,
   createObjectURLMock,
   judgeScoreStableMock,
@@ -37,6 +39,7 @@ const {
   isPplReadyMock,
 } = vi.hoisted(() => ({
   runHumanizeMock: vi.fn(),
+  runLongformLocalMock: vi.fn(),
   readDocxTextMock: vi.fn(),
   createObjectURLMock: vi.fn(),
   judgeScoreStableMock: vi.fn(),
@@ -54,6 +57,13 @@ vi.mock("./api/llm", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./api/llm")>()),
   runHumanize: runHumanizeMock,
   judgeScoreStable: judgeScoreStableMock,
+}));
+
+// 长文定向入口单独桩掉：App 只负责判断“什么时候走它”，
+// 引擎细节由 api/longform-local.test.ts 和 longform-rewrite.test.ts 覆盖。
+vi.mock("./api/longform-local", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./api/longform-local")>()),
+  runLongformLocal: runLongformLocalMock,
 }));
 
 // docx-io：readDocxText 换成可控 mock（导入路径分支测试用）；
@@ -125,6 +135,7 @@ beforeEach(() => {
   // src/App-simple-view.test.tsx 单独覆盖。
   saveViewMode("pro");
   runHumanizeMock.mockReset();
+  runLongformLocalMock.mockReset();
   readDocxTextMock.mockReset();
   judgeScoreStableMock.mockReset();
   scoreViaDetectorMock.mockReset();
@@ -1126,6 +1137,60 @@ describe("App 守卫分支与面板回调（行覆盖补锁）", () => {
     const calls = runHumanizeMock.mock.calls;
     const lastLocal = calls[calls.length - 1][6] as { structural?: boolean } | undefined;
     expect(lastLocal?.structural).toBe(true);
+  });
+
+  it("「长文定向」开关：勾选写入 store，并把引擎标签切成未达门槛", () => {
+    const utils = render(<App />);
+    const label = utils.getByText("长文定向").closest("label")!;
+    const checkbox = label.querySelector("input") as HTMLInputElement;
+    expect(checkbox.checked).toBe(false);
+    expect(loadLongformMode()).toBe(false);
+    fireEvent.click(checkbox);
+    expect(checkbox.checked).toBe(true);
+    expect(loadLongformMode()).toBe(true);
+    expect(utils.getByText("长文定向 · 未达门槛")).toBeTruthy();
+  });
+
+  it("「长文定向」开 + 长稿：走本地长文入口，不再调 runHumanize", async () => {
+    const LONG_TEXT = "这是一段用于验证长文定向入口的普通说明文字。".repeat(80);
+    const utils = render(<App />);
+    const label = utils.getByText("长文定向").closest("label")!;
+    fireEvent.click(label.querySelector("input") as HTMLInputElement);
+    runLongformLocalMock.mockReturnValue({
+      ...makeRunResult(OUTPUT_TEXT, "local"),
+      note: "长文定向：测试",
+    });
+    fireEvent.change(utils.getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: LONG_TEXT },
+    });
+    fireEvent.click(utils.getByText("去味"));
+    await waitFor(() => {
+      expect((utils.getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe(
+        OUTPUT_TEXT,
+      );
+    });
+    expect(runLongformLocalMock).toHaveBeenCalledOnce();
+    expect(runHumanizeMock).not.toHaveBeenCalled();
+    expect(utils.getByText(/使用本地引擎去味.*长文定向：测试/)).toBeTruthy();
+  });
+
+  it("「长文定向」开 + 短稿：回退普通去味，并说明门槛没到", async () => {
+    const utils = render(<App />);
+    const label = utils.getByText("长文定向").closest("label")!;
+    fireEvent.click(label.querySelector("input") as HTMLInputElement);
+    runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
+    fireEvent.change(utils.getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: INPUT_TEXT },
+    });
+    fireEvent.click(utils.getByText("去味"));
+    await waitFor(() => {
+      expect((utils.getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe(
+        OUTPUT_TEXT,
+      );
+    });
+    expect(runLongformLocalMock).not.toHaveBeenCalled();
+    expect(runHumanizeMock).toHaveBeenCalled();
+    expect(utils.getByText(/长文定向未生效：可见 \d+ 字/)).toBeTruthy();
   });
 
   it("「用 LLM 评判」守卫：Key 全是空白时按钮禁用，不发请求", async () => {

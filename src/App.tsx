@@ -8,6 +8,8 @@ import {
   DEEP_TARGET_SCORE,
 } from "./api/llm";
 import { fingerprintCheck, checkFidelityLocal, aiScore, humanize } from "./engine/humanize";
+import { LONGFORM_REWRITE_MIN_VISIBLE } from "./engine/longform-rewrite";
+import { runLongformLocal } from "./api/longform-local";
 import { applyRegionalVariant, formatRegionalSummary } from "./engine/regional-zh";
 import { academicAudit, type AcademicAudit } from "./engine/academic-check";
 import type { FingerprintReport, ScoreBreakdown } from "./engine/humanize";
@@ -22,6 +24,8 @@ import {
   saveEnhancementMode,
   loadStructuralMode,
   saveStructuralMode,
+  loadLongformMode,
+  saveLongformMode,
   loadVariant,
   saveVariant,
   savePplEnabled,
@@ -136,6 +140,9 @@ export default function App({
   const [enhancementMode, setEnhancementMode] = useState<boolean>(loadEnhancementMode());
   // v0.9.82：受限句序重排开关（pro 视图 chip，默认关）。与 --structural / MCP 同一开关
   const [structuralMode, setStructuralMode] = useState<boolean>(loadStructuralMode());
+  // v0.9.99：长文定向开关（pro 视图 chip，默认关）。只对可见字 >1200 的长稿生效，
+  // 走本地长文引擎（目标段动作 + 保真比较），不调用 API。
+  const [longformMode, setLongformMode] = useState<boolean>(loadLongformMode);
   // v0.9.81：地区用词校正开关（pro 视图里的 chip）。默认 "none"
   const [variant, setVariant] = useState<"none" | "zh-TW">(loadVariant());
   // v0.9.81：学术自检结果（两种视图共用）。null = 面板没开
@@ -300,8 +307,13 @@ export default function App({
               ...(structuralMode ? { structural: true } : {}),
             }
           : undefined;
+      const visibleChars = input.replace(/\s+/g, "").length;
+      const useLongform = longformMode && visibleChars > LONGFORM_REWRITE_MIN_VISIBLE;
       let backgroundResult = null;
-      if (!api.enabled && input.length >= 4000 && typeof Worker !== "undefined") {
+      if (
+        (useLongform || (!api.enabled && input.length >= 4000)) &&
+        typeof Worker !== "undefined"
+      ) {
         const job = startLocalJob(
           {
             text: input,
@@ -311,6 +323,7 @@ export default function App({
             enhancementMode,
             genre: genreOverride ?? undefined,
             local: localOptions,
+            longform: useLongform,
             terms: parseProtectedTerms(protectedTermsRaw),
           },
           (position, total) => {
@@ -326,8 +339,19 @@ export default function App({
           setProgress("");
         }
       }
+      // Worker 不可用/启动失败时才在主线程跑；长文 60k 字也不让 UI 卡死是首选。
+      const directLongform =
+        useLongform && !backgroundResult
+          ? runLongformLocal(input, {
+              intensity,
+              style: api.style,
+              strictFidelity: api.strictFidelity,
+              enhancementMode,
+            })
+          : null;
       const r =
         backgroundResult ??
+        directLongform ??
         (await runHumanize(
           input,
           intensity,
@@ -409,7 +433,11 @@ export default function App({
       }
       if (runSeqRef.current !== seq || analysisSeqRef.current !== analysisSeq) return;
       const msg = buildHumanizeNote({ r, din, dout, detectorNote });
-      setNote(msg + regionalNote);
+      const longformNote =
+        longformMode && !useLongform
+          ? ` · 长文定向未生效：可见 ${visibleChars} 字，需 > ${LONGFORM_REWRITE_MIN_VISIBLE}`
+          : "";
+      setNote(msg + regionalNote + longformNote);
       // 隐私模式只阻止后续正文落盘，已有历史仍可在历史面板手动清空。
       if (!privacyModeRef.current) {
         const entry = makeHistoryEntry(
@@ -604,6 +632,10 @@ export default function App({
   // 非空判定派生为布尔值：渲染体里只比布尔，避免每次按键对全文做 trim() 拷贝
   const inputHasText = useMemo(() => input.trim().length > 0, [input]);
   const outputHasText = useMemo(() => output.trim().length > 0, [output]);
+  const longformEligible = useMemo(
+    () => longformMode && input.replace(/\s+/g, "").length > LONGFORM_REWRITE_MIN_VISIBLE,
+    [input, longformMode],
+  );
 
   // ---- 稳定回调（供 memo 化的 TextPane 使用，避免右侧面板随左侧输入重渲） ----
   const hotkeyRef = useRef<() => void>(() => {});
@@ -876,23 +908,51 @@ export default function App({
               />
               句序重排
             </label>
+
+            <label
+              className={`mode-tag ${longformMode ? "active" : ""}`}
+              title="长文定向（本地，默认关）：只对可见字 >1200 的长稿生效，按目标段做枚举/收尾动作并逐段保真比较；不调用 API，短稿仍走原来的去味路径"
+            >
+              <input
+                type="checkbox"
+                checked={longformMode}
+                onChange={(e) => {
+                  setLongformMode(e.target.checked);
+                  saveLongformMode(e.target.checked);
+                }}
+              />
+              长文定向
+            </label>
           </div>
         )}
         <div className="engine-info">
-          {api.enabled && effectiveKeys(api).length > 0 ? (
+          {longformMode && (
             <span
               className="mode-tag"
               title={
-                api.deepMode
-                  ? `改写 → LLM评分 → 未达标自动再改写，最多 ${DEEP_MAX_ROUNDS} 轮`
-                  : "单次 LLM 改写（设置里可开深度模式）"
+                longformEligible
+                  ? "本轮走本地长文定向（不调用 API）"
+                  : `可见字未超过 ${LONGFORM_REWRITE_MIN_VISIBLE}，本轮回退普通去味`
               }
             >
-              {api.deepMode ? "深度模式" : "LLM 单轮"}
+              {longformEligible ? "长文定向 · 本地" : "长文定向 · 未达门槛"}
             </span>
-          ) : (
-            <span className="local-mode">本地引擎</span>
           )}
+          {!longformMode &&
+            (api.enabled && effectiveKeys(api).length > 0 ? (
+              <span
+                className="mode-tag"
+                title={
+                  api.deepMode
+                    ? `改写 → LLM评分 → 未达标自动再改写，最多 ${DEEP_MAX_ROUNDS} 轮`
+                    : "单次 LLM 改写（设置里可开深度模式）"
+                }
+              >
+                {api.deepMode ? "深度模式" : "LLM 单轮"}
+              </span>
+            ) : (
+              <span className="local-mode">本地引擎</span>
+            ))}
           {detector.enabled && detector.url.trim() && (
             <span className="external-mode">自动送检</span>
           )}

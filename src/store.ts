@@ -414,6 +414,21 @@ export function saveStructuralMode(v: boolean): void {
 }
 
 /* ------------------------------------------------------------------ *
+ * v0.9.99：长文定向（界面开关，默认关）。
+ * 只对可见字 >1200 的稿子生效；开启后走本地长文引擎，不调用 API。
+ * 读坏了当没开——不拿猜出来的模式去改用户的稿子。
+ * ------------------------------------------------------------------ */
+const K_LONGFORM = "quaiwei.longform";
+
+export function loadLongformMode(): boolean {
+  return localStorage.getItem(K_LONGFORM) === "true";
+}
+
+export function saveLongformMode(v: boolean): void {
+  localStorage.setItem(K_LONGFORM, String(v));
+}
+
+/* ------------------------------------------------------------------ *
  * v0.9.81：地区用词校正（界面开关）。
  * 只存 "none" / "zh-TW" 两个值；读坏了落 "none"——不认识的取值一律当没开，
  * 别拿一个猜出来的规则去改用户的稿子。

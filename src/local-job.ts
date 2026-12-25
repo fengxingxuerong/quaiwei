@@ -9,6 +9,8 @@ export interface LocalRequest {
   enhancementMode: boolean;
   genre?: Parameters<typeof runHumanize>[5];
   local?: Pick<LocalOptions, "bestOf" | "candidates" | "structural">;
+  /** 长文定向：走 rewriteLongform，而不是普通 humanize。 */
+  longform?: boolean;
   terms: string[];
 }
 

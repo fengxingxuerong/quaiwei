@@ -15,6 +15,8 @@ import {
   saveEnhancementMode,
   loadStructuralMode,
   saveStructuralMode,
+  loadLongformMode,
+  saveLongformMode,
   loadVariant,
   saveVariant,
   loadPplEnabled,
@@ -358,6 +360,16 @@ describe("强度 / 表达增强 / 困惑度开关 / 本地设置", () => {
     // 手工写坏：语体重排是动结构的事，读不出 true 就必须当没开
     localStorage.setItem("quaiwei.structural", "yes");
     expect(loadStructuralMode()).toBe(false);
+  });
+
+  it("长文定向：默认 false，true 正常往返，坏值不当 true", () => {
+    expect(loadLongformMode()).toBe(false);
+    saveLongformMode(true);
+    expect(loadLongformMode()).toBe(true);
+    saveLongformMode(false);
+    expect(loadLongformMode()).toBe(false);
+    localStorage.setItem("quaiwei.longform", "yes");
+    expect(loadLongformMode()).toBe(false);
   });
 
   it("地区用词：默认 none，存 zh-TW 读得回来，坏值一律落 none", () => {
