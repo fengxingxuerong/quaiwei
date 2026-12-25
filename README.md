@@ -314,7 +314,7 @@ npm run smoke:mcp    # 冒烟：拿打包产物跑一遍真协议
 十个工具（全部带 `outputSchema`）：`humanize_text`（去味，回改后正文）、`detect_ai`（只读自检）、
 `quality_report`（去味 + 逐条改动 + 结构/数字保真检查）、`academic_report`（论文硬出口：
 READY / NOT READY，可审外部改写稿）、`longform_check`（离线长文体检 + 目标段）、
-`longform_rewrite`（>1200 字长文定向改写 + 墙段切分，逐段 compare）、
+`longform_rewrite`（>1200 字、模板密度高的长文定向改写 + 墙段切分，逐段 compare；技术/README/营销稿可能 0 目标原样返回）、
 `review_sentences`（逐句审阅 + restore 组合稿）、`condense_plain`（规则精简书面表达）、
 `humanize_with_llm`（LLM 深度改写通道，必须显式给 Key/baseUrl，无 Key 直接报错）、
 `batch_humanize`（本地批量 1~50 篇）；v0.9.99 候选再加三个：`interview_gaps`（离线访谈缺口探测，
