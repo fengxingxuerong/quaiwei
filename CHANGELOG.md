@@ -4,7 +4,7 @@
 
 ## v0.9.99 更新（桌面端长文定向 + 交互收口，2026-12-25）
 
-> **2026-12-25 第四十五轮（未发版，计入 v0.9.99）：桌面端接入长文定向**
+> **2026-12-25 第四十五轮（已发版，v0.9.99）：桌面端接入长文定向**
 >
 > - **界面入口**：专业视图新增长文定向开关，默认关；只对可见字 >1200 的长稿生效，开启后走本地长文引擎（目标段动作 + 逐段 `compareFidelity`），不调用 API。短稿仍走原来的去味路径，并在结果文案里明确写“长文定向未生效：可见 N 字，需 > 1200”。
 > - **执行路径**：长稿 ≥4000 字走 `local-worker`（新增 `longform` 协议位），避免主线程卡死；Worker 不可用或启动失败时回退主线程。结果包装成与 `runHumanize` 相同的 `RunResult`，历史、检测器送检、地区用词、结果文案和分数展示全部复用原链路。
@@ -16,7 +16,7 @@
 > - **发布包**：`electron-dist/QuAiWei-win32-x64/` 510.5 MiB / 2,291 个文件；`QuAiWei-win32-x64-v0.9.99.zip` **217,723,911 bytes（207.6 MiB）**，sha256 `2ce4dbb4dbb1d80d929d2e714b5cc8e543976ca85c3a58d2d2129cacdff7da2c`；包内 `build-info.json` 为 `head=3a3d1a8 / dirty=false / 288 files`。旧 v0.9.98 zip 已由打包脚本清理；解压到独立目录后 `smoke:desktop` 通过，包内 UI bundle 命中“长文定向”、worker bundle 命中 `longform`。
 > - 未 push。
 
-> **2026-12-25 第四十四轮（未发版，计入 v0.9.99）：长文动作审计 + 跨行枚举修复**
+> **2026-12-25 第四十四轮（计入 v0.9.99）：长文动作审计 + 跨行枚举修复**
 >
 > - **新增审计脚本** `scripts/audit-longform-actions.ts` 与 `npm run audit:longform`：扫描 800 篇 Markdown，>1200 可见字 506 篇，45 篇有目标段（89 段）；只读，不调用模型，输出动作改动、未改动原因和完整 rewrite 统计。
 > - **修正计划口径**：`plannedActionsOf` 不再用宽泛的 `PARALLEL_MARKERS` 判 `collapse-enumeration`，改用 `hasEnumerationSequence`。此前 117 段里有 41 段计划了 collapse，却因为「不仅…与此同时…」不是成组枚举而永远执行不了；审计后 89 段中计划动作 58 段、纯 humanize 31 段，动作改动 19 段（占计划动作段 32.8%）。
@@ -32,7 +32,7 @@
 > - **测试**：全量 **185 文件 / 3,230 用例全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.5% / Lines 95.7%；MCP 58 条、`smoke:mcp` 18/18；`test:quality`、`test:realcase` 硬/软缺陷 0，`test:regress12` D10/10、E8/8；`tsc --noEmit`、ESLint、Prettier 通过。
 > - 提交 `b9e12f8`、`3e0dfec`、`c8a8eea`、`e21fe41`、`1731793`、`730a128`、`c2faa42`；未 push；发布包未重打。
 
-> **2026-12-25 第四十三轮（未发版，计入 v0.9.99）：长文计划动作真正执行**
+> **2026-12-25 第四十三轮（计入 v0.9.99）：长文计划动作真正执行**
 >
 > - **`rewriteLongform()` 开始消费 `target.actions`**：不再只按 `blockIndex` 选段后一律 `humanize`。`collapse-enumeration` 删掉成组的「一是/二是」「首先/其次/最后」「一方面/另一方面」路标；`rewrite-opening` 删段首公式化路标；`rewrite-closing` 删「综上所述/总而言之/由此可见」；`tighten-formulaic` 仍交给 humanize 词表，并由 `compareFidelity` 兜底。动作只做“删路标、不改命题”，事实、数字、断言仍原样保留。
 > - **动作边界**：引用块、示例标签、表格、围栏/缩进代码、`const`/`=>` 等代码行、括号或引号里的枚举一律不碰；`最后阶段/最后一步/最后才……` 里的“最后”是实义词，不删；只有成组枚举才触发，孤立“再次”不误删。
@@ -44,7 +44,7 @@
 > - **测试**：`longform-rewrite.test.ts` 8 条、`longform-rewrite-action-fallback.test.ts` 1 条（mock humanize 丢事实，验证回退到 action-only）；全量 **185 文件 / 3,230 用例全过**；覆盖率 Stmt 94.5% / Branch 91.1% / Func 96.5% / Lines 95.6%，四项通过；MCP 58 条、`smoke:mcp` 18/18；`tsc --noEmit`、ESLint、Prettier、`check:regex`、`check:version` 通过。
 > - 未 push；发布包未重打。
 
-> **2026-12-25 第四十一轮（未发版，计入 v0.9.99）：长文定向重写 + 墙段切分**
+> **2026-12-25 第四十一轮（计入 v0.9.99）：长文定向重写 + 墙段切分**
 >
 > - **新增 `rewriteLongform()`**：只处理可见字 >1200 的长文；用 `buildLongEditPlan` 挑模板密度最高的段落，逐段 `humanize`（`style:"academic"`、`formalRegister:true`、`sentenceBoundary:"preserve"`），每段必须过 `compareFidelity` 且 **block/review 都为 0** 才接受，否则整段回退。>420 字且 ≥6 句的墙段只在句末切成两段，只加空行不改字；标题、列表、表格、引用块、缩进代码块不切。
 > - **CLI**：新增 `npm run longform -- <原稿> [--out 改稿] [--json] [--no-split] [--force] [--intensity] [--seed]`。
@@ -53,7 +53,7 @@
 > - **测试与门禁**：`longform-rewrite.test.ts` 6 条、`long-targets.test.ts` 补 CRLF；全量 **184 文件 / 3,223 用例全过**，Branch **91.0%**，覆盖率四项通过；`test:regress12` D10/10、E8/8，`test:quality`、`test:realcase` 硬/软缺陷 0，`tsc --noEmit`、ESLint、Prettier、`check:regex`、`check:version` 通过。
 > - 提交 `d4c2bda`；未 push，发布包待本轮验收后重打。
 
-> **2026-12-25 第四十二轮（未发版，计入 v0.9.99）：长文重写接进 MCP**
+> **2026-12-25 第四十二轮（计入 v0.9.99）：长文重写接进 MCP**
 >
 > - **新增 MCP 工具 `longform_rewrite`**：输入 `text` / `intensity` / `style` / `seed` / `protect` / `splitWalls` / `maxTargets` / `force`；>1200 可见字才处理，模板段逐段 `compareFidelity`，block/review 任一非 0 就整段回退；墙段按句末切分，引用块、列表、表格、缩进代码块不切；不够门槛原样返回 `eligible=false`。
 > - **工具表扩到 13 个**：`tools/list`、`instructions`、README、`docs/mcp-server.md` 同步；`longform_check` 仍是只读体检，`longform_rewrite` 是改后正文入口。
