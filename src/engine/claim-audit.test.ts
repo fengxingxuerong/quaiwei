@@ -39,6 +39,30 @@ describe("claim-audit（声明层只读审计）", () => {
     expect(formatClaimAudit(r)).toContain("只报告");
   });
 
+  it("抓体裁/读者失配：客服腔进技术稿、营销腔进通知", () => {
+    const customer = auditClaims("API 接口和部署参数见文档。亲，记得给五星好评哦。");
+    expect(customer.issues.some((x) => x.code === "register-mismatch")).toBe(true);
+
+    const marketing = auditClaims("请各部门于周五前回执。本项目将赋能业务闭环。");
+    expect(marketing.issues.some((x) => x.code === "register-mismatch")).toBe(true);
+  });
+
+  it("对照改写稿检查引用丢失、新增和漂移", () => {
+    const lost = auditClaims("结论成立[1]。", { against: "结论成立。" });
+    expect(lost.issues.some((x) => x.code === "citation-lost" && x.severity === "high")).toBe(true);
+
+    const added = auditClaims("结论成立。", { against: "结论成立[2]。" });
+    expect(added.issues.some((x) => x.code === "citation-added")).toBe(true);
+
+    const drift = auditClaims("原句支持[1]。", { against: "完全不同的结论也支持[1]。" });
+    expect(drift.issues.some((x) => x.code === "citation-drift")).toBe(true);
+  });
+
+  it("有参考文献段时不报 citation-unbound", () => {
+    const ok = auditClaims("结论成立[1]。\n\n参考文献\n[1] 某研究，2026。");
+    expect(ok.issues.some((x) => x.code === "citation-unbound")).toBe(false);
+  });
+
   it("干净文本不报告", () => {
     const r = auditClaims("团队周三完成了导出功能。测试覆盖 12 个场景，周五上线。");
     expect(r.issues).toEqual([]);

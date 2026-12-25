@@ -478,7 +478,8 @@ const USAGE =
   "配 --against 则把外部改写稿也审一遍（对比用），不参与改写。" +
   "**只报告，不自动改结构**——动段落顺序会破「不新增事实」的构造性保证，那一步留给人。" +
   "\n  --audit-claims：声明层审计。**不落盘、不改一个字**，只报模糊归因/假共识、无证据拔高、" +
-  "开头复述、结尾升华、模型残留/占位符、假平衡；每条都带「保护条件」。有 high 项退出码 2。" +
+  "开头复述、结尾升华、模型残留/占位符、假平衡、体裁/读者失配；每条都带「保护条件」。" +
+  "配 --against <改写稿> 可检查引用标记丢失/新增/漂移。有 high 项退出码 2。" +
   "\n  --style academic 时「无人称解说腔」降为 low（学术写作里「我们」本就合法），其余判据一视同仁。";
 
 function parseArgs(argv: string[]): Args {
@@ -1607,7 +1608,7 @@ async function runStructureAudit(args: Args): Promise<void> {
  * 结构看骨架，声明层看“话有没有依据、有没有拔高、有没有模型残留”。
  */
 async function runClaimAudit(args: Args): Promise<void> {
-  const targets: { label: string; text: string }[] = [];
+  const targets: { label: string; text: string; against?: string }[] = [];
   try {
     if (args.stdin) {
       const raw = fs.readFileSync(0, "utf8");
@@ -1631,6 +1632,14 @@ async function runClaimAudit(args: Args): Promise<void> {
         targets.push({ label: path.basename(f), text: await readInputText(f) });
       }
     }
+    if (args.against) {
+      if (targets.length !== 1) {
+        console.error("✗ --audit-claims 的 --against 只支持单篇输入");
+        process.exitCode = 1;
+        return;
+      }
+      targets[0].against = await readInputText(args.against);
+    }
   } catch (e) {
     console.error(`✗ 读输入失败：${(e as Error).message}`);
     process.exitCode = 1;
@@ -1641,7 +1650,7 @@ async function runClaimAudit(args: Args): Promise<void> {
   for (let i = 0; i < targets.length; i++) {
     const t = targets[i];
     const step = targets.length > 1 ? `[${i + 1}/${targets.length}] ` : "";
-    const report = auditClaims(t.text);
+    const report = auditClaims(t.text, { against: t.against });
     high += report.issues.filter((x) => x.severity === "high").length;
     console.log(`${step}── ${t.label} ──`);
     console.log(formatClaimAudit(report));

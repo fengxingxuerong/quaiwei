@@ -482,10 +482,16 @@ export const TOOLS: ToolDef[] = [
     name: "claim_audit",
     title: "声明层审计（只报告，不改稿）",
     description:
-      "检查模糊归因/假共识、无证据拔高、开头复述、结尾升华、模型残留/占位符、假平衡；每条带保护条件。只报告，不改写、不调模型、离线；命中不等于必须改。high 项只用于提示，不自动拒绝文本。",
+      "检查模糊归因/假共识、无证据拔高、开头复述、结尾升华、模型残留/占位符、假平衡、体裁/读者失配；可选 against 对照改写稿检查引用丢失/新增/漂移。每条带保护条件。只报告，不改写、不调模型、离线；命中不等于必须改。high 项只用于提示，不自动拒绝文本。",
     inputSchema: {
       type: "object",
-      properties: { text: TEXT_PROP },
+      properties: {
+        text: TEXT_PROP,
+        against: {
+          type: "string",
+          description: "可选：改写稿。提供后检查引用标记丢失/新增/漂移；不参与改写",
+        },
+      },
       required: ["text"],
       additionalProperties: false,
     },
@@ -1379,7 +1385,8 @@ function toolReviewSentences(args: Record<string, unknown>): ToolResult {
  */
 function toolClaimAudit(args: Record<string, unknown>): ToolResult {
   const text = asText(args);
-  const r = auditClaims(text);
+  const against = typeof args.against === "string" ? args.against : undefined;
+  const r = auditClaims(text, { against });
   return {
     content: [{ type: "text", text: formatClaimAudit(r) }],
     structuredContent: {

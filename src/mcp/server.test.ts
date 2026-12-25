@@ -626,6 +626,14 @@ describe("claim_audit（声明层只读审计）", () => {
     expect((sc.issues as { code: string; protection: string }[])[0].code).toBe("vague-attribution");
     expect((sc.issues as { protection: string }[])[0].protection).toBeTruthy();
     expect(r.content[0].text).toContain("只报告");
+
+    const lost = (await call(2, "claim_audit", { text: "结论成立[1]。", against: "结论成立。" }))
+      .result!;
+    expect(
+      (lost.structuredContent!.issues as { code: string }[]).some(
+        (x) => x.code === "citation-lost",
+      ),
+    ).toBe(true);
   });
 });
 
