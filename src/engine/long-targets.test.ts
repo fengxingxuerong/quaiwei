@@ -102,6 +102,23 @@ describe("long-targets（长文段落级定向去模板选取）", () => {
     expect(selectLongParagraphTargets(clean).targets).toEqual([]);
   });
 
+  it("技术/短段落稿保持 0 目标：长文定向的跨文体边界（2026-12-25）", () => {
+    // 社区/复盘类短段落：唯一高分来自“正文最后”的实义“最后”，不应越过阈值。
+    const literalFinal = [
+      "邀请一直在正文最后。前两期是欢迎回复，第三期换成那个问句，位置没动。",
+      "第四期也放在原处，我没另外发邮件催大家回复。我把这些记下来，是想留个底。",
+      "四期用的书不全一样，所以现在只能说表里记的是这四期实际收到的回信。",
+    ].join("\n\n");
+    expect(selectLongParagraphTargets(literalFinal).targets).toEqual([]);
+
+    // 技术参考/README 类：没有模板排比，整篇原样。
+    const technical = Array.from(
+      { length: 40 },
+      () => "接口返回 JSON。调用方先鉴权，再按字段解析，失败时读取错误码。",
+    ).join("\n\n");
+    expect(selectLongParagraphTargets(technical).targets).toEqual([]);
+  });
+
   it("超长文按篇幅放宽目标段上限，避免只改前 4 段", () => {
     expect(maxLongTargetsFor(DOC)).toBe(4);
     const huge = Array.from({ length: 4 }, () => DOC).join("\n\n");
