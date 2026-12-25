@@ -303,6 +303,13 @@ label.mode-tag {
 label.mode-tag.active {
   color: var(--cyan);
 }
+label.mode-tag.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+label.mode-tag.disabled input[type="checkbox"] {
+  cursor: not-allowed;
+}
 input[type="checkbox"] {
   cursor: pointer;
   margin: 0;

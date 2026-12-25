@@ -1163,6 +1163,10 @@ describe("App 守卫分支与面板回调（行覆盖补锁）", () => {
     fireEvent.change(utils.getByPlaceholderText(/把 AI 写的文章粘进来/), {
       target: { value: LONG_TEXT },
     });
+    const enhancement = utils.getByText("表达增强").closest("label")!.querySelector("input")!;
+    const structural = utils.getByText("句序重排").closest("label")!.querySelector("input")!;
+    expect(enhancement.disabled).toBe(true);
+    expect(structural.disabled).toBe(true);
     fireEvent.click(utils.getByText("去味"));
     await waitFor(() => {
       expect((utils.getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe(
@@ -1182,6 +1186,10 @@ describe("App 守卫分支与面板回调（行覆盖补锁）", () => {
     fireEvent.change(utils.getByPlaceholderText(/把 AI 写的文章粘进来/), {
       target: { value: INPUT_TEXT },
     });
+    expect(
+      (utils.getByText("表达增强").closest("label")!.querySelector("input") as HTMLInputElement)
+        .disabled,
+    ).toBe(false);
     fireEvent.click(utils.getByText("去味"));
     await waitFor(() => {
       expect((utils.getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe(

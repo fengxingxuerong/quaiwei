@@ -864,12 +864,17 @@ export default function App({
         ) : (
           <div className="options">
             <label
-              className={`mode-tag ${enhancementMode ? "active" : ""}`}
-              title="表达增强：叠加方言/插入语/句式片段/主观意见/括号自语等表达特征"
+              className={`mode-tag ${enhancementMode ? "active" : ""} ${longformEligible ? "disabled" : ""}`}
+              title={
+                longformEligible
+                  ? "长文定向下不参与表达增强；关掉长文定向或把稿子降到 1200 字以内即可使用"
+                  : "表达增强：叠加方言/插入语/句式片段/主观意见/括号自语等表达特征"
+              }
             >
               <input
                 type="checkbox"
                 checked={enhancementMode}
+                disabled={longformEligible}
                 onChange={(e) => {
                   setEnhancementMode(e.target.checked);
                   saveEnhancementMode(e.target.checked);
@@ -895,12 +900,17 @@ export default function App({
             </label>
 
             <label
-              className={`mode-tag ${structuralMode ? "active" : ""}`}
-              title="受限句序重排（默认关）：论说/公文/学术体裁时，对守卫全过的相邻句做至多一次交换——产出是原句排列，不新增任何内容；叙事/人写体裁不受影响"
+              className={`mode-tag ${structuralMode ? "active" : ""} ${longformEligible ? "disabled" : ""}`}
+              title={
+                longformEligible
+                  ? "长文定向下不参与句序重排；关掉长文定向或把稿子降到 1200 字以内即可使用"
+                  : "受限句序重排（默认关）：论说/公文/学术体裁时，对守卫全过的相邻句做至多一次交换——产出是原句排列，不新增任何内容；叙事/人写体裁不受影响"
+              }
             >
               <input
                 type="checkbox"
                 checked={structuralMode}
+                disabled={longformEligible}
                 onChange={(e) => {
                   setStructuralMode(e.target.checked);
                   saveStructuralMode(e.target.checked);
@@ -911,7 +921,7 @@ export default function App({
 
             <label
               className={`mode-tag ${longformMode ? "active" : ""}`}
-              title="长文定向（本地，默认关）：只对可见字 >1200 的长稿生效，按目标段做枚举/收尾动作并逐段保真比较；不调用 API，短稿仍走原来的去味路径"
+              title="长文定向（本地，默认关）：只对可见字 >1200 的长稿生效，按目标段做枚举/收尾动作并逐段保真比较；不调用 API，短稿仍走原来的去味路径。长文生效时表达增强/句序重排/体裁覆盖不参与，前两个开关会置灰"
             >
               <input
                 type="checkbox"
