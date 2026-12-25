@@ -1,0 +1,31 @@
+# QuAiWei（趣AI味）
+
+> 中文去 AI 味工具：默认本地引擎离线、确定性、固定 seed；可选接 OpenAI 兼容 LLM 做结构级重写。不是 AI 检测器，不承诺通过检测，不替用户补事实。
+
+## 入口
+
+- 在线试玩：https://fengxingxuerong.github.io/quaiwei/
+- 下载：https://github.com/fengxingxuerong/quaiwei/releases/latest
+- 仓库：https://github.com/fengxingxuerong/quaiwei
+- 新手 3 分钟：README.md
+- 完整手册：docs/使用手册.md
+- 评测与竞品：docs/评测与竞品.md
+- 成绩与边界：SCORECARD.md
+- Agent 配置：AGENTS.md、SKILL.md、docs/mcp-server.md
+
+## 快速命令
+
+```bash
+npm install
+npm run dev
+npx tsx scripts/humanize-cli.ts ./稿箱 --out ./out
+npm run longform -- in.txt --out out/longform.txt
+npm run build:cli
+npm run smoke:mcp
+```
+
+## 边界
+
+- 本地引擎不联网、不要 Key；LLM/API 模式会把文本发给用户配置的服务商。
+- 长文定向只覆盖模板密度高的学术/政策/报告；技术说明、README、营销稿可能 0 目标原样返回。
+- 改完必须人工核对数字、条件、指代和术语；LLM 通道可能回退本地引擎。

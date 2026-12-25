@@ -1,16 +1,21 @@
 # QuAiWei · Chinese AI-text humanizer
 
 [![CI](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/fengxingxuerong/quaiwei)](https://github.com/fengxingxuerong/quaiwei/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 **Local-first. No API key required. Works offline. Deterministic (fixed seed).**
 
 Strips stock phrases and formulaic phrasing from AI-written Chinese prose **without inventing facts**.
 
-**Capability boundary, up front:** in paired blind tests, **73.8%–87.0%** of votes judged the
-rewrite more human — the range tracks the judge model family (87.0% same-model two-seat, 73.8%
-cross-family two-seat) — but the absolute AI-likeness score only moved **76.2 → 68.9**, and 17 of 23
-samples still scored ≥60. It does **not** claim "reads just like a human" and does **not** promise
-passing any detector. See [the full evaluation](docs/eval-dual-2026-11-06.md),
+> New here? The Chinese README has the 3-minute beginner path: [新手先看](README.md#新手先看3-分钟用起来). This English page keeps the technical/evidence view.
+
+**Capability boundary, up front:** in paired blind tests, the share of votes judging the rewrite
+more human ranged **56.5%–94.1% across judge seats** (five-seat retest, 2026-12-02); there is no
+stable percentage. Earlier **73.8% / 87.0%** figures were seat-specific readings, not a scale.
+The absolute AI-likeness score only moved **76.2 → 68.9**, and 17 of 23 samples still scored ≥60.
+It does **not** claim "reads just like a human" and does **not** promise passing any detector. See
+[the five-seat retest](evidence/five-seat-2026-12-02/README.md),
 [the cross-family replication](evidence/cap-hetero-2026-11-26/) and [SCORECARD](SCORECARD.md) §4.
 
 Unlike most projects in this space (a list of rules handed to an LLM), this is a compiled
@@ -60,21 +65,21 @@ The local engine keeps sentence order by default. With the API disabled, the edi
 
 ## What makes it different
 
-| | Rule-list skills (blader/humanizer, Humanizer-zh, stop-slop…) | QuAiWei |
-|---|---|---|
-| Engine | A markdown file the LLM reads | TypeScript engine, **2,362 test cases**, CI on every push |
-| Runs offline | No (needs an LLM) | **Yes** — default path is local, costs nothing, sends nothing |
-| Reproducible | No | **Yes** — fixed seed; same input + same seed → same output (CLI / MCP) |
-| Built-in scoring | No | Yes — heuristic proxy score + explainable per-item trace (`--explain`) |
-| Real detector loop | No | **Any vendor**: `--detector-url` takes any POST-`{text}`→JSON endpoint (repeatable, several detectors side by side), scores land in a batch report |
-| Fidelity guards | Hoping the model behaves | Number-fidelity guard (lost/mutated numbers are flagged), 23 structural invariants (code blocks / tables / headings / quotes), strict mode rolls back invented facts |
-| Own failure data | One sentence, if any | A whole [SCORECARD](SCORECARD.md) page: what it can't do, with dated numbers |
+|                    | Rule-list skills (blader/humanizer, Humanizer-zh, stop-slop…) | QuAiWei                                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Engine             | A markdown file the LLM reads                                 | TypeScript engine, **2,362 test cases**, CI on every push                                                                                                            |
+| Runs offline       | No (needs an LLM)                                             | **Yes** — default path is local, costs nothing, sends nothing                                                                                                        |
+| Reproducible       | No                                                            | **Yes** — fixed seed; same input + same seed → same output (CLI / MCP)                                                                                               |
+| Built-in scoring   | No                                                            | Yes — heuristic proxy score + explainable per-item trace (`--explain`)                                                                                               |
+| Real detector loop | No                                                            | **Any vendor**: `--detector-url` takes any POST-`{text}`→JSON endpoint (repeatable, several detectors side by side), scores land in a batch report                   |
+| Fidelity guards    | Hoping the model behaves                                      | Number-fidelity guard (lost/mutated numbers are flagged), 23 structural invariants (code blocks / tables / headings / quotes), strict mode rolls back invented facts |
+| Own failure data   | One sentence, if any                                          | A whole [SCORECARD](SCORECARD.md) page: what it can't do, with dated numbers                                                                                         |
 
 The skills you compare this against are excellent **prompt catalogues**. This is the layer below:
 something you can `git clone` and unit-test.
 
 **What it deliberately does not do offline:** it does not rearrange paragraph structure or rewrite
-sentence order ("changes words, not bones") — that is the price of the *no-invented-facts*
+sentence order ("changes words, not bones") — that is the price of the _no-invented-facts_
 guarantee. Structure-level rewriting exists only in the optional LLM deep mode. A fine-tuned 12B
 local model ([sgaofen/humanizer-local-model](https://github.com/sgaofen/humanizer-local-model))
 occupies that exact gap; it trades 4 GB of weights and ~73% Chinese fact fidelity for it. Both
@@ -120,20 +125,20 @@ had never been verified on this machine, so it was removed.
 
 ## Options worth knowing
 
-| Flag | Default | Notes |
-|---|---|---|
-| `--intensity <0-1>` | `0.6` | Rewrite strength; use `0.9` explicitly for aggressive rewriting |
-| `--style` | `plain` | `plain` \| `casual` \| `academic` — use `academic`/`plain` for papers and official documents |
-| `--enhancement` | off | Injects additional expression features |
-| `--seed <n>` | `20260905` | Fixes randomness, makes runs reproducible |
-| `--explain` | off | Emits a per-edit trace: which rule fired, which table it came from |
-| `--strict` | off | Checks semantic additions as well as numbers/format; repairs them or falls back to the conservative local engine |
-| `--api` | off | LLM deep loop (otherwise pure local engine) |
-| `--detector-url <url>` | — | Any POST-`{text}`→JSON detector; repeatable for side-by-side vendors |
-| `--detector-path <json.path>` | — | JSON path to the AI-probability field of that detector |
-| `--report <file>` | — | Per-file JSON: timing, word count, engine, round scores, downgrade reasons |
-| `--variant zh-TW` | off | Regional wording adjustments (word/punctuation level; not glyph conversion — run OpenCC yourself) |
-| `--academic-check` | off | Hard gate for academic use: verdict READY / NOT READY |
+| Flag                          | Default    | Notes                                                                                                            |
+| ----------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--intensity <0-1>`           | `0.6`      | Rewrite strength; use `0.9` explicitly for aggressive rewriting                                                  |
+| `--style`                     | `plain`    | `plain` \| `casual` \| `academic` — use `academic`/`plain` for papers and official documents                     |
+| `--enhancement`               | off        | Injects additional expression features                                                                           |
+| `--seed <n>`                  | `20260905` | Fixes randomness, makes runs reproducible                                                                        |
+| `--explain`                   | off        | Emits a per-edit trace: which rule fired, which table it came from                                               |
+| `--strict`                    | off        | Checks semantic additions as well as numbers/format; repairs them or falls back to the conservative local engine |
+| `--api`                       | off        | LLM deep loop (otherwise pure local engine)                                                                      |
+| `--detector-url <url>`        | —          | Any POST-`{text}`→JSON detector; repeatable for side-by-side vendors                                             |
+| `--detector-path <json.path>` | —          | JSON path to the AI-probability field of that detector                                                           |
+| `--report <file>`             | —          | Per-file JSON: timing, word count, engine, round scores, downgrade reasons                                       |
+| `--variant zh-TW`             | off        | Regional wording adjustments (word/punctuation level; not glyph conversion — run OpenCC yourself)                |
+| `--academic-check`            | off        | Hard gate for academic use: verdict READY / NOT READY                                                            |
 
 Full list: see the parameter table in `SKILL.md` — it is asserted against the CLI both ways by
 `skill-md.test.ts`, so it cannot drift.
@@ -176,7 +181,7 @@ automatically—clear it manually from the History panel. This switch does not c
 **This project does not promise to pass any detector.**
 
 - `aiScore` is a **local heuristic proxy score**. It is **not calibrated** to any vendor's number.
-  Before/after on the *same* text is meaningful; across texts it is not. Human-written Wikipedia
+  Before/after on the _same_ text is meaningful; across texts it is not. Human-written Wikipedia
   articles score 8–95 (median 35) — the metric measures stock-phrase density, not "humanness".
 - It measures vocab-level tells only: injecting AI clichés raises it in 19/21 cases (+14.6 mean),
   but rewriting formal register to casual barely moves it (2/21, −0.6). **A low score does not
@@ -189,14 +194,14 @@ automatically—clear it manually from the History panel. This switch does not c
 
 ## Competitor landscape (measured 2026-11-19; scan script: `node scripts/scan-github-sector.mjs --md`)
 
-| Project | ★ | Offline | Chinese | Structure-level | Detector hook-up |
-|---|---:|:--:|:--:|:--:|:--:|
-| blader/humanizer | 71,124 | ✗ | ✗ | LLM decides | ✗ |
-| op7418/Humanizer-zh | 23,304 | ✗ | ✓ | LLM decides | ✗ |
-| hardikpandya/stop-slop | 19,061 | ✗ | ✗ | LLM decides | ✗ |
-| petergyang/no-ai-slop | 13,637 | ✗ | ✗ | LLM decides | ✗ |
-| sgaofen/humanizer-local-model | 998 | ✓ | ✓ | ✓ (12B weights) | self-reported once |
-| **quaiwei** | 4 | ✓ | ✓ | LLM deep mode only | **✓ any HTTP endpoint, multi-vendor** |
+| Project                       |      ★ | Offline | Chinese |  Structure-level   |           Detector hook-up            |
+| ----------------------------- | -----: | :-----: | :-----: | :----------------: | :-----------------------------------: |
+| blader/humanizer              | 71,124 |    ✗    |    ✗    |    LLM decides     |                   ✗                   |
+| op7418/Humanizer-zh           | 23,304 |    ✗    |    ✓    |    LLM decides     |                   ✗                   |
+| hardikpandya/stop-slop        | 19,061 |    ✗    |    ✗    |    LLM decides     |                   ✗                   |
+| petergyang/no-ai-slop         | 13,637 |    ✗    |    ✗    |    LLM decides     |                   ✗                   |
+| sgaofen/humanizer-local-model |    998 |    ✓    |    ✓    |  ✓ (12B weights)   |          self-reported once           |
+| **quaiwei**                   |      4 |    ✓    |    ✓    | LLM deep mode only | **✓ any HTTP endpoint, multi-vendor** |
 
 Self-reported pass-rates elsewhere (">50% → 11%", "100% human-rate cases") have **not been
 reproduced here**, and no forward pass-rate sample exists in this repo. Both facts are stated so
