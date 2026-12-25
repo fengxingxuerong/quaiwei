@@ -20,6 +20,7 @@ npm install
 npm run dev
 npx tsx scripts/humanize-cli.ts ./稿箱 --out ./out
 npx tsx scripts/humanize-cli.ts ./稿箱 --out ./out --gate 30
+npx tsx scripts/humanize-cli.ts 稿.txt --audit-claims
 npm run gate:human
 npm run longform -- in.txt --out out/longform.txt
 npm run build:cli

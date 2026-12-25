@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const execFileAsync = promisify(execFile);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const TSX = path.join(ROOT, "node_modules", "tsx", "dist", "cli.mjs");
+const CLI = path.join(ROOT, "scripts", "humanize-cli.ts");
+
+async function run(args: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
+  try {
+    const r = await execFileAsync(process.execPath, [TSX, CLI, ...args], {
+      cwd: ROOT,
+      timeout: 90_000,
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    return { code: 0, stdout: r.stdout, stderr: r.stderr };
+  } catch (e) {
+    const err = e as { code?: number; stdout?: string; stderr?: string };
+    return { code: err.code ?? 1, stdout: err.stdout ?? "", stderr: err.stderr ?? "" };
+  }
+}
+
+describe("humanize-cli --audit-claims", () => {
+  it("只报告声明层问题，带保护条件，不落盘", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "quaiwei-claim-audit-"));
+    const input = path.join(dir, "in.txt");
+    fs.writeFileSync(
+      input,
+      "业内人士普遍认为，这项技术会改变行业。\n\n综上所述，未来可期，让我们携手开创新篇章。",
+      "utf8",
+    );
+    const r = await run([input, "--audit-claims"]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("声明审计");
+    expect(r.stdout).toContain("vague-attribution");
+    expect(r.stdout).toContain("保护：");
+    expect(fs.readdirSync(dir)).toEqual(["in.txt"]);
+  }, 120_000);
+
+  it("模型残留算 high，退出码 2", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "quaiwei-claim-residue-"));
+    const input = path.join(dir, "in.txt");
+    fs.writeFileSync(input, "作为一个 AI，我的知识截止到 2024 年。", "utf8");
+    const r = await run([input, "--audit-claims"]);
+    expect(r.code).toBe(2);
+    expect(r.stdout).toContain("source-residue");
+  }, 120_000);
+});

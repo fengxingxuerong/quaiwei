@@ -81,6 +81,7 @@ import {
 } from "../src/engine/regional-zh";
 import { academicAudit, formatAcademicReport } from "../src/engine/academic-check";
 import { auditStructure, formatStructureReport } from "../src/engine/structure-audit";
+import { auditClaims, formatClaimAudit } from "../src/engine/claim-audit";
 import { autoStructurePins, parsePinFile, preparePins, restorePinsWithRetry } from "./pin-guard";
 import {
   createBoundaryLedger,
@@ -300,6 +301,8 @@ interface Args {
    * 无人称解说腔、编号步骤化、段落均匀度。有 high 项退出码 2。
    */
   auditStructure: boolean;
+  /** 声明层审计（--audit-claims）：只报模糊归因/无证据拔高/开头复述/结尾升华/模型残留/假平衡，不改稿 */
+  claimAudit: boolean;
   /** v0.9.85：结构指标（`--metrics`）。**不落盘、不改一个字**，只输出句法统计。 */
   metrics: boolean;
   /** v0.9.95：长文体检（`--long-check`）。**不落盘、不改一个字**，只输出长文四项指标 + 目标段（JSON）。 */
@@ -360,6 +363,7 @@ const USAGE =
   " [--gate <0-100>]" +
   " [--academic-check [--against <改后稿>]]" +
   " [--audit-structure [--against <改后稿>]]" +
+  " [--audit-claims]" +
   " [--metrics [--against <对比稿>]]" +
   " [--long-check [--against <改写稿>]] [--sentence-review --against <改写稿> [--restore 1,3]]" +
   " [--plain-writing] [--interview] [--notes <作者材料文件> --api [--answers <answers.json>]]" +
@@ -473,6 +477,8 @@ const USAGE =
   "同一份稿子跑一百次报告逐字相同；不调模型、不联网。有 high 项退出码 2，否则 0。" +
   "配 --against 则把外部改写稿也审一遍（对比用），不参与改写。" +
   "**只报告，不自动改结构**——动段落顺序会破「不新增事实」的构造性保证，那一步留给人。" +
+  "\n  --audit-claims：声明层审计。**不落盘、不改一个字**，只报模糊归因/假共识、无证据拔高、" +
+  "开头复述、结尾升华、模型残留/占位符、假平衡；每条都带「保护条件」。有 high 项退出码 2。" +
   "\n  --style academic 时「无人称解说腔」降为 low（学术写作里「我们」本就合法），其余判据一视同仁。";
 
 function parseArgs(argv: string[]): Args {
@@ -485,6 +491,7 @@ function parseArgs(argv: string[]): Args {
     variant: "none",
     academicCheck: false,
     auditStructure: false,
+    claimAudit: false,
     metrics: false,
     longCheck: false,
     sentenceReview: false,
@@ -665,6 +672,9 @@ function parseArgs(argv: string[]): Args {
         break;
       case "--audit-structure":
         args.auditStructure = true;
+        break;
+      case "--audit-claims":
+        args.claimAudit = true;
         break;
       case "--metrics":
         args.metrics = true;
@@ -1593,6 +1603,55 @@ async function runStructureAudit(args: Args): Promise<void> {
 }
 
 /**
+ * 声明层审计（--audit-claims）：只报告，不改稿。与 --audit-structure 分工：
+ * 结构看骨架，声明层看“话有没有依据、有没有拔高、有没有模型残留”。
+ */
+async function runClaimAudit(args: Args): Promise<void> {
+  const targets: { label: string; text: string }[] = [];
+  try {
+    if (args.stdin) {
+      const raw = fs.readFileSync(0, "utf8");
+      if (!raw.trim()) {
+        console.error("✗ 标准输入为空（用法示例：cat 稿.txt | ai-humanizer --audit-claims）");
+        process.exitCode = 1;
+        return;
+      }
+      targets.push({ label: "stdin", text: raw });
+    } else {
+      const collected = collectInputFiles(args.input, {
+        recursive: args.recursive,
+        skipSuffix: args.suffix,
+      });
+      if (!collected.files.length) {
+        console.error(`未找到可审计的文件（支持 ${INPUT_EXTS_LABEL}）: ${args.input}`);
+        process.exitCode = 1;
+        return;
+      }
+      for (const f of collected.files) {
+        targets.push({ label: path.basename(f), text: await readInputText(f) });
+      }
+    }
+  } catch (e) {
+    console.error(`✗ 读输入失败：${(e as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  let high = 0;
+  for (let i = 0; i < targets.length; i++) {
+    const t = targets[i];
+    const step = targets.length > 1 ? `[${i + 1}/${targets.length}] ` : "";
+    const report = auditClaims(t.text);
+    high += report.issues.filter((x) => x.severity === "high").length;
+    console.log(`${step}── ${t.label} ──`);
+    console.log(formatClaimAudit(report));
+    console.log("");
+  }
+  if (targets.length > 1) console.log(`汇总：${targets.length} 份 · high ${high} 处`);
+  process.exitCode = high > 0 ? 2 : 0;
+}
+
+/**
  * v0.9.85：结构指标（`--metrics`）。**不落盘、不改一个字**，只输出句法统计。
  *
  * 用途：裁决「这次改动到底动了什么」。`aiScore` 与引擎共用词表（自证），
@@ -2194,6 +2253,12 @@ async function main() {
   // v0.9.84：结构审计同理——不落盘、不改字，读输入出报告（支持 stdin 与目录）
   if (args.auditStructure) {
     await runStructureAudit(args);
+    return;
+  }
+
+  // 声明层审计：只报告，不改稿
+  if (args.claimAudit) {
+    await runClaimAudit(args);
     return;
   }
 
