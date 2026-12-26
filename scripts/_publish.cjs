@@ -117,9 +117,7 @@ function extractSection(md, tag) {
   if (start < 0) return null;
   const next = md.indexOf("\n## ", start + 4);
   const body = md.slice(start, next < 0 ? undefined : next);
-  return body.length > 6000
-    ? body.slice(0, 6000) + "\n\n…（完整内容见仓库 CHANGELOG.md）"
-    : body;
+  return body.length > 6000 ? body.slice(0, 6000) + "\n\n…（完整内容见仓库 CHANGELOG.md）" : body;
 }
 
 /** 从 CHANGELOG 抽出本版章节正文（GitHub 支持 markdown，直接当 release notes） */
@@ -377,17 +375,24 @@ async function main() {
   /* ---------- 4. push（远端已同步则跳过） ---------- */
   log(`\n== [3] push ${branch} ==`);
   const localHead = await git(["rev-parse", "HEAD"]);
-  const remoteRef = async () =>
-    remoteShaOf(
-      await apiCall("GET", `https://api.github.com/repos/${REPO}/git/ref/heads/${branch}`),
-    );
+  const remoteRef = async () => {
+    let ref;
+    try {
+      ref = await apiCall("GET", `https://api.github.com/repos/${REPO}/git/ref/heads/${branch}`);
+    } catch (e) {
+      // 新分支第一次发版时远端还没有这个 ref，GitHub 会返回 404。
+      // 这不是错误，应该按「远端为空」处理，让 dry-run 和首次 push 都能继续。
+      if (String(e && e.message).includes("→ 404")) return null;
+      throw e;
+    }
+    return remoteShaOf(ref);
+  };
   const remoteBefore = await remoteRef();
   if (remoteBefore === localHead) {
     log("  远端已是最新，跳过 push");
   } else if (DRY_RUN) {
-    log(
-      `  [dry-run] 将 push ${branch}：远端 ${remoteBefore.slice(0, 7)} → 本地 ${localHead.slice(0, 7)}`,
-    );
+    const remoteLabel = remoteBefore ? remoteBefore.slice(0, 7) : "（新分支）";
+    log(`  [dry-run] 将 push ${branch}：远端 ${remoteLabel} → 本地 ${localHead.slice(0, 7)}`);
   } else {
     // 本机环境实测（2026-09-27）：代理对 github.com 返回 502、直连反而正常。
     // 但环境会变，所以两条路都试：先清掉代理环境变量直连，失败再交给 git 自己读环境里的代理。
@@ -434,9 +439,9 @@ async function main() {
   // 预演模式跳过这条核对：dry-run 明确不写，远端本来就该停在旧 sha 上
   if (!DRY_RUN) {
     const remoteSha = await remoteRef();
-    if (remoteSha !== localHead)
+    if (!remoteSha || remoteSha !== localHead)
       die(
-        `推送后远端 ${remoteSha.slice(0, 7)} ≠ 本地 HEAD ${localHead.slice(0, 7)}，别继续发 Release`,
+        `推送后远端 ${remoteSha ? remoteSha.slice(0, 7) : "（仍无此分支）"} ≠ 本地 HEAD ${localHead.slice(0, 7)}，别继续发 Release`,
       );
     log(`  ✅ 远端 ${branch} = ${remoteSha.slice(0, 7)}（经 API 核对，不依赖 git ls-remote）`);
   }
