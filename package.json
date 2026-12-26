@@ -52,6 +52,10 @@
   "engines": {
     "node": ">=20.19.0"
   },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/sync-dist.mjs",
