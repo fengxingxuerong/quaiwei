@@ -51,6 +51,17 @@ describe("humanize-cli --audit-claims", () => {
     expect(r.stdout).toContain("source-residue");
   }, 120_000);
 
+  it("--against 抓证据强度翻转", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "quaiwei-claim-certainty-"));
+    const input = path.join(dir, "in.txt");
+    const against = path.join(dir, "against.txt");
+    fs.writeFileSync(input, "测试尚未完成。", "utf8");
+    fs.writeFileSync(against, "测试已经完成。", "utf8");
+    const r = await run([input, "--audit-claims", "--against", against]);
+    expect(r.code).toBe(2);
+    expect(r.stdout).toContain("certainty-strengthened");
+  }, 120_000);
+
   it("--against 对照改写稿，引用丢失算 high", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "quaiwei-claim-citation-"));
     const input = path.join(dir, "in.txt");

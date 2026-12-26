@@ -47,7 +47,82 @@ describe("claim-audit（声明层只读审计）", () => {
     expect(marketing.issues.some((x) => x.code === "register-mismatch")).toBe(true);
   });
 
-  it("对照改写稿检查引用丢失、新增和漂移", () => {
+  it("对照改写稿抓证据强度翻转：未完成→已完成、部分→全部、建议→必须", () => {
+    const done = auditClaims("测试尚未完成。", { against: "测试已经完成。" });
+    expect(
+      done.issues.some((x) => x.code === "certainty-strengthened" && x.severity === "high"),
+    ).toBe(true);
+
+    const universal = auditClaims("部分用户反馈卡顿。", { against: "所有用户反馈卡顿。" });
+    expect(
+      universal.issues.some((x) => x.code === "certainty-strengthened" && /范围/.test(x.message)),
+    ).toBe(true);
+
+    const obligation = auditClaims("建议先备份配置。", { against: "必须先备份配置。" });
+    expect(
+      obligation.issues.some((x) => x.code === "certainty-strengthened" && /义务/.test(x.message)),
+    ).toBe(true);
+  });
+
+  it("对照改写稿抓计划→已完成，并把强结论削弱标成 weakened", () => {
+    const plan = auditClaims("计划周五上线。", { against: "已经周五上线。" });
+    expect(plan.issues.some((x) => x.code === "certainty-strengthened")).toBe(true);
+
+    const weakened = auditClaims("这一定能解决问题。", { against: "这可能解决问题。" });
+    expect(weakened.issues.some((x) => x.code === "certainty-weakened")).toBe(true);
+  });
+
+  it("可能被改成一定时标 medium；对不上号的改写稿不硬报", () => {
+    const hedge = auditClaims("这可能有效。", { against: "这一定有效。" });
+    expect(
+      hedge.issues.some((x) => x.code === "certainty-strengthened" && x.severity === "medium"),
+    ).toBe(true);
+
+    const unrelated = auditClaims("测试尚未完成。", { against: "完全不同的另一段内容。" });
+    expect(unrelated.issues.some((x) => x.code.startsWith("certainty-"))).toBe(false);
+  });
+
+  it("强度问题最多报四条，避免刷屏", () => {
+    const source = "部分用户反馈。".repeat(5);
+    const after = "所有用户反馈。".repeat(5);
+    const r = auditClaims(source, { against: after });
+    expect(r.issues.filter((x) => x.code.startsWith("certainty-")).length).toBeLessThanOrEqual(4);
+  });
+
+  it("同文对照和标题行不产生强度误报", () => {
+    const same = auditClaims("这可能有效。", { against: "这可能有效。" });
+    expect(same.issues.some((x) => x.code.startsWith("certainty-"))).toBe(false);
+
+    const heading = auditClaims("# 可能方向\n\n这一定有风险。", {
+      against: "# 可能方向\n\n这一定有风险。",
+    });
+    expect(heading.issues.some((x) => x.code.startsWith("certainty-"))).toBe(false);
+  });
+
+  it("可能→全部/已经也算强度抬高", () => {
+    const universal = auditClaims("这可能影响所有用户。", {
+      against: "这已经影响所有用户。",
+    });
+    expect(universal.issues.some((x) => x.code === "certainty-strengthened")).toBe(true);
+
+    const completion = auditClaims("这可能已经完成。", { against: "这已经完成。" });
+    expect(completion.issues.some((x) => x.code === "certainty-strengthened")).toBe(true);
+  });
+
+  it("同义否定和时间词不误报；没有 against 时不做强度对照", () => {
+    const same = auditClaims("测试尚未完成。", { against: "测试还没完成。" });
+    expect(same.issues.some((x) => x.code.startsWith("certainty-"))).toBe(false);
+
+    const noAgainst = auditClaims("测试尚未完成。");
+    expect(noAgainst.issues.some((x) => x.code.startsWith("certainty-"))).toBe(false);
+  });
+
+  it("正常语义改写不报强度翻转", () => {
+    const r = auditClaims("如果缓存命中，请求会更快。", { against: "缓存命中时，请求更快。" });
+    expect(r.issues.some((x) => x.code.startsWith("certainty-"))).toBe(false);
+  });
+
+  it("对照改写稿抓引用丢失、新增和漂移", () => {
     const lost = auditClaims("结论成立[1]。", { against: "结论成立。" });
     expect(lost.issues.some((x) => x.code === "citation-lost" && x.severity === "high")).toBe(true);
 

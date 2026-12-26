@@ -17,10 +17,12 @@ export type ClaimCode =
   | "citation-lost"
   | "citation-added"
   | "citation-drift"
-  | "citation-unbound";
+  | "citation-unbound"
+  | "certainty-strengthened"
+  | "certainty-weakened";
 
 export interface ClaimAuditOptions {
-  /** 可选：拿改写稿对照，检查引用标记是否丢失/新增/漂移 */
+  /** 可选：拿改写稿对照，检查引用标记是否丢失/新增/漂移，以及证据强度是否翻转 */
   against?: string;
 }
 
@@ -122,6 +124,73 @@ function overlap(a: string, b: string): number {
   let hit = 0;
   for (const g of x) if (y.has(g)) hit++;
   return hit / (x.size + y.size - hit);
+}
+
+/**
+ * 确定性「证据强度」对照：只抓明确的弱→强/强→弱翻转，不做语义推断。
+ * 只报告，不进入改写或守卫；同一句必须先在改写稿里找到足够重合的承接句。
+ */
+const RE_CERTAINTY_NEGATED = /尚未|还没|还未|未完成|未上线|未发布|未通过|未落地|未能|没有完成/;
+const RE_CERTAINTY_HEDGE =
+  /可能|也许|或许|大概|恐怕|有望|未必|不一定|通常|一般而言|多数情况下|视.{0,8}而定|取决于/;
+const RE_CERTAINTY_PLAN = /计划|拟|打算|预计|将于|将在/;
+const RE_CERTAINTY_PARTIAL = /部分|个别|少数|一些|局部/;
+const RE_CERTAINTY_UNIVERSAL = /全部|所有|普遍|一律|全都|无一例外|均(?:已|为|是)/;
+const RE_CERTAINTY_OBLIGATION = /必须|务必|应当|应该|要求/;
+const RE_CERTAINTY_SUGGEST = /建议|可以|可考虑|不妨|可选|允许/;
+const RE_CERTAINTY_COMPLETION =
+  /已经|已(?:经)?(?:完成|上线|发布|通过|落地)|完成了|上线了|发布了|通过了|落地了/;
+const RE_CERTAINTY_STRONG = /一定|必然|肯定|确定|无疑|必将|势必|证明|证实/;
+
+interface CertaintyCues {
+  negated: boolean;
+  hedge: boolean;
+  plan: boolean;
+  partial: boolean;
+  universal: boolean;
+  obligation: boolean;
+  suggest: boolean;
+  completion: boolean;
+  strong: boolean;
+}
+
+function certaintyCues(s: string): CertaintyCues {
+  return {
+    negated: RE_CERTAINTY_NEGATED.test(s),
+    hedge: RE_CERTAINTY_HEDGE.test(s),
+    plan: RE_CERTAINTY_PLAN.test(s),
+    partial: RE_CERTAINTY_PARTIAL.test(s),
+    universal: RE_CERTAINTY_UNIVERSAL.test(s),
+    obligation: RE_CERTAINTY_OBLIGATION.test(s),
+    suggest: RE_CERTAINTY_SUGGEST.test(s),
+    completion: RE_CERTAINTY_COMPLETION.test(s),
+    strong: RE_CERTAINTY_STRONG.test(s),
+  };
+}
+
+function bestAlignedSentence(source: string, after: string): string {
+  const src = normForOverlap(source);
+  const bigrams = (s: string): Set<string> => {
+    const out = new Set<string>();
+    for (let i = 0; i + 2 <= s.length; i++) out.add(s.slice(i, i + 2));
+    return out;
+  };
+  const a = bigrams(src);
+  let best = "";
+  let bestScore = 0;
+  for (const s of sentencesOf(after)) {
+    const b = bigrams(normForOverlap(s));
+    if (!a.size || !b.size) continue;
+    let hit = 0;
+    for (const g of a) if (b.has(g)) hit++;
+    const charScore = hit / (a.size + b.size - hit);
+    const score = Math.max(overlap(source, s), charScore);
+    if (score > bestScore) {
+      bestScore = score;
+      best = s;
+    }
+  }
+  return bestScore >= 0.12 ? best : "";
 }
 
 /**
@@ -314,6 +383,85 @@ export function auditClaims(text: string, options: ClaimAuditOptions = {}): Clai
           suggestion: "把引用和被支持的陈述一起移动；不要让引用只留在标题或结尾。",
           protection: "正常调序/缩写可能降低字面重合；引用仍有效时不报。",
         });
+      }
+    }
+
+    // 证据强度对照：只在原文有明确限定、改写稿有高重合承接句时报告。
+    // 这是报告层，不进守卫；不能拿它自动否决或改写。
+    let certaintyCount = 0;
+    for (const s of sentences) {
+      if (certaintyCount >= 4) break;
+      if (/^(?:#{1,6}\s|\||>)/.test(s)) continue;
+      const src = certaintyCues(s);
+      if (!(src.negated || src.hedge || src.plan || src.partial || src.strong || src.suggest))
+        continue;
+      const dst = bestAlignedSentence(s, against);
+      if (!dst || dst === s) continue;
+      const out = certaintyCues(dst);
+      const evidence = `${clip(s)} → ${clip(dst)}`;
+      const base = {
+        where: "对照改写稿",
+        evidence,
+        suggestion: "核对限定词/完成状态是否被改写；不确定就保留原文的强度。",
+      } as const;
+      if (src.negated && out.completion && !out.negated) {
+        add({
+          ...base,
+          code: "certainty-strengthened",
+          severity: "high",
+          message: "否定/未完成被改成了已完成：事实状态可能被写反",
+          protection: "原文是计划/预测、或改写稿明确保留「尚未/未完成」时不报。",
+        });
+        certaintyCount++;
+      } else if (src.partial && !src.universal && out.universal && !out.partial) {
+        add({
+          ...base,
+          code: "certainty-strengthened",
+          severity: "high",
+          message: "部分/少数被扩大成了全部/普遍：范围被放大",
+          protection: "原文有「总体/多数」等限定，或改写稿保留范围词时不报。",
+        });
+        certaintyCount++;
+      } else if ((src.suggest || src.hedge) && out.obligation && !src.obligation) {
+        add({
+          ...base,
+          code: "certainty-strengthened",
+          severity: "high",
+          message: "建议/可能被升级成了必须/要求：义务强度被抬高",
+          protection: "原文是明确要求、合同义务或安全规范时不报。",
+        });
+        certaintyCount++;
+      } else if (src.plan && !src.completion && out.completion) {
+        add({
+          ...base,
+          code: "certainty-strengthened",
+          severity: "high",
+          message: "计划/拟议被写成了已经完成：时态或承诺状态被改写",
+          protection: "原文另有明确完成表述，或改写稿只是省略「计划」但仍是未来时不报。",
+        });
+        certaintyCount++;
+      } else if (
+        src.hedge &&
+        !out.hedge &&
+        (out.strong || out.obligation || out.universal || out.completion)
+      ) {
+        add({
+          ...base,
+          code: "certainty-strengthened",
+          severity: "medium",
+          message: "可能/或许被改成了确定/必然：证据强度被抬高",
+          protection: "原文在同一句另有条件、范围或来源时不报。",
+        });
+        certaintyCount++;
+      } else if (src.strong && !src.hedge && out.hedge && !out.strong) {
+        add({
+          ...base,
+          code: "certainty-weakened",
+          severity: "low",
+          message: "确定/必然被改成了可能/或许：结论被削弱",
+          protection: "原文本身是推测、转述或带条件时不报。",
+        });
+        certaintyCount++;
       }
     }
   }

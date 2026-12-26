@@ -231,9 +231,12 @@ describe("dirtyCodeLines：哪些改动算进产物指纹面", () => {
   });
 
   it("混合改动 → 只留指纹面那几行", () => {
-    const p = [" M docs/a.md", "M  src/api/llm.ts", "A  electron-app/prune-dist.cjs", "?? n.txt"].join(
-      "\n",
-    );
+    const p = [
+      " M docs/a.md",
+      "M  src/api/llm.ts",
+      "A  electron-app/prune-dist.cjs",
+      "?? n.txt",
+    ].join("\n");
     expect(pub.dirtyCodeLines(p)).toHaveLength(2);
   });
 
@@ -272,9 +275,9 @@ describe("parseCredentialToken：helper 输出解析", () => {
 describe("sha256Line：校验码行格式", () => {
   it("已知内容 → 标准 sha256 十六进制", () => {
     const line = pub.sha256Line(Buffer.from("abc"), "a.zip");
-    expect(line.startsWith("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")).toBe(
-      true,
-    );
+    expect(
+      line.startsWith("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),
+    ).toBe(true);
   });
 
   it("与 sha256sum -c 兼容：64 hex + 两个空格 + 文件名 + 换行", () => {
@@ -305,6 +308,10 @@ describe("git()：只跑本地只读子命令（不 push、不联网）", () => 
     await expect(pub.git(["hash-object", "--stdin"], { input: "hello\n" })).resolves.toBe(
       "ce013625030ba8dba906f756967f9e9ca394464a",
     );
+  });
+
+  it("inherit 模式把输出直接交给终端，Promise 不重复收集", async () => {
+    await expect(pub.git(["rev-parse", "HEAD"], { inherit: true })).resolves.toBe("");
   });
 
   it("非 0 退出 → reject，消息带退出码（失败与「没跑」能区分）", async () => {
