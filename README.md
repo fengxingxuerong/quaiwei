@@ -1,4 +1,4 @@
-# 趣AI味 · QuAiWei v0.9.100
+# 趣AI味 · QuAiWei v0.9.101
 
 [![CI](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/fengxingxuerong/quaiwei)](https://github.com/fengxingxuerong/quaiwei/releases/latest)
@@ -19,7 +19,7 @@
 
 它**不是 AI 检测器**，不承诺通过任何检测器，也不替你补事实。改完要自己核对数字、条件、指代和术语。
 
-当前版本 **v0.9.100**。
+当前版本 **v0.9.101**。
 
 ## 新手先看：3 分钟用起来
 
@@ -195,4 +195,4 @@ npm run check:release # 版本、正则、覆盖率、回归、真实语料、�
 
 MIT License，见 [LICENSE](LICENSE)。版本变化见 [CHANGELOG.md](CHANGELOG.md)；发版流程见[版本与发版](docs/版本与发版.md)。
 
-当前版本 **v0.9.100**。
+当前版本 **v0.9.101**。
