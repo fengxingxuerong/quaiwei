@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T08:14:23.933Z",
+  "generatedAt": "2026-12-26T16:31:43.992Z",
   "matrix": {
     "samples": 121,
     "seeds": [
@@ -44,9 +44,9 @@
       "case/attributed_claim": {
         "runs": 20,
         "avgIn": 8,
-        "avgOut": 0,
-        "avgDelta": -8,
-        "improvedPct": 100
+        "avgOut": 8,
+        "avgDelta": 0,
+        "improvedPct": 0
       },
       "case/author_voice": {
         "runs": 20,
@@ -58,9 +58,9 @@
       "case/bounds_negation": {
         "runs": 20,
         "avgIn": 11,
-        "avgOut": 0,
-        "avgDelta": -11,
-        "improvedPct": 100
+        "avgOut": 11,
+        "avgDelta": 0,
+        "improvedPct": 0
       },
       "case/conditional_launch": {
         "runs": 20,
@@ -72,8 +72,8 @@
       "case/gallery_report": {
         "runs": 20,
         "avgIn": 1,
-        "avgOut": 3.1,
-        "avgDelta": 2.1,
+        "avgOut": 1,
+        "avgDelta": 0,
         "improvedPct": 0
       },
       "case/missing_metrics": {
@@ -86,9 +86,9 @@
       "case/ongoing_planned": {
         "runs": 20,
         "avgIn": 14,
-        "avgOut": 7.6,
-        "avgDelta": -6.4,
-        "improvedPct": 80
+        "avgOut": 8,
+        "avgDelta": -6,
+        "improvedPct": 100
       },
       "case/passive_unknown": {
         "runs": 20,
@@ -100,9 +100,9 @@
       "case/progress_and_permission": {
         "runs": 20,
         "avgIn": 8,
-        "avgOut": 0,
-        "avgDelta": -8,
-        "improvedPct": 100
+        "avgOut": 8,
+        "avgDelta": 0,
+        "improvedPct": 0
       },
       "case/quotation": {
         "runs": 20,
@@ -114,16 +114,16 @@
       "case/quote_and_options": {
         "runs": 20,
         "avgIn": 2,
-        "avgOut": 0,
-        "avgDelta": -2,
-        "improvedPct": 100
+        "avgOut": 0.5,
+        "avgDelta": -1.5,
+        "improvedPct": 75
       },
       "case/tentative_memo": {
         "runs": 20,
         "avgIn": 6,
-        "avgOut": 0,
-        "avgDelta": -6,
-        "improvedPct": 100
+        "avgOut": 6,
+        "avgDelta": 0,
+        "improvedPct": 0
       },
       "case/three_features": {
         "runs": 20,
@@ -142,65 +142,65 @@
       "case/uncertain_cause": {
         "runs": 20,
         "avgIn": 4,
-        "avgOut": 0,
-        "avgDelta": -4,
-        "improvedPct": 100
+        "avgOut": 4,
+        "avgDelta": 0,
+        "improvedPct": 0
       },
       "case/vendor_claim": {
         "runs": 20,
         "avgIn": 0,
-        "avgOut": 8,
-        "avgDelta": 8,
+        "avgOut": 0,
+        "avgDelta": 0,
         "improvedPct": 0
       },
       "email": {
         "runs": 360,
-        "avgIn": 2.8,
-        "avgOut": 1.7,
-        "avgDelta": -1.2,
-        "improvedPct": 44.4
+        "avgIn": 3.2,
+        "avgOut": 2.2,
+        "avgDelta": -1,
+        "improvedPct": 16.1
       },
       "essay": {
         "runs": 360,
         "avgIn": 15.7,
-        "avgOut": 8.7,
-        "avgDelta": -7,
-        "improvedPct": 73.3
+        "avgOut": 11,
+        "avgDelta": -4.7,
+        "improvedPct": 78.1
       },
       "markdown/structure": {
         "runs": 20,
         "avgIn": 12,
-        "avgOut": 2.4,
-        "avgDelta": -9.6,
-        "improvedPct": 100
+        "avgOut": 8.4,
+        "avgDelta": -3.6,
+        "improvedPct": 60
       },
       "paper": {
         "runs": 320,
-        "avgIn": 32.6,
-        "avgOut": 11.6,
-        "avgDelta": -21,
-        "improvedPct": 89.1
+        "avgIn": 33,
+        "avgOut": 28.2,
+        "avgDelta": -4.8,
+        "improvedPct": 61.9
       },
       "report": {
         "runs": 320,
         "avgIn": 16.1,
-        "avgOut": 7.9,
-        "avgDelta": -8.2,
-        "improvedPct": 84.4
+        "avgOut": 15.3,
+        "avgDelta": -0.8,
+        "improvedPct": 10.6
       },
       "social": {
         "runs": 320,
         "avgIn": 8.5,
-        "avgOut": 5.1,
-        "avgDelta": -3.4,
-        "improvedPct": 49.4
+        "avgOut": 7,
+        "avgDelta": -1.5,
+        "improvedPct": 26.6
       },
       "zhihu": {
         "runs": 360,
         "avgIn": 11.1,
-        "avgOut": 7.3,
-        "avgDelta": -3.8,
-        "improvedPct": 70.8
+        "avgOut": 9.6,
+        "avgDelta": -1.6,
+        "improvedPct": 31.9
       }
     }
   },
