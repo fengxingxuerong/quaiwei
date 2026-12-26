@@ -195,6 +195,33 @@ describe("claim-audit（声明层只读审计）", () => {
     expect(r.issues.some((x) => x.code === "citation-drift")).toBe(false);
   });
 
+  it("对照改写稿抓「才…」肯定被改成否定（白鹿 t3 因果反转）", () => {
+    const r = auditClaims(
+      "企业只有组织架构、技术能力和数据文化三个维度协同发力，才能真正释放数据的价值。",
+      {
+        against: "组织架构、技术能力和数据文化三个得一起转起来，数据的价值才出不来。",
+      },
+    );
+    const issue = r.issues.find((x) => x.code === "polarity-flipped");
+    expect(issue?.severity).toBe("high");
+    expect(issue?.message).toContain("因果结论可能被写反");
+  });
+
+  it("text-is-rewrite 时同样抓「才…」否定反转，方向不反", () => {
+    const r = auditClaims("组织架构、技术能力和数据文化三个得一起转起来，数据的价值才出不来。", {
+      against: "企业只有组织架构、技术能力和数据文化三个维度协同发力，才能真正释放数据的价值。",
+      direction: "text-is-rewrite",
+    });
+    expect(r.issues.some((x) => x.code === "polarity-flipped")).toBe(true);
+  });
+
+  it("「才能让…不…」是正常否定目的，不误报", () => {
+    const r = auditClaims("只有把备份做好，才能让数据不丢。", {
+      against: "只有把备份做好，才能让数据不丢。",
+    });
+    expect(r.issues.some((x) => x.code === "polarity-flipped")).toBe(false);
+  });
+
   it("干净文本不报告", () => {
     const r = auditClaims("团队周三完成了导出功能。测试覆盖 12 个场景，周五上线。");
     expect(r.issues).toEqual([]);

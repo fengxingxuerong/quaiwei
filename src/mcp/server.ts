@@ -160,6 +160,12 @@ const OPTION_PROPS = {
     enum: ["plain", "casual", "academic"],
     description: "文风，默认 plain（平实书面）。论文与公文用 plain 或 academic，别用 casual",
   },
+  genre: {
+    type: "string",
+    enum: ["main", "narrative", "dialogue", "humanHand"],
+    description:
+      "显式体裁，纠正自动判错；不传仍自动判定。humanHand 会把强度硬钳到 0.48 并关闭表达增强，适合已像人写的稿子",
+  },
   seed: {
     type: "integer",
     description: "随机种子，默认 20260905。固定后同一段文本每次产出完全一致",
@@ -482,7 +488,7 @@ export const TOOLS: ToolDef[] = [
     name: "claim_audit",
     title: "声明层审计（只报告，不改稿）",
     description:
-      "检查模糊归因/假共识、无证据拔高、开头复述、结尾升华、模型残留/占位符、假平衡、体裁/读者失配；可选 against 对照改写稿检查引用丢失/新增/漂移，以及完成状态/范围/义务/限定词的证据强度翻转。每条带保护条件。只报告，不改写、不调模型、离线；命中不等于必须改。high 项只用于提示，不自动拒绝文本。",
+      "检查模糊归因/假共识、无证据拔高、开头复述、结尾升华、模型残留/占位符、假平衡、体裁/读者失配；可选 against 对照改写稿检查引用丢失/新增/漂移，以及完成状态/范围/义务/限定词的证据强度翻转、「才…」结论的肯定/否定反转。每条带保护条件。只报告，不改写、不调模型、离线；命中不等于必须改。high 项只用于提示，不自动拒绝文本。",
     inputSchema: {
       type: "object",
       properties: {
@@ -569,6 +575,7 @@ export const TOOLS: ToolDef[] = [
         },
         intensity: OPTION_PROPS.intensity,
         style: OPTION_PROPS.style,
+        genre: OPTION_PROPS.genre,
         enhancement: OPTION_PROPS.enhancement,
         longAggressive: {
           type: "boolean",
@@ -788,12 +795,25 @@ function asText(args: Record<string, unknown>): string {
   return v;
 }
 
+function asGenre(args: Record<string, unknown>): HumanizeOptions["genre"] {
+  const g = args.genre;
+  if (g === undefined) return undefined;
+  if (g !== "main" && g !== "narrative" && g !== "dialogue" && g !== "humanHand") {
+    throw new ToolError(
+      `genre 只认 "main" | "narrative" | "dialogue" | "humanHand"，收到：${String(g)}`,
+    );
+  }
+  return g;
+}
+
 function asOptions(args: Record<string, unknown>): HumanizeOptions {
   const o: HumanizeOptions = {};
   const n = args.intensity;
   if (typeof n === "number" && Number.isFinite(n)) o.intensity = Math.min(1, Math.max(0, n));
   const s = args.style;
   if (s === "plain" || s === "casual" || s === "academic") o.style = s as RewriteStyle;
+  const g = asGenre(args);
+  if (g !== undefined) o.genre = g;
   /**
    * seed 必须显式给默认值。引擎的 `makeRng(seed)` 在 seed 为 undefined 时会退回
    * `Date.now()`——不传 seed 时同一段文本每次跑出来的结果都不一样，"固定 seed 可复现"
@@ -1492,6 +1512,7 @@ async function toolHumanizeWithLlm(args: Record<string, unknown>): Promise<ToolR
     cfg,
     undefined,
     args.enhancement === true ? true : undefined,
+    asGenre(args),
   );
   const out = r.text;
   const before = aiScore(text).score;

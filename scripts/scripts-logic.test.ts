@@ -203,6 +203,8 @@ interface CliArgs {
   intensity: number;
   enhancement: boolean;
   style: string;
+  /** v0.9.102 候选：显式体裁覆盖 */
+  genre?: string;
   suffix: string;
   seed: number;
   api: boolean;
@@ -391,6 +393,17 @@ describe("humanize-cli parseArgs", () => {
     expect(a.enhancement).toBe(true);
     expect(a.style).toBe("academic");
     expect(a.suffix).toBe(".h");
+  });
+
+  it("--genre 显式体裁可解析；默认不传仍是自动判定", () => {
+    expect(parseArgs(base(["./in"])).genre).toBeUndefined();
+    expect(parseArgs(base(["./in", "--genre", "humanHand"])).genre).toBe("humanHand");
+    expect(parseArgs(base(["./in", "--genre", "narrative"])).genre).toBe("narrative");
+  });
+
+  it("--genre 非法值报错退出 2，不会静默回落到自动", () => {
+    expect(() => parseArgs(base(["./in", "--genre", "novel"]))).toThrow("__CLI_EXIT__:2");
+    expect(() => parseArgs(base(["./in", "--genre"]))).toThrow("__CLI_EXIT__:2");
   });
 
   it("强度越界夹取 0~1", () => {

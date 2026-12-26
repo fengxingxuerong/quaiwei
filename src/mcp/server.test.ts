@@ -200,6 +200,27 @@ describe("humanize_text", () => {
     );
   });
 
+  it("genre 显式覆盖生效；非法值返回明确参数错误", async () => {
+    const auto = (await call(1, "humanize_text", { text: AI_ISH, seed: 20260905, intensity: 0.9 }))
+      .result!.content[0].text;
+    const humanHand = (
+      await call(2, "humanize_text", {
+        text: AI_ISH,
+        seed: 20260905,
+        intensity: 0.9,
+        genre: "humanHand",
+      })
+    ).result!;
+    expect(humanHand.isError).toBeFalsy();
+    expect(humanHand.content[0].text).not.toBe(auto);
+
+    const bad = await call(3, "humanize_text", { text: AI_ISH, genre: "novel" });
+    expect(bad.result?.isError).toBe(true);
+    expect(bad.result?.content[0].text).toContain(
+      'genre 只认 "main" | "narrative" | "dialogue" | "humanHand"',
+    );
+  });
+
   it("固定 seed 时两次产出完全一致（可复现是这个工具的卖点）", async () => {
     const a = (await call(1, "humanize_text", { text: AI_ISH, seed: 20260905 })).result!.content[0]
       .text;

@@ -62,6 +62,25 @@ describe("humanize-cli --audit-claims", () => {
     expect(r.stdout).toContain("certainty-strengthened");
   }, 120_000);
 
+  it("--against 抓「才…」结论否定反转", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "quaiwei-claim-polarity-"));
+    const input = path.join(dir, "in.txt");
+    const against = path.join(dir, "against.txt");
+    fs.writeFileSync(
+      input,
+      "企业只有组织架构、技术能力和数据文化三个维度协同发力，才能真正释放数据的价值。",
+      "utf8",
+    );
+    fs.writeFileSync(
+      against,
+      "组织架构、技术能力和数据文化三个得一起转起来，数据的价值才出不来。",
+      "utf8",
+    );
+    const r = await run([input, "--audit-claims", "--against", against]);
+    expect(r.code).toBe(2);
+    expect(r.stdout).toContain("polarity-flipped");
+  }, 120_000);
+
   it("--against 对照改写稿，引用丢失算 high", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "quaiwei-claim-citation-"));
     const input = path.join(dir, "in.txt");

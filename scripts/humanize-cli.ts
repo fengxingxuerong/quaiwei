@@ -14,7 +14,8 @@
  *
  * 用法：
  *   npx tsx scripts/humanize-cli.ts <input-dir-or-file> [--out <dir>] [--intensity 0.6]
- *       [--enhancement] [--style casual|plain|academic] [--suffix .humanized] [--seed 20260905]
+ *       [--enhancement] [--style casual|plain|academic] [--genre main|narrative|dialogue|humanHand]
+ *       [--suffix .humanized] [--seed 20260905]
  *       [--api [--base-url <url>] [--model <name>] [--api-key <key>] [--judge-model <name>]]
  *       [--alt-model <name>] [--no-deep] [--contest <n>] [--priority-preamble] [--max-calls <n>] [--max-wait <sec>]
  *       [--target <1-100>] [--strict] [--persona default|netgen|classic] [--report <file.json>]
@@ -184,6 +185,8 @@ interface Args {
   /** v0.9.99：长文强改档（--force-rewrite）：解除低风险冻结与低改动回退，硬退化仍拦。 */
   forceRewrite?: boolean;
   style: "casual" | "plain" | "academic";
+  /** v0.9.102 候选：显式体裁覆盖；不传仍走自动判定（默认行为不变）。 */
+  genre?: "main" | "narrative" | "dialogue" | "humanHand";
   suffix: string;
   /** v0.9.15：本地引擎种子。此前硬编码 20260905 且不可改，批量结果无法与 UI 对齐复现。 */
   seed: number;
@@ -301,7 +304,7 @@ interface Args {
    * 无人称解说腔、编号步骤化、段落均匀度。有 high 项退出码 2。
    */
   auditStructure: boolean;
-  /** 声明层审计（--audit-claims）：只报模糊归因/无证据拔高/开头复述/结尾升华/模型残留/假平衡/证据强度翻转，不改稿 */
+  /** 声明层审计（--audit-claims）：只报模糊归因/无证据拔高/开头复述/结尾升华/模型残留/假平衡/证据强度翻转/「才…」结论否定反转，不改稿 */
   claimAudit: boolean;
   /** v0.9.85：结构指标（`--metrics`）。**不落盘、不改一个字**，只输出句法统计。 */
   metrics: boolean;
@@ -352,7 +355,7 @@ interface Args {
 
 const USAGE =
   "用法: ai-humanizer <input-dir-or-file> [--out <dir>] [--intensity 0.6]" +
-  " [--enhancement] [--style casual|plain|academic] [--suffix .humanized] [--seed 20260905]" +
+  " [--enhancement] [--style casual|plain|academic] [--genre main|narrative|dialogue|humanHand] [--suffix .humanized] [--seed 20260905]" +
   " [--api [--base-url <url>] [--model <name>] [--api-key <key>] [--judge-model <name>]]" +
   " [--alt-model <name>] [--no-deep] [--contest <n>] [--priority-preamble] [--max-calls <n>] [--max-wait <sec>]" +
   " [--llm-timeout <sec>] [--reasoning-effort low|medium|high|max|x-high]" +
@@ -479,7 +482,8 @@ const USAGE =
   "**只报告，不自动改结构**——动段落顺序会破「不新增事实」的构造性保证，那一步留给人。" +
   "\n  --audit-claims：声明层审计。**不落盘、不改一个字**，只报模糊归因/假共识、无证据拔高、" +
   "开头复述、结尾升华、模型残留/占位符、假平衡、体裁/读者失配；每条都带「保护条件」。" +
-  "配 --against <改写稿> 可检查引用标记丢失/新增/漂移，以及完成状态/范围/义务/限定词的证据强度翻转。有 high 项退出码 2。" +
+  "配 --against <改写稿> 可检查引用标记丢失/新增/漂移，以及完成状态/范围/义务/限定词的证据强度翻转、「才…」结论的肯定/否定反转。有 high 项退出码 2。" +
+  "\n  --genre 显式指定体裁（main / narrative / dialogue / humanHand）；不传仍自动判定，自动判错时用它纠正。" +
   "\n  --style academic 时「无人称解说腔」降为 low（学术写作里「我们」本就合法），其余判据一视同仁。";
 
 function parseArgs(argv: string[]): Args {
@@ -576,6 +580,7 @@ function parseArgs(argv: string[]): Args {
     "--out",
     "--intensity",
     "--style",
+    "--genre",
     "--variant",
     "--against",
     "--suffix",
@@ -668,6 +673,15 @@ function parseArgs(argv: string[]): Args {
         args.style = (a[++i] as Args["style"]) || "plain";
         args.styleExplicit = true;
         break;
+      case "--genre": {
+        const g = a[++i];
+        if (!g || !["main", "narrative", "dialogue", "humanHand"].includes(g)) {
+          console.error("--genre 只能是 main / narrative / dialogue / humanHand");
+          process.exit(2);
+        }
+        args.genre = g as Args["genre"];
+        break;
+      }
       case "--academic-check":
         args.academicCheck = true;
         break;
@@ -1345,7 +1359,14 @@ async function runStdinMode(args: Args): Promise<void> {
     const prep = effectivePins.length
       ? preparePins(raw, effectivePins, true)
       : { text: raw, pins: [] as string[], unmatched: [] as string[] };
-    const r = await runHumanize(prep.text, args.intensity, cfg, undefined, args.enhancement);
+    const r = await runHumanize(
+      prep.text,
+      args.intensity,
+      cfg,
+      undefined,
+      args.enhancement,
+      args.genre,
+    );
     let out = args.variant === "none" ? r.text : applyRegionalVariant(r.text, args.variant).text;
     if (prep.pins.length) {
       const rr = await restorePinsWithRetry(out, prep.pins, true, async () => {
@@ -1355,6 +1376,7 @@ async function runStdinMode(args: Args): Promise<void> {
           cfg,
           undefined,
           args.enhancement,
+          args.genre,
         );
         return r2.text;
       });
@@ -1406,6 +1428,7 @@ async function runStdinMode(args: Args): Promise<void> {
         seed: args.seed,
         enhancementMode: args.enhancement,
         style: args.style,
+        genre: args.genre,
         structural: args.structural,
         sentenceBoundary: args.sentenceBoundary,
         editScope: args.editScope,
@@ -1514,6 +1537,7 @@ async function runAcademicCheck(args: Args): Promise<void> {
       seed: args.seed,
       enhancementMode: args.enhancement,
       style,
+      genre: args.genre,
       structural: args.structural,
       force: args.forceRewrite,
     });
@@ -2155,6 +2179,7 @@ async function runBatchJson(args: Args): Promise<void> {
           seed: args.seed,
           enhancementMode: args.enhancement,
           style: args.style,
+          genre: args.genre,
           structural: args.structural,
           sentenceBoundary: args.sentenceBoundary,
           editScope: args.editScope,
@@ -2485,6 +2510,7 @@ async function main() {
               seed: args.seed,
               enhancementMode: args.enhancement,
               style: args.style,
+              genre: args.genre,
               force: args.forceRewrite,
             }),
         });
@@ -2601,7 +2627,8 @@ async function main() {
             );
           },
           args.enhancement,
-          undefined, // genre 交给引擎自动判定，与 UI「自动」一致
+          args.genre,
+          undefined, // local 参数：不覆盖，沿用默认
         );
         out = r.text;
         rep.engine = r.engine;
@@ -2632,6 +2659,7 @@ async function main() {
           seed: args.seed,
           enhancementMode: args.enhancement,
           style: args.style,
+          genre: args.genre,
           structural: args.structural,
           sentenceBoundary: args.sentenceBoundary,
           editScope: args.editScope,
@@ -2688,6 +2716,7 @@ async function main() {
                 cfg,
                 undefined,
                 args.enhancement,
+                args.genre,
               );
               // 用重试结果覆盖记账字段，保证报告与最终产出一致
               rep.engine = r2.engine;

@@ -19,7 +19,8 @@ export type ClaimCode =
   | "citation-drift"
   | "citation-unbound"
   | "certainty-strengthened"
-  | "certainty-weakened";
+  | "certainty-weakened"
+  | "polarity-flipped";
 
 export interface ClaimAuditOptions {
   /** 可选：拿改写稿对照，检查引用标记是否丢失/新增/漂移，以及证据强度是否翻转 */
@@ -147,6 +148,10 @@ const RE_CERTAINTY_SUGGEST = /建议|可以|可考虑|不妨|可选|允许/;
 const RE_CERTAINTY_COMPLETION =
   /已经|已(?:经)?(?:完成|上线|发布|通过|落地)|完成了|上线了|发布了|通过了|落地了/;
 const RE_CERTAINTY_STRONG = /一定|必然|肯定|确定|无疑|必将|势必|证明|证实/;
+/** 「才…」小句里的否定：只抓 才 + 否定词，且中间不能先出现能/可/会/让/使/把（防止“才能让数据不丢”误报） */
+const RE_CAI_NEGATED = /才(?:(?!能|可|会|让|使|把)[^。！？!?；;]){0,8}(?:不|没|未|无法|难以)/;
+const RE_CAI_CLAUSE = /才([^。！？!?；;]{0,18})/;
+const RE_NEG_MARK = /不|没|未|无法|难以/;
 
 interface CertaintyCues {
   negated: boolean;
@@ -473,6 +478,29 @@ export function auditClaims(text: string, options: ClaimAuditOptions = {}): Clai
         });
         certaintyCount++;
       }
+    }
+
+    // 因果结论的肯定/否定翻转：专抓「只有…才能…」被写成「…才出不来」这类
+    // 高风险改义。只报「才」小句的极性变化，不把普通否定句增多当成问题。
+    let polarityCount = 0;
+    for (const s of sentencesOf(originalText)) {
+      if (polarityCount >= 3) break;
+      const srcClause = s.match(RE_CAI_CLAUSE)?.[1];
+      if (!srcClause || RE_NEG_MARK.test(srcClause)) continue;
+      const dst = bestAlignedSentence(s, rewriteText!);
+      if (!dst || dst === s) continue;
+      const dstClause = dst.match(RE_CAI_CLAUSE)?.[1];
+      if (!dstClause || !RE_CAI_NEGATED.test(dst)) continue;
+      add({
+        code: "polarity-flipped",
+        severity: "high",
+        where: "对照改写稿",
+        evidence: `${clip(s)} → ${clip(dst)}`,
+        message: "「才…」后的结果被改成否定：因果结论可能被写反",
+        suggestion: "把结论的肯定/否定改回原文方向；确实要改结论时，请作者确认后再落稿。",
+        protection: "原文本身是否定、或改写稿是转述/引用时不报；只报告，不改稿。",
+      });
+      polarityCount++;
     }
   }
 
