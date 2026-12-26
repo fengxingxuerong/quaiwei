@@ -122,6 +122,23 @@ describe("claim-audit（声明层只读审计）", () => {
     expect(r.issues.some((x) => x.code.startsWith("certainty-"))).toBe(false);
   });
 
+  it("text-is-rewrite 时按产出方向判引用和强度，不把丢失/新增弄反", () => {
+    const same = auditClaims("结论。", {
+      against: "结论[1]。",
+      direction: "text-is-rewrite",
+    });
+    expect(same.issues.some((x) => x.code === "citation-lost" && x.severity === "high")).toBe(true);
+
+    const added = auditClaims("结论[1]。", { against: "结论。", direction: "text-is-rewrite" });
+    expect(added.issues.some((x) => x.code === "citation-added")).toBe(true);
+
+    const strengthened = auditClaims("测试已经完成。", {
+      against: "测试尚未完成。",
+      direction: "text-is-rewrite",
+    });
+    expect(strengthened.issues.some((x) => x.code === "certainty-strengthened")).toBe(true);
+  });
+
   it("对照改写稿抓引用丢失、新增和漂移", () => {
     const lost = auditClaims("结论成立[1]。", { against: "结论成立。" });
     expect(lost.issues.some((x) => x.code === "citation-lost" && x.severity === "high")).toBe(true);

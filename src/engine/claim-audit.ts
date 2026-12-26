@@ -24,6 +24,12 @@ export type ClaimCode =
 export interface ClaimAuditOptions {
   /** 可选：拿改写稿对照，检查引用标记是否丢失/新增/漂移，以及证据强度是否翻转 */
   against?: string;
+  /**
+   * `text` 的角色。默认 `text-is-original`（CLI/MCP：text=原稿，against=改写稿）；
+   * Web 审现成产出时传 `text-is-rewrite`（text=产出，against=原稿），
+   * 否则“丢失/新增/强度方向”会全反。
+   */
+  direction?: "text-is-original" | "text-is-rewrite";
 }
 
 export type ClaimSeverity = "high" | "medium" | "low";
@@ -202,6 +208,9 @@ export function auditClaims(text: string, options: ClaimAuditOptions = {}): Clai
   const issues: ClaimIssue[] = [];
   const add = (issue: ClaimIssue) => issues.push(issue);
   const against = options.against?.trim() ? options.against : undefined;
+  const textIsRewrite = options.direction === "text-is-rewrite" && Boolean(against);
+  const originalText = textIsRewrite ? against! : text;
+  const rewriteText = textIsRewrite ? text : against;
 
   const paraHasSource = (p: string) => RE_SOURCE.test(p);
   const sentenceHasSource = (s: string) => hasSource(s);
@@ -328,21 +337,22 @@ export function auditClaims(text: string, options: ClaimAuditOptions = {}): Clai
     });
   }
 
-  const beforeCitations = citationCounts(text);
-  if (beforeCitations.size && !RE_REFERENCE_SECTION.test(text)) {
+  const auditedCitations = citationCounts(text);
+  if (auditedCitations.size && !RE_REFERENCE_SECTION.test(text)) {
     add({
       code: "citation-unbound",
       severity: "low",
       where: "全文",
-      evidence: [...beforeCitations.keys()].slice(0, 6).join("、"),
+      evidence: [...auditedCitations.keys()].slice(0, 6).join("、"),
       message: "有引用标记，但没看到参考文献段",
       suggestion: "核对是行内引用还是漏了参考文献；不要替作者补一条不存在的来源。",
       protection: "行内引用、脚注、外部文献库编号可以没有文末列表；有真实来源时不报。",
     });
   }
   if (against) {
-    const afterCitations = citationCounts(against);
-    const lost = [...beforeCitations].filter(([m, n]) => (afterCitations.get(m) ?? 0) < n);
+    const originalCitations = citationCounts(originalText);
+    const rewriteCitations = citationCounts(rewriteText!);
+    const lost = [...originalCitations].filter(([m, n]) => (rewriteCitations.get(m) ?? 0) < n);
     if (lost.length) {
       add({
         code: "citation-lost",
@@ -354,7 +364,7 @@ export function auditClaims(text: string, options: ClaimAuditOptions = {}): Clai
         protection: "原文本来就没有引用、或引用在代码/表格里时，先人工核对再判。",
       });
     }
-    const added = [...afterCitations].filter(([m, n]) => (beforeCitations.get(m) ?? 0) < n);
+    const added = [...rewriteCitations].filter(([m, n]) => (originalCitations.get(m) ?? 0) < n);
     if (added.length) {
       add({
         code: "citation-added",
@@ -366,12 +376,12 @@ export function auditClaims(text: string, options: ClaimAuditOptions = {}): Clai
         protection: "作者在改写时补的真实引用不算问题；需人工确认来源。",
       });
     }
-    const common = [...beforeCitations.keys()].filter((m) => afterCitations.has(m));
+    const common = [...originalCitations.keys()].filter((m) => rewriteCitations.has(m));
     let drift = 0;
     for (const m of common) {
       if (drift >= 3) break;
-      const a = citationSentence(text, m);
-      const b = citationSentence(against, m);
+      const a = citationSentence(originalText, m);
+      const b = citationSentence(rewriteText!, m);
       if (a && b && overlap(a, b) < 0.2) {
         drift++;
         add({
@@ -389,13 +399,13 @@ export function auditClaims(text: string, options: ClaimAuditOptions = {}): Clai
     // 证据强度对照：只在原文有明确限定、改写稿有高重合承接句时报告。
     // 这是报告层，不进守卫；不能拿它自动否决或改写。
     let certaintyCount = 0;
-    for (const s of sentences) {
+    for (const s of sentencesOf(originalText)) {
       if (certaintyCount >= 4) break;
       if (/^(?:#{1,6}\s|\||>)/.test(s)) continue;
       const src = certaintyCues(s);
       if (!(src.negated || src.hedge || src.plan || src.partial || src.strong || src.suggest))
         continue;
-      const dst = bestAlignedSentence(s, against);
+      const dst = bestAlignedSentence(s, rewriteText!);
       if (!dst || dst === s) continue;
       const out = certaintyCues(dst);
       const evidence = `${clip(s)} → ${clip(dst)}`;

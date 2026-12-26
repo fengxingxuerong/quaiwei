@@ -700,7 +700,10 @@ export default function App({
     if (!input.trim()) return;
     const hasOutput = Boolean(output.trim());
     setClaims({
-      report: auditClaims(hasOutput ? output : input, hasOutput ? { against: input } : undefined),
+      report: auditClaims(
+        hasOutput ? output : input,
+        hasOutput ? { against: input, direction: "text-is-rewrite" } : undefined,
+      ),
       mode: hasOutput ? "审现成产出（对照原文）" : "审原文（尚未去味）",
     });
     setAcademic(null);
