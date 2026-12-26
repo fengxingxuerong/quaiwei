@@ -41,6 +41,12 @@
     "SKILL.md",
     "README.md",
     "README_EN.md",
+    "AGENTS.md",
+    "llms.txt",
+    "使用教程.md",
+    "SCORECARD.md",
+    "CHANGELOG.md",
+    "assets/readme",
     "LICENSE"
   ],
   "engines": {

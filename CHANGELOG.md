@@ -7,6 +7,8 @@
 > **2026-12-26 文档维护（未发版，计入 v0.9.100）：README 新手化 + 详细文档拆分**
 >
 > - **README 瘦身**：从 900+ 行压到 182 行；新增「新手先看：3 分钟用起来」、入口选择表、Windows 三步、第一次去味四步、Mermaid 流程图、脱敏提醒和新手 FAQ。
+> - **README A/B**：首屏改成「原稿 / 甲 / 乙」盲选；乙是本地引擎真实输出，展开后才揭晓，避免把示例写成结论。
+> - **npm 分发包**：`files` 补 `assets/readme`、使用教程、SCORECARD、CHANGELOG、AGENTS、llms.txt；README 里的首屏截图在 npm 包里不再断，详细文档仍走 GitHub 链接。`npm pack` 冒烟 7/7，836KB / 16 文件。
 > - **详细内容拆出**：命令/参数/MCP/CLI/深度模式/桌面构建 → `docs/使用手册.md`；盲测边界、回归门禁、竞品矩阵 → `docs/评测与竞品.md`；隐私与存储 → `docs/隐私与存储.md`；版本与发版 → `docs/版本与发版.md`。
 > - **首屏证据**：新增真实桌面截图 `assets/readme/app-after.png`；补 release / license / language 徽章；英文 README 补徽章并同步五席盲测边界（56.5%~94.1%，不再把 73.8%/87.0% 当刻度）。
 > - **Agent 入口**：新增 `AGENTS.md`、`llms.txt`；`docs/README.md` 索引登记五份新文档。

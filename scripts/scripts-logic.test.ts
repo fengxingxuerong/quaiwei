@@ -853,9 +853,10 @@ describe("README 30 秒示例可复现", () => {
     const readme = fs
       .readFileSync(new URL("../README.md", import.meta.url), "utf8")
       .replace(/\r\n/g, "\n");
-    const section = readme.split("## 30 秒看到效果")[1]?.split("## 能做什么 / 不能做什么")[0] ?? "";
-    const input = section.match(/\*\*输入\*\*[^\n]*\n\n> (.+)/)?.[1];
-    const output = section.match(/\*\*输出\*\*[^\n]*\n\n> (.+)/)?.[1];
+    const section =
+      readme.split("## 先别急着看功能")[1]?.split("## 能做什么 / 不能做什么")[0] ?? "";
+    const input = section.match(/\*\*原稿\*\*[^\n]*\n\n> (.+)/)?.[1];
+    const output = section.match(/\*\*乙\*\*[^\n]*\n\n> (.+)/)?.[1];
     expect(input).toBeTruthy();
     expect(output).toBeTruthy();
     expect(humanize(input!, { intensity: 0.6, seed: 20260905, style: "plain" })).toBe(output);
