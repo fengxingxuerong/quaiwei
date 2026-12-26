@@ -63,6 +63,46 @@ describe("claim-audit（声明层只读审计）", () => {
     expect(ok.issues.some((x) => x.code === "citation-unbound")).toBe(false);
   });
 
+  it("有引用但没有参考文献段时报 citation-unbound", () => {
+    const r = auditClaims("结论成立[1]。");
+    expect(r.issues.some((x) => x.code === "citation-unbound")).toBe(true);
+  });
+
+  it("长证据会截断并带省略号", () => {
+    const r = auditClaims("业内人士普遍认为，" + "这是一段用于拉长证据的补充说明，".repeat(3));
+    const issue = r.issues.find((x) => x.code === "vague-attribution");
+    expect(issue?.evidence.endsWith("…")).toBe(true);
+    expect(issue?.evidence.length).toBeLessThanOrEqual(47);
+  });
+
+  it("空文本不崩，也不报告", () => {
+    const r = auditClaims("");
+    expect(r.issues).toEqual([]);
+    expect(r.stats).toEqual({ chars: 0, paragraphs: 0, sentences: 0 });
+  });
+
+  it("正式稿里出现多处口语词时报 register-mismatch", () => {
+    const r = auditClaims("本文依据条款作出说明。说白了，其实这事挺简单吧。");
+    expect(r.issues.some((x) => x.code === "register-mismatch" && /口语腔/.test(x.message))).toBe(
+      true,
+    );
+  });
+
+  it("多引用漂移只报前三条，避免刷屏", () => {
+    const r = auditClaims("甲[1] 乙[2] 丙[3] 丁[4]。", { against: "戊[1] 己[2] 庚[3] 辛[4]。" });
+    expect(r.issues.filter((x) => x.code === "citation-drift")).toHaveLength(3);
+  });
+
+  it("极短引用句也能判漂移，不因 4-gram 为空而崩", () => {
+    const r = auditClaims("甲[1]。", { against: "乙[1]。" });
+    expect(r.issues.some((x) => x.code === "citation-drift")).toBe(true);
+  });
+
+  it("引用句原样保留时不报 citation-drift", () => {
+    const r = auditClaims("原句支持[1]。", { against: "原句支持[1]。" });
+    expect(r.issues.some((x) => x.code === "citation-drift")).toBe(false);
+  });
+
   it("干净文本不报告", () => {
     const r = auditClaims("团队周三完成了导出功能。测试覆盖 12 个场景，周五上线。");
     expect(r.issues).toEqual([]);

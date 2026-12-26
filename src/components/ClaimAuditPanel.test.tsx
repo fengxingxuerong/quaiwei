@@ -17,4 +17,27 @@ describe("ClaimAuditPanel", () => {
     expect(onClose).toHaveBeenCalled();
     cleanup();
   });
+
+  it("没有命中时说明「不代表事实已核验」", () => {
+    const report = auditClaims("团队周三完成了导出功能。");
+    const ui = render(<ClaimAuditPanel report={report} mode="审原文" onClose={() => {}} />);
+    expect(ui.getByText(/这只说明没有命中确定性线索/)).toBeTruthy();
+    expect(ui.getByText(/不代表事实已经核验/)).toBeTruthy();
+    cleanup();
+  });
+
+  it("medium 问题用 medium 标签，不冒充 high", () => {
+    const report = auditClaims("业内人士普遍认为，这项技术会改变行业。");
+    const ui = render(<ClaimAuditPanel report={report} mode="审原文" onClose={() => {}} />);
+    expect(ui.getByText(/medium · vague-attribution/)).toBeTruthy();
+    expect(ui.queryByText(/high · vague-attribution/)).toBeNull();
+    cleanup();
+  });
+
+  it("high 问题用 high 标签和红色调", () => {
+    const report = auditClaims("作为一个 AI，我的知识截止到 2024 年。");
+    const ui = render(<ClaimAuditPanel report={report} mode="审原文" onClose={() => {}} />);
+    expect(ui.getByText(/high · source-residue/)).toBeTruthy();
+    cleanup();
+  });
 });
