@@ -860,10 +860,11 @@ export default function App({
       if (!pending) return;
       pendingDownloadRef.current = null;
       if (info.state === "completed") {
+        const savedName = info.filename || pending.name;
         setNote(
           pending.kind === "docx"
-            ? `已导出 ${pending.name}（纯文本内容，Word/WPS 可打开）。`
-            : `已导出 ${pending.name}`,
+            ? `已导出 ${savedName}（纯文本内容，Word/WPS 可打开）。`
+            : `已导出 ${savedName}`,
         );
       } else if (info.state === "cancelled") {
         setNote("已取消导出");
@@ -1019,19 +1020,12 @@ export default function App({
           </div>
         )}
         <div className="engine-info">
-          {longformMode && (
-            <span
-              className="mode-tag"
-              title={
-                longformEligible
-                  ? "本轮走本地长文定向（不调用 API）"
-                  : `可见字未超过 ${LONGFORM_REWRITE_MIN_VISIBLE}，本轮回退普通去味`
-              }
-            >
-              {longformEligible ? "长文定向 · 本地" : "长文定向 · 未达门槛"}
+          {longformMode && longformEligible && (
+            <span className="mode-tag" title="本轮走本地长文定向（不调用 API）">
+              长文定向 · 本地
             </span>
           )}
-          {!longformMode &&
+          {(!longformMode || !longformEligible) &&
             (api.enabled && effectiveKeys(api).length > 0 ? (
               <span
                 className="mode-tag"

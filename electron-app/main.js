@@ -241,7 +241,19 @@ function createWindow() {
     } catch {
       /* 旧版 Electron 不支持 setSaveDialogOptions 时沿用默认保存框 */
     }
-    item.once("done", (_e, state) => sendDownloadDone(state, filename));
+    item.once("done", (_e, state) => {
+      // 用户在保存框重命名后，done 事件回报的应是实际落盘文件名，而不是默认名
+      let savedName = filename;
+      if (state === "completed") {
+        try {
+          const savePath = item.getSavePath();
+          if (savePath) savedName = path.basename(savePath);
+        } catch {
+          /* 取不到真实路径时回退默认文件名 */
+        }
+      }
+      sendDownloadDone(state, savedName);
+    });
   });
 
   // 隐藏默认菜单，更像原生产品

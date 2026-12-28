@@ -675,7 +675,7 @@ describe("App 文件导入 / 导出（v0.9.15/16/17 UI 能力补锁）", () => {
     expect(text).toBe(OUTPUT_TEXT);
   });
 
-  it("桌面版导出：保存框未确认前不谎报「已导出」，完成/取消按真实结果提示（v0.9.103）", async () => {
+  it("桌面版导出：保存框未确认前不谎报「已导出」，完成/取消/重命名按真实结果提示（v0.9.103/105）", async () => {
     const bridge: {
       cb:
         | ((info: { state: "completed" | "cancelled" | "interrupted"; filename: string }) => void)
@@ -703,8 +703,15 @@ describe("App 文件导入 / 导出（v0.9.15/16/17 UI 能力补锁）", () => {
     fireEvent.click(getByText("导出 .txt"));
     expect(getByText(/正在导出 去味-\d{8}-\d{4}\.txt/)).toBeTruthy();
     expect(queryByText(/^已导出/)).toBeNull();
-    act(() => bridge.cb!({ state: "completed", filename: "去味-20990101-0000.txt" }));
-    expect(getByText(/^已导出 去味-\d{8}-\d{4}\.txt$/)).toBeTruthy();
+    act(() => bridge.cb!({ state: "completed", filename: "我的改名稿.txt" }));
+    expect(getByText("已导出 我的改名稿.txt")).toBeTruthy();
+
+    fireEvent.click(getByText("导出 .docx"));
+    await waitFor(() => {
+      expect(getByText(/正在导出 去味-\d{8}-\d{4}\.docx/)).toBeTruthy();
+    });
+    act(() => bridge.cb!({ state: "completed", filename: "论文终稿.docx" }));
+    expect(getByText(/已导出 论文终稿\.docx/)).toBeTruthy();
 
     fireEvent.click(getByText("导出 .txt"));
     act(() => bridge.cb!({ state: "cancelled", filename: "去味-20990101-0000.txt" }));
@@ -1227,8 +1234,10 @@ describe("App 守卫分支与面板回调（行覆盖补锁）", () => {
     expect(lastLocal?.structural).toBe(true);
   });
 
-  it("「长文定向」开关：勾选写入 store，并把引擎标签切成未达门槛", () => {
-    const utils = render(<App />);
+  it("「长文定向」开关：勾选写入 store，短稿回退显示真实引擎标签（v0.9.105）", () => {
+    const utils = render(
+      <App initialApi={{ ...DEFAULT_API, enabled: true, deepMode: false, apiKey: "k1" }} />,
+    );
     const label = utils.getByText("长文定向").closest("label")!;
     const checkbox = label.querySelector("input") as HTMLInputElement;
     expect(checkbox.checked).toBe(false);
@@ -1236,7 +1245,8 @@ describe("App 守卫分支与面板回调（行覆盖补锁）", () => {
     fireEvent.click(checkbox);
     expect(checkbox.checked).toBe(true);
     expect(loadLongformMode()).toBe(true);
-    expect(utils.getByText("长文定向 · 未达门槛")).toBeTruthy();
+    expect(utils.queryByText("长文定向 · 未达门槛")).toBeNull();
+    expect(utils.container.querySelector("span.mode-tag")?.textContent).toBe("LLM 单轮");
   });
 
   it("「长文定向」开 + 长稿：走本地长文入口，不再调 runHumanize", async () => {

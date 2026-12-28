@@ -1,17 +1,18 @@
-# 趣AI味 · QuAiWei v0.9.104
+# 趣AI味 · QuAiWei v0.9.105
 
 [![CI](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/fengxingxuerong/quaiwei)](https://github.com/fengxingxuerong/quaiwei/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 [![Language](https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-red.svg)](#)
 
-把 AI 稿里的套话、公式化句式和书面腔改掉：**本地离线、免 Key、不新增事实，每处改动都能逐句核对**。不是只给你一份提示词——Web / Windows 免安装版 / CLI / MCP / Agent Skill 五端同一套引擎。
+把 AI 稿里的套话、公式化句式和书面腔改掉：**本地离线、免 Key、不新增事实，每处改动都能逐句核对**。不是只给你一份提示词——Web / Windows 桌面版（安装版、免安装版）/ CLI / MCP / Agent Skill 同一套引擎。
 
 - **不知道从哪下手？** 粘贴 → 点「去味」→ 看红绿对比，逐句决定保留还是采用。
 - **怕改坏？** 先点「审题」看改前诊断，改完能「逐句审阅」、看「为什么这么改」，不满意整句退回原文。
 - **想接进工作流？** CLI 批量、`--gate` 门禁、MCP 15 个工具、`.quaiwei.md` 项目偏好（保护术语 + 你的语感样本）。
 
 **👉 在线试玩（不用装任何东西）**：<https://fengxingxuerong.github.io/quaiwei/>  
+**👉 下载 Windows 安装版（推荐新手）**：[release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest) 里的 `QuAiWei-Setup-v*.exe`，双击安装，自带桌面/开始菜单快捷方式和卸载器  
 **👉 下载 Windows 免安装版**：[release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest)（约 208MB，解压后双击 `QuAiWei.exe`）  
 **👉 看图文步骤**：[使用教程.md](使用教程.md) ｜ **English**：[README_EN.md](README_EN.md)
 
@@ -19,7 +20,7 @@
 
 ![QuAiWei 主界面：左边原文，右边去味结果与改写概览](assets/readme/ui-main.png)
 
-上图是真机截图（v0.9.103 采集，界面与 v0.9.104 相同）：点「示例」→「去味」，187→161 字，模板词 4→0，套话指数 63→18（本地代理分，不是检测器分）。
+上图是真机截图（v0.9.103 采集，界面与 v0.9.105 相同）：点「示例」→「去味」，187→161 字，模板词 4→0，套话指数 63→18（本地代理分，不是检测器分）。
 
 ## 这是什么
 
@@ -27,7 +28,7 @@
 
 它**不是 AI 检测器**，不承诺通过任何检测器，也不替你补事实。改完要自己核对数字、条件、指代和术语。
 
-当前版本 **v0.9.104**。
+当前版本 **v0.9.105**。
 
 ---
 
@@ -72,7 +73,7 @@ npx tsx scripts/humanize-cli.ts in.txt --out out --intensity 0.6 --seed 20260905
 
 ## 能力一览：不止一键换词
 
-下面这些都能在界面里点得到（截图为 v0.9.103 真机采集、界面与 v0.9.104 相同；数字来自本地引擎或仓库测试，不是宣传口径）。
+下面这些都能在界面里点得到（截图为 v0.9.103 真机采集、界面与 v0.9.105 相同；数字来自本地引擎或仓库测试，不是宣传口径）。
 
 | 能力                   | 在哪用                                                   | 真实读数 / 边界                                                                                                                                           |
 | ---------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -107,12 +108,17 @@ npx tsx scripts/humanize-cli.ts in.txt --out out --intensity 0.6 --seed 20260905
 | 你的情况                               | 用这个                                                                         | 要装什么                           |
 | -------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------- |
 | 只想先试试                             | [在线版](https://fengxingxuerong.github.io/quaiwei/)                           | 什么都不用装，浏览器打开           |
-| 不想碰命令行                           | [Windows 免安装包](https://github.com/fengxingxuerong/quaiwei/releases/latest) | 下载 zip，解压后双击 `QuAiWei.exe` |
+| 不想碰命令行、想装完就用               | Windows 安装版 `QuAiWei-Setup-v*.exe`                                          | 双击安装，自带快捷方式与卸载器     |
+| 不想安装、用完即走                     | Windows 免安装包（release 页 zip）                                             | 下载 zip，解压后双击 `QuAiWei.exe` |
 | 要批量处理文件/文件夹                  | CLI（见下方“更多用法”）                                                        | Node.js 20.19+                     |
 | 要在 Claude Code / Cursor / Codex 里用 | MCP 或 Skill（见下方）                                                         | 按对应客户端配置                   |
 | 要做二次开发                           | 从源码跑 Web 版                                                                | Node.js 20.19+                     |
 
-### Windows 桌面版：3 步
+### Windows 桌面版：两种装法
+
+**安装版（推荐给新手）**：打开 [release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest)，下载最新的 `QuAiWei-Setup-v*.exe`，双击一路下一步；装完桌面和开始菜单会有「趣AI味 QuAiWei」快捷方式，卸载在 Windows「设置 → 应用」或开始菜单里点「卸载 QuAiWei」。不需要管理员权限。
+
+**免安装版**：
 
 1. 打开 [release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest)，下载最新的 `QuAiWei-win32-x64-v*.zip`（约 208MB）。
 2. **先解压到一个普通文件夹**，不要在压缩包预览窗口里直接双击。
@@ -257,4 +263,4 @@ npm run check:release # 版本、正则、覆盖率、回归、真实语料、�
 
 MIT License，见 [LICENSE](LICENSE)。版本变化见 [CHANGELOG.md](CHANGELOG.md)；发版流程见[版本与发版](docs/版本与发版.md)。
 
-当前版本 **v0.9.104**。
+当前版本 **v0.9.105**。
