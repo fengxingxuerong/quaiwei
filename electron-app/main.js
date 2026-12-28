@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, safeStorage, session } = require("electron"
 const http = require("http");
 const { handleAmd } = require("./amd-relay.cjs");
 const { registerPplIpc } = require("./ppl-engine.cjs");
+const { registerPdfExtract } = require("./pdf-extract.cjs");
 
 // 内置 SenseNova 网关代理（常驻 LLM 通道的 CORS 解法，自 C 盘副本 v0.6.1 吸收）。
 // 网关 token.sensenova.cn 的 OPTIONS 预检返回 404，浏览器直连必挂；
@@ -95,6 +96,7 @@ if (!gotLock) {
   registerPresetKeys();
   registerProxyPort();
   registerAppInfo();
+  registerPdfExtract(ipcMain);
   registerPplIpc(ipcMain, pplMirrorRef);
   createWindowWhenReady();
 

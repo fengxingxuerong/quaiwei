@@ -794,10 +794,9 @@ export default function App({
    */
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pendingDownloadRef = useRef<{ kind: "txt" | "docx"; name: string } | null>(null);
+  const [dragActive, setDragActive] = useState(false);
 
-  function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    e.target.value = ""; // 清空 value，否则连选两次同一文件不会触发 change
+  async function handleImportFiles(files: File[]) {
     if (!files.length) return;
     // 多选 = 批量面板；单选保持原来的「导入到左侧编辑区」路径。
     if (files.length > 1) {
@@ -805,16 +804,52 @@ export default function App({
       return;
     }
     const f = files[0];
-    void importFileToText(f).then((res) => {
-      if (res.text) {
-        cancelPendingRun();
-        invalidateAnalysis();
-        setInput(res.text);
-        setOutput("");
-        setAutoRoute(null);
-      }
-      setNote(res.note);
-    });
+    const res = await importFileToText(f);
+    if (res.text) {
+      cancelPendingRun();
+      invalidateAnalysis();
+      setInput(res.text);
+      setOutput("");
+      setAutoRoute(null);
+    }
+    setNote(res.note);
+  }
+
+  function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = ""; // 清空 value，否则连选两次同一文件不会触发 change
+    void handleImportFiles(files);
+  }
+
+  const hasDraggedFiles = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer?.types ?? []).includes("Files");
+
+  function handleDragEnter(e: React.DragEvent<HTMLDivElement>) {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    setDragActive(true);
+  }
+
+  function handleDragOver(e: React.DragEvent<HTMLDivElement>) {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    if (!dragActive) setDragActive(true);
+  }
+
+  function handleDragLeave(e: React.DragEvent<HTMLDivElement>) {
+    if (!hasDraggedFiles(e)) return;
+    const next = e.relatedTarget;
+    if (next instanceof Node && e.currentTarget.contains(next)) return;
+    setDragActive(false);
+  }
+
+  function handleDrop(e: React.DragEvent<HTMLDivElement>) {
+    const files = Array.from(e.dataTransfer?.files ?? []);
+    if (!files.length && !hasDraggedFiles(e)) return;
+    e.preventDefault();
+    setDragActive(false);
+    if (files.length) void handleImportFiles(files);
   }
 
   // v0.9.16：导出 .docx——纯文本按段落生成最小合法 OOXML（零依赖，src/docx-io.ts）。
@@ -891,7 +926,21 @@ export default function App({
   }, []);
 
   return (
-    <div className="app">
+    <div
+      className={`app${dragActive ? " drag-over" : ""}`}
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      {dragActive && (
+        <div className="drop-overlay" role="status" aria-live="polite">
+          <div className="drop-card">
+            <strong>松开即可导入文件</strong>
+            <span>支持 .txt / .md / .docx / .pdf，单文件 ≤2MB；一次拖多个会进入批量处理</span>
+          </div>
+        </div>
+      )}
       <header className="topbar">
         <h1 className="brand">
           <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -1079,13 +1128,13 @@ export default function App({
                 ref={fileInputRef}
                 type="file"
                 multiple
-                accept=".txt,.md,.markdown,.docx,text/plain"
+                accept=".txt,.md,.markdown,.docx,.pdf,text/plain,application/pdf"
                 onChange={handleImportFile}
                 hidden
               />
               <button
                 onClick={() => fileInputRef.current?.click()}
-                title="导入 .txt / .md / .docx，可多选批量处理，单文件 ≤2MB"
+                title="导入 .txt / .md / .docx / .pdf，可多选批量处理，单文件 ≤2MB；也可直接拖文件到窗口"
               >
                 <Icon name="upload" />
                 导入

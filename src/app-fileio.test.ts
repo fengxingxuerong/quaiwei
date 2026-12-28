@@ -15,8 +15,9 @@ import {
 } from "./app-fileio";
 import { writeDocxText } from "./docx-io";
 
-const { readDocxTextMock, createObjectURLMock } = vi.hoisted(() => ({
+const { readDocxTextMock, extractPdfTextMock, createObjectURLMock } = vi.hoisted(() => ({
   readDocxTextMock: vi.fn(),
+  extractPdfTextMock: vi.fn(),
   createObjectURLMock: vi.fn(),
 }));
 
@@ -24,9 +25,14 @@ vi.mock("./docx-io", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./docx-io")>()),
   readDocxText: readDocxTextMock,
 }));
+vi.mock("./pdf-io", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./pdf-io")>()),
+  extractPdfTextFromArrayBuffer: extractPdfTextMock,
+}));
 
 beforeEach(() => {
   readDocxTextMock.mockReset();
+  extractPdfTextMock.mockReset();
   (URL as unknown as Record<string, unknown>).createObjectURL = createObjectURLMock;
   (URL as unknown as Record<string, unknown>).revokeObjectURL = vi.fn();
   createObjectURLMock.mockReset();
@@ -38,13 +44,14 @@ afterEach(() => {
 });
 
 describe("importFileToText", () => {
-  it("超 2MB：拒绝且不触 docx 解析，提示走 CLI", async () => {
-    const big = new File([new ArrayBuffer(MAX_IMPORT_BYTES + 1)], "大文件.txt");
+  it("超 2MB：拒绝且不触 docx/pdf 解析，提示走 CLI", async () => {
+    const big = new File([new ArrayBuffer(MAX_IMPORT_BYTES + 1)], "大文件.pdf");
     const r = await importFileToText(big);
     expect(r.text).toBe("");
     expect(r.note).toContain("文件超过 2MB");
     expect(r.note).toContain("scripts/humanize-cli.ts");
     expect(readDocxTextMock).not.toHaveBeenCalled();
+    expect(extractPdfTextMock).not.toHaveBeenCalled();
   });
 
   it("恰好 2MB 不误伤（守卫是 > 而非 >=）", async () => {
@@ -73,6 +80,31 @@ describe("importFileToText", () => {
     const r = await importFileToText(new File(["x"], "坏.docx"));
     expect(r.text).toBe("");
     expect(r.note).toContain("docx 解析失败：不是有效的 zip 文件");
+  });
+
+  it(".pdf 成功：返回提取文本、页数与格式不保留提示", async () => {
+    extractPdfTextMock.mockResolvedValue({ text: "从 PDF 提取的正文。", pages: 3 });
+    const r = await importFileToText(new File(["%PDF-1.4"], "论文.pdf"));
+    expect(extractPdfTextMock).toHaveBeenCalledTimes(1);
+    expect(r.text).toBe("从 PDF 提取的正文。");
+    expect(r.note).toContain("已导入 论文.pdf");
+    expect(r.note).toContain("共 3 页");
+    expect(r.note).toContain("格式/图片/表格不保留");
+  });
+
+  it(".pdf 扫描版/无文字层：不导入并提示先 OCR", async () => {
+    extractPdfTextMock.mockResolvedValue({ text: "  ", pages: 2 });
+    const r = await importFileToText(new File(["%PDF-1.4"], "扫描件.pdf"));
+    expect(r.text).toBe("");
+    expect(r.note).toContain("没有可提取的文字");
+    expect(r.note).toContain("扫描版");
+  });
+
+  it(".pdf 解析失败：报真实原因（不抛异常）", async () => {
+    extractPdfTextMock.mockRejectedValue(new Error("Invalid PDF structure"));
+    const r = await importFileToText(new File(["bad"], "坏.pdf"));
+    expect(r.text).toBe("");
+    expect(r.note).toContain("PDF 解析失败：Invalid PDF structure");
   });
 
   it(".txt 成功：FileReader 读取全文", async () => {

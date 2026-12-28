@@ -61,6 +61,14 @@ const DROP_DIRS = [
   { p: path.join(APP_MODULES, "@types"), why: "纯 .d.ts，运行时不加载" },
   { p: path.join(APP_MODULES, "undici-types"), why: "纯 .d.ts（@types/node 的传递依赖）" },
   { p: path.join(APP_MODULES, "type-fest"), why: "纯 .d.ts（typedoc 链的传递依赖）" },
+  // v0.9.106：PDF 导入主进程只用 pdfjs-dist/legacy/build/pdf.mjs + pdf.worker.mjs +
+  // cmaps + standard_fonts；浏览器构建已打进 assets，以下目录/文件不参与运行。
+  { p: path.join(APP_MODULES, "pdfjs-dist", "build"), why: "浏览器版 PDF.js（渲染层已打包）" },
+  { p: path.join(APP_MODULES, "pdfjs-dist", "web"), why: "PDF.js 在线查看器，不用" },
+  { p: path.join(APP_MODULES, "pdfjs-dist", "image_decoders"), why: "图片解码器，文本提取不用" },
+  { p: path.join(APP_MODULES, "pdfjs-dist", "legacy", "web"), why: "PDF.js legacy 查看器，不用" },
+  { p: path.join(APP_MODULES, "pdfjs-dist", "legacy", "image_decoders"), why: "图片解码器，文本提取不用" },
+  { p: path.join(APP_MODULES, "pdfjs-dist", "types"), why: "纯 .d.ts，运行时不加载" },
 ];
 
 if (!fs.existsSync(DIST)) {
@@ -74,6 +82,39 @@ console.log(`裁剪前总体积：${mb(before)}${DRY ? "（dry-run，不会真�
 console.log("-".repeat(72));
 
 let freed = 0;
+
+/** 清理后仍应保留的 pdfjs 关键文件（主进程按需加载） */
+const PDFJS_KEEP = [
+  path.join(APP_MODULES, "pdfjs-dist", "package.json"),
+  path.join(APP_MODULES, "pdfjs-dist", "legacy", "build", "pdf.mjs"),
+  path.join(APP_MODULES, "pdfjs-dist", "legacy", "build", "pdf.worker.mjs"),
+  path.join(APP_MODULES, "pdfjs-dist", "cmaps"),
+  path.join(APP_MODULES, "pdfjs-dist", "standard_fonts"),
+];
+for (const p of PDFJS_KEEP) {
+  if (!fs.existsSync(p)) {
+    console.error(`✗ 缺少 PDF 导入运行文件：${path.relative(DIST, p)}（pdfjs-dist 安装不完整？）`);
+    process.exit(1);
+  }
+}
+for (const rel of [
+  "legacy/build/pdf.min.mjs",
+  "legacy/build/pdf.mjs.map",
+  "legacy/build/pdf.sandbox.mjs",
+  "legacy/build/pdf.sandbox.min.mjs",
+  "legacy/build/pdf.sandbox.mjs.map",
+  "legacy/build/pdf.worker.min.mjs",
+  "legacy/build/pdf.worker.mjs.map",
+]) {
+  const p = path.join(APP_MODULES, "pdfjs-dist", rel);
+  if (fs.existsSync(p)) {
+    const s = sizeOf(p);
+    if (!DRY) {
+      try { fs.rmSync(p, { force: true }); } catch { /* 复查兜底由 verify-pruned 负责 */ }
+    }
+    if (DRY || !fs.existsSync(p)) freed += s;
+  }
+}
 
 /**
  * 分批删目录树。本机 safe-delete 守卫对「单轮删除 >50 个文件」直接抛

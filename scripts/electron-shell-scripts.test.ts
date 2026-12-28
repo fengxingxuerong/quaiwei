@@ -86,10 +86,25 @@ function makeDist(
   return dist;
 }
 
+/** PDF.js 文本提取运行时必须保留的最小文件集（v0.9.106 起） */
+function pdfjsKeepEntries(): Array<{ rel: string; content?: string }> {
+  const base = "resources/app/node_modules/pdfjs-dist";
+  return [
+    { rel: `${base}/package.json`, content: '{"name":"pdfjs-dist"}' },
+    { rel: `${base}/legacy/build/pdf.mjs`, content: "export {}" },
+    { rel: `${base}/legacy/build/pdf.worker.mjs`, content: "export {}" },
+    { rel: `${base}/cmaps/.keep`, content: "x" },
+    { rel: `${base}/standard_fonts/.keep`, content: "x" },
+  ];
+}
+
 /** 裁剪脚本关心的最小可判定结构 */
 function pruneFixture(): string {
   return makeDist([
+    ...pdfjsKeepEntries(),
     // 应当被删
+    { rel: "resources/app/node_modules/pdfjs-dist/build/pdf.mjs", content: "x" },
+    { rel: "resources/app/node_modules/pdfjs-dist/legacy/build/pdf.min.mjs", content: "x" },
     {
       rel: "resources/app/node_modules/onnxruntime-web/package.json",
       content: '{"name":"onnxruntime-web"}',
@@ -180,6 +195,7 @@ describe("prune-dist.cjs", () => {
 
   it("目标已不存在时跳过而不是报错（重复裁剪要幂等）", async () => {
     const dist = makeDist([
+      ...pdfjsKeepEntries(),
       { rel: "resources/app/node_modules/onnxruntime-node/bin/napi-v6/win32/a.node" },
     ]);
     const r = await runScript("prune-dist.cjs", ["--dist", dist]);
@@ -253,6 +269,8 @@ describe("verify-pruned.cjs", () => {
     ).version;
     const dist = makeDist(
       [
+        ...pdfjsKeepEntries(),
+        { rel: "resources/app/pdf-extract.cjs" },
         {
           rel: "resources/app/node_modules/@huggingface/transformers/package.json",
           content: JSON.stringify({
@@ -437,6 +455,7 @@ describe("electron 安全基线", () => {
   const main = fs.readFileSync(path.join(APP_DIR, "main.js"), "utf8");
   const preload = fs.readFileSync(path.join(APP_DIR, "preload.js"), "utf8");
   const pplEngine = fs.readFileSync(path.join(APP_DIR, "ppl-engine.cjs"), "utf8");
+  const pdfExtract = fs.readFileSync(path.join(APP_DIR, "pdf-extract.cjs"), "utf8");
 
   it("webPreferences 三件套不得被改回不安全值", () => {
     expect(main, "contextIsolation 必须为 true").toMatch(/contextIsolation:\s*true/);
@@ -452,7 +471,7 @@ describe("electron 安全基线", () => {
     expect(preload).not.toMatch(/exposeInMainWorld\(\s*["']process["']/);
   });
 
-  it("preload 的暴露面就是这六个 namespace（改名会静默打断渲染层）", () => {
+  it("preload 的暴露面就是这七个 namespace（改名会静默打断渲染层）", () => {
     const exposed = [...preload.matchAll(/exposeInMainWorld\(\s*["']([^"']+)["']/g)]
       .map((m) => m[1])
       .sort();
@@ -463,7 +482,16 @@ describe("electron 安全基线", () => {
     // v0.9.98 新增 appInfo：读取产物内 build-info.json，顶栏展示版本号 + 提交号，
     // 防止同名同版本旧包与新代码混淆。同样只暴露取值函数。
     // v0.9.103 新增 downloads：只用 onDone 监听导出保存框的完成/取消结果，不暴露 ipcRenderer。
-    expect(exposed).toEqual(["appInfo", "downloads", "ppl", "preset", "proxy", "secureStore"]);
+    // v0.9.106 新增 pdfExtract：PDF 字节以 base64 交给主进程的 Node 版 PDF.js 提取。
+    expect(exposed).toEqual([
+      "appInfo",
+      "downloads",
+      "pdfExtract",
+      "ppl",
+      "preset",
+      "proxy",
+      "secureStore",
+    ]);
   });
 
   it("preload 调用的每个 invoke 通道，主进程都必须有 handler", () => {
@@ -471,9 +499,9 @@ describe("electron 安全基线", () => {
       (m) => m[1],
     );
     const handled = new Set(
-      [...`${main}\n${pplEngine}`.matchAll(/ipcMain\.handle\(\s*["']([^"']+)["']/g)].map(
-        (m) => m[1],
-      ),
+      [
+        ...`${main}\n${pplEngine}\n${pdfExtract}`.matchAll(/ipcMain\.handle\(\s*["']([^"']+)["']/g),
+      ].map((m) => m[1]),
     );
 
     expect(
@@ -492,7 +520,9 @@ describe("electron 安全基线", () => {
       (m) => m[1],
     );
     const sent = new Set(
-      [...`${main}\n${pplEngine}`.matchAll(/\.send\(\s*["']([^"']+)["']/g)].map((m) => m[1]),
+      [...`${main}\n${pplEngine}\n${pdfExtract}`.matchAll(/\.send\(\s*["']([^"']+)["']/g)].map(
+        (m) => m[1],
+      ),
     );
 
     expect(listened.length).toBeGreaterThan(0);

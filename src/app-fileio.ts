@@ -3,9 +3,10 @@
  *
  * 背景（v0.9.15/16/17 UI 能力）：此前 UI 只有「粘贴进 → 复制出」，改一篇
  * 3000 字论文要先从编辑器复制、改完再粘回去。.txt/.md 零依赖直接读；
- * .docx 走零依赖 OOXML 提取（src/docx-io.ts）。
+ * .docx 走零依赖 OOXML 提取（src/docx-io.ts）；.pdf 走 PDF.js 提取文字层（src/pdf-io.ts）。
  */
 import { readDocxText, writeDocxText } from "./docx-io";
+import { extractPdfTextFromArrayBuffer } from "./pdf-io";
 
 /** 2MB 上限：引擎是纯字符串操作，超大文本会卡住 UI（长文本应走 CLI 批量） */
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -43,8 +44,8 @@ export function downloadBlob(blob: Blob, name: string): void {
 }
 
 /**
- * 导入 .txt/.md/.docx 并归一化为「文本 + 提示」结果。
- * 分支：超 2MB 拒绝（提示走 CLI）/ docx 空文档 / docx 解析失败（报真实原因）/
+ * 导入 .txt/.md/.docx/.pdf 并归一化为「文本 + 提示」结果。
+ * 分支：超 2MB 拒绝（提示走 CLI）/ pdf 文字层提取 / docx 空文档 / docx 解析失败（报真实原因）/
  * txt FileReader 空 / 成功 / 读取失败。不碰 React 状态，App 只负责接线。
  */
 export function importFileToText(f: File): Promise<ImportOutcome> {
@@ -54,6 +55,31 @@ export function importFileToText(f: File): Promise<ImportOutcome> {
       name: f.name,
       note: "文件超过 2MB，请拆分后再导入（更大批量请用 CLI：scripts/humanize-cli.ts）。",
     });
+  }
+  if (/\.pdf$/i.test(f.name)) {
+    return f
+      .arrayBuffer()
+      .then((buf) => extractPdfTextFromArrayBuffer(buf))
+      .then(({ text, pages }) => {
+        if (!text.trim()) {
+          return {
+            text: "",
+            name: f.name,
+            note: "PDF 里没有可提取的文字（可能是扫描版/纯图片 PDF，请先 OCR 或直接复制文字），未导入。",
+          };
+        }
+        const pagePart = pages > 0 ? `，共 ${pages} 页` : "";
+        return {
+          text,
+          name: f.name,
+          note: `已导入 ${f.name}（${text.length} 字${pagePart}，格式/图片/表格不保留），点「去味」开始。`,
+        };
+      })
+      .catch((err: unknown) => ({
+        text: "",
+        name: f.name,
+        note: `PDF 解析失败：${err instanceof Error ? err.message : String(err)}`,
+      }));
   }
   if (/\.docx$/i.test(f.name)) {
     return readDocxText(f)

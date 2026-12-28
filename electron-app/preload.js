@@ -46,6 +46,12 @@ contextBridge.exposeInMainWorld("appInfo", {
   get: () => ipcRenderer.invoke("app-info"),
 });
 
+// v0.9.106 PDF 文本导入：主进程用 Node 版 PDF.js 提取，避开 file:// 下
+// worker / cmaps 无法 fetch 的限制。字节以 base64 字符串过桥，2MB 上限内开销可忽略。
+contextBridge.exposeInMainWorld("pdfExtract", {
+  extract: (base64) => ipcRenderer.invoke("pdf-extract", base64),
+});
+
 // v0.9.103 导出完成回报：系统保存框点保存/取消后由主进程推送真实结果。
 contextBridge.exposeInMainWorld("downloads", {
   onDone: (cb) => {

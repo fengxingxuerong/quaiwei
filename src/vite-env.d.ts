@@ -12,6 +12,12 @@ interface Window {
       cb: (info: { state: "completed" | "cancelled" | "interrupted"; filename: string }) => void,
     ) => () => void;
   };
+  /** 桌面版 PDF 文本提取：字节以 base64 传给主进程，避免 file:// 下 worker/cmaps 取不到 */
+  pdfExtract?: {
+    extract: (
+      base64: string,
+    ) => Promise<{ ok: true; text: string; pages: number } | { ok: false; error: string }>;
+  };
 }
 // TS 7（原生编译器）起 noUncheckedSideEffectImports 默认开启：
 // `import "./styles.css"` 这类副作用导入必须解析到模块声明，而 vite/client

@@ -13,7 +13,17 @@ import type { ApiConfig } from "../api/llm-config";
 import type { DetectorConfig } from "../api/detector";
 import type { LocalSettings } from "../store";
 
-afterEach(() => cleanup());
+const { testApiConnectionMock } = vi.hoisted(() => ({
+  testApiConnectionMock: vi.fn(),
+}));
+vi.mock("../api/connection-test", () => ({
+  testApiConnection: testApiConnectionMock,
+}));
+
+afterEach(() => {
+  cleanup();
+  testApiConnectionMock.mockReset();
+});
 
 // 环境桩兜底：Electron 安全存储桥是用例中途挂上去的，
 // 即便断言失败也要摘掉，避免串味到后续用例
@@ -776,5 +786,51 @@ describe("SettingsModal 补盲（逐行覆盖 · 配置行编辑与环境分支�
     fireEvent.click(getByText(/删除「自建 mock」/));
     const after = rowControl(container, "我的预设") as HTMLSelectElement;
     expect(Array.from(after.options).map((o) => o.value)).not.toContain("自建 mock");
+  });
+});
+
+describe("SettingsModal 测试连接（v0.9.106）", () => {
+  it("使用当前草稿配置测试（不保存），成功显示模型与耗时", async () => {
+    testApiConnectionMock.mockResolvedValue({ ok: true, latencyMs: 123, model: "my-model" });
+    const onSave = vi.fn();
+    const { container, getByText } = render(<SettingsModal {...base({ onSave })} />);
+    fireEvent.change(rowControl(container, "Base URL"), { target: { value: "https://x.test/v1" } });
+    fireEvent.change(rowControl(container, "API Key"), { target: { value: "sk-draft" } });
+    fireEvent.change(rowControl(container, "模型"), { target: { value: "my-model" } });
+    fireEvent.click(getByText("测试连接"));
+    await waitFor(() => {
+      expect(getByText(/连接成功：my-model 已响应（123 ms）/)).toBeTruthy();
+    });
+    const arg = testApiConnectionMock.mock.calls[0][0] as ApiConfig;
+    expect(arg.baseUrl).toBe("https://x.test/v1");
+    expect(arg.apiKey).toBe("sk-draft");
+    expect(arg.model).toBe("my-model");
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("失败时在设置面板内显示可读原因", async () => {
+    testApiConnectionMock.mockResolvedValue({ ok: false, error: "请先填写 API Key" });
+    const { getByText } = render(<SettingsModal {...base()} />);
+    fireEvent.click(getByText("测试连接"));
+    await waitFor(() => {
+      expect(getByText("连接失败：请先填写 API Key")).toBeTruthy();
+    });
+  });
+
+  it("测试中按钮禁用显示「测试中…」，改配置会清空旧结果", async () => {
+    let resolve!: (v: { ok: false; error: string }) => void;
+    testApiConnectionMock.mockReturnValue(new Promise((r) => (resolve = r)));
+    const { container, getByText, queryByText } = render(<SettingsModal {...base()} />);
+    fireEvent.click(getByText("测试连接"));
+    const btn = getByText("测试中…") as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    expect(container.textContent).toContain("正在发送最小请求测试连接");
+    resolve({ ok: false, error: "超时" });
+    await waitFor(() => expect(getByText("连接失败：超时")).toBeTruthy());
+    fireEvent.change(rowControl(container, "Base URL"), {
+      target: { value: "https://changed.test/v1" },
+    });
+    expect(queryByText("连接失败：超时")).toBeNull();
+    expect(getByText("测试连接")).toBeTruthy();
   });
 });

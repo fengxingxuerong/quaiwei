@@ -31,8 +31,8 @@ const DIST = di >= 0 ? args[di + 1] : path.join(__dirname, "..", "electron-dist"
 const APP = path.join(DIST, "resources", "app");
 const SRC_NM = path.join(__dirname, "node_modules");
 
-/** 跳过项：已实测主进程不加载（见 trace-deps.cjs 的 require.cache 追踪） */
-const SKIP_PKGS = [/^onnxruntime-web$/];
+/** 跳过项：已实测主进程不加载（见 trace-deps.cjs 的 require.cache 追踪）；pdfjs 的可选 @napi-rs/canvas 只用于渲染，文本提取不需要 */
+const SKIP_PKGS = [/^onnxruntime-web$/, /^canvas($|-)/];
 
 /** 拷贝时直接跳过的路径：非 win32 平台二进制（88MB，无谓复制后再删） */
 const SKIP_PATH_RE = /[\\/]bin[\\/]napi-v6[\\/](linux|darwin)([\\/]|$)/;
@@ -43,11 +43,15 @@ const APP_ENTRIES = [
   "preload.js",
   "ppl-engine.cjs",
   "amd-relay.cjs",
+  // v0.9.106 PDF 文本提取（主进程 Node 版 PDF.js）；main.js 顶层 require，缺它桌面端起不来。
+  "pdf-extract.cjs",
   // safeStorage 串行读改原子替换的实现文件（v0.9.93）；main.js 顶层 require，缺它桌面端起不来。
   "secure-store.cjs",
   "package.json",
   "index.html",
   "assets",
+  // v0.9.106：Web 版 PDF.js fallback 的 cmaps/standard_fonts（由 build 同步到 electron-app/pdfjs）
+  "pdfjs",
   // preset-keys.txt（**可选**）：随包分发的 SenseNova Key 池，每行一个 Key。
   //   没有它 = 公开包形态（桌面端「常驻通道」按钮置灰，用户自己填 Key）—— 正常，不算缺失。
   //   有它   = 本地/自用包（开箱即用常驻 LLM 通道）。
@@ -113,14 +117,16 @@ for (const line of lines) {
   if (!line.toLowerCase().includes("node_modules")) continue; // 根目录行
   const rel = path.relative(SRC_NM, line);
   if (rel.startsWith("..") || path.isAbsolute(rel)) continue;
-  const top = rel.split(/[\\/]/)[0];
-  if (SKIP_PKGS.some((re) => re.test(top.replace(/^@[^\\/]+[\\/]/, "")))) {
+  const parts = rel.split(/[\\/]/);
+  const pkgName = rel.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+  const bareName = pkgName.replace(/^@[^/]+\//, "");
+  if (SKIP_PKGS.some((re) => re.test(bareName))) {
     console.log(`    ⏭  跳过 ${rel}（主进程不加载）`);
     continue;
   }
   pkgs.push(rel);
 }
-console.log(`    生产依赖 ${pkgs.length} 项（已排除 devDeps 与 onnxruntime-web）`);
+console.log(`    生产依赖 ${pkgs.length} 项（已排除 devDeps 与不加载的可选包）`);
 
 /* 2. 重建 resources/app */
 console.log("\n[2] 重建 resources/app");

@@ -47,6 +47,8 @@ const shouldBeGone = [
   path.join(NM, "onnxruntime-web"),
   path.join(NM, "onnxruntime-node", "bin", "napi-v6", "linux"),
   path.join(NM, "onnxruntime-node", "bin", "napi-v6", "darwin"),
+  path.join(NM, "pdfjs-dist", "build"),
+  path.join(NM, "pdfjs-dist", "types"),
 ];
 for (const p of shouldBeGone) {
   fs.existsSync(p) ? bad(`仍存在：${path.relative(DIST, p)}`) : ok(`已移除：${path.relative(DIST, p)}`);
@@ -63,6 +65,12 @@ const mustKeep = [
   path.join(APP, "secure-store.cjs"),
   path.join(APP, "ppl-engine.cjs"),
   path.join(APP, "amd-relay.cjs"),
+  path.join(APP, "pdf-extract.cjs"),
+  path.join(NM, "pdfjs-dist", "package.json"),
+  path.join(NM, "pdfjs-dist", "legacy", "build", "pdf.mjs"),
+  path.join(NM, "pdfjs-dist", "legacy", "build", "pdf.worker.mjs"),
+  path.join(NM, "pdfjs-dist", "cmaps"),
+  path.join(NM, "pdfjs-dist", "standard_fonts"),
   path.join(APP, "index.html"),
   path.join(APP, "package.json"),
   path.join(DIST, "locales", "zh-CN.pak"),

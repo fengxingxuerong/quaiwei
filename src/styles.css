@@ -1380,3 +1380,42 @@ select:focus-visible,
     font-size: 12px;
   }
 }
+
+/* v0.9.106 文件拖入窗口：覆盖层只做提示，不拦截指针（pointer-events:none），
+   避免拖拽经过子元素时 dragleave 抖动。 */
+.app.drag-over {
+  outline: 2px dashed var(--cyan);
+  outline-offset: -10px;
+  border-radius: var(--radius);
+}
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(6, 12, 22, 0.72);
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+.drop-card {
+  display: grid;
+  gap: 8px;
+  max-width: 460px;
+  padding: 28px 34px;
+  text-align: center;
+  border: 2px dashed var(--cyan);
+  border-radius: 18px;
+  background: var(--panel-solid);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+.drop-card strong {
+  font-size: 20px;
+  color: var(--text);
+}
+.drop-card span {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}

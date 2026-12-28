@@ -161,6 +161,7 @@ afterEach(() => {
   // 加密桥只在个别用例里临时挂上；测完必摘，避免污染后续用例的 hasSecureStore 判定
   delete (window as unknown as { secureStore?: unknown }).secureStore;
   delete (window as unknown as { downloads?: unknown }).downloads;
+  delete (window as unknown as { pdfExtract?: unknown }).pdfExtract;
 });
 
 // 标题 / 双输入面板 / 去味按钮 / ⚙设置 等整树渲染断言在 app-smoke.test.tsx 里；
@@ -611,6 +612,77 @@ describe("App 文件导入 / 导出（v0.9.15/16/17 UI 能力补锁）", () => {
       expect(getByText(/文件超过 2MB/)).toBeTruthy();
     });
     expect(readDocxTextMock).not.toHaveBeenCalled();
+  });
+
+  it("导入 .pdf：走桌面主进程提取，文本进输入面板并显示页数提示", async () => {
+    const extract = vi.fn(async () => ({
+      ok: true as const,
+      text: "PDF 提取正文一段。",
+      pages: 4,
+    }));
+    window.pdfExtract = { extract };
+    const { getByText, getByPlaceholderText, container } = await renderApp();
+    fireEvent.change(getFileInput(container), {
+      target: { files: [new File(["%PDF-1.4 demo"], "论文.pdf")] },
+    });
+    await waitFor(() => {
+      expect(getByText(/已导入 论文\.pdf（\d+ 字，共 4 页/)).toBeTruthy();
+    });
+    expect(extract).toHaveBeenCalledTimes(1);
+    expect((getByPlaceholderText(/把 AI 写的文章粘进来/) as HTMLTextAreaElement).value).toBe(
+      "PDF 提取正文一段。",
+    );
+  });
+
+  it("拖入单个文件：显示松手提示，导入 .pdf 后提示消失", async () => {
+    window.pdfExtract = {
+      extract: vi.fn(async () => ({ ok: true as const, text: "拖入的 PDF 正文。", pages: 1 })),
+    };
+    const { getByText, getByPlaceholderText, container, queryByText } = await renderApp();
+    const app = container.querySelector(".app") as HTMLElement;
+    const dt = { files: [new File(["%PDF"], "拖入.pdf")], types: ["Files"] };
+    fireEvent.dragEnter(app, { dataTransfer: dt });
+    fireEvent.dragOver(app, { dataTransfer: dt });
+    expect(getByText("松开即可导入文件")).toBeTruthy();
+    expect(app.classList.contains("drag-over")).toBe(true);
+    fireEvent.drop(app, { dataTransfer: dt });
+    await waitFor(() => {
+      expect(getByText(/已导入 拖入\.pdf（\d+ 字，共 1 页/)).toBeTruthy();
+    });
+    expect(queryByText("松开即可导入文件")).toBeNull();
+    expect(app.classList.contains("drag-over")).toBe(false);
+    expect((getByPlaceholderText(/把 AI 写的文章粘进来/) as HTMLTextAreaElement).value).toBe(
+      "拖入的 PDF 正文。",
+    );
+  });
+
+  it("拖入多个文件：直接进入批量处理面板，不覆盖原文", async () => {
+    const { getByRole, getByPlaceholderText, container } = await renderApp();
+    const app = container.querySelector(".app") as HTMLElement;
+    const dt = {
+      files: [new File(["a"], "a.txt"), new File(["b"], "b.txt")],
+      types: ["Files"],
+    };
+    fireEvent.drop(app, { dataTransfer: dt });
+    await waitFor(() => {
+      expect(getByRole("dialog", { name: "批量处理" })).toBeTruthy();
+    });
+    expect((getByPlaceholderText(/把 AI 写的文章粘进来/) as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("拖入非文件内容不触发导入遮罩；拖出窗口可取消遮罩", async () => {
+    const { container, getByText, queryByText } = await renderApp();
+    const app = container.querySelector(".app") as HTMLElement;
+    fireEvent.dragEnter(app, { dataTransfer: { files: [], types: ["text/plain"] } });
+    expect(queryByText("松开即可导入文件")).toBeNull();
+    const dt = { files: [], types: ["Files"] };
+    fireEvent.dragEnter(app, { dataTransfer: dt });
+    expect(getByText("松开即可导入文件")).toBeTruthy();
+    const outside = document.createElement("div");
+    document.body.appendChild(outside);
+    fireEvent.dragLeave(app, { dataTransfer: dt, relatedTarget: outside });
+    expect(queryByText("松开即可导入文件")).toBeNull();
+    outside.remove();
   });
 
   it("去味后导出 .docx：writeDocxText 真实生成 Blob 并触发下载", async () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ApiConfig,
   DEFAULT_API,
@@ -21,6 +21,7 @@ import {
   isDiscoveryBaseUrl,
 } from "../api/providers";
 import { DetectorConfig, DEFAULT_DETECTOR } from "../api/detector";
+import { testApiConnection } from "../api/connection-test";
 import { hasSecureStore } from "../store";
 import {
   loadDetectorPresets,
@@ -95,6 +96,12 @@ export function SettingsModal({
   const [presetName, setPresetName] = useState("");
   const [activePreset, setActivePreset] = useState("");
   const [profileMsg, setProfileMsg] = useState("");
+  // v0.9.106：LLM 连通性测试状态；用序号丢弃「用户已改配置后才回来」的旧结果
+  const [connTest, setConnTest] = useState<{
+    state: "idle" | "testing" | "ok" | "fail";
+    message: string;
+  }>({ state: "idle", message: "" });
+  const connTestSeq = useRef(0);
 
   // Esc 关闭模态（桌面应用标配交互）
   useEffect(() => {
@@ -105,7 +112,27 @@ export function SettingsModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const updateApi = (patch: Partial<ApiConfig>) => setDraftApi({ ...draftApi, ...patch });
+  const updateApi = (patch: Partial<ApiConfig>) => {
+    connTestSeq.current++;
+    setConnTest({ state: "idle", message: "" });
+    setDraftApi({ ...draftApi, ...patch });
+  };
+
+  async function handleTestConnection() {
+    if (connTest.state === "testing") return;
+    const seq = ++connTestSeq.current;
+    setConnTest({ state: "testing", message: "正在发送最小请求测试连接…" });
+    const res = await testApiConnection(draftApi);
+    if (seq !== connTestSeq.current) return;
+    if (res.ok) {
+      setConnTest({
+        state: "ok",
+        message: `连接成功：${res.model} 已响应（${res.latencyMs} ms）。改完记得点「保存」。`,
+      });
+    } else {
+      setConnTest({ state: "fail", message: `连接失败：${res.error}` });
+    }
+  }
   const updateDetector = (patch: Partial<DetectorConfig>) =>
     setDraftDetector({ ...draftDetector, ...patch });
   const importProfile = async (file: File) => {
@@ -157,7 +184,8 @@ export function SettingsModal({
           </button>
         </div>
         <p className="modal-tip">
-          默认使用本地引擎。启用 API 后，稿件将发送至你配置的 OpenAI 兼容接口。
+          默认使用本地引擎。想用 LLM 增强：① 点一个服务商预置，或手动填 Base URL / Key / 模型 → ②
+          点「测试连接」确认能通 → ③ 勾选「启用 API」并保存。
         </p>
         <label className="row">
           <span>启用 API</span>
@@ -360,6 +388,36 @@ export function SettingsModal({
             <option value="gpt-4o-mini">OpenAI · gpt-4o-mini</option>
           </datalist>
         </label>
+        <div className="row">
+          <span>连通性检查</span>
+          <button
+            type="button"
+            className="ghost sm"
+            onClick={() => void handleTestConnection()}
+            disabled={connTest.state === "testing"}
+            title="用当前填写的 Base URL / Key / 模型发一条最小请求，不保存设置、不消耗改写预算"
+          >
+            {connTest.state === "testing" ? "测试中…" : "测试连接"}
+          </button>
+        </div>
+        {connTest.state !== "idle" && (
+          <p
+            className="modal-tip"
+            role="status"
+            aria-live="polite"
+            style={{
+              marginTop: -6,
+              color:
+                connTest.state === "ok"
+                  ? "var(--lime)"
+                  : connTest.state === "fail"
+                    ? "var(--danger)"
+                    : undefined,
+            }}
+          >
+            {connTest.message}
+          </p>
+        )}
         <label className="row">
           <span>评判模型</span>
           <input

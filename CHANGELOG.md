@@ -2,6 +2,18 @@
 
 > 完整版本历史，细节以对应 Git 提交为准。
 
+## v0.9.106 更新（PDF 导入、拖拽导入与 LLM 测试连接，2026-12-29）
+
+> **未发版：补齐桌面端新手最常用的三种输入方式，并让 LLM 配置可先验证再保存**
+
+> - **PDF 文本导入**：新增 `pdfjs-dist`（4.10.38）与 `src/pdf-io.ts`、`electron-app/pdf-extract.cjs`。桌面版把 PDF 字节以 base64 交给主进程，用 Node 版 PDF.js 读取本机 cmaps/standard_fonts 提取文字层，避开 `file://` 下 worker/cmaps 无法 fetch 的限制；Web 版走浏览器 PDF.js worker（`public/pdfjs/cmaps` 与 `standard_fonts`）。按 y 坐标聚行、x 排序拼行、行距/句末/短行判断段落，中文折行正文不会被拆成碎段；扫描版/纯图片 PDF 明确提示先 OCR，不导入。单文件上限 2MB；批量面板自动支持 .pdf。
+> - **拖拽导入**：文件拖入窗口时显示松手提示遮罩；拖单个文件直接进入左侧原文，一次拖多个进入「批量处理」；拖入非文件内容（选中文字等）不触发遮罩。文件选择框 `accept`、按钮 title、批量面板文案同步加入 `.pdf`。
+> - **LLM 配置引导与「测试连接」**：设置面板顶部补三步说明（选预置/填地址 Key 模型 → 测试连接 → 启用并保存）；新增 `src/api/connection-test.ts`，用当前草稿配置发一条最小 Chat Completions 请求（20 秒超时、不保存、不占改写预算），成功显示模型与耗时，失败区分缺 Key/Base URL/模型、401/403 Key 无效、404 地址或模型不存在、429 限流、超时、非 JSON、缺少 choices 等情况；测试期间按钮禁用，改配置会清空旧结果并丢弃过期返回。
+> - **打包链同步**：`rebuild-app.cjs` 补 `pdf-extract.cjs`；`prune-dist.cjs` 保留 `pdfjs-dist` 的 Node 版运行文件并裁掉浏览器构建/查看器/类型声明/非必要 worker 与 source map；`verify-pruned.cjs` 补 pdfjs 关键文件与裁剪结果校验；`electron-shell-scripts.test.ts` 暴露面白名单加入 `pdfExtract`，通道扫描纳入 `pdf-extract.cjs`。
+> - **验证**：新增/更新用例 33 个（PDF 版面重建与桌面桥 8、主进程提取 3、app-fileio PDF 分支 4、连接测试 12、设置面板测试连接 3、App 导入/拖拽 5，以及安全基线调整）；全量 200 文件 / 3,411 用例通过（构建新产物后 `electron-shell-scripts.test.ts` 对 v0.9.106 产物复验通过）；tsc / eslint / prettier 通过；桌面端实机导入中文 PDF、拖拽与连接测试待本轮构建后验收。
+> - **版本**：根包 / Electron 包 / 锁文件 / README / 两份使用说明 / 使用教程 / 两个启动脚本 / SKILL / 能力总览统一升到 **0.9.106**。
+> - **兼容性**：既有 txt/md/docx 导入、批量处理、LLM 正式改写链路行为不变；未配置 API 时测试连接只做本地校验，不触网。
+
 ## v0.9.105 更新（Windows 安装包与桌面端两处小瑕疵修复，2026-12-29）
 
 > **未发版：补 Windows 安装包（NSIS），修长文定向短稿标签与导出重命名回报**
