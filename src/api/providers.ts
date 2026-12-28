@@ -1,6 +1,13 @@
 export const AMD_ENDPOINT = "https://developer.amd.com.cn/radeon/api/v1";
 export const AMD_PROXY = "/amd/v1";
 export const AMD_MODEL = "DeepSeek-V4.1-Flash";
+/**
+ * 2026-12-28：AMD 第二模型。
+ * 真实 20 篇两轮实测：关思考后 26.5，DeepSeek 27.1；但步骤说明 C13 稳定差 4 分。
+ * 只用于自动预算下的按体裁路由，不改变用户手动选择的模型。
+ */
+export const AMD_QWEN_MODEL = "Qwen3.8-Flash-Next";
+export const AMD_ROUTABLE_MODELS = [AMD_MODEL, AMD_QWEN_MODEL] as const;
 export function isAmdBaseUrl(baseUrl: string) {
   const url = baseUrl.trim().replace(/\/+$/, "");
   return url === AMD_ENDPOINT || url === AMD_PROXY;

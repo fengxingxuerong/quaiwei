@@ -1,4 +1,4 @@
-# MCP 服务端（v0.9.81；v0.9.95 起九个工具 + outputSchema；声明审计后共十四个；v0.9.96 起低收益风险对齐与两套分口径区分）
+# MCP 服务端（v0.9.81；v0.9.95 起九个工具 + outputSchema；声明审计后共十四个；v0.9.102 起加入改前诊断，共十五个；v0.9.96 起低收益风险对齐与两套分口径区分）
 
 > 类型：当前口径。改了 `src/mcp/server.ts` 就同步改这份。
 > 一句话：把本仓的**本地引擎与可选 LLM 通道**做成 MCP 工具，让 Claude Code / Codex / Cursor / DSH 里
@@ -35,12 +35,13 @@ Claude Desktop / Claude Code / Cursor 里登记一个 stdio server 即可，命�
 不需要 Key、不联网。`initialize` 回给客户端的 `instructions` 里已经写明边界，
 agent 一接上就知道「本地分不是检测器官方分」。
 
-## 3. 十四个工具（全部带 `outputSchema`）
+## 3. 十五个工具（全部带 `outputSchema`）
 
 | 工具                 | 干什么                                                                                                                                                                                             | 返回                                                                                                                                                                                                                |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `humanize_text`      | 去味，只换词/断句/删套话；低收益风险稿默认原样退回（`forceLowRisk:true` 才强改）                                                                                                                   | 第一块是改后正文（可直接用），有风险时追加一块说明；`skippedLowRisk`/`lowYieldRisk` 记账                                                                                                                            |
 | `detect_ai`          | 只读自检，不动原文                                                                                                                                                                                 | 本地**检测分（detectAI）**、档位、风险最高的句子与命中原因                                                                                                                                                          |
+| `preflight_diagnosis`| 只读改前诊断：6 个本地信号 + 最多 3 条例句 + 建议档位（先别改/轻改/标准/深改），不改原文、不调模型 | 代理分/节奏/模板/标点/段落结构与建议强度；明说不是 AI 检测率 |
 | `quality_report`     | 去味 + 交稿前自检报告；低收益风险稿同样默认退回                                                                                                                                                    | 前后**去味自评分（aiScore）**、逐条改动（含「是否推断」）、结构保真、数字保真、可读性小结                                                                                                                           |
 | `academic_report`    | 论文场景硬出口：判 READY / NOT READY                                                                                                                                                               | 阻断项（数字/单位、引用键、结构）、提醒项（断言变重、残留套话）、这轮查了什么                                                                                                                                       |
 | `longform_check`     | 离线长文体检（**不改原文、不调模型**）                                                                                                                                                             | 模板标记/每千字密度/冒号并列数、本地**检测分（detectAI）**、语体指数、段落级目标段；给 `rewritten` 附 delta                                                                                                         |
@@ -62,6 +63,7 @@ agent 一接上就知道「本地分不是检测器官方分」。
 | `intensity`                                                                                           | 0~1，默认 0.6                                | 0.9 会动更多句式；正式稿别超过 0.6                                                                                                                                                                                                                                                                                                           |
 | `style`                                                                                               | `plain`/`casual`/`academic`，默认 `plain`    | 论文、公文用 plain 或 academic                                                                                                                                                                                                                                                                                                               |
 | `genre`                                                                                               | `main`/`narrative`/`dialogue`/`humanHand`    | 显式体裁，纠正自动判错；`humanHand` 会把强度钳到 0.48 并关闭表达增强                                                                                                                                                                                                                                                                         |
+| `voiceSample`                                                                                         | 字符串，≤5000，可选                          | 只给 `humanize_with_llm`：2~3 段本人写作样本（≥100 可见字符），只学句长节奏、标点和口气，不取样本事实；与 CLI `--voice-sample` / 设置面板「声线样本」同一口径                                                                                                                                                                                |
 | `seed`                                                                                                | 整数，默认 20260905                          | 固定后同一段文本每次产出逐字相同                                                                                                                                                                                                                                                                                                             |
 | `enhancement`                                                                                         | 布尔，默认 false                             | 表达增强特征（方言/插入语/句式碎片）                                                                                                                                                                                                                                                                                                         |
 | `sentenceBoundary`                                                                                    | `legacy`（默认）/ `preserve`                 | `preserve` 按原文句子区间逐句润色，保留句间空白，不增删句界；跳过结构重排、表达增强、切句/并句和语气整句删除。代码、frontmatter、表格等保护区不改。`variant` 是独立后处理，可能另行调整标点                                                                                                                                                  |
@@ -80,6 +82,10 @@ agent 一接上就知道「本地分不是检测器官方分」。
 | `apiKey` / `baseUrl` / `model`                                                                        | 字符串                                       | 只给 `humanize_with_llm`：必须显式给 `apiKey`/`baseUrl`，或由用户在 MCP 配置里显式设置 `QUAIWEI_API_KEY` / `QUAIWEI_BASE_URL`；`baseUrl` 必须是 http(s) 绝对地址                                                                                                                                                                             |
 | `deep` / `strict` / `longAggressive` / `target` / `maxCalls` / `maxWaitSeconds` / `requestTimeoutSec` | 见工具描述                                   | 只给 `humanize_with_llm`：默认单轮、最多 4 次调用、等待上限 120 秒；`deep=true` 走深度闭环（默认 12 次调用）                                                                                                                                                                                                                                 |
 | `judgeModel` / `altModel`                                                                             | 字符串，可选                                 | 只给 `humanize_with_llm`：交叉评判 / 备选改写模型                                                                                                                                                                                                                                                                                            |
+
+`intensity` 除 0~1 数字外还可传 `"auto"`：按 `preflight_diagnosis` 自动选快速/标准/严格（与诊断建议一致）；只影响本地改写力度，不会自动启用 LLM。`humanize_text` 的 `structuredContent.intensityUsed` 会回传实际用的强度。
+
+`humanize_with_llm` 可再传 `llmAuto: true`：按同一诊断选 LLM 预算——快速 ≤1 次/90s、标准 ≤4 次/150s、严格 ≤20 次/300s，并覆盖 `deep` / `strict` / `maxCalls` / `maxWaitSeconds`。默认 false，且不会自动开启 API；结构化字段 `llmBudget` 回传本次档位与预算。开启自动预算时，LLM 稿代理分比原文高 5 分以上且本地更低，出口闸会回退本地（`engine=local`，`degrade` 里说明）。
 
 每个工具都带 `outputSchema`（MCP 2025-06-18），`tools/list` 原样返回，`structuredContent` 按它给字段；
 `humanize_text` 的 `structuredContent` 里另有 `scoreBefore` / `scoreAfter` /
@@ -118,7 +124,7 @@ agent 一接上就知道「本地分不是检测器官方分」。
   `humanize_text` / `quality_report` / `batch_humanize` 默认原样退回、`skippedLowRisk:true`、`changed:false`，
   避免把真人手写稿切碎、分数反而改高；确需强改传 `forceLowRisk:true`。`humanize_with_llm` 是显式付费通道，不做此跳过。
 - **不承诺通过任何检测器**，`initialize` 的 `instructions` 里明写。
-- **默认离线，例外是 `humanize_with_llm` 与 `compose_from_notes`**。其余 11 个工具只跑本地引擎/本地规则；
+- **默认离线，例外是 `humanize_with_llm` 与 `compose_from_notes`**。其余 13 个工具只跑本地引擎/本地规则；
   `longform_rewrite` 也是纯本地确定性改写；`humanize_with_llm`
   与 CLI `--api` 同一条 `runHumanize` 链路（单轮/深度闭环、长文定向去模板、严格保真、失败回退本地），
   必须显式给 `apiKey`/`baseUrl` 或由用户在 MCP 配置里设置 `QUAIWEI_API_KEY`/`QUAIWEI_BASE_URL`；
@@ -137,7 +143,7 @@ agent 一接上就知道「本地分不是检测器官方分」。
 
 | 命令                                    | 验的是什么                                                                                                                                                                                                                                                                |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx vitest run src/mcp/server.test.ts` | 协议契约与工具语义（59 例：十四个工具与 outputSchema、坏 JSON 不崩、通知不回包、seed 可复现、超长报错、variant 透传、低收益风险跳过与 forceLowRisk、学术判定、长文体检/长文重写/逐句审阅/声明审计/精简/LLM 无 Key 与 mock 网关/批量闸门、访谈缺口/事实锁/材料重组三工具） |
+| `npx vitest run src/mcp/server.test.ts` | 协议契约与工具语义（64 例：十五个工具与 outputSchema、坏 JSON 不崩、通知不回包、seed 可复现、超长报错、variant 透传、低收益风险跳过与 forceLowRisk、学术判定、长文体检/长文重写/逐句审阅/声明审计/精简/LLM 无 Key 与 mock 网关/批量闸门、访谈缺口/事实锁/材料重组三工具、改前诊断、intensity:auto、llmAuto 预算） |
 | `npm run smoke:mcp`                     | **打包产物**本身：shebang、esbuild 打进来还能不能跑、stdout 有没有被别的东西污染（含五个新工具冒烟）                                                                                                                                                                      |
 | `npx tsc -b` / `npx eslint src/mcp`     | 类型与 lint                                                                                                                                                                                                                                                               |
 

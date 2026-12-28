@@ -16,6 +16,7 @@ export * from "./llm-humanize";
 export * from "./llm-judge";
 
 import { humanize, aiScore, checkFidelityLocal, crossChunkCleanup } from "../engine/humanize";
+import { detectAI } from "../engine/detector";
 import { humanizeBestOf, type BestOfResult } from "../engine/humanize-bestof";
 import { numericFidelityWarning } from "../engine/number-fidelity";
 import { aggregateStages, type PipelineTrace } from "../engine/pipeline-trace";
@@ -27,6 +28,7 @@ import {
   effectiveKeys,
   withApiBudget,
 } from "./llm-config";
+import { routeAmdModel } from "./model-route";
 import { CHUNK_THRESHOLD, splitIntoSectionChunks } from "./llm-chunk";
 import {
   humanizeViaApi,
@@ -39,6 +41,7 @@ import {
   FabricationVetoError,
 } from "./llm-humanize";
 import { chat, resetApiCallCount } from "./llm-chat";
+import { chooseQualityCandidate, LLM_SCORE_REGRESSION_THRESHOLD } from "./llm-quality-gate";
 import { errMsg } from "./llm-judge";
 import { shouldDetemplate } from "./llm-prompts";
 import {
@@ -348,8 +351,26 @@ export async function runHumanize(
    */
   collectTrace?: boolean,
 ): Promise<RunResult> {
-  const cfg = withApiBudget(cfgInput);
+  let cfg = withApiBudget(cfgInput);
+  const route = routeAmdModel({
+    text,
+    baseUrl: cfg.baseUrl,
+    model: cfg.model,
+    autoLlmBudget: cfg.autoLlmBudget,
+  });
+  let routeNote = "";
+  if (cfg.enabled && effectiveKeys(cfg).length > 0 && route.reason) {
+    cfg = { ...cfg, model: route.model };
+    // 路由到 Qwen 时必须显式关思考：开思考实测 5/6、平均 60 秒、1 篇超时；
+    // 关思考 6/6、平均 6 秒。路由到 DeepSeek 时恢复其正常思考行为。
+    cfg = { ...cfg, disableThinking: route.reason === "general" };
+    routeNote =
+      route.reason === "procedure"
+        ? `模型路由：步骤说明 → ${route.model}`
+        : `模型路由：通用文本 → ${route.model}`;
+  }
   const before = aiScore(text);
+  const routePrefix = routeNote ? `${routeNote} · ` : "";
   const strictLocal = cfg.strictFidelity ? { ...local, conservative: true } : local;
   // v0.9.4 P1 边界守卫：超短文本透传。实测「短。」发给 LLM 被当成用户指令，
   // 模型回复「好的，请把原文发给我」这类元话语并拿到 3 分"达标"——质检与评判
@@ -503,7 +524,7 @@ export async function runHumanize(
             usedApi,
             engine,
             degrade,
-            note: (degrade.length ? `⚠️ ${degrade.join("；")}。` : "") + note,
+            note: routePrefix + (degrade.length ? `⚠️ ${degrade.join("；")}。` : "") + note,
             roundScores: allScores,
             bestOf,
             ...(selectiveOutcome ? { longSelective: selectiveOutcome } : {}),
@@ -539,7 +560,7 @@ export async function runHumanize(
           usedApi,
           engine,
           degrade,
-          note: (degrade.length ? `⚠️ ${degrade.join("；")}。` : "") + note,
+          note: routePrefix + (degrade.length ? `⚠️ ${degrade.join("；")}。` : "") + note,
           roundScores: allScores,
           ...(selectiveOutcome ? { longSelective: selectiveOutcome } : {}),
         };
@@ -728,7 +749,62 @@ export async function runHumanize(
   // 会污染 LLM 的语义级改写并制造新指纹）——反检测特征由提示词 19 条战术原生产出；
   // 表达增强（enhancementMode）仅作用于本地引擎路径（runLocal 内部处理）。
 
-  const after = aiScore(outText);
+  let after = aiScore(outText);
+  // v0.9.103 真实 API 实测：LLM 可能比原文差，也可能 LLM 更好但本地规则更好。
+  // 开启自动预算时，两边都跑，再用 detectAI + aiScore/2 择优：
+  // · 两边都比原文差 → 保留原文；
+  // · 只有一边比原文差 → 用另一边；
+  // · LLM 的 detectAI 比原文高 ≥2、本地不差 → 本地，避免 aiScore 抵消可见退步；
+  // · 都不差 → 本地领先 1 分以上才切本地，避免 0.x 分抖动。
+  if (usedApi && engine === "llm" && cfg.autoLlmBudget === true) {
+    const beforeDetect = detectAI(text).probability;
+    const llmScore = after.score;
+    const llmDetect = detectAI(outText).probability;
+    const localFallback = runLocal(
+      text,
+      intensity,
+      enhancementMode,
+      genre,
+      cfg.style,
+      strictLocal,
+      collectTrace,
+    );
+    const localAfter = aiScore(localFallback.text);
+    const localDetect = detectAI(localFallback.text).probability;
+    const choice = chooseQualityCandidate(
+      { ai: before.score, detect: beforeDetect },
+      { ai: llmScore, detect: llmDetect },
+      { ai: localAfter.score, detect: localDetect },
+    );
+    if (choice === "original") {
+      // AMD 标准档真实场景：LLM 18→32，本地 20/50，原文 18/40，两边都不如原文。
+      outText = text;
+      bestOf = undefined;
+      trace = undefined;
+      shrinkRatio = 1;
+      usedApi = false;
+      engine = "passthrough";
+      after = before;
+      degrade.push(
+        `LLM 代理 ${llmScore} / 检测 ${llmDetect}、本地代理 ${localAfter.score} / 检测 ${localDetect} 都不如原文（代理 ${before.score} / 检测 ${beforeDetect}），已保留原文`,
+      );
+    } else if (choice === "local") {
+      outText = localFallback.text;
+      bestOf = localFallback.bestOf;
+      trace = localFallback.trace;
+      usedApi = false;
+      engine = "local";
+      after = localAfter;
+      const llmWorse =
+        llmScore > before.score + LLM_SCORE_REGRESSION_THRESHOLD ||
+        llmDetect > beforeDetect + LLM_SCORE_REGRESSION_THRESHOLD;
+      degrade.push(
+        llmWorse
+          ? `LLM 稿变差（代理 ${before.score}→${llmScore} / 检测 ${beforeDetect}→${llmDetect}），已回退本地（代理 ${localAfter.score} / 检测 ${localDetect}）`
+          : `本地稿双指标更优（LLM 代理 ${llmScore} / 检测 ${llmDetect}；本地代理 ${localAfter.score} / 检测 ${localDetect}），已采用本地`,
+      );
+    }
+  }
   // v0.9.4 P2 迭代收益提示：实测深度模式对已去味文本（AI 味 <35 分）再处理
   // 收益趋零（31→30）且白烧 5~10 分钟——信息提示不拦截，用户自行决定
   const tip =
@@ -745,7 +821,7 @@ export async function runHumanize(
     usedApi,
     engine,
     degrade,
-    note: (head + note + (tip ? ` ${tip}` : "")).trim(),
+    note: (head + routePrefix + note + (tip ? ` ${tip}` : "")).trim(),
     roundScores,
     bestOf,
     shrinkRatio,

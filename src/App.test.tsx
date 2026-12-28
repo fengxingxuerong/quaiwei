@@ -11,6 +11,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, fireEvent, cleanup, waitFor, within, act } from "@testing-library/react";
 import App from "./App";
 import { aiScore, humanize } from "./engine/humanize";
+import { routeIntensity } from "./engine/intensity-route";
+import { planLlmBudget } from "./engine/llm-budget";
 import { loadHistory } from "./store-history";
 import {
   saveDraft,
@@ -419,7 +421,7 @@ describe("App 持久化", () => {
     expect(loadHistory()).toEqual([]);
   });
 
-  it("去味强度不再暴露控件，历史按默认 0.6 落盘", async () => {
+  it("去味强度不再暴露控件，历史按自动选档落盘", async () => {
     runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
     const { container, getByText, getByPlaceholderText } = await renderApp();
     expect(container.querySelector("#intensity")).toBeNull();
@@ -429,7 +431,36 @@ describe("App 持久化", () => {
     });
     fireEvent.click(getByText("去味"));
     await waitFor(() => expect(loadHistory().length).toBe(1));
-    expect(loadHistory()[0].intensity).toBe(0.6);
+    expect(container.textContent).toContain("自动 ·");
+    expect(runHumanizeMock.mock.calls[0][1]).toBe(routeIntensity(INPUT_TEXT).intensity);
+    expect(loadHistory()[0].intensity).toBe(routeIntensity(INPUT_TEXT).intensity);
+  });
+
+  it("autoLlmBudget 开启后，用诊断档位覆盖 LLM 预算并显示预算标签", async () => {
+    localStorage.setItem(
+      "aihumanizer.api",
+      JSON.stringify({
+        ...DEFAULT_API,
+        enabled: true,
+        apiKey: "sk-test",
+        autoLlmBudget: true,
+        deepMode: false,
+      }),
+    );
+    runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "llm", true));
+    const { container, getByText, getByPlaceholderText } = await renderApp();
+    fireEvent.change(getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: INPUT_TEXT },
+    });
+    fireEvent.click(getByText("去味"));
+    await waitFor(() => expect(loadHistory().length).toBe(1));
+    const expected = planLlmBudget(routeIntensity(INPUT_TEXT).tier);
+    const cfg = runHumanizeMock.mock.calls[0][2] as typeof DEFAULT_API;
+    expect(cfg.deepMode).toBe(expected.deepMode);
+    expect(cfg.strictFidelity).toBe(expected.strictFidelity);
+    expect(cfg.maxApiCalls).toBe(expected.maxApiCalls);
+    expect(cfg.maxWaitSeconds).toBe(expected.maxWaitSeconds);
+    expect(container.textContent).toContain(`LLM 预算 · ${expected.summary}`);
   });
 });
 

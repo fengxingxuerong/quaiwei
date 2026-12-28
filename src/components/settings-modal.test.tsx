@@ -4,7 +4,7 @@
  * Esc 关闭、温度失焦归一化、候选数夹取、三个一键预设。
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, fireEvent, cleanup } from "@testing-library/react";
+import { render, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { SettingsModal } from "./SettingsModal";
 import { DEFAULT_API, SENSENOVA_PRESET } from "../api/llm-config";
 import { DEFAULT_DETECTOR } from "../api/detector";
@@ -75,6 +75,18 @@ describe("SettingsModal（设置弹窗）", () => {
   it("初始开启隐私模式时复选框保持勾选", () => {
     const { container } = render(<SettingsModal {...base({ privacyMode: true })} />);
     expect((rowControl(container, "不保存历史与草稿") as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("自动 LLM 预算：勾选后禁用深度模式，并随保存上抛", () => {
+    const onSave = vi.fn();
+    const { container, getByText } = render(<SettingsModal {...base({ onSave })} />);
+    const auto = rowControl(container, "按诊断自动选 LLM 预算") as HTMLInputElement;
+    expect(auto.checked).toBe(false);
+    fireEvent.click(auto);
+    expect(auto.checked).toBe(true);
+    expect((rowControl(container, "深度模式") as HTMLInputElement).disabled).toBe(true);
+    fireEvent.click(getByText("保存"));
+    expect((onSave.mock.calls[0][0] as ApiConfig).autoLlmBudget).toBe(true);
   });
 
   it("Esc 关闭模态", () => {
@@ -342,6 +354,68 @@ describe("SettingsModal（设置弹窗）", () => {
     fireEvent.click(getByText("保存"));
     const terms = onSave.mock.calls[0][5] as string;
     expect(terms).toBe("量子跃迁式改革\n张三丰算法");
+  });
+
+  it("导入 .quaiwei.md：术语追加、声线样本进草稿", async () => {
+    const onSave = vi.fn();
+    const { getByLabelText, getByText } = render(
+      <SettingsModal {...base({ onSave, protectedTerms: "已有术语" })} />,
+    );
+    const md = `## 不动
+配置中心
+链路治理
+
+## 语感样本
+我平时写东西不爱绕弯子。先把结论摆出来，再补原因。句子有长有短，读起来顺口比显得正式更重要。`;
+    const file = new File([md], ".quaiwei.md", { type: "text/markdown" });
+    Object.defineProperty(file, "text", { value: async () => md });
+    fireEvent.change(getByLabelText("导入项目偏好文件"), { target: { files: [file] } });
+    await waitFor(() => expect(getByText(/已读取 \.quaiwei\.md/)).toBeTruthy());
+    fireEvent.click(getByText("保存"));
+    const [api, , , , , terms] = onSave.mock.calls[0] as [
+      ApiConfig,
+      unknown,
+      unknown,
+      unknown,
+      unknown,
+      string,
+      unknown,
+    ];
+    expect(terms).toContain("已有术语");
+    expect(terms).toContain("配置中心");
+    expect(api.voiceSample).toContain("我平时写东西");
+  });
+
+  it("导入 profile 的其余分支：只声线 / 只术语 / 空文件 / 读取失败", async () => {
+    const { container, getByLabelText, getByText } = render(
+      <SettingsModal {...base({ protectedTerms: "已有术语" })} />,
+    );
+    const input = getByLabelText("导入项目偏好文件");
+    const ta = container.querySelector("textarea.terms-input") as HTMLTextAreaElement;
+    const upload = async (md: string, name = ".quaiwei.md") => {
+      const file = new File([md], name, { type: "text/markdown" });
+      Object.defineProperty(file, "text", { value: async () => md });
+      fireEvent.change(input, { target: { files: [file] } });
+    };
+
+    await upload("## 语感样本\n只有声线样本，没有术语段落。");
+    await waitFor(() => expect(getByText(/已读取 .*声线样本/)).toBeTruthy());
+    expect(ta.value).toBe("已有术语");
+
+    await upload("## 不动\n新术语");
+    await waitFor(() => expect(ta.value).toContain("新术语"));
+
+    await upload("没有 section 的说明。");
+    await waitFor(() => expect(getByText(/没有找到/)).toBeTruthy());
+
+    const bad = new File(["x"], "bad.md", { type: "text/plain" });
+    Object.defineProperty(bad, "text", {
+      value: async () => {
+        throw new Error("boom");
+      },
+    });
+    fireEvent.change(input, { target: { files: [bad] } });
+    await waitFor(() => expect(getByText(/读取失败：boom/)).toBeTruthy());
   });
 
   it("点遮罩触发 onClose；点弹窗内部不触发", () => {

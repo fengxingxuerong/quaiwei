@@ -107,6 +107,27 @@ describe("Key 池轮换（429/401 → 换下一个 Key 立即重试）", () => {
 });
 
 describe("重试耗尽与失效 Key 跳过（v0.8.7）", () => {
+  it("maxApiCalls=1 时 429 仍允许同一逻辑调用重试（真实 API 暴露）", async () => {
+    vi.useFakeTimers();
+    let n = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        n++;
+        return n === 1 ? resp(429) : resp(200);
+      }),
+    );
+    const one = withApiBudget({ ...cfg, maxApiCalls: 1, maxWaitSeconds: 120 });
+    const pending = chat(one, [{ role: "user", content: "原文" }], {
+      temperature: 0.9,
+      maxTokens: 100,
+    });
+    await vi.advanceTimersByTimeAsync(2_000);
+    const r = await pending;
+    expect(r.content).toContain("改写");
+    expect(n).toBe(2);
+  });
+
   it("429 重试彻底耗尽：最终抛错且错误信息含限流提示", async () => {
     vi.useFakeTimers();
     let n = 0;

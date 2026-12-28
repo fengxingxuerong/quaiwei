@@ -66,12 +66,13 @@ describe("MCP 握手与工具列表", () => {
     expect(res.result.protocolVersion).toBe("2025-06-18");
   });
 
-  it("tools/list 给出十四个工具，每个都带 inputSchema 与 outputSchema", async () => {
+  it("tools/list 给出十五个工具，每个都带 inputSchema 与 outputSchema", async () => {
     const res = (await handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" })) as any;
     const names = res.result.tools.map((t: any) => t.name);
     expect(names).toEqual([
       "humanize_text",
       "detect_ai",
+      "preflight_diagnosis",
       "quality_report",
       "academic_report",
       "longform_check",
@@ -98,7 +99,7 @@ describe("MCP 握手与工具列表", () => {
       else if (t.name === "compose_from_notes") expect(t.inputSchema.required).toEqual(["notes"]);
       else expect(t.inputSchema.required).toContain("text");
     }
-    expect(TOOLS.length).toBe(14);
+    expect(TOOLS.length).toBe(15);
   });
 
   it("通知类消息不回包（回了会让严格客户端报错）", async () => {
@@ -139,6 +140,14 @@ describe("MCP 握手与工具列表", () => {
 });
 
 describe("humanize_text", () => {
+  it('intensity:"auto" 按改前诊断选档，并把实际强度回传', async () => {
+    const r = (await call(14, "humanize_text", { text: AI_ISH, intensity: "auto" })).result!;
+    expect(r.isError).toBeUndefined();
+    const used = r.structuredContent!.intensityUsed as number;
+    expect(used).toBeGreaterThanOrEqual(0.7);
+    expect(used).toBeLessThanOrEqual(1);
+  });
+
   it("真的改了文本，且原文的数字一个不少", async () => {
     const r = (await call(1, "humanize_text", { text: AI_ISH })).result!;
     const out = r.content[0].text;
@@ -375,6 +384,25 @@ describe("detect_ai", () => {
   });
 });
 
+describe("preflight_diagnosis", () => {
+  it("给 6 个本地信号条目、例句和建议档位，并说明不是检测率", async () => {
+    const r = (await call(1, "preflight_diagnosis", { text: AI_ISH })).result!;
+    expect(r.isError).toBeUndefined();
+    const text = r.content[0].text;
+    expect(text).toContain("改前诊断");
+    expect(text).toContain("建议：");
+    expect(text).toContain("先看这几句");
+    expect(text).toContain("不等于 AI 检测结果");
+    const sc = r.structuredContent!;
+    expect(sc.score).toBeGreaterThanOrEqual(0);
+    expect(sc.score).toBeLessThanOrEqual(100);
+    expect(Array.isArray(sc.signals)).toBe(true);
+    expect((sc.signals as unknown[]).length).toBe(5);
+    expect(Array.isArray(sc.examples)).toBe(true);
+    expect((sc.action as Record<string, unknown>).label).toBeTruthy();
+  });
+});
+
 describe("detect_ai 外部送检（v0.9.84）", () => {
   it("detectorUrl 非 http(s) → isError，而不是当没给", async () => {
     const r = (await call(1, "detect_ai", { text: AI_ISH, detectorUrl: "ftp://example" })).result!;
@@ -473,7 +501,7 @@ describe("stdio 传输", () => {
     expect(got.length).toBe(3);
     expect(got[0].result.serverInfo.name).toBe("quaiwei");
     expect(got[1].error.code).toBe(-32700);
-    expect(got[2].result.tools.length).toBe(14);
+    expect(got[2].result.tools.length).toBe(15);
   });
 });
 
@@ -744,6 +772,89 @@ describe("humanize_with_llm（v0.9.95）", () => {
       expect(sc.usedApi).toBe(true);
       expect(sc.text).toContain("协同");
       expect(hits).toBe(1);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it("llmAuto 按诊断选预算：极干净样稿只给 1 次调用", async () => {
+    let hits = 0;
+    const server = http.createServer((req, res) => {
+      hits++;
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            choices: [{ message: { content: "今天中午吃了碗牛肉面，加了香菜，汤有点咸。" } }],
+          }),
+        );
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const port = (server.address() as { port: number }).port;
+    try {
+      const r = (
+        await call(4, "humanize_with_llm", {
+          text: "今天中午吃了碗牛肉面，加了香菜，汤有点咸。",
+          apiKey: "sk-test",
+          baseUrl: `http://127.0.0.1:${port}/v1`,
+          model: "mock-model",
+          llmAuto: true,
+        })
+      ).result!;
+      expect(r.isError).toBeUndefined();
+      const budget = r.structuredContent!.llmBudget as Record<string, unknown>;
+      expect(budget.tier).toBe("fast");
+      expect(budget.maxApiCalls).toBe(1);
+      expect(hits).toBe(1);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it("voiceSample 注入 system prompt；短样本不注入", async () => {
+    const bodies: Array<{ messages?: Array<{ role?: string; content?: string }> }> = [];
+    const server = http.createServer((req, res) => {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        bodies.push(JSON.parse(body));
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            choices: [{ message: { content: "行业变化很快，团队围绕提质增效做了实际工作。" } }],
+          }),
+        );
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const port = (server.address() as { port: number }).port;
+    const base = `http://127.0.0.1:${port}/v1`;
+    const sample =
+      "我平时写东西不爱绕弯子。先把结论摆出来，再补两句原因。遇到不确定的事，我会直接说不确定，不硬编。句子有长有短，偶尔用个破折号。写报告时我会把话说清楚，能一句说完就不拆成三句，读起来顺口比显得正式更重要。";
+    try {
+      await call(4, "humanize_with_llm", {
+        text: "在当前快速迭代的行业背景下，团队围绕提质增效开展了系统性的实践。",
+        apiKey: "sk-test",
+        baseUrl: base,
+        model: "mock-model",
+        voiceSample: sample,
+      });
+      const system = bodies[0]?.messages?.find((m) => m.role === "system")?.content ?? "";
+      expect(system).toContain("声线样本");
+      expect(system).toContain("样本画像");
+
+      await call(5, "humanize_with_llm", {
+        text: "在当前快速迭代的行业背景下，团队围绕提质增效开展了系统性的实践。",
+        apiKey: "sk-test",
+        baseUrl: base,
+        model: "mock-model",
+        voiceSample: "太短。",
+      });
+      const shortSystem = bodies[1]?.messages?.find((m) => m.role === "system")?.content ?? "";
+      expect(shortSystem).not.toContain("声线样本");
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }

@@ -102,7 +102,7 @@ try {
 
   const list = await rpc("tools/list", {});
   const names = (list.result?.tools ?? []).map((t) => t.name);
-  check("tools/list", names.length === 14, names.join(" / "));
+  check("tools/list", names.length === 15, names.join(" / "));
   const allOut = (list.result?.tools ?? []).every(
     (t) =>
       t.outputSchema?.type === "object" && Object.keys(t.outputSchema?.properties ?? {}).length > 0,
@@ -128,6 +128,18 @@ try {
     "detect_ai 返回代理分",
     typeof det.result?.structuredContent?.probability === "number",
     `分 ${det.result?.structuredContent?.probability}`,
+  );
+
+  const pd = await rpc("tools/call", {
+    name: "preflight_diagnosis",
+    arguments: { text: AI_ISH },
+  });
+  check(
+    "preflight_diagnosis 只读诊断",
+    typeof pd.result?.structuredContent?.score === "number" &&
+      Array.isArray(pd.result?.structuredContent?.signals) &&
+      !!pd.result?.structuredContent?.action?.label,
+    `${pd.result?.structuredContent?.action?.label ?? "无建议"}`,
   );
 
   const tw = await rpc("tools/call", {

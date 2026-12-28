@@ -37,6 +37,17 @@ export function isApiBudgetExhausted(cfg: ApiConfig): boolean {
   return (maxCalls > 0 && getApiCallCount(cfg) >= maxCalls) || remaining === 0;
 }
 
+/**
+ * 重试路径专用：calls 在进入 chat 时已 +1，所以「calls == maxCalls」代表
+ * 当前这次逻辑调用**正在用最后一个名额**，仍应允许它换 Key/退避重试；
+ * 只有 calls > maxCalls 才说明已经越过预算。否则 maxApiCalls=1 的快速档
+ * 会被第一次 429 直接锁死，真实 API 上表现为 400ms 空回退（不是限流）。
+ */
+function isApiBudgetExhaustedForRetry(cfg: ApiConfig): boolean {
+  const maxCalls = cfg.maxApiCalls ?? 0;
+  return (maxCalls > 0 && getApiCallCount(cfg) > maxCalls) || getApiBudgetRemainingMs(cfg) === 0;
+}
+
 async function waitBeforeRetry(ms: number, cfg: ApiConfig): Promise<void> {
   const remaining = getApiBudgetRemainingMs(cfg);
   if (remaining === 0) throw new BudgetStoppedError();
@@ -123,7 +134,7 @@ export async function chat(
   const temperature = /kimi/i.test(model) ? 1 : opts.temperature;
   for (let attempt = 0; ; attempt++) {
     // 到点就不再发起下一次尝试；硬预算在 chat 入口和每次重试前双重检查。
-    if (attempt > 0 && (overBudget?.() || isApiBudgetExhausted(cfg)))
+    if (attempt > 0 && (overBudget?.() || isApiBudgetExhaustedForRetry(cfg)))
       throw new BudgetStoppedError();
     // 仅退避后重选 Key：跳过已鉴权失效的（401/403），首个可用 Key 优先。
     // 不能按 attempt>0 判断——换 Key 立即重试也是新 attempt，会覆盖 keyIdx++ 轮换。

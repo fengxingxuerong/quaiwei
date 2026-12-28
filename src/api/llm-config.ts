@@ -46,6 +46,11 @@ export interface ApiConfig {
   temperature: number;
   /** 深度模式：多轮"改写→评分→再改写"闭环，直到达标或用完轮数 */
   deepMode: boolean;
+  /**
+   * v0.9.103：按改前诊断自动选 LLM 调用预算（快速 1 次 / 标准 3 次 / 严格 12 次）。
+   * 默认 false——必须显式开启；开启后覆盖 deepMode / strictFidelity / maxApiCalls / maxWaitSeconds。
+   */
+  autoLlmBudget?: boolean;
   /** 交叉评判模型（可选但强烈建议）：与主模型不同家族，消除自评偏差。 */
   judgeModel: string;
   /** 备选改写模型（可选）：配置后深度模式首轮"双模型竞争"择优。 */
@@ -298,6 +303,7 @@ export const DEFAULT_API: ApiConfig = {
   model: "gpt-4o-mini",
   temperature: 0.9,
   deepMode: true,
+  autoLlmBudget: false,
   judgeModel: "",
   altModel: "",
   // v0.9.8 P0 收敛（七）：默认风格 casual → plain。

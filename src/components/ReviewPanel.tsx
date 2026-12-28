@@ -1,4 +1,5 @@
 import { type ReviewReport } from "../engine/review";
+import { diagnoseBeforeRewrite } from "../engine/preflight-diagnosis";
 import { scanInputJunk, cleanInputJunk, type JunkKindHits } from "../engine/input-hygiene";
 
 /**
@@ -30,6 +31,13 @@ export function ReviewPanel({
 }) {
   const sevColor = (risk: number) => (risk >= 60 ? "#ff5d6c" : risk >= 45 ? "#ffb454" : "#8a98b5");
   const junk = scanInputJunk(text);
+  const diagnosis = diagnoseBeforeRewrite(text);
+  const diagnosisColor =
+    diagnosis.action.id === "deep"
+      ? "#ff5d6c"
+      : diagnosis.action.id === "skip"
+        ? "#3ddc97"
+        : "#ffb454";
   const junkCats: Array<[string, JunkKindHits]> = [
     ["隐形字符", junk.invisible],
     ["聊天残渣", junk.chatbot],
@@ -43,6 +51,37 @@ export function ReviewPanel({
         <button className="ghost sm" style={{ marginLeft: 10 }} onClick={onClose}>
           收起
         </button>
+      </div>
+
+      <div className="bench-row">
+        <span>
+          改前诊断：建议 <b style={{ color: diagnosisColor }}>{diagnosis.action.label}</b>
+        </span>
+        <span style={{ color: "var(--muted)", fontSize: 12 }}>{diagnosis.action.reason}</span>
+      </div>
+      <div className="bench-row" style={{ justifyContent: "flex-start", flexWrap: "wrap" }}>
+        {diagnosis.signals.map((s) => (
+          <span
+            key={s.key}
+            title={s.detail}
+            style={{
+              fontSize: 11,
+              color:
+                s.level === "risk" ? "#ff5d6c" : s.level === "watch" ? "#ffb454" : "var(--muted)",
+              border: "1px solid rgba(120,160,255,0.25)",
+              borderRadius: 10,
+              padding: "1px 8px",
+            }}
+          >
+            {s.label} {s.value}
+          </span>
+        ))}
+      </div>
+      <div className="bench-row" style={{ justifyContent: "flex-start" }}>
+        <span style={{ color: "var(--muted)", fontSize: 11 }}>
+          改前诊断只看本地结构信号，不是 AI 检测率；界面当前固定 0.6 强度，CLI/MCP
+          可按建议强度执行。
+        </span>
       </div>
 
       <div className="bench-row">

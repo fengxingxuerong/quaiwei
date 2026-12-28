@@ -79,6 +79,8 @@ import { AcademicPanel } from "./components/AcademicPanel";
 import { ClaimAuditPanel } from "./components/ClaimAuditPanel";
 import { ReviewPanel } from "./components/ReviewPanel";
 import { reviewText, type ReviewReport } from "./engine/review";
+import { routeIntensity, type AutoIntensityRoute } from "./engine/intensity-route";
+import { planLlmBudget } from "./engine/llm-budget";
 import { cleanInputJunk } from "./engine/input-hygiene";
 import {
   loadHistory,
@@ -137,8 +139,10 @@ export default function App({
   const [restoredDraft] = useState(() => (privacyMode ? null : loadDraft()));
   const [input, setInput] = useState(() => restoredDraft?.input ?? "");
   const [output, setOutput] = useState(() => restoredDraft?.output ?? "");
-  // 界面不再暴露去味强度调节；固定默认档 0.6（CLI --intensity / MCP intensity 仍可调）
+  // 界面不再暴露去味强度调节；固定默认档 0.6 作为非主流程兜底。
+  // 主流程「去味」按改前诊断自动选快速/标准/严格（只影响本地力度，不自动开 LLM）。
   const intensity = 0.6;
+  const [autoRoute, setAutoRoute] = useState<AutoIntensityRoute | null>(null);
   const [enhancementMode, setEnhancementMode] = useState<boolean>(loadEnhancementMode());
   // v0.9.82：受限句序重排开关（pro 视图 chip，默认关）。与 --structural / MCP 同一开关
   const [structuralMode, setStructuralMode] = useState<boolean>(loadStructuralMode());
@@ -295,6 +299,20 @@ export default function App({
   async function handleHumanize(recheck = false) {
     if (loading) return; // 并发守卫：热键绕过按钮 disabled 的路径必须自己拦
     if (!input.trim()) return;
+    const route = routeIntensity(input);
+    const runIntensity = route.intensity;
+    const llmBudget = api.autoLlmBudget ? planLlmBudget(route.tier) : null;
+    const runApi = llmBudget
+      ? {
+          ...api,
+          deepMode: llmBudget.deepMode,
+          strictFidelity: llmBudget.strictFidelity,
+          maxApiCalls: llmBudget.maxApiCalls,
+          maxWaitSeconds: llmBudget.maxWaitSeconds,
+          contestSamples: 1,
+        }
+      : api;
+    setAutoRoute(route);
     const seq = ++runSeqRef.current;
     invalidateAnalysis();
     const analysisSeq = analysisSeqRef.current;
@@ -322,7 +340,7 @@ export default function App({
         const job = startLocalJob(
           {
             text: input,
-            intensity,
+            intensity: runIntensity,
             style: api.style,
             strictFidelity: api.strictFidelity,
             enhancementMode,
@@ -348,7 +366,7 @@ export default function App({
       const directLongform =
         useLongform && !backgroundResult
           ? runLongformLocal(input, {
-              intensity,
+              intensity: runIntensity,
               style: api.style,
               strictFidelity: api.strictFidelity,
               enhancementMode,
@@ -359,13 +377,13 @@ export default function App({
         directLongform ??
         (await runHumanize(
           input,
-          intensity,
-          api,
+          runIntensity,
+          runApi,
           (round, score, stage) => {
             if (runSeqRef.current !== seq) return; // 已被新一轮/清空取代：进度文案不再回写
             setNote(
               score !== null && score >= 0
-                ? `${stage ?? ""}深度去味第 ${round} 轮完成，LLM 评分 ${score}${score <= (api.deepTargetScore ?? DEEP_TARGET_SCORE) ? "（已达标）" : "，继续压…"}`
+                ? `${stage ?? ""}深度去味第 ${round} 轮完成，LLM 评分 ${score}${score <= (runApi.deepTargetScore ?? DEEP_TARGET_SCORE) ? "（已达标）" : "，继续压…"}`
                 : `${stage ?? ""}深度去味第 ${round} 轮完成，本轮评分失败，继续…`,
             );
           },
@@ -442,7 +460,8 @@ export default function App({
         longformMode && !useLongform
           ? ` · 长文定向未生效：可见 ${visibleChars} 字，需 > ${LONGFORM_REWRITE_MIN_VISIBLE}`
           : "";
-      setNote(msg + regionalNote + longformNote);
+      const routeNote = ` · 自动选档：${route.tierLabel}（${runIntensity.toFixed(2)}）`;
+      setNote(msg + regionalNote + longformNote + routeNote);
       // 隐私模式只阻止后续正文落盘，已有历史仍可在历史面板手动清空。
       if (!privacyModeRef.current) {
         const entry = makeHistoryEntry(
@@ -450,7 +469,7 @@ export default function App({
           r.text,
           r.before,
           r.after,
-          intensity,
+          runIntensity,
           r.usedApi,
           r.engine,
           detectorHit,
@@ -641,6 +660,11 @@ export default function App({
     () => longformMode && input.replace(/\s+/g, "").length > LONGFORM_REWRITE_MIN_VISIBLE,
     [input, longformMode],
   );
+  const llmBudgetPlan =
+    autoRoute && api.autoLlmBudget && api.enabled && effectiveKeys(api).length > 0
+      ? planLlmBudget(autoRoute.tier)
+      : null;
+  const effectiveDeepMode = llmBudgetPlan ? llmBudgetPlan.deepMode : api.deepMode;
 
   // ---- 稳定回调（供 memo 化的 TextPane 使用，避免右侧面板随左侧输入重渲） ----
   const hotkeyRef = useRef<() => void>(() => {});
@@ -655,6 +679,7 @@ export default function App({
     cancelPendingRun();
     invalidateAnalysis();
     setInput(v);
+    setAutoRoute(null);
   }, []);
   const handleOutputChange = useCallback((v: string) => {
     cancelPendingRun();
@@ -721,6 +746,7 @@ export default function App({
     setClaims(null);
     setBefore(null);
     setAfter(null);
+    setAutoRoute(null);
     setRegisterCompare(null);
     setJudgeScore(null);
     setJudgeCritique([]);
@@ -741,6 +767,7 @@ export default function App({
     setInput(SAMPLE_TEXT);
     setOutput("");
     setExplainItems(null);
+    setAutoRoute(null);
     setNote("已载入示例文本，点「去味」试一把。");
   }
 
@@ -783,6 +810,7 @@ export default function App({
         invalidateAnalysis();
         setInput(res.text);
         setOutput("");
+        setAutoRoute(null);
       }
       setNote(res.note);
     });
@@ -977,16 +1005,32 @@ export default function App({
               <span
                 className="mode-tag"
                 title={
-                  api.deepMode
+                  effectiveDeepMode
                     ? `改写 → LLM评分 → 未达标自动再改写，最多 ${DEEP_MAX_ROUNDS} 轮`
                     : "单次 LLM 改写（设置里可开深度模式）"
                 }
               >
-                {api.deepMode ? "深度模式" : "LLM 单轮"}
+                {effectiveDeepMode ? "深度模式" : "LLM 单轮"}
               </span>
             ) : (
               <span className="local-mode">本地引擎</span>
             ))}
+          {autoRoute && (
+            <span
+              className="mode-tag"
+              title={`按改前诊断自动选档：${autoRoute.actionLabel}；${autoRoute.reason}。决定本地改写力度；若开启 API 自动预算，也决定 1/3/12 次调用上限，但不会自动启用 LLM。`}
+            >
+              自动 · {autoRoute.tierLabel} {autoRoute.intensity.toFixed(2)}
+            </span>
+          )}
+          {llmBudgetPlan && (
+            <span
+              className="mode-tag"
+              title={`${llmBudgetPlan.reason} 仅 API 模式生效；不会自动开启 API。`}
+            >
+              LLM 预算 · {llmBudgetPlan.summary}
+            </span>
+          )}
           {detector.enabled && detector.url.trim() && (
             <span className="external-mode">自动送检</span>
           )}
@@ -1076,7 +1120,7 @@ export default function App({
                 onClick={() => void handleHumanize()}
                 disabled={loading || !inputHasText}
                 aria-busy={loading}
-                title="在原文区按 Ctrl + Enter 或 ⌘ + Enter 快速去味"
+                title="按改前诊断自动选强度后去味；Ctrl + Enter 或 ⌘ + Enter 也可触发"
               >
                 <Icon name="bolt" size={19} />
                 <span>{loading ? "处理中…" : "去味"}</span>
@@ -1364,6 +1408,7 @@ export default function App({
           files={batchFiles}
           api={api}
           intensity={intensity}
+          autoIntensity
           enhancementMode={enhancementMode}
           structural={structuralMode}
           genre={genreOverride ?? undefined}
@@ -1376,6 +1421,7 @@ export default function App({
             invalidateAnalysis();
             setInput(text);
             setOutput(outputText);
+            setAutoRoute(null);
             setBefore(aiScore(text));
             setAfter(aiScore(outputText));
             setRegisterCompare({
@@ -1438,6 +1484,7 @@ export default function App({
             invalidateAnalysis();
             setInput(e.input);
             setOutput(e.output);
+            setAutoRoute(null);
             setNote(`已载入历史记录（${e.timestamp}）`);
           }}
           onClear={() => {

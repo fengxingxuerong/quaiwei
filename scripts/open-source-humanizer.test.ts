@@ -106,6 +106,21 @@ describe("开源同类测试 · Humanizer-zh 语义边界", () => {
       "markdown-inlineCode",
     );
   });
+
+  it("直引号改成中文引号不算丢引用", () => {
+    expect(
+      hardFidelityIssues(
+        '邮箱格式为"姓名拼音@company.com"。',
+        "邮箱格式为“姓名拼音@company.com”。",
+      ),
+    ).toEqual([]);
+  });
+
+  it("引号里的内容被改掉仍要报丢引用", () => {
+    expect(hardFidelityIssues('他说"今天发货"。', "他说“明天发货”。")).toContain(
+      "lost-quote:今天发货",
+    );
+  });
 });
 
 describe("开源同类测试 · sgaofen 中文草稿", () => {

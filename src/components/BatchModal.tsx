@@ -7,6 +7,7 @@ import type { DetectorPreset, LocalSettings } from "../store";
 import { loadVariant } from "../store";
 import { applyRegionalVariant } from "../engine/regional-zh";
 import { aiScore } from "../engine/humanize";
+import { routeIntensity } from "../engine/intensity-route";
 
 type Genre = "main" | "narrative" | "dialogue" | "humanHand";
 type Status = "pending" | "reading" | "running" | "done" | "error";
@@ -38,6 +39,8 @@ interface BatchModalProps {
   files: File[];
   api: ApiConfig;
   intensity: number;
+  /** 按每篇正文的改前诊断自动选档；默认 false 保持旧调用方行为 */
+  autoIntensity?: boolean;
   enhancementMode: boolean;
   structural?: boolean;
   genre?: Genre;
@@ -132,6 +135,7 @@ export function BatchModal({
   files,
   api,
   intensity,
+  autoIntensity = false,
   enhancementMode,
   structural,
   genre,
@@ -231,7 +235,7 @@ export function BatchModal({
       try {
         const r = await runHumanize(
           res.text,
-          intensity,
+          autoIntensity ? routeIntensity(res.text).intensity : intensity,
           cfg,
           undefined,
           enhancementMode,

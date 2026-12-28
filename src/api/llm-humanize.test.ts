@@ -11,6 +11,7 @@ import {
   pickBestContest,
 } from "./llm-humanize.ts";
 import { DEFAULT_API } from "./llm-config.ts";
+import { AMD_ENDPOINT, AMD_MODEL, AMD_QWEN_MODEL } from "./providers.ts";
 import { buildRevisionPrompt } from "./llm-prompts.ts";
 import { pinDirectiveBlock } from "./llm-humanize.ts";
 import { runHumanize } from "./llm";
@@ -2221,6 +2222,190 @@ describe("--api 单轮多候选采样择优（2026-12-19）", () => {
     await runHumanize(text, 0.6, { ...cfg, contestSamples: 3 });
     const n3 = b.count();
     expect(n3).toBeGreaterThan(n1);
+  });
+});
+
+describe("LLM 自动预算出口质量闸（v0.9.103）", () => {
+  it("LLM 与本地回退都不如原文时，保留原文", async () => {
+    const input =
+      "团队围绕增长目标，持续赋能业务协同，构建闭环链路，沉淀可复用的方法，提升整体势能。同时保持务实。";
+    const aiHeavy =
+      "在当今快速变化的时代，团队围绕增长目标，持续赋能业务协同，构建高效闭环链路，沉淀可复用的方法论，对齐关键抓手，提升整体势能，形成可复制的增长飞轮。";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const sys = body.messages?.[0]?.content ?? "";
+        if (sys.includes("改写专家"))
+          return okJson({ choices: [{ message: { content: aiHeavy } }] });
+        return okJson({ choices: [{ message: { content: "PASS" } }] });
+      }),
+    );
+    const r = await runHumanize(input, 0.6, {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "test-key",
+      autoLlmBudget: true,
+      deepMode: false,
+      strictFidelity: false,
+      maxApiCalls: 1,
+    });
+    expect(r.engine).toBe("passthrough");
+    expect(r.usedApi).toBe(false);
+    expect(r.note).toContain("保留原文");
+  });
+
+  it("代理分没升、但 detectAI 明显上升时，也回退本地", async () => {
+    const input =
+      "数字化时代，企业必须构建高效协同的组织体系，持续赋能业务增长。首先，完善制度流程；其次，加强能力建设；最后，通过数据驱动实现闭环管理，提升整体竞争力。";
+    const aiHeavy =
+      "数字化时代，企业必须构建高效协同的组织体系，持续赋能业务增长。企业应首先完善制度流程，其次加强能力建设，最后通过数据驱动实现闭环管理，提升整体竞争力。";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: { body?: string }) => {
+        const body = JSON.parse(init?.body ?? "{}") as {
+          messages: { role: string; content: string }[];
+        };
+        const sys = body.messages?.[0]?.content ?? "";
+        if (sys.includes("改写专家"))
+          return okJson({ choices: [{ message: { content: aiHeavy } }] });
+        return okJson({ choices: [{ message: { content: "PASS" } }] });
+      }),
+    );
+    const r = await runHumanize(input, 0.9, {
+      ...DEFAULT_API,
+      enabled: true,
+      apiKey: "test-key",
+      autoLlmBudget: true,
+      deepMode: false,
+      strictFidelity: false,
+      maxApiCalls: 2,
+      maxWaitSeconds: 150,
+    });
+    expect(r.engine).toBe("local");
+    expect(r.usedApi).toBe(false);
+    expect(r.note).toContain("LLM 稿变差");
+    expect(r.note).toContain("检测 58→66");
+  });
+});
+
+describe("AMD 自动预算按体裁路由（2026-12-28）", () => {
+  const C13 =
+    "按照以下步骤完成设备的首次配置：第一步，长按机身右侧的电源键 3 秒，直至指示灯呈蓝色常亮状态。第二步，打开手机端的「智联」App，点击首页右下角的【添加设备】按钮，允许应用获取蓝牙权限。第三步，在可用设备列表中选择「X200-XXXXX」，输入家庭 Wi-Fi 密码后点击【确定】。第四步，等待约 20 秒，界面提示绑定成功即可开始使用。需要注意的是，若指示灯转为红色闪烁，请同时按住音量键与电源键 8 秒以恢复出厂设置，该操作不会清除云端数据。";
+  const GENERAL =
+    "团队围绕增长目标，持续梳理业务协同的链路，沉淀可复用的方法，并把阶段结果同步给相关同事，方便后续复盘和调整。";
+
+  function routeFetch(models: string[]) {
+    const base = rolePlayFetch();
+    const baseFetch = base.fetch as unknown as (
+      url: string,
+      init?: { body?: string },
+    ) => Promise<Response>;
+    return vi.fn(async (url: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as {
+        model?: string;
+        messages?: { content?: string }[];
+      };
+      const sys = body.messages?.[0]?.content ?? "";
+      if (sys.includes("改写专家") && body.model) models.push(body.model);
+      return baseFetch(url, init);
+    });
+  }
+
+  it("步骤说明 → DeepSeek，即使当前选的是 Qwen", async () => {
+    const models: string[] = [];
+    vi.stubGlobal("fetch", routeFetch(models));
+    const r = await runHumanize(C13, 0.7, {
+      ...DEFAULT_API,
+      enabled: true,
+      baseUrl: AMD_ENDPOINT,
+      apiKey: "test-key",
+      model: AMD_QWEN_MODEL,
+      autoLlmBudget: true,
+      deepMode: false,
+      strictFidelity: false,
+      maxApiCalls: 1,
+      maxWaitSeconds: 150,
+    });
+    expect(models[0]).toBe(AMD_MODEL);
+    expect(r.note).toContain("模型路由：步骤说明");
+  });
+
+  it("当前已是 DeepSeek 时，步骤说明仍标记路由", async () => {
+    const models: string[] = [];
+    vi.stubGlobal("fetch", routeFetch(models));
+    const r = await runHumanize(C13, 0.7, {
+      ...DEFAULT_API,
+      enabled: true,
+      baseUrl: AMD_ENDPOINT,
+      apiKey: "test-key",
+      model: AMD_MODEL,
+      autoLlmBudget: true,
+      deepMode: false,
+      strictFidelity: false,
+      maxApiCalls: 1,
+      maxWaitSeconds: 150,
+    });
+    expect(models[0]).toBe(AMD_MODEL);
+    expect(r.note).toContain("模型路由：步骤说明");
+  });
+
+  it("普通文本 → Qwen，即使当前选的是 DeepSeek；并标记模型路由", async () => {
+    const models: string[] = [];
+    vi.stubGlobal("fetch", routeFetch(models));
+    const r = await runHumanize(GENERAL, 0.7, {
+      ...DEFAULT_API,
+      enabled: true,
+      baseUrl: AMD_ENDPOINT,
+      apiKey: "test-key",
+      model: AMD_MODEL,
+      autoLlmBudget: true,
+      deepMode: false,
+      strictFidelity: false,
+      maxApiCalls: 1,
+      maxWaitSeconds: 150,
+    });
+    expect(models[0]).toBe(AMD_QWEN_MODEL);
+    expect(r.note).toContain("模型路由：通用文本");
+  });
+
+  it("关掉自动预算时保持用户选的模型，不路由", async () => {
+    const models: string[] = [];
+    vi.stubGlobal("fetch", routeFetch(models));
+    await runHumanize(GENERAL, 0.7, {
+      ...DEFAULT_API,
+      enabled: true,
+      baseUrl: AMD_ENDPOINT,
+      apiKey: "test-key",
+      model: AMD_MODEL,
+      autoLlmBudget: false,
+      deepMode: false,
+      strictFidelity: false,
+      maxApiCalls: 1,
+      maxWaitSeconds: 150,
+    });
+    expect(models[0]).toBe(AMD_MODEL);
+  });
+
+  it("API 关闭时不显示模型路由", async () => {
+    const models: string[] = [];
+    vi.stubGlobal("fetch", routeFetch(models));
+    const r = await runHumanize(C13, 0.7, {
+      ...DEFAULT_API,
+      enabled: false,
+      baseUrl: AMD_ENDPOINT,
+      apiKey: "test-key",
+      model: AMD_MODEL,
+      autoLlmBudget: true,
+      deepMode: false,
+      strictFidelity: false,
+      maxApiCalls: 1,
+      maxWaitSeconds: 150,
+    });
+    expect(models).toHaveLength(0);
+    expect(r.note).not.toContain("模型路由");
   });
 });
 

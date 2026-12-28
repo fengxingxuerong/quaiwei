@@ -201,6 +201,10 @@ interface CliArgs {
   input: string;
   out: string;
   intensity: number;
+  /** v0.9.103：--intensity auto */
+  autoIntensity: boolean;
+  /** v0.9.103：--llm-auto */
+  llmAuto: boolean;
   enhancement: boolean;
   style: string;
   /** v0.9.102 候选：显式体裁覆盖 */
@@ -214,6 +218,10 @@ interface CliArgs {
   contest: number;
   /** v0.9.89：声口样本文件路径 */
   voiceSamplePath: string;
+  /** 项目偏好文件路径（默认自动找 cwd/.quaiwei.md） */
+  profilePath: string;
+  /** 项目偏好里读到的声线样本 */
+  profileVoiceSample: string;
   /** v0.9.92：关闭思考开关（布尔，不是带值选项） */
   disableThinking: boolean;
   outFormat: string;
@@ -229,6 +237,9 @@ interface CliArgs {
   version: boolean;
   /** v0.9.98：带值选项回归断言用 */
   applyOnly?: number[];
+  /** v0.9.103：改前诊断 */
+  diagnose: boolean;
+  diagnoseJson: boolean;
   notes: string;
   answersFile: string;
   target: number;
@@ -406,9 +417,37 @@ describe("humanize-cli parseArgs", () => {
     expect(() => parseArgs(base(["./in", "--genre"]))).toThrow("__CLI_EXIT__:2");
   });
 
+  it("--diagnose / --diagnose-json：默认关闭，JSON 隐含诊断", () => {
+    const a = parseArgs(base(["./in"]));
+    expect(a.diagnose).toBe(false);
+    expect(a.diagnoseJson).toBe(false);
+    expect(parseArgs(base(["./in", "--diagnose"])).diagnose).toBe(true);
+    const b = parseArgs(base(["./in", "--diagnose-json"]));
+    expect(b.diagnose).toBe(true);
+    expect(b.diagnoseJson).toBe(true);
+    expect(b.input).toBe("./in");
+  });
+
   it("强度越界夹取 0~1", () => {
     expect(parseArgs(base(["./in", "--intensity", "5"])).intensity).toBe(1);
     expect(parseArgs(base(["./in", "--intensity", "-1"])).intensity).toBe(0);
+  });
+
+  it("--intensity auto：置位自动选档；后续显式数值可覆盖", () => {
+    const a = parseArgs(base(["./in", "--intensity", "auto"]));
+    expect(a.autoIntensity).toBe(true);
+    expect(a.intensity).toBe(0.6);
+    const b = parseArgs(base(["./in", "--intensity", "auto", "--intensity", "0.8"]));
+    expect(b.autoIntensity).toBe(false);
+    expect(b.intensity).toBe(0.8);
+    expect(parseArgs(base(["./in"])).autoIntensity).toBe(false);
+  });
+
+  it("--llm-auto：布尔开关，不吞输入路径；默认关", () => {
+    const a = parseArgs(base(["./in", "--api", "--llm-auto"]));
+    expect(a.llmAuto).toBe(true);
+    expect(a.input).toBe("./in");
+    expect(parseArgs(base(["./in", "--api"])).llmAuto).toBe(false);
   });
 
   // v0.9.15：seed 此前硬编码 20260905 不可改，批量结果无法与 UI 对齐复现
@@ -456,6 +495,14 @@ describe("humanize-cli parseArgs", () => {
     expect(a.voiceSamplePath).toBe("./my-writing.txt");
     expect(a.intensity).toBe(0.9);
     expect(a.outFormat).toBe("follow");
+  });
+
+  it("--profile：默认空串；显式路径原样收下，不吞掉后续参数", () => {
+    expect(parseArgs(base(["./in"])).profilePath).toBe("");
+    const a = parseArgs(base(["./in", "--profile", "./.quaiwei.md", "--intensity", "0.9"]));
+    expect(a.profilePath).toBe("./.quaiwei.md");
+    expect(a.profileVoiceSample).toBe("");
+    expect(a.intensity).toBe(0.9);
   });
 
   // v0.9.30：explain.ts 的出口之一。默认必须关——它是 O(句数) 的额外 diff，

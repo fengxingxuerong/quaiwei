@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2026-12-26T19:03:58.633Z",
+  "baseUrl": "https://discovery-api.intern-ai.org.cn/v1",
+  "replayFrom": null,
+  "repairFrom": null,
+  "keyCount": 1,
+  "samples": 28,
+  "conditionCount": 12,
+  "byModel": {
+    "deepseek-v4.1-flash-1017": {
+      "runs": 6,
+      "apiSuccess": 6,
+      "apiFailure": 0,
+      "hardFailures": 0,
+      "rawHardFailures": 0,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 0,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 6,
+      "hardFailurePct": 0,
+      "avgLatencyMs": 5089,
+      "avgLocalDelta": -1.7,
+      "avgAiIsmsIn": 0,
+      "avgAiIsmsOut": 0,
+      "humanOverEditWarnings": 0
+    },
+    "qwen3.8-27b": {
+      "runs": 6,
+      "apiSuccess": 6,
+      "apiFailure": 0,
+      "hardFailures": 0,
+      "rawHardFailures": 1,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 1,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 5,
+      "hardFailurePct": 0,
+      "avgLatencyMs": 8913,
+      "avgLocalDelta": -5.2,
+      "avgAiIsmsIn": 0,
+      "avgAiIsmsOut": 0,
+      "humanOverEditWarnings": 0
+    }
+  },
+  "byLanguage": {
+    "zh": {
+      "runs": 12,
+      "apiSuccess": 12,
+      "apiFailure": 0,
+      "hardFailures": 0,
+      "rawHardFailures": 1,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 1,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 11,
+      "hardFailurePct": 0,
+      "avgLatencyMs": 7001,
+      "avgLocalDelta": -3.4,
+      "avgAiIsmsIn": 0,
+      "avgAiIsmsOut": 0,
+      "humanOverEditWarnings": 0
+    }
+  },
+  "byKind": {
+    "ai": {
+      "runs": 12,
+      "apiSuccess": 12,
+      "apiFailure": 0,
+      "hardFailures": 0,
+      "rawHardFailures": 1,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 1,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 11,
+      "hardFailurePct": 0,
+      "avgLatencyMs": 7001,
+      "avgLocalDelta": -3.4,
+      "avgAiIsmsIn": 0,
+      "avgAiIsmsOut": 0,
+      "humanOverEditWarnings": 0
+    }
+  },
+  "issueCounts": {},
+  "rawIssueCounts": {
+    "added-numbers": 1
+  },
+  "failures": []
+}

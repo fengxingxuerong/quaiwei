@@ -132,6 +132,7 @@ describe("loadApi / saveApi（逐字段清洗）", () => {
       model: "probe-model",
       temperature: 0.42,
       deepMode: false,
+      autoLlmBudget: true,
       judgeModel: "probe-judge",
       altModel: "probe-alt",
       style: "academic" as const,
@@ -229,6 +230,14 @@ describe("loadApi / saveApi（逐字段清洗）", () => {
     // 非布尔别值回落默认关
     localStorage.setItem("aihumanizer.api", JSON.stringify({ backTranslation: "yes" }));
     expect(loadApi().backTranslation).toBe(false);
+  });
+
+  it("autoLlmBudget：默认关；开启后读回（自动预算开关，防白名单漏读）", () => {
+    expect(loadApi().autoLlmBudget).toBe(false);
+    saveApi({ ...DEFAULT_API, autoLlmBudget: true });
+    expect(loadApi().autoLlmBudget).toBe(true);
+    localStorage.setItem("aihumanizer.api", JSON.stringify({ autoLlmBudget: "yes" }));
+    expect(loadApi().autoLlmBudget).toBe(false);
   });
 });
 

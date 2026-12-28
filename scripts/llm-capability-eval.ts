@@ -119,7 +119,9 @@ const cjkRatio = (text: string) => {
   const visible = text.replace(/\s/g, "");
   return visible.length ? (text.match(/[\u3400-\u9fff]/g)?.length ?? 0) / visible.length : 0;
 };
-const autoTokens = (text: string) => (text.length <= 900 ? 1024 : 2048);
+// 评测默认预算跟产品 LLM 路径一致（8k/16k）。旧 auto 是 1k/2k，
+// 思考型模型会把预算烧在 reasoning 上，导致 content 为空被误判成能力问题。
+const autoTokens = (text: string) => (text.length <= 1200 ? 8000 : 16000);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const keyRaw =
   process.env.QUAIWEI_LLM_KEYS?.trim() ||

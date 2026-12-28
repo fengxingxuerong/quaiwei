@@ -7,11 +7,15 @@ import { collapseIssues } from "../src/engine/humanize-metrics.ts";
 
 const URL_RE = /https?:\/\/[^\s)）】，。；、"']+/g;
 const MAIL_RE = /[\w.+-]+@[\w-]+\.[\w.]+/g;
-const QUOTE_RE = /“[^”]+”|"[^"]+"/g;
+const QUOTE_RE = /“([^”]+)”|"([^"]+)"/g;
 const CJK_RE = /[\u3400-\u9fff]/g;
 
 const uniqueSorted = (values: string[]) => [...new Set(values)].sort();
 const grab = (text: string, re: RegExp) => uniqueSorted(text.match(re) ?? []);
+// 只比较引号里的内容，不把直引号/中文引号的排版差异算成丢引用；
+// 输出把 "..." 改成 “...” 是中文排版本地化，不是事实变化。
+const quoteContents = (text: string) =>
+  uniqueSorted([...text.matchAll(QUOTE_RE)].map((m) => m[1] ?? m[2]));
 
 // Adapted from op7418/Humanizer-zh tests/check_structure.py (MIT).
 export function protectedMarkdownParts(text: string) {
@@ -47,13 +51,17 @@ export function hardFidelityIssues(input: string, output: string): string[] {
   for (const [label, re] of [
     ["url", URL_RE],
     ["email", MAIL_RE],
-    ["quote", QUOTE_RE],
   ] as const) {
     const before = grab(input, re);
     const after = new Set(grab(output, re));
     const lost = before.filter((value) => !after.has(value));
     if (lost.length) issues.push(`lost-${label}:${lost.join(",")}`);
   }
+
+  const beforeQuotes = quoteContents(input);
+  const afterQuotes = new Set(quoteContents(output));
+  const lostQuotes = beforeQuotes.filter((value) => !afterQuotes.has(value));
+  if (lostQuotes.length) issues.push(`lost-quote:${lostQuotes.join(",")}`);
 
   const beforeParts = protectedMarkdownParts(input);
   const afterParts = protectedMarkdownParts(output);

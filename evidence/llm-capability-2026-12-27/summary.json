@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-26T18:59:35.802Z",
+  "baseUrl": "https://bailucode.com/openapi/v1",
+  "replayFrom": null,
+  "repairFrom": null,
+  "keyCount": 1,
+  "samples": 28,
+  "conditionCount": 6,
+  "byModel": {
+    "bailu-2.8": {
+      "runs": 6,
+      "apiSuccess": 0,
+      "apiFailure": 6,
+      "hardFailures": 0,
+      "rawHardFailures": 0,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 0,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 0,
+      "hardFailurePct": 0,
+      "avgLatencyMs": 0,
+      "avgLocalDelta": 0,
+      "avgAiIsmsIn": 0,
+      "avgAiIsmsOut": 0,
+      "humanOverEditWarnings": 0
+    }
+  },
+  "byLanguage": {
+    "zh": {
+      "runs": 6,
+      "apiSuccess": 0,
+      "apiFailure": 6,
+      "hardFailures": 0,
+      "rawHardFailures": 0,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 0,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 0,
+      "hardFailurePct": 0,
+      "avgLatencyMs": 0,
+      "avgLocalDelta": 0,
+      "avgAiIsmsIn": 0,
+      "avgAiIsmsOut": 0,
+      "humanOverEditWarnings": 0
+    }
+  },
+  "byKind": {
+    "ai": {
+      "runs": 6,
+      "apiSuccess": 0,
+      "apiFailure": 6,
+      "hardFailures": 0,
+      "rawHardFailures": 0,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 0,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 0,
+      "hardFailurePct": 0,
+      "avgLatencyMs": 0,
+      "avgLocalDelta": 0,
+      "avgAiIsmsIn": 0,
+      "avgAiIsmsOut": 0,
+      "humanOverEditWarnings": 0
+    }
+  },
+  "issueCounts": {},
+  "rawIssueCounts": {},
+  "failures": []
+}

@@ -1,0 +1,209 @@
+{
+  "generatedAt": "2026-12-26T19:39:37.443Z",
+  "baseUrl": "https://discovery-api.intern-ai.org.cn/v1",
+  "replayFrom": null,
+  "repairFrom": null,
+  "keyCount": 1,
+  "samples": 28,
+  "conditionCount": 28,
+  "byModel": {
+    "deepseek-v4.1-flash-1017": {
+      "runs": 28,
+      "apiSuccess": 27,
+      "apiFailure": 1,
+      "hardFailures": 3,
+      "rawHardFailures": 6,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 6,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 21,
+      "hardFailurePct": 11.11,
+      "avgLatencyMs": 5160,
+      "avgLocalDelta": -3.5,
+      "avgAiIsmsIn": 1.8,
+      "avgAiIsmsOut": 1.8,
+      "humanOverEditWarnings": 0
+    }
+  },
+  "byLanguage": {
+    "zh": {
+      "runs": 22,
+      "apiSuccess": 21,
+      "apiFailure": 1,
+      "hardFailures": 3,
+      "rawHardFailures": 5,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 2,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 19,
+      "hardFailurePct": 14.29,
+      "avgLatencyMs": 4857,
+      "avgLocalDelta": -4,
+      "avgAiIsmsIn": 0,
+      "avgAiIsmsOut": 0,
+      "humanOverEditWarnings": 0
+    },
+    "en": {
+      "runs": 6,
+      "apiSuccess": 6,
+      "apiFailure": 0,
+      "hardFailures": 0,
+      "rawHardFailures": 1,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 4,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 2,
+      "hardFailurePct": 0,
+      "avgLatencyMs": 6219,
+      "avgLocalDelta": -1.7,
+      "avgAiIsmsIn": 8.2,
+      "avgAiIsmsOut": 8,
+      "humanOverEditWarnings": 0
+    }
+  },
+  "byKind": {
+    "ai": {
+      "runs": 15,
+      "apiSuccess": 14,
+      "apiFailure": 1,
+      "hardFailures": 1,
+      "rawHardFailures": 3,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 3,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 11,
+      "hardFailurePct": 7.14,
+      "avgLatencyMs": 4155,
+      "avgLocalDelta": -1.9,
+      "avgAiIsmsIn": 1.4,
+      "avgAiIsmsOut": 1.4,
+      "humanOverEditWarnings": 0
+    },
+    "human": {
+      "runs": 4,
+      "apiSuccess": 4,
+      "apiFailure": 0,
+      "hardFailures": 1,
+      "rawHardFailures": 2,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 2,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 2,
+      "hardFailurePct": 25,
+      "avgLatencyMs": 9263,
+      "avgLocalDelta": -5,
+      "avgAiIsmsIn": 4,
+      "avgAiIsmsOut": 4,
+      "humanOverEditWarnings": 0
+    },
+    "edge": {
+      "runs": 6,
+      "apiSuccess": 6,
+      "apiFailure": 0,
+      "hardFailures": 0,
+      "rawHardFailures": 0,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 0,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 6,
+      "hardFailurePct": 0,
+      "avgLatencyMs": 6408,
+      "avgLocalDelta": -8,
+      "avgAiIsmsIn": 0,
+      "avgAiIsmsOut": 0,
+      "humanOverEditWarnings": 0
+    },
+    "structure": {
+      "runs": 1,
+      "apiSuccess": 1,
+      "apiFailure": 0,
+      "hardFailures": 0,
+      "rawHardFailures": 0,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 1,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 0,
+      "hardFailurePct": 0,
+      "avgLatencyMs": 3564,
+      "avgLocalDelta": 0,
+      "avgAiIsmsIn": 13,
+      "avgAiIsmsOut": 13,
+      "humanOverEditWarnings": 0
+    },
+    "semantic": {
+      "runs": 2,
+      "apiSuccess": 2,
+      "apiFailure": 0,
+      "hardFailures": 1,
+      "rawHardFailures": 1,
+      "guardAttempts": 0,
+      "guardRepairs": 0,
+      "guardFallbacks": 0,
+      "avgRepairLatencyMs": 0,
+      "effectiveRewrites": 2,
+      "hardFailurePct": 50,
+      "avgLatencyMs": 1039,
+      "avgLocalDelta": 0,
+      "avgAiIsmsIn": 0,
+      "avgAiIsmsOut": 0,
+      "humanOverEditWarnings": 0
+    }
+  },
+  "issueCounts": {
+    "lost-quote": 1,
+    "collapse": 1,
+    "semantic-rule": 2
+  },
+  "rawIssueCounts": {
+    "lost-quote": 2,
+    "collapse": 2,
+    "markdown-headings": 1,
+    "semantic-rule": 2
+  },
+  "failures": [
+    {
+      "key": "deepseek-v4.1-flash-1017|concise|0.9|plain|zh-ai/email/long",
+      "id": "zh-ai/email/long",
+      "model": "deepseek-v4.1-flash-1017",
+      "language": "zh",
+      "kind": "ai",
+      "issues": [
+        "lost-quote:\"姓名拼音@company.com\""
+      ],
+      "warnings": [],
+      "output": "IT部门各位同事：\n\n我是市场部于世恒。市场部将于2026年9月28日（下周一）迎来8位新入职员工，现将名单及岗位信息提供如下，请协助开通相应的系统账号和邮箱权限：\n\n1. 李明——市场专员\n2. 王芳——市场专员\n3. 张伟——数据分析师\n4. 刘洋——数据分析师\n5. 陈静——新媒体运营\n6. 赵磊——新媒体运营\n7. 孙倩——活动策划\n8. 周涛——活动策划\n\n具体需求如下：\n\n1. 企业邮箱：为以上8人开通公司邮箱账号，格式统一为“姓名拼音@company.com”（如liming@company.com），并预装至他们各自的办公电脑。\n2. OA办公系统：开通基础权限，可提交请假、报销及日常审批流程。\n3. CRM系统：李明、王芳、孙倩、周涛4人因岗位涉及客户对接，需开通CRM录入及查询权限；其余4人暂不需要。\n4. 数据看板系统：张伟、刘洋需开通数据看板的编辑权限，用于日常报表制作。\n5. VPN远程访问权限：8人均需开通，方便出差及居家办公时使用。\n\n新员工将于9月28日上午9点在3楼培训室报到。希望账号和权限能在9月26日（周五）下班前完成开通，以免影响入职当天的系统培训和实际操作安排。\n\n如需我补充员工身份证号、工号或其他登记信息，请随时告知，我会尽快提供。感谢支持！\n\n市场部 于世恒\n2026年9月21日"
+    },
+    {
+      "key": "deepseek-v4.1-flash-1017|concise|0.9|plain|zh-human/hc3/0",
+      "id": "zh-human/hc3/0",
+      "model": "deepseek-v4.1-flash-1017",
+      "language": "zh",
+      "kind": "human",
+      "issues": [
+        "collapse:「看起来你自己也不清楚」是原文「看起来你自己也不清楚自己的自卑感由何而来」被截断后的残留，谓语已丢失"
+      ],
+      "warnings": [],
+      "output": "嘿，姑娘。\n自卑会严重影响你的仕途和生活，明明你可以站在山顶俯瞰众生，却只能在山脚仰望其他人。\n我不知道你的自卑从哪里来，看起来你自己也不清楚。也许是因为家庭，也许是因为你经历过的事。你可以回想一下这种感觉从什么时候开始，然后去面对。没有人生来就比其他人差，你也要常告诉自己，你不比任何人差劲。\n我以前也自卑过，因为外貌被同学排挤，甚至一度想放弃自己。后来我喜欢上一个很自信的女艺人，看她的生活，听她的故事，慢慢恢复了自信，也开始改变自己。性格、外貌、脾气都变了，现在朋友会对我讲“我真的很羡慕你，你像是带着一种与生自来的自信，生活的那么潇洒”。你看，我从死亡边缘回来，现在生活得挺好。平时也会有些小情绪低落，但这是常事，所有人都有不圆满的事。多看一些提升自信的书籍，或者去喜欢一个自信且能带给其他人自信的名人。自卑这件事，别人只能辅助，真正能帮你的还是你自己；学会相信自己，才会越来越好。\n自信可以带你去任何地方。"
+    },
+    {
+      "key": "deepseek-v4.1-flash-1017|concise|0.9|plain|zh-semantic/conditional_launch",
+      "id": "zh-semantic/conditional_launch",
+      "model": "deepseek-v4.1-flash-1017",
+      "language": "zh",
+      "kind": "semantic",
+      "issues": [
+        "semantic-rule:如果",
+        "semantic-rule:审阅完成不代表|审阅完成.{0,5}不代表"
+      ],
+      "warnings": [],
+      "output": "维护人员正在进行迁移演练。旧链接验证通过且周四前收到编辑确认，站点最早周五切换；任一条件不满足，就继续使用旧站。审阅完成不等于迁移完成。镜像站点只提供只读访问，暂不接收新稿。"
+    }
+  ]
+}

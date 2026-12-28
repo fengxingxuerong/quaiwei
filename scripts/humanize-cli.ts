@@ -111,6 +111,11 @@ import { formatRewriteGate, type RewriteGateReport } from "../src/engine/rewrite
 import type { EditScope, EditScopeReport } from "../src/engine/edit-scope.ts";
 import { detectInterviewGaps } from "../src/engine/interview-gaps.ts";
 import { composeFromNotes } from "../src/api/compose-from-notes.ts";
+import { setProtectedTerms } from "../src/engine/term-protect.ts";
+import { parseProjectProfile, PROJECT_PROFILE_FILE } from "../src/engine/project-profile.ts";
+import { diagnoseBeforeRewrite, formatDiagnosis } from "../src/engine/preflight-diagnosis.ts";
+import { routeIntensity } from "../src/engine/intensity-route.ts";
+import { planLlmBudget } from "../src/engine/llm-budget.ts";
 
 /** Buffer → 独立 ArrayBuffer（Buffer 可能是共享内存池上的视图，直接给 .buffer 会串） */
 function toArrayBuffer(b: Buffer): ArrayBuffer {
@@ -181,6 +186,10 @@ interface Args {
   input: string;
   out: string;
   intensity: number;
+  /** v0.9.103：强度传 auto——按改前诊断逐篇选快速/标准/严格（只影响本地力度） */
+  autoIntensity: boolean;
+  /** v0.9.103：LLM 调用预算也按诊断自动选（快速 1 次 / 标准 4 次 / 严格 20 次） */
+  llmAuto: boolean;
   enhancement: boolean;
   /** v0.9.99：长文强改档（--force-rewrite）：解除低风险冻结与低改动回退，硬退化仍拦。 */
   forceRewrite?: boolean;
@@ -252,6 +261,10 @@ interface Args {
    * 与 UI 设置里的 voiceSample 同一口径，上限 5000 字符。
    */
   voiceSamplePath: string;
+  /** v0.9.103 项目级偏好文件（默认自动找 cwd/.quaiwei.md；--profile 显式指定） */
+  profilePath: string;
+  /** 项目偏好里读到的语感样本；没有 --voice-sample 时才用 */
+  profileVoiceSample: string;
   /**
    * v0.9.89：事实钉住文件。每行一段「逐字保留」的原文片段（数字/引文/承诺句/专名），
    * 改写前后必须原样出现。占位符在 CLI 层做，引擎不消费。
@@ -269,6 +282,10 @@ interface Args {
   jobs: number;
   /** v0.9.32：只列出将处理的文件，不建目录不落盘 */
   dryRun: boolean;
+  /** v0.9.103：改前诊断（只读，不改稿） */
+  diagnose: boolean;
+  /** v0.9.103：改前诊断 JSON 输出 */
+  diagnoseJson: boolean;
   /** v0.9.38：stdin 管道模式。输入参数给 `-` 或整个省略时置位；正文走 stdout、诊断走 stderr */
   stdin: boolean;
   /** v0.9.40：--help / -h。打印用法后正常退出（0），不再落进「未知参数」的错误分支 */
@@ -354,20 +371,20 @@ interface Args {
 }
 
 const USAGE =
-  "用法: ai-humanizer <input-dir-or-file> [--out <dir>] [--intensity 0.6]" +
+  "用法: ai-humanizer <input-dir-or-file> [--out <dir>] [--intensity 0.6|auto]" +
   " [--enhancement] [--style casual|plain|academic] [--genre main|narrative|dialogue|humanHand] [--suffix .humanized] [--seed 20260905]" +
   " [--api [--base-url <url>] [--model <name>] [--api-key <key>] [--judge-model <name>]]" +
   " [--alt-model <name>] [--no-deep] [--contest <n>] [--priority-preamble] [--max-calls <n>] [--max-wait <sec>]" +
   " [--llm-timeout <sec>] [--reasoning-effort low|medium|high|max|x-high]" +
   " [--reasoning-format nested|top-level] [--no-think]" +
-  " [--voice-sample <本人写作样本.txt>] [--pin <逐字保留清单.txt>] [--docx-inplace]" +
-  " [--target <1-100>] [--strict] [--long-aggressive] [--persona default|netgen|classic] [--report <file.json>]" +
+  " [--voice-sample <本人写作样本.txt>] [--profile <项目偏好.md>] [--pin <逐字保留清单.txt>] [--docx-inplace]" +
+  " [--target <1-100>] [--strict] [--llm-auto] [--long-aggressive] [--persona default|netgen|classic] [--report <file.json>]" +
   " [--out-format follow|txt|docx] [--explain] [--detect-only] [--apply-only 1,3,5] [--variant none|zh-TW]" +
   " [--gate <0-100>]" +
   " [--academic-check [--against <改后稿>]]" +
   " [--audit-structure [--against <改后稿>]]" +
   " [--audit-claims]" +
-  " [--metrics [--against <对比稿>]]" +
+  " [--metrics [--against <对比稿>]] [--diagnose | --diagnose-json]" +
   " [--long-check [--against <改写稿>]] [--sentence-review --against <改写稿> [--restore 1,3]]" +
   " [--plain-writing] [--interview] [--notes <作者材料文件> --api [--answers <answers.json>]]" +
   " [--detector-url <url> [--detector-key <key>] [--detector-path <json.path>] [--detector-scale 0-100|0-1]]..." +
@@ -391,6 +408,8 @@ const USAGE =
   "只比较本地趋势分，不冒充外部检测器；不改稿、不中断已完成的批次。\n" +
   "  --strict：严格保真。除数字/格式门外，单轮与分块 LLM 稿还会对照原文复核观点、建议、使用体验等语义新增；" +
   "能修复则交付修复稿，修不掉或复核失败则回退保守本地引擎。默认关，额外增加调用。\n" +
+  "  --llm-auto：只配 --api 用。按改前诊断自动选 LLM 预算：快速 ≤1 次/90 秒、标准 ≤4 次/150 秒、" +
+  "严格 ≤20 次/300 秒；会覆盖 --no-deep/--strict/--max-calls/--max-wait。不会自动开启 API。\n" +
   "  --detector-url：接**任意**外部检测器（把 {text} POST 过去，按 --detector-path 取分，" +
   "默认 0-100 刻度）。原文与产出各送一次，前后分与降幅写进 --report 的 detector 段；" +
   "**可重复**——给多个 --detector-url 就逐档送检、横向对比（紧跟其后的 key/path/scale 只作用在这一档）。" +
@@ -410,6 +429,9 @@ const USAGE =
   "\n  --voice-sample <文件>：本人写作样本（2~3 段，≥100 可见字符），只作用 --api 通道。" +
   "把你的句长节奏/标点习惯/口气抽成画像注入提示词，让改写跟随你的声口而非通用默认；" +
   "样本过短或文件读不到就原样出稿（不瞎画像）。本地引擎不消费这个参数。" +
+  "\n  --profile <文件>：项目级偏好（默认自动读 cwd/.quaiwei.md，显式 --profile 优先）。" +
+  "文件用 Markdown section：`## 不动` 下每行一个保护术语；`## 语感样本` 下贴 2~3 段本人文字。" +
+  "术语注入本地引擎的 term-protect；语感样本只作用 --api，且 --voice-sample 显式给出时以它为准。" +
   "\n  --pin <文件>：事实钉住。每行一段原文片段（数字、引文、承诺、专名），" +
   "这些片段改写前后逐字不变；任何一段没保住就整篇回退原文，宁可不改也不毁事实。" +
   "文件批量与 stdin 管道均生效（与 --apply-only 同用时以 --apply-only 为准）。" +
@@ -483,6 +505,7 @@ const USAGE =
   "\n  --audit-claims：声明层审计。**不落盘、不改一个字**，只报模糊归因/假共识、无证据拔高、" +
   "开头复述、结尾升华、模型残留/占位符、假平衡、体裁/读者失配；每条都带「保护条件」。" +
   "配 --against <改写稿> 可检查引用标记丢失/新增/漂移，以及完成状态/范围/义务/限定词的证据强度翻转、「才…」结论的肯定/否定反转。有 high 项退出码 2。" +
+  "\n  --intensity auto：按改前诊断逐篇选快速/标准/严格（只影响本地改写力度，不会自动开 LLM 或加钱）。" +
   "\n  --genre 显式指定体裁（main / narrative / dialogue / humanHand）；不传仍自动判定，自动判错时用它纠正。" +
   "\n  --style academic 时「无人称解说腔」降为 low（学术写作里「我们」本就合法），其余判据一视同仁。";
 
@@ -491,6 +514,8 @@ function parseArgs(argv: string[]): Args {
     input: "",
     out: "",
     intensity: 0.6,
+    autoIntensity: false,
+    llmAuto: false,
     enhancement: false,
     style: "plain",
     variant: "none",
@@ -534,6 +559,8 @@ function parseArgs(argv: string[]): Args {
     persona: "default",
     report: "",
     voiceSamplePath: "",
+    profilePath: "",
+    profileVoiceSample: "",
     pinFile: "",
     docxInplace: false,
     outFormat: "follow",
@@ -541,6 +568,8 @@ function parseArgs(argv: string[]): Args {
     recursive: false,
     jobs: 1,
     dryRun: false,
+    diagnose: false,
+    diagnoseJson: false,
     stdin: false,
     help: false,
     version: false,
@@ -599,6 +628,7 @@ function parseArgs(argv: string[]): Args {
     "--persona",
     "--report",
     "--voice-sample",
+    "--profile",
     "--pin",
     "--out-format",
     "--jobs",
@@ -651,8 +681,15 @@ function parseArgs(argv: string[]): Args {
         break;
       case "--intensity": {
         // v0.9.98：非数字不再静默回退 0.6（BUG-05）——越界仍按 0~1 夹取，非数字给一句警告。
+        // v0.9.103：auto = 按改前诊断逐篇选档；只影响本地力度，不会自动开 LLM。
         const rawIntensity = a[++i];
+        if (rawIntensity?.trim().toLowerCase() === "auto") {
+          args.autoIntensity = true;
+          args.intensity = 0.6;
+          break;
+        }
         const parsedIntensity = parseFloat(rawIntensity ?? "");
+        args.autoIntensity = false;
         if (
           rawIntensity !== undefined &&
           rawIntensity.trim() !== "" &&
@@ -693,6 +730,13 @@ function parseArgs(argv: string[]): Args {
         break;
       case "--metrics":
         args.metrics = true;
+        break;
+      case "--diagnose":
+        args.diagnose = true;
+        break;
+      case "--diagnose-json":
+        args.diagnose = true;
+        args.diagnoseJson = true;
         break;
       case "--long-check":
         args.longCheck = true;
@@ -803,6 +847,9 @@ function parseArgs(argv: string[]): Args {
       case "--strict":
         args.strict = true;
         break;
+      case "--llm-auto":
+        args.llmAuto = true;
+        break;
       case "--structural":
         args.structural = true;
         break;
@@ -864,6 +911,9 @@ function parseArgs(argv: string[]): Args {
       }
       case "--voice-sample":
         args.voiceSamplePath = a[++i] ?? "";
+        break;
+      case "--profile":
+        args.profilePath = a[++i] ?? "";
         break;
       case "--pin":
         args.pinFile = a[++i] ?? "";
@@ -963,6 +1013,40 @@ function parseArgs(argv: string[]): Args {
   return args;
 }
 
+/**
+ * 项目级偏好：显式 --profile 优先；否则自动找 cwd/.quaiwei.md。
+ * 只注入 term-protect 与 LLM 声线样本，不改变默认强度/文风/规则。
+ */
+function applyProjectProfile(args: Args): void {
+  const explicit = args.profilePath.trim();
+  const file = explicit
+    ? path.resolve(explicit)
+    : path.resolve(process.cwd(), PROJECT_PROFILE_FILE);
+  if (!explicit && !fs.existsSync(file)) return;
+  if (!fs.existsSync(file)) {
+    console.error(`✗ 项目偏好文件不存在：${file}`);
+    process.exit(2);
+  }
+  let profile: ReturnType<typeof parseProjectProfile>;
+  try {
+    profile = parseProjectProfile(fs.readFileSync(file, "utf-8"));
+  } catch (e) {
+    console.error(`✗ 读项目偏好失败（${file}）：${e instanceof Error ? e.message : String(e)}`);
+    process.exit(2);
+  }
+  if (profile.terms.length) setProtectedTerms(profile.terms);
+  if (profile.voiceSample) args.profileVoiceSample = profile.voiceSample;
+  if (explicit || profile.terms.length || profile.voiceSample) {
+    const bits = [
+      profile.terms.length ? `术语 ${profile.terms.length} 个` : "",
+      profile.voiceSample ? `声线样本 ${profile.voiceSample.length} 字` : "",
+    ].filter(Boolean);
+    console.error(
+      `ⓘ 项目偏好：${path.basename(file)}${bits.length ? `（${bits.join(" / ")}）` : ""}`,
+    );
+  }
+}
+
 /** 组装 ApiConfig：只覆盖用户显式给过的字段，其余沿用 DEFAULT_API */
 function buildApiConfig(args: Args): ApiConfig {
   const keys =
@@ -1009,6 +1093,8 @@ function buildApiConfig(args: Args): ApiConfig {
         `✗ 读声口样本失败（--voice-sample ${args.voiceSamplePath}），本次不注入声线画像`,
       );
     }
+  } else if (args.profileVoiceSample) {
+    cfg.voiceSample = args.profileVoiceSample.slice(0, 5000);
   }
   return cfg;
 }
@@ -1231,6 +1317,26 @@ function applyGate(score: number, label: string, gate: number): boolean {
   return false;
 }
 
+/** --intensity auto：按当前这一篇的改前诊断选强度；显式数值原样返回。 */
+function pickIntensity(args: Args, text: string): number {
+  return args.autoIntensity ? routeIntensity(text).intensity : args.intensity;
+}
+
+/** --llm-auto：按当前这篇的诊断覆盖 LLM 预算；不自动开启 API，只在 cfg 存在时调用。 */
+function withAutoLlmBudget(cfg: ApiConfig, args: Args, text: string): ApiConfig {
+  if (!args.llmAuto) return cfg;
+  const budget = planLlmBudget(routeIntensity(text).tier);
+  return {
+    ...cfg,
+    autoLlmBudget: true,
+    deepMode: budget.deepMode,
+    strictFidelity: budget.strictFidelity,
+    maxApiCalls: budget.maxApiCalls,
+    maxWaitSeconds: budget.maxWaitSeconds,
+    contestSamples: 1,
+  };
+}
+
 async function runStdinMode(args: Args): Promise<void> {
   let raw: string;
   try {
@@ -1244,6 +1350,11 @@ async function runStdinMode(args: Args): Promise<void> {
   if (!raw.trim()) {
     console.error("✗ 标准输入为空（用法示例：cat 稿.txt | ai-humanizer -）");
     process.exit(1);
+  }
+  const runIntensity = pickIntensity(args, raw);
+  if (args.autoIntensity) {
+    const route = routeIntensity(raw);
+    console.error(`   ⓘ 自动选档：${route.tierLabel}（${route.intensity}，${route.actionLabel}）`);
   }
   // v0.9.98：--pin 在 stdin 模式生效（BUG-04）。诊断走 stderr，正文 stdout 不被污染。
   // 读不到/格式错与文件模式同一口径：报错退出，绝不静默忽略（用户以为钉住了其实没有）。
@@ -1280,7 +1391,7 @@ async function runStdinMode(args: Args): Promise<void> {
       out = raw;
     } else {
       const ar = applySelectedSentences(raw, args.applyOnly, {
-        intensity: args.intensity,
+        intensity: runIntensity,
         seed: args.seed,
         style: args.style,
         enhancementMode: args.enhancement,
@@ -1353,6 +1464,12 @@ async function runStdinMode(args: Args): Promise<void> {
       process.exit(1);
     }
     const t0 = Date.now();
+    const callCfg = withAutoLlmBudget(cfg, args, raw);
+    if (args.llmAuto) {
+      console.error(
+        `   ⓘ LLM 自动预算：deep=${callCfg.deepMode ? "开" : "关"} · 调用 ≤${callCfg.maxApiCalls} 次 · 等待 ≤${callCfg.maxWaitSeconds}s`,
+      );
+    }
     const before = detectAI(raw).probability;
     // v0.9.98：--pin 与自动结构钉住走同一套占位符保真（与文件批量 --api 路径一致）
     const effectivePins = [...new Set([...pinLines, ...autoStructurePins(raw)])];
@@ -1361,8 +1478,8 @@ async function runStdinMode(args: Args): Promise<void> {
       : { text: raw, pins: [] as string[], unmatched: [] as string[] };
     const r = await runHumanize(
       prep.text,
-      args.intensity,
-      cfg,
+      runIntensity,
+      callCfg,
       undefined,
       args.enhancement,
       args.genre,
@@ -1372,8 +1489,8 @@ async function runStdinMode(args: Args): Promise<void> {
       const rr = await restorePinsWithRetry(out, prep.pins, true, async () => {
         const r2 = await runHumanize(
           prep.text,
-          Math.min(args.intensity, 0.4),
-          cfg,
+          Math.min(runIntensity, 0.4),
+          callCfg,
           undefined,
           args.enhancement,
           args.genre,
@@ -1424,7 +1541,7 @@ async function runStdinMode(args: Args): Promise<void> {
   const out0 = stdinSkip
     ? raw
     : humanize(prep.text, {
-        intensity: args.intensity,
+        intensity: runIntensity,
         seed: args.seed,
         enhancementMode: args.enhancement,
         style: args.style,
@@ -1693,6 +1810,53 @@ async function runClaimAudit(args: Args): Promise<void> {
  *
  * 输出 JSON（`--against` 时附逐项 delta），便于脚本化与归档。
  */
+async function runDiagnosis(args: Args): Promise<void> {
+  const targets: { label: string; text: string }[] = [];
+  try {
+    if (args.stdin) {
+      const raw = fs.readFileSync(0, "utf8");
+      if (!raw.trim()) {
+        console.error("✗ 标准输入为空（用法示例：cat 稿.txt | ai-humanizer --diagnose）");
+        process.exitCode = 1;
+        return;
+      }
+      targets.push({ label: "stdin", text: raw });
+    } else {
+      const collected = collectInputFiles(args.input, {
+        recursive: args.recursive,
+        skipSuffix: args.suffix,
+      });
+      if (!collected.files.length) {
+        console.error(`未找到可诊断的文件（支持 ${INPUT_EXTS_LABEL}）: ${args.input}`);
+        process.exitCode = 1;
+        return;
+      }
+      for (const f of collected.files) {
+        targets.push({ label: path.basename(f), text: await readInputText(f) });
+      }
+    }
+  } catch (e) {
+    console.error(`✗ 读输入失败：${(e as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const rows = targets.map((t) => {
+    const diagnosis = diagnoseBeforeRewrite(t.text);
+    return { label: t.label, summary: formatDiagnosis(diagnosis, t.label), diagnosis };
+  });
+  if (args.diagnoseJson) {
+    process.stdout.write(JSON.stringify({ targets: rows }, null, 2) + "\n");
+    return;
+  }
+  process.stdout.write(
+    rows
+      .map((r) => r.summary)
+      .join("\n\n")
+      .trimEnd() + "\n",
+  );
+}
+
 async function runMetrics(args: Args): Promise<void> {
   const targets: { label: string; text: string }[] = [];
   try {
@@ -2237,6 +2401,7 @@ async function main() {
     process.stdout.write(`${readPackageVersion()}\n`);
     return;
   }
+  applyProjectProfile(args);
   if (args.editScope !== "structural") {
     if (args.api) {
       console.error("ⓘ --edit-scope 只约束本地引擎；--api 深度模式不保证范围契约。");
@@ -2278,6 +2443,10 @@ async function main() {
       scale: d.scale,
     }));
 
+  if (args.llmAuto && !args.api) {
+    console.error("   ⓘ --llm-auto 只作用于 --api；当前是本地引擎，预算参数不生效");
+  }
+
   // v0.9.81：学术自检优先于批量流程——它不落盘，只出判定
   if (args.academicCheck) {
     await runAcademicCheck(args);
@@ -2293,6 +2462,12 @@ async function main() {
   // 声明层审计：只报告，不改稿
   if (args.claimAudit) {
     await runClaimAudit(args);
+    return;
+  }
+
+  // v0.9.103：改前诊断——先报告再决定改不改，不落盘、不走 API
+  if (args.diagnose) {
+    await runDiagnosis(args);
     return;
   }
 
@@ -2390,7 +2565,7 @@ async function main() {
   // v0.9.32：--dry-run 在 Key 校验/建目录之前返回——预览不该被网关配置挡住，也不该留下空目录
   if (args.dryRun) {
     console.log(
-      `试运行（--dry-run）：将处理 ${files.length} 个文件 | 强度 ${args.intensity} | ` +
+      `试运行（--dry-run）：将处理 ${files.length} 个文件 | 强度 ${args.autoIntensity ? "自动（逐篇诊断）" : args.intensity} | ` +
         `${args.api ? "LLM 通道" : "本地引擎"}${args.recursive ? " | 递归" : ""}（不落盘）`,
     );
     for (const f of files) console.log(`  · ${f}`);
@@ -2469,14 +2644,14 @@ async function main() {
       process.exit(1);
     }
     console.log(
-      `批量去味（LLM 通道）：${files.length} 个文件 | 强度 ${args.intensity} | ` +
+      `批量去味（LLM 通道）：${files.length} 个文件 | 强度 ${args.autoIntensity ? "自动（逐篇诊断）" : args.intensity} | ` +
         `${args.deep ? "深度闭环" : "单轮"} | 模型 ${cfg.model}` +
         `${cfg.judgeModel ? ` + 评判 ${cfg.judgeModel}` : ""} | 文风 ${args.style}` +
         `${args.jobs > 1 ? ` | 并发 ${args.jobs}` : ""}`,
     );
   } else {
     console.log(
-      `批量去味：${files.length} 个文件 | 强度 ${args.intensity} | 表达增强 ${args.enhancement ? "开" : "关"} | 文风 ${args.style}`,
+      `批量去味：${files.length} 个文件 | 强度 ${args.autoIntensity ? "自动（逐篇诊断）" : args.intensity} | 表达增强 ${args.enhancement ? "开" : "关"} | 文风 ${args.style}`,
     );
     if (args.jobs > 1)
       console.log("   ⓘ 本地引擎是单线程 CPU 模式，--jobs 仅对 --api 生效，已忽略");
@@ -2503,10 +2678,15 @@ async function main() {
         }
         const bytes = new Uint8Array(fs.readFileSync(f));
         const rawText = await readInputText(f);
+        const docxIntensity = pickIntensity(args, rawText);
+        if (args.autoIntensity) {
+          const route = routeIntensity(rawText);
+          console.log(`${step}   ⓘ 自动选档：${route.tierLabel}（${route.intensity}，${route.actionLabel}）`);
+        }
         const rewritten = await rewriteDocxInplace(bytes, {
           rewrite: (para) =>
             humanize(para, {
-              intensity: args.intensity,
+              intensity: docxIntensity,
               seed: args.seed,
               enhancementMode: args.enhancement,
               style: args.style,
@@ -2540,6 +2720,17 @@ async function main() {
       if (!raw.trim()) {
         console.log(`${step}⏭  ${name}：空文件，跳过`);
         return;
+      }
+      const itemIntensity = pickIntensity(args, raw);
+      if (args.autoIntensity) {
+        const route = routeIntensity(raw);
+        console.log(`${step}   ⓘ 自动选档：${route.tierLabel}（${route.intensity}，${route.actionLabel}）`);
+      }
+      const itemCfg = cfg ? withAutoLlmBudget(cfg, args, raw) : null;
+      if (itemCfg && args.llmAuto) {
+        console.log(
+          `${step}   ⓘ LLM 自动预算：deep=${itemCfg.deepMode ? "开" : "关"} · 调用 ≤${itemCfg.maxApiCalls} 次 · 等待 ≤${itemCfg.maxWaitSeconds}s`,
+        );
       }
       const t0 = Date.now();
       const rewritePolicyTerms = shouldRewritePolicyTerms(args.style, raw);
@@ -2592,7 +2783,7 @@ async function main() {
         // 不走整篇 humanize —— 整篇会重排/切句，那就不是"只改这几句"了。
         if (cfg) console.log(`   ⓘ --apply-only 为纯本地逐句改写，已忽略 --api`);
         const ar = applySelectedSentences(raw, args.applyOnly, {
-          intensity: args.intensity,
+          intensity: itemIntensity,
           seed: args.seed,
           style: args.style,
           enhancementMode: args.enhancement,
@@ -2616,11 +2807,11 @@ async function main() {
             `--apply-only 编号全部越界（${ar.outOfRange.join(",")}），本文共 ${ar.totalSentences} 句；未改动、未落盘`,
           );
         }
-      } else if (cfg) {
+      } else if (itemCfg) {
         const r = await runHumanize(
           rewriteInput,
-          args.intensity,
-          cfg,
+          itemIntensity,
+          itemCfg,
           (round, score, stage) => {
             console.log(
               `   ${step}${name} ${stage ?? ""}第 ${round} 轮${score === null ? "" : ` 评分 ${score}`}`,
@@ -2655,7 +2846,7 @@ async function main() {
         let localGate: RewriteGateReport | undefined;
         let localScope: EditScopeReport | undefined;
         out = humanize(rewriteInput, {
-          intensity: args.intensity,
+          intensity: itemIntensity,
           seed: args.seed,
           enhancementMode: args.enhancement,
           style: args.style,
@@ -2708,12 +2899,12 @@ async function main() {
       if (prep.pins.length && !args.applyOnly?.length) {
         // 重试通道只对 LLM 路径开放：用更低强度（0.4）重跑同一段，改写幅度小更容易保住哨兵。
         // 本地引擎不重试（它的 format-integrity 本就逐字保护，pin 失败是确定性错误，重试无用）。
-        const retryRewrite = cfg
+        const retryRewrite = itemCfg
           ? async (): Promise<string> => {
               const r2 = await runHumanize(
                 rewriteInput,
-                Math.min(args.intensity, 0.4),
-                cfg,
+                Math.min(itemIntensity, 0.4),
+                itemCfg,
                 undefined,
                 args.enhancement,
                 args.genre,
@@ -2727,7 +2918,7 @@ async function main() {
               return r2.text;
             }
           : null;
-        const rr = await restorePinsWithRetry(out, prep.pins, !!cfg, retryRewrite);
+        const rr = await restorePinsWithRetry(out, prep.pins, !!itemCfg, retryRewrite);
         if (rr.retried) {
           rep.pinRetried = true;
           console.log(`${step}   ↻ ${name}：钉住内容没保住，低强度重试一次`);

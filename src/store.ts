@@ -82,6 +82,9 @@ export function loadApi(): ApiConfig {
     model: str(o, "model", DEFAULT_API.model),
     temperature: num(o, "temperature", DEFAULT_API.temperature),
     deepMode: bool(o, "deepMode", DEFAULT_API.deepMode),
+    // v0.9.103：自动 LLM 预算开关。漏读会让用户勾了刷新就丢；
+    // 开启后覆盖 deepMode/strictFidelity/调用上限/最长等待。
+    autoLlmBudget: bool(o, "autoLlmBudget", DEFAULT_API.autoLlmBudget ?? false),
     judgeModel: str(o, "judgeModel", DEFAULT_API.judgeModel),
     altModel: str(o, "altModel", DEFAULT_API.altModel),
     style:

@@ -30,6 +30,7 @@ import {
 } from "../store";
 import type { LocalSettings } from "../store";
 import { extractVoiceProfile, VOICE_SAMPLE_MIN } from "../engine/voice-profile";
+import { parseProjectProfile } from "../engine/project-profile";
 
 interface SettingsModalProps {
   api: ApiConfig;
@@ -93,6 +94,7 @@ export function SettingsModal({
   const [presets, setPresets] = useState<DetectorPreset[]>(() => loadDetectorPresets());
   const [presetName, setPresetName] = useState("");
   const [activePreset, setActivePreset] = useState("");
+  const [profileMsg, setProfileMsg] = useState("");
 
   // Esc 关闭模态（桌面应用标配交互）
   useEffect(() => {
@@ -106,6 +108,32 @@ export function SettingsModal({
   const updateApi = (patch: Partial<ApiConfig>) => setDraftApi({ ...draftApi, ...patch });
   const updateDetector = (patch: Partial<DetectorConfig>) =>
     setDraftDetector({ ...draftDetector, ...patch });
+  const importProfile = async (file: File) => {
+    try {
+      const profile = parseProjectProfile(await file.text());
+      if (profile.terms.length) {
+        setDraftTerms((prev) => {
+          const existing = prev
+            .split(/[\n,，、;；]/)
+            .map((s) => s.trim())
+            .filter((s) => s.length >= 2);
+          return [...new Set([...existing, ...profile.terms])].join("\n");
+        });
+      }
+      if (profile.voiceSample) updateApi({ voiceSample: profile.voiceSample });
+      const bits = [
+        profile.terms.length ? `术语 ${profile.terms.length} 个` : "",
+        profile.voiceSample ? `声线样本 ${profile.voiceSample.length} 字` : "",
+      ].filter(Boolean);
+      setProfileMsg(
+        bits.length
+          ? `已读取 ${file.name}：${bits.join(" / ")}。点「保存」后生效。`
+          : `已读取 ${file.name}，但没有找到「## 不动」或「## 语感样本」段落。`,
+      );
+    } catch (e) {
+      setProfileMsg(`读取失败：${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
   // 声线样本实时画像预览（纯函数，输入变化即重算）
   const voiceProfile = extractVoiceProfile(draftApi.voiceSample ?? "");
   const amd = isAmdBaseUrl(draftApi.baseUrl);
@@ -474,10 +502,25 @@ export function SettingsModal({
           </p>
         )}
         <label className="row">
+          <span>按诊断自动选 LLM 预算</span>
+          <input
+            type="checkbox"
+            checked={draftApi.autoLlmBudget ?? false}
+            onChange={(e) => updateApi({ autoLlmBudget: e.target.checked })}
+          />
+        </label>
+        <p className="modal-tip" style={{ marginTop: -6 }}>
+          开启后按改前诊断自动选调用预算：快速 ≤1 次 / 90 秒、标准 ≤4 次 / 150 秒、严格 ≤20 次 / 300
+          秒，并覆盖下面的深度模式、严格保真、调用上限和最长等待。只影响 API 模式，不会自动开启
+          API；每次实际预算会在结果上方显示。AMD 网关下还会按体裁选模型： 操作步骤/流程说明走
+          DeepSeek，其它文本走 Qwen（Qwen 自动关思考）。
+        </p>
+        <label className="row">
           <span>深度模式</span>
           <input
             type="checkbox"
             checked={draftApi.deepMode}
+            disabled={draftApi.autoLlmBudget}
             onChange={(e) => updateApi({ deepMode: e.target.checked })}
           />
         </label>
@@ -485,7 +528,7 @@ export function SettingsModal({
           深度模式：改写 → LLM 评分 → 未达标带分数反馈自动再改写，最多 {DEEP_MAX_ROUNDS}{" "}
           轮。评判员首轮打分偏高（严评）时自动按首轮分锚定放宽达标线。所需时间和调用量会增加，效果需逐稿核对。
         </p>
-        {draftApi.deepMode && (
+        {draftApi.deepMode && !draftApi.autoLlmBudget && (
           <>
             <label className="row">
               <span>达标线</span>
@@ -576,6 +619,7 @@ export function SettingsModal({
           <input
             type="checkbox"
             checked={draftApi.strictFidelity ?? false}
+            disabled={draftApi.autoLlmBudget}
             onChange={(e) => updateApi({ strictFidelity: e.target.checked })}
           />
         </label>
@@ -686,6 +730,24 @@ export function SettingsModal({
           rows={3}
           placeholder={"量子跃迁式改革\n张三丰算法\n我的产品名"}
         />
+        <label className="row" style={{ alignItems: "flex-start" }}>
+          <span>导入项目偏好</span>
+          <input
+            type="file"
+            accept=".md,.markdown,text/markdown,text/plain"
+            aria-label="导入项目偏好文件"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void importProfile(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <p className="modal-tip" style={{ marginTop: -6 }}>
+          读取 `.quaiwei.md` 的「## 不动」术语与「## 语感样本」；术语追加到上面，样本填入声线样本。
+          只在本机读文件，不上传。
+        </p>
+        {profileMsg && <p className="modal-tip">{profileMsg}</p>}
 
         <div className="modal-divider">外部检测器（可选）</div>
         <p className="modal-tip">把 {`{text}`} POST 到你的检测器接口，从返回 JSON 按路径取分数。</p>

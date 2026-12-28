@@ -23,6 +23,9 @@ import { detectAI } from "../engine/detector";
 import { registerIndex } from "../engine/register-metrics";
 import { explainChanges, type ExplainItem } from "../engine/explain";
 import { reviewText } from "../engine/review";
+import { diagnoseBeforeRewrite, formatDiagnosis } from "../engine/preflight-diagnosis";
+import { routeIntensity } from "../engine/intensity-route";
+import { planLlmBudget } from "../engine/llm-budget";
 import { formatIssues } from "../engine/format-integrity";
 import { numericFidelityWarning } from "../engine/number-fidelity";
 import { applyRegionalVariant, formatRegionalSummary } from "../engine/regional-zh";
@@ -98,6 +101,8 @@ const INSTRUCTIONS = [
   "但它不判论证对不对——READY 不等于审稿人会收。",
   "detect_ai 与 humanize_text 共用一套词表，所以「去味后分数变好看」是共用词表的必然结果，",
   "不等于通过了任何检测器；本工具不承诺通过任何检测。注意两套分不是一回事：",
+  "preflight_diagnosis 先给 6 个本地信号和建议档位（不改稿、不调模型），适合在 humanize_text 前判断要不要改；",
+  'humanize_text 的 intensity 传 "auto" 会按诊断选快速/标准/严格，只影响本地力度，不会自动开 LLM；',
   "detect_ai / longform_check 用检测分 detectAI；humanize_text / quality_report / batch_humanize / humanize_with_llm",
   "返回的 scoreBefore/scoreAfter 是去味自评分 aiScore，同一篇稿数值会不同，不要直接相减比较。",
   "要真实刻度可给 detect_ai 传 detectorUrl 送外部检测器（不传 URL 就完全离线、不出网）。",
@@ -108,6 +113,7 @@ const INSTRUCTIONS = [
   "fact_lock 离线做双向事实审计（含新增与确定程度变化），只作报告不参与门禁；",
   "compose_from_notes 用作者笔记当骨架重组，AI 草稿只当要点清单，答不上留【待补】不编造；",
   "humanize_with_llm 与 compose_from_notes 才会调用外部模型，必须显式提供 apiKey/baseUrl，会产生 API 费用；",
+  "humanize_with_llm 可传 llmAuto:true，按诊断选 1/4/20 次预算（默认关，不会自动开 API）；",
   "batch_humanize 最多 50 篇/总计 20 万字，批量更大请用 CLI（ai-humanizer batch）。",
   "超长文本（>20 万字）请用 CLI：npx ai-humanizer <目录> --out <目录>。",
 ].join("");
@@ -150,10 +156,12 @@ const TEXT_PROP = {
 
 const OPTION_PROPS = {
   intensity: {
-    type: "number",
-    minimum: 0,
-    maximum: 1,
-    description: "去味强度 0~1，默认 0.6；0.9 会动更多句式（论说/营销稿用 0.9，正式稿别超过 0.6）",
+    anyOf: [
+      { type: "number", minimum: 0, maximum: 1 },
+      { type: "string", enum: ["auto"] },
+    ],
+    description:
+      '去味强度 0~1，默认 0.6；传 "auto" 按改前诊断自动选快速/标准/严格（只影响本地力度，不会自动开 LLM 或加钱）。0.9 会动更多句式（论说/营销稿用 0.9，正式稿别超过 0.6）',
   },
   style: {
     type: "string",
@@ -231,6 +239,7 @@ export const TOOLS: ToolDef[] = [
         charsBefore: NUM,
         charsAfter: NUM,
         changed: BOOL,
+        intensityUsed: NUM,
         fidelityPass: BOOL,
         fidelityProblems: STR_ARR,
         adviceCode: STR,
@@ -288,6 +297,29 @@ export const TOOLS: ToolDef[] = [
         detector: { type: "object" },
       },
       ["probability", "levelText", "stats"],
+    ),
+  },
+  {
+    name: "preflight_diagnosis",
+    title: "改前诊断（只读，不改稿）",
+    description:
+      "先看「哪里像 AI、为什么、建议怎么改」，再决定要不要动稿。输出 6 个本地信号（代理分、句长节奏、模板标记、标点密度、段落结构和最多 3 条原文例句）与建议档位（先别改/轻改/标准/深改）。纯离线、不调 LLM、不出网、不改原文；代理分是本地词表统计，不是 AI 检测率，也不判断事实真假。看完要改再用 humanize_text。",
+    inputSchema: {
+      type: "object",
+      properties: { text: TEXT_PROP },
+      required: ["text"],
+      additionalProperties: false,
+    },
+    outputSchema: outSchema(
+      {
+        score: NUM,
+        band: STR,
+        signals: { type: "array", items: { type: "object" } },
+        examples: { type: "array", items: { type: "object" } },
+        action: { type: "object" },
+        caveat: STR,
+      },
+      ["score", "band", "signals", "action", "caveat"],
     ),
   },
   {
@@ -551,7 +583,7 @@ export const TOOLS: ToolDef[] = [
     name: "humanize_with_llm",
     title: "LLM 深度改写（需显式 API 配置）",
     description:
-      "调用外部 OpenAI 兼容网关做 LLM 改写（与 CLI --api 同一条 runHumanize 链路：单轮或深度闭环、严格保真、长文定向去模板、保真门禁与失败回退本地）。会产生 API 费用：apiKey 必须显式传参或由用户设置环境变量 QUAIWEI_API_KEY；baseUrl 同理（参数或 QUAIWEI_BASE_URL，必须是 http(s) 绝对地址）。没有 Key 直接报错，绝不静默改走本地或读其它 Key 文件。默认单轮 + 最多 4 次调用 + 120 秒等待上限；deep=true 走深度闭环（默认 12 次调用）。单次最多 3 万字，更长用 CLI。",
+      "调用外部 OpenAI 兼容网关做 LLM 改写（与 CLI --api 同一条 runHumanize 链路：单轮或深度闭环、严格保真、长文定向去模板、保真门禁与失败回退本地）。会产生 API 费用：apiKey 必须显式传参或由用户设置环境变量 QUAIWEI_API_KEY；baseUrl 同理（参数或 QUAIWEI_BASE_URL，必须是 http(s) 绝对地址）。没有 Key 直接报错，绝不静默改走本地或读其它 Key 文件。默认单轮 + 最多 4 次调用 + 120 秒等待上限；deep=true 走深度闭环（默认 12 次调用）；llmAuto=true 按改前诊断自动选快速 1 次/标准 4 次/严格 20 次（覆盖 deep/strict/maxCalls/maxWaitSeconds）。单次最多 3 万字，更长用 CLI。",
     inputSchema: {
       type: "object",
       properties: {
@@ -573,9 +605,20 @@ export const TOOLS: ToolDef[] = [
           type: "boolean",
           description: "严格保真：语义新增复核，不过则回退本地引擎稿；默认 false",
         },
+        llmAuto: {
+          type: "boolean",
+          description:
+            "按改前诊断自动选 LLM 预算：快速 ≤1 次/90s、标准 ≤4 次/150s、严格 ≤20 次/300s；会覆盖 deep/strict/maxCalls/maxWaitSeconds。默认 false，且不会自动开启 API",
+        },
         intensity: OPTION_PROPS.intensity,
         style: OPTION_PROPS.style,
         genre: OPTION_PROPS.genre,
+        voiceSample: {
+          type: "string",
+          maxLength: 5000,
+          description:
+            "可选：2~3 段本人写作样本（≥100 可见字符），只学句长节奏、标点和口气，不学样本里的事实；仅 LLM 通道生效。与 CLI --voice-sample / 设置面板「声线样本」同一口径",
+        },
         enhancement: OPTION_PROPS.enhancement,
         longAggressive: {
           type: "boolean",
@@ -622,6 +665,8 @@ export const TOOLS: ToolDef[] = [
         charsBefore: NUM,
         charsAfter: NUM,
         changed: BOOL,
+        intensityUsed: NUM,
+        llmBudget: { type: "object" },
         fidelityPass: BOOL,
         fidelityProblems: STR_ARR,
         numberWarning: NULLABLE_STR,
@@ -806,10 +851,16 @@ function asGenre(args: Record<string, unknown>): HumanizeOptions["genre"] {
   return g;
 }
 
-function asOptions(args: Record<string, unknown>): HumanizeOptions {
+function asOptions(args: Record<string, unknown>, text?: string): HumanizeOptions {
   const o: HumanizeOptions = {};
   const n = args.intensity;
-  if (typeof n === "number" && Number.isFinite(n)) o.intensity = Math.min(1, Math.max(0, n));
+  if (n === "auto" && typeof text === "string") {
+    o.intensity = routeIntensity(text).intensity;
+  } else if (typeof n === "number" && Number.isFinite(n)) {
+    o.intensity = Math.min(1, Math.max(0, n));
+  } else if (n === "auto") {
+    throw new ToolError('intensity: "auto" 需要同时提供 text，无法在缺少正文时选档');
+  }
   const s = args.style;
   if (s === "plain" || s === "casual" || s === "academic") o.style = s as RewriteStyle;
   const g = asGenre(args);
@@ -892,7 +943,7 @@ function asDetectorConfig(args: Record<string, unknown>): DetectorConfig | null 
 
 function toolHumanize(args: Record<string, unknown>): ToolResult {
   const text = asText(args);
-  const opts = asOptions(args);
+  const opts = asOptions(args, text);
   const variant = asVariant(args);
   const protect = asProtect(args);
   if (protect) setProtectedTerms(protect);
@@ -961,6 +1012,7 @@ function runHumanize(
       charsBefore: text.length,
       charsAfter: out.length,
       changed: out !== text,
+      intensityUsed: opts.intensity ?? 0.6,
       fidelityPass: fid.pass,
       fidelityProblems: fid.problems,
       numberWarning: numWarn,
@@ -970,6 +1022,26 @@ function runHumanize(
           : undefined,
       lowYieldRisk: lowYield,
       skippedLowRisk: skip,
+    },
+  };
+}
+
+function toolPreflightDiagnosis(args: Record<string, unknown>): ToolResult {
+  const text = asText(args);
+  const diagnosis = diagnoseBeforeRewrite(text);
+  return {
+    content: [{ type: "text", text: formatDiagnosis(diagnosis) }],
+    structuredContent: {
+      score: diagnosis.score,
+      band: diagnosis.band,
+      signals: diagnosis.signals,
+      examples: diagnosis.examples,
+      action: diagnosis.action,
+      caveat: diagnosis.caveat,
+      breakdown: diagnosis.breakdown,
+      template: diagnosis.template,
+      punctuation: diagnosis.punctuation,
+      structure: diagnosis.structure,
     },
   };
 }
@@ -1052,7 +1124,7 @@ async function toolDetect(args: Record<string, unknown>): Promise<ToolResult> {
 
 function toolReport(args: Record<string, unknown>): ToolResult {
   const text = asText(args);
-  const opts = asOptions(args);
+  const opts = asOptions(args, text);
   const variant = asVariant(args);
   const protect = asProtect(args);
   if (protect) setProtectedTerms(protect);
@@ -1210,7 +1282,7 @@ function toolAcademic(args: Record<string, unknown>): ToolResult {
   const candidate =
     typeof given === "string" && given.trim()
       ? given
-      : humanize(text, { ...asOptions(args), style: "academic" });
+      : humanize(text, { ...asOptions(args, text), style: "academic" });
   const audit = academicAudit(text, candidate);
   const mode =
     typeof given === "string" && given.trim()
@@ -1306,7 +1378,7 @@ function toolLongformCheck(args: Record<string, unknown>): ToolResult {
 /** 长文定向重写：只改模板段 + 切墙，逐段 compare；不通过就回退原段 */
 function toolLongformRewrite(args: Record<string, unknown>): ToolResult {
   const text = asText(args);
-  const opts = asOptions(args);
+  const opts = asOptions(args, text);
   if (args.splitWalls !== undefined && typeof args.splitWalls !== "boolean") {
     throw new ToolError("splitWalls 必须是布尔值");
   }
@@ -1479,13 +1551,20 @@ async function toolHumanizeWithLlm(args: Record<string, unknown>): Promise<ToolR
   const model =
     optStr(args, "model") || (process.env.QUAIWEI_MODEL ?? "").trim() || DEFAULT_API.model;
   const style = asStyleArg(args, "plain");
+  const autoBudget = args.llmAuto === true ? planLlmBudget(routeIntensity(text).tier) : null;
   const intensity =
-    typeof args.intensity === "number" && Number.isFinite(args.intensity)
-      ? Math.min(1, Math.max(0, args.intensity))
-      : 0.6;
-  const deep = args.deep === true;
-  const maxCalls = optInt(args, "maxCalls", 1, 100, deep ? 12 : 4);
-  const maxWaitSeconds = optInt(args, "maxWaitSeconds", 5, 600, 120);
+    args.intensity === "auto"
+      ? routeIntensity(text).intensity
+      : typeof args.intensity === "number" && Number.isFinite(args.intensity)
+        ? Math.min(1, Math.max(0, args.intensity))
+        : 0.6;
+  const deep = autoBudget ? autoBudget.deepMode : args.deep === true;
+  const maxCalls = autoBudget
+    ? autoBudget.maxApiCalls
+    : optInt(args, "maxCalls", 1, 100, deep ? 12 : 4);
+  const maxWaitSeconds = autoBudget
+    ? autoBudget.maxWaitSeconds
+    : optInt(args, "maxWaitSeconds", 5, 600, 120);
   const requestTimeoutSec = optInt(args, "requestTimeoutSec", 5, 600, 90);
   const target = args.target === undefined ? 0 : optInt(args, "target", 1, 100, 10);
   const cfg: ApiConfig = {
@@ -1496,14 +1575,17 @@ async function toolHumanizeWithLlm(args: Record<string, unknown>): Promise<ToolR
     apiKeys: apiKey,
     model,
     deepMode: deep,
-    strictFidelity: args.strict === true,
+    autoLlmBudget: autoBudget ? true : undefined,
+    strictFidelity: autoBudget ? autoBudget.strictFidelity : args.strict === true,
     style,
+    voiceSample: optStr(args, "voiceSample").slice(0, 5000),
     judgeModel: optStr(args, "judgeModel"),
     altModel: optStr(args, "altModel"),
     aggressiveLongRewrite: args.longAggressive === true,
     maxApiCalls: maxCalls,
     maxWaitSeconds,
     requestTimeoutMs: requestTimeoutSec * 1000,
+    contestSamples: autoBudget ? 1 : undefined,
     ...(target > 0 ? { deepTargetScore: target } : {}),
   };
   const r = await runLlmHumanize(
@@ -1524,6 +1606,9 @@ async function toolHumanizeWithLlm(args: Record<string, unknown>): Promise<ToolR
   notes.push(
     `LLM 通道：engine=${r.engine} ｜ usedApi=${r.usedApi} ｜ 模型 ${model} ｜ ${deep ? "深度闭环" : "单轮"}`,
   );
+  if (cfg.voiceSample) {
+    notes.push("声线样本：已注入（只学句长/标点/口气，不取样本事实）");
+  }
   notes.push(
     `本地去味自评分（aiScore）${before} → ${after}（与引擎共用词表，只作同篇参考，不是 detect_ai 的检测分或检测器官方分）`,
   );
@@ -1550,6 +1635,8 @@ async function toolHumanizeWithLlm(args: Record<string, unknown>): Promise<ToolR
       charsBefore: text.length,
       charsAfter: out.length,
       changed: out !== text,
+      intensityUsed: intensity,
+      llmBudget: autoBudget ? { ...autoBudget } : undefined,
       fidelityPass: fid.pass,
       fidelityProblems: fid.problems,
       numberWarning: numWarn,
@@ -1580,7 +1667,7 @@ function toolBatchHumanize(args: Record<string, unknown>): ToolResult {
     throw new ToolError(
       `texts 总字数 ${totalChars} 超过 ${MAX_TEXT_CHARS}，请分批调用或用 CLI：ai-humanizer batch`,
     );
-  const opts = asOptions(args);
+  const opts = asOptions(args, texts[0]);
   const variant = asVariant(args);
   const protect = asProtect(args);
   const forceLowRisk = args.forceLowRisk === true;
@@ -1604,7 +1691,9 @@ function toolBatchHumanize(args: Record<string, unknown>): ToolResult {
       const before = aiScore(t).score;
       const lowYield = isLowYieldRisk(t);
       const skip = lowYield && !forceLowRisk;
-      const base = skip ? t : humanize(t, opts);
+      const itemOpts =
+        args.intensity === "auto" ? { ...opts, intensity: routeIntensity(t).intensity } : opts;
+      const base = skip ? t : humanize(t, itemOpts);
       const out = skip ? t : applyRegionalVariant(base, variant).text;
       const after = aiScore(out).score;
       const fid = checkFidelityLocal(t, out);
@@ -1746,6 +1835,7 @@ const HANDLERS: Record<
 > = {
   humanize_text: toolHumanize,
   detect_ai: toolDetect,
+  preflight_diagnosis: toolPreflightDiagnosis,
   quality_report: toolReport,
   academic_report: toolAcademic,
   longform_check: toolLongformCheck,
