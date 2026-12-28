@@ -10,7 +10,7 @@
 > - **拖拽导入**：文件拖入窗口时显示松手提示遮罩；拖单个文件直接进入左侧原文，一次拖多个进入「批量处理」；拖入非文件内容（选中文字等）不触发遮罩。文件选择框 `accept`、按钮 title、批量面板文案同步加入 `.pdf`。
 > - **LLM 配置引导与「测试连接」**：设置面板顶部补三步说明（选预置/填地址 Key 模型 → 测试连接 → 启用并保存）；新增 `src/api/connection-test.ts`，用当前草稿配置发一条最小 Chat Completions 请求（20 秒超时、不保存、不占改写预算），成功显示模型与耗时，失败区分缺 Key/Base URL/模型、401/403 Key 无效、404 地址或模型不存在、429 限流、超时、非 JSON、缺少 choices 等情况；测试期间按钮禁用，改配置会清空旧结果并丢弃过期返回。
 > - **打包链同步**：`rebuild-app.cjs` 补 `pdf-extract.cjs`；`prune-dist.cjs` 保留 `pdfjs-dist` 的 Node 版运行文件并裁掉浏览器构建/查看器/类型声明/非必要 worker 与 source map；`verify-pruned.cjs` 补 pdfjs 关键文件与裁剪结果校验；`electron-shell-scripts.test.ts` 暴露面白名单加入 `pdfExtract`，通道扫描纳入 `pdf-extract.cjs`。
-> - **验证**：新增/更新用例 33 个（PDF 版面重建与桌面桥 8、主进程提取 3、app-fileio PDF 分支 4、连接测试 12、设置面板测试连接 3、App 导入/拖拽 5，以及安全基线调整）；全量 200 文件 / 3,411 用例通过（构建新产物后 `electron-shell-scripts.test.ts` 对 v0.9.106 产物复验通过）；tsc / eslint / prettier 通过；桌面端实机导入中文 PDF、拖拽与连接测试待本轮构建后验收。
+> - **验证**：新增/更新用例 33 个（PDF 版面重建与桌面桥 8、主进程提取 3、app-fileio PDF 分支 4、连接测试 12、设置面板测试连接 3、App 导入/拖拽 5，以及安全基线调整）；全量 200 文件 / 3,411 用例通过（`electron-shell-scripts.test.ts` 对裁剪后的 v0.9.106 产物复验通过）；tsc / eslint / prettier 通过；桌面实机验收（D 盘隔离配置）：导入真实中文 PDF 成功（155 字、1 页、3 段），「测试连接」对本地 OpenAI 兼容 mock 成功（18 ms），401 鉴权失败提示正确，保存配置后「LLM 单轮」端到端返回改写结果（4 处改动，151 字）；NSIS 安装包静默安装/启动/卸载通过。拖拽导入由用例覆盖，未做真实鼠标拖拽验收；测试连接未消耗真实厂商 API Key。
 > - **版本**：根包 / Electron 包 / 锁文件 / README / 两份使用说明 / 使用教程 / 两个启动脚本 / SKILL / 能力总览统一升到 **0.9.106**。
 > - **兼容性**：既有 txt/md/docx 导入、批量处理、LLM 正式改写链路行为不变；未配置 API 时测试连接只做本地校验，不触网。
 
