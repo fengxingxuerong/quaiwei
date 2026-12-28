@@ -12,11 +12,18 @@
  * 而且这样断言的是"用户真的能跑完一次"而不是"mock 返回了"。
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import { render, fireEvent, cleanup, waitFor, within } from "@testing-library/react";
 import App from "./App";
 import { aiScore } from "./engine/humanize";
 import { registerIndex } from "./engine/register-metrics";
-import { loadViewMode, saveDraft } from "./store";
+import {
+  loadApi,
+  loadEnhancementMode,
+  loadStructuralMode,
+  loadViewMode,
+  saveApi,
+  saveDraft,
+} from "./store";
 
 const INPUT_TEXT =
   "值得注意的是，随着人工智能技术的快速发展，AI 写作工具应运而生。综上所述，数字化办公不仅极大地提升了工作效率，而且有效地降低了运营成本。然而，技术的变革也带来了一系列值得关注的挑战。";
@@ -115,6 +122,74 @@ describe("简洁模式：默认形态", () => {
     for (const t of CORE_BUTTONS) {
       expect(getByText(t), `缺少主流程按钮：${t}`).toBeTruthy();
     }
+  });
+
+  it("场景预设一键切文风/保真开关并持久化，手动开关后高亮清空不跳到别的预设", async () => {
+    const ui = render(<App />);
+    const bar = ui.getByRole("group", { name: "场景预设" });
+    const thesis = within(bar).getByRole("button", { name: "论文摘要" });
+    expect(thesis.getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(thesis);
+    expect(thesis.getAttribute("aria-pressed")).toBe("true");
+    expect(ui.getByText(/已应用场景预设「论文摘要」/)).toBeTruthy();
+    await waitFor(() => {
+      const api = loadApi();
+      expect(api.style).toBe("academic");
+      expect(api.strictFidelity).toBe(true);
+      expect(api.enabled).toBe(false);
+      expect(loadEnhancementMode()).toBe(false);
+      expect(loadStructuralMode()).toBe(false);
+    });
+
+    fireEvent.click(within(bar).getByRole("button", { name: "工作周报" }));
+    expect(within(bar).getByRole("button", { name: "工作周报" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    expect(thesis.getAttribute("aria-pressed")).toBe("false");
+    await waitFor(() => {
+      const api = loadApi();
+      expect(api.style).toBe("plain");
+      expect(api.strictFidelity).toBe(true);
+      expect(api.enabled).toBe(false);
+      expect(loadStructuralMode()).toBe(true);
+    });
+
+    // 专业视图里手动关掉「句序重排」：高亮应清空，不能因为组合等于公文通知就跳过去
+    fireEvent.click(ui.getByText("专业"));
+    const structural = ui.getByLabelText("句序重排") as HTMLInputElement;
+    expect(structural.checked).toBe(true);
+    fireEvent.click(structural);
+    expect(structural.checked).toBe(false);
+    expect(within(bar).getByRole("button", { name: "工作周报" }).getAttribute("aria-pressed")).toBe(
+      "false",
+    );
+    expect(within(bar).getByRole("button", { name: "公文通知" }).getAttribute("aria-pressed")).toBe(
+      "false",
+    );
+    expect(ui.getByText("一键切文风与保真开关，不会自动开启 API")).toBeTruthy();
+    expect(loadStructuralMode()).toBe(false);
+  });
+
+  it("场景预设不改变 API 启用状态，也不丢已配置的 Key、不给结果凭空开 LLM", async () => {
+    saveApi({
+      ...loadApi(),
+      enabled: true,
+      apiKey: "sk-test-not-real",
+      style: "plain",
+      strictFidelity: false,
+    });
+    const ui = render(<App />);
+    const engineBefore = ui.container.querySelector(".engine-info")?.textContent ?? "";
+    expect(engineBefore).toMatch(/LLM 单轮|深度模式/);
+    fireEvent.click(ui.getByRole("button", { name: "小红书" }));
+    expect(ui.container.querySelector(".engine-info")?.textContent).toBe(engineBefore);
+    await waitFor(() => {
+      const api = loadApi();
+      expect(api.style).toBe("casual");
+      expect(api.enabled).toBe(true);
+      expect(api.apiKey).toBe("sk-test-not-real");
+    });
   });
 
   it("工程面板入口一个都不出现（那些词对只想改稿的人是噪音）", () => {

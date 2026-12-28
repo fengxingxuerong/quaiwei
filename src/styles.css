@@ -227,6 +227,53 @@ button.sm,
   padding: 15px 0;
   flex-wrap: wrap;
 }
+.scenario-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  padding: 0 0 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.scenario-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.scenario-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.scene-chip {
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.scene-chip:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.scene-chip.active {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: rgba(83, 223, 237, 0.1);
+  font-weight: 600;
+}
+.scenario-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
 .workspace-title {
   font-size: 16px;
   font-weight: 600;
@@ -1133,6 +1180,21 @@ select:focus-visible,
   .workspace-head {
     min-height: 64px;
     gap: 10px;
+  }
+  .scenario-bar {
+    padding-bottom: 10px;
+    font-size: 12px;
+  }
+  .scenario-label {
+    display: none;
+  }
+  .scene-chip {
+    min-height: 38px;
+    padding-inline: 12px;
+  }
+  .scenario-hint {
+    flex-basis: 100%;
+    margin-left: 0;
   }
   .brand {
     font-size: 19px;

@@ -93,6 +93,14 @@ import { PipelineTracePanel } from "./components/PipelineTrace";
 import type { PipelineTrace } from "./engine/pipeline-trace";
 import { usePplFlow } from "./hooks/usePplFlow";
 import { buildHumanizeNote, describeEdit, formatRestoredNote } from "./app-messages";
+import {
+  findScenarioPreset,
+  matchScenarioPreset,
+  scenarioPresetTitle,
+  SCENARIO_PRESETS,
+  type ScenarioPreset,
+  type ScenarioPresetId,
+} from "./scenario-presets";
 
 type Score = ScoreBreakdown;
 
@@ -159,6 +167,20 @@ export default function App({
     "main" | "narrative" | "dialogue" | "humanHand" | null
   >(null);
   const [api, setApi] = useState<ApiConfig>(initialApi ?? loadApi());
+  /**
+   * 当前高亮的场景预设：显式记录「用户点了哪个」，不靠四项开关反推。
+   * 反推会让手动关掉「句序重排」的工作周报瞬间跳到公文通知；显式记录后，
+   * 手工改任一预设相关开关就清空高亮，直到用户再点一个预设。
+   */
+  const [scenarioId, setScenarioId] = useState<ScenarioPresetId | null>(() => {
+    const matched = matchScenarioPreset({
+      style: api.style,
+      strictFidelity: api.strictFidelity ?? false,
+      enhancementMode,
+      structuralMode,
+    });
+    return matched?.id ?? null;
+  });
   const [detector, setDetector] = useState<DetectorConfig>(initialDetector ?? loadDetector());
   /** v0.9.72：多档检测器预设（设置里存的），批量面板用来挑「哪些档参与对比」 */
   const detectorPresets: DetectorPreset[] = loadDetectorPresets();
@@ -545,6 +567,28 @@ export default function App({
     setShowDetectFeatures(false);
   }
 
+  /**
+   * v0.9.107 场景预设：只改文风与三个开关，不碰 API 启用状态、原文和已有结果。
+   * 文风/严格保真走 persistApiConfig（桌面版 Key 仍留在 safeStorage，不会被写成明文）。
+   */
+  function handleScenarioPreset(preset: ScenarioPreset) {
+    const nextApi: ApiConfig = {
+      ...api,
+      style: preset.style,
+      strictFidelity: preset.strictFidelity,
+    };
+    setApi(nextApi);
+    void persistApiConfig(nextApi);
+    setEnhancementMode(preset.enhancementMode);
+    saveEnhancementMode(preset.enhancementMode);
+    setStructuralMode(preset.structuralMode);
+    saveStructuralMode(preset.structuralMode);
+    setScenarioId(preset.id);
+    setNote(
+      `已应用场景预设「${preset.label}」：${preset.summary}。不会自动开启 API，点「去味」生效。`,
+    );
+  }
+
   async function handleSaveSettings(
     a: ApiConfig,
     d: DetectorConfig,
@@ -579,6 +623,14 @@ export default function App({
     setLocal(l);
     setProtectedTermsRaw(terms);
     setPrivacyMode(privacy);
+    // 设置里改了文风/严格保真/表达增强才清掉预设高亮；只保存 Key、检测器或术语时保留
+    if (
+      a.style !== api.style ||
+      (a.strictFidelity ?? false) !== (api.strictFidelity ?? false) ||
+      enhancement !== enhancementMode
+    ) {
+      setScenarioId(null);
+    }
     setShowSettings(false);
     setNote(
       privacy
@@ -1011,6 +1063,7 @@ export default function App({
                 onChange={(e) => {
                   setEnhancementMode(e.target.checked);
                   saveEnhancementMode(e.target.checked);
+                  setScenarioId(null);
                 }}
               />
               表达增强
@@ -1047,6 +1100,7 @@ export default function App({
                 onChange={(e) => {
                   setStructuralMode(e.target.checked);
                   saveStructuralMode(e.target.checked);
+                  setScenarioId(null);
                 }}
               />
               句序重排
@@ -1111,6 +1165,34 @@ export default function App({
           {privacyMode && <span>隐私模式</span>}
         </div>
       </div>
+      {(() => {
+        const activeScenario = scenarioId ? findScenarioPreset(scenarioId) : null;
+        return (
+          <div className="scenario-bar" role="group" aria-label="场景预设">
+            <span className="scenario-label">场景预设</span>
+            <div className="scenario-list">
+              {SCENARIO_PRESETS.map((preset) => {
+                const active = activeScenario?.id === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={`scene-chip${active ? " active" : ""}`}
+                    aria-pressed={active}
+                    title={scenarioPresetTitle(preset)}
+                    onClick={() => handleScenarioPreset(preset)}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="scenario-hint">
+              {activeScenario ? activeScenario.summary : "一键切文风与保真开关，不会自动开启 API"}
+            </span>
+          </div>
+        );
+      })()}
       <main className="grid">
         <TextPane
           label="原文"
