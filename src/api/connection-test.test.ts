@@ -4,6 +4,7 @@ import { testApiConnection } from "./connection-test";
 import { DEFAULT_API } from "./llm-config";
 
 afterEach(() => {
+  delete window.proxy;
   vi.restoreAllMocks();
 });
 
@@ -178,5 +179,126 @@ describe("testApiConnection", () => {
     });
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error).toContain("网络请求失败：fetch failed");
+  });
+
+  it("未提供 fetchImpl 时使用全局 fetch；baseUrl 为 undefined 按空值处理", async () => {
+    const spy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(JSON.stringify({ choices: [] }), { status: 200 }));
+    const ok = await testApiConnection(makeCfg());
+    expect(ok.ok).toBe(true);
+    expect(spy).toHaveBeenCalledTimes(1);
+    const missing = await testApiConnection(makeCfg({ baseUrl: undefined as unknown as string }));
+    expect(missing).toEqual({ ok: false, error: "请先填写 Base URL（接口地址）" });
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("推理强度（顶层 / 嵌套）与关闭思考字段按配置发送", async () => {
+    const bodies: Array<Record<string, unknown>> = [];
+    const fetchImpl = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return new Response(JSON.stringify({ choices: [] }), { status: 200 });
+    });
+    await testApiConnection(
+      makeCfg({
+        reasoningEffort: "high",
+        reasoningEffortFormat: "top-level",
+        disableThinking: true,
+      }),
+      { fetchImpl: fetchImpl as unknown as typeof fetch },
+    );
+    await testApiConnection(makeCfg({ reasoningEffort: "low", reasoningEffortFormat: "nested" }), {
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    expect(bodies[0].reasoning_effort).toBe("high");
+    expect(bodies[0].thinking).toEqual({ type: "disabled" });
+    expect(bodies[0].reasoning).toBeUndefined();
+    expect(bodies[1].reasoning).toEqual({ effort: "low" });
+    expect(bodies[1].reasoning_effort).toBeUndefined();
+  });
+
+  it("接口地址解析失败：返回可读错误而不发起请求", async () => {
+    window.proxy = { port: () => null };
+    const fetchImpl = vi.fn();
+    const res = await testApiConnection(
+      makeCfg({ baseUrl: "https://developer.amd.com.cn/radeon/api/v1" }),
+      { fetchImpl },
+    );
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.error).toContain("接口地址无效");
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("401/403/404/429/500 空响应体时不拼多余的详情分隔符", async () => {
+    for (const status of [401, 403, 404, 429, 500]) {
+      const fetchImpl = vi.fn(async () => new Response(null, { status }));
+      const res = await testApiConnection(makeCfg(), {
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+      });
+      expect(res.ok).toBe(false);
+      if (!res.ok) {
+        expect(res.error).toContain(String(status));
+        expect(res.error).not.toContain(" · ");
+        expect(res.error.endsWith("：")).toBe(false);
+      }
+    }
+  });
+
+  it("非 2xx 响应的详情支持对象 error、纯文本与空 JSON 对象", async () => {
+    const detailOf = async (status: number, body: string) => {
+      const fetchImpl = vi.fn(async () => new Response(body, { status }));
+      const res = await testApiConnection(makeCfg(), {
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+      });
+      return res.ok ? "" : res.error;
+    };
+    expect(await detailOf(500, JSON.stringify({ error: { message: "quota low" } }))).toContain(
+      "quota low",
+    );
+    expect(await detailOf(500, JSON.stringify({ error: { code: "E500" } }))).toContain(
+      '"code":"E500"',
+    );
+    expect(await detailOf(500, "{}")).toContain("：{}");
+  });
+
+  it("200 响应的 error 字段支持对象、空消息兜底与 null 响应体", async () => {
+    const errorOf = async (body: string) => {
+      const fetchImpl = vi.fn(async () => new Response(body, { status: 200 }));
+      const res = await testApiConnection(makeCfg(), {
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+      });
+      return res.ok ? "" : res.error;
+    };
+    expect(await errorOf(JSON.stringify({ error: { message: "model blocked" } }))).toContain(
+      "model blocked",
+    );
+    expect(await errorOf(JSON.stringify({ error: { code: "X" } }))).toContain('"code":"X"');
+    expect(await errorOf(JSON.stringify({ error: { message: "" } }))).toContain("未知错误");
+    expect(await errorOf("null")).toContain("缺少 choices");
+  });
+
+  it("响应体读取失败按空串处理；非 Error 抛错也能读出文本", async () => {
+    const readFail = {
+      ok: false,
+      status: 502,
+      text: async () => {
+        throw new Error("stream broken");
+      },
+    } as unknown as Response;
+    const r1 = await testApiConnection(makeCfg(), {
+      fetchImpl: vi.fn(async () => readFail) as unknown as typeof fetch,
+    });
+    expect(r1.ok).toBe(false);
+    if (!r1.ok) {
+      expect(r1.error).toContain("接口返回 502");
+      expect(r1.error).not.toContain("：");
+    }
+    const r2 = await testApiConnection(makeCfg(), {
+      fetchImpl: vi.fn(async () => {
+        throw "plain failure";
+      }) as unknown as typeof fetch,
+    });
+    expect(r2.ok).toBe(false);
+    if (!r2.ok) expect(r2.error).toContain("网络请求失败：plain failure");
   });
 });
