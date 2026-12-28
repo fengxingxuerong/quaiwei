@@ -15,6 +15,8 @@
  * 本文件只依赖 Node 内置模块 + 本仓引擎，打包后是单文件 `dist-cli/quaiwei-mcp.mjs`。
  */
 import readline from "node:readline";
+import fs from "node:fs";
+import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { readPackageVersion } from "../pkg-version";
 import { humanize, adviceFor } from "../engine/humanize";
@@ -32,6 +34,8 @@ import { applyRegionalVariant, formatRegionalSummary } from "../engine/regional-
 import { academicAudit, formatAcademicReport } from "../engine/academic-check";
 import { reviewRelations } from "../engine/meaning";
 import { setProtectedTerms } from "../engine/term-protect";
+import { parseProjectProfile, PROJECT_PROFILE_FILE } from "../engine/project-profile";
+import { extractVoiceProfile, VOICE_SAMPLE_MIN } from "../engine/voice-profile";
 import { scoreViaDetector, type DetectorConfig } from "../api/detector";
 import type { HumanizeOptions, RewriteStyle } from "../engine/humanize-primitives";
 import {
@@ -103,6 +107,7 @@ const INSTRUCTIONS = [
   "不等于通过了任何检测器；本工具不承诺通过任何检测。注意两套分不是一回事：",
   "preflight_diagnosis 先给 6 个本地信号和建议档位（不改稿、不调模型），适合在 humanize_text 前判断要不要改；",
   'humanize_text 的 intensity 传 "auto" 会按诊断选快速/标准/严格，只影响本地力度，不会自动开 LLM；',
+  "项目偏好：不传 profile 时自动读当前工作目录的 .quaiwei.md（同 CLI）；`## 不动` 术语注入 protect，`## 语感样本` 只给 humanize_with_llm；显式 protect/voiceSample 优先，profile 传空字符串可关闭；",
   "detect_ai / longform_check 用检测分 detectAI；humanize_text / quality_report / batch_humanize / humanize_with_llm",
   "返回的 scoreBefore/scoreAfter 是去味自评分 aiScore，同一篇稿数值会不同，不要直接相减比较。",
   "要真实刻度可给 detect_ai 传 detectorUrl 送外部检测器（不传 URL 就完全离线、不出网）。",
@@ -152,6 +157,16 @@ const TEXT_PROP = {
   type: "string",
   minLength: 1,
   description: "待处理的中文纯文本（不要包 Markdown 代码块围栏）",
+};
+
+/**
+ * 项目偏好文件 `.quaiwei.md`（与 CLI `--profile` 同一个解析层 parseProjectProfile）：
+ * 不传 → 自动找 process.cwd()/.quaiwei.md（同 CLI 默认）；显式路径优先；传 "" 关闭自动读取。
+ */
+const PROFILE_PROP = {
+  type: "string",
+  description:
+    '项目偏好文件 .quaiwei.md 的路径（与 CLI --profile 同一份文件格式）：不传时自动读当前工作目录下的 .quaiwei.md；显式路径优先；传 "" 关闭自动读取。`## 不动` 的术语注入 protect（与 protect 数组合并），`## 语感样本` 只在 humanize_with_llm 里当 voiceSample 用（显式 voiceSample 优先）',
 };
 
 const OPTION_PROPS = {
@@ -217,6 +232,7 @@ const OPTION_PROPS = {
     description:
       "低收益风险稿（书面标记密度≤8/千字，判据同 CLI --skip-low-risk）默认原样退回、不改写；传 true 才强制改写。默认 false——实测这类稿改写后可能反而更像 AI",
   },
+  profile: PROFILE_PROP,
 };
 
 export const TOOLS: ToolDef[] = [
@@ -248,6 +264,7 @@ export const TOOLS: ToolDef[] = [
         regional: { type: "object" },
         lowYieldRisk: BOOL,
         skippedLowRisk: BOOL,
+        profile: { type: "object" },
       },
       ["text", "scoreBefore", "scoreAfter", "changed", "fidelityPass"],
     ),
@@ -349,6 +366,7 @@ export const TOOLS: ToolDef[] = [
         adviceCode: STR,
         lowYieldRisk: BOOL,
         skippedLowRisk: BOOL,
+        profile: { type: "object" },
       },
       ["text", "scoreBefore", "scoreAfter", "changes", "fidelityPass"],
     ),
@@ -432,6 +450,7 @@ export const TOOLS: ToolDef[] = [
         style: OPTION_PROPS.style,
         seed: OPTION_PROPS.seed,
         protect: OPTION_PROPS.protect,
+        profile: PROFILE_PROP,
         splitWalls: {
           type: "boolean",
           description: "是否切墙段，默认 true；false 只改模板段",
@@ -467,6 +486,7 @@ export const TOOLS: ToolDef[] = [
         fidelityReviews: NUM,
         targetDetails: { type: "array", items: { type: "object" } },
         summary: STR,
+        profile: { type: "object" },
       },
       ["text", "visibleChars", "eligible", "summary"],
     ),
@@ -617,8 +637,9 @@ export const TOOLS: ToolDef[] = [
           type: "string",
           maxLength: 5000,
           description:
-            "可选：2~3 段本人写作样本（≥100 可见字符），只学句长节奏、标点和口气，不学样本里的事实；仅 LLM 通道生效。与 CLI --voice-sample / 设置面板「声线样本」同一口径",
+            "可选：2~3 段本人写作样本（≥100 可见字符），只学句长节奏、标点和口气，不学样本里的事实；仅 LLM 通道生效。与 CLI --voice-sample / 设置面板「声线样本」同一口径；不传时若项目偏好 .quaiwei.md 有 `## 语感样本` 则用它的（见 profile）",
         },
+        profile: PROFILE_PROP,
         enhancement: OPTION_PROPS.enhancement,
         longAggressive: {
           type: "boolean",
@@ -672,6 +693,7 @@ export const TOOLS: ToolDef[] = [
         numberWarning: NULLABLE_STR,
         adviceCode: STR,
         longSelective: { type: "object" },
+        profile: { type: "object" },
       },
       ["text", "engine", "usedApi", "scoreBefore", "scoreAfter", "fidelityPass"],
     ),
@@ -721,6 +743,7 @@ export const TOOLS: ToolDef[] = [
             },
           },
         },
+        profile: { type: "object" },
       },
       ["count", "changed", "items"],
     ),
@@ -919,6 +942,72 @@ function asProtect(args: Record<string, unknown>): string[] | null {
 }
 
 /**
+ * 项目级偏好文件 `.quaiwei.md`：与 CLI `--profile` 共用同一解析层 parseProjectProfile，
+ * 三端（CLI / 桌面导入 / MCP）同一份文件格式、同一套边界：
+ *   - 不传 profile → 自动找 cwd/.quaiwei.md（没有就静默不用，同 CLI 默认）；
+ *   - 显式 profile 路径 → 用它；不存在/读不了明确报错，不静默忽略；
+ *   - profile: "" → 关闭自动读取（调用方想隔离 cwd 下的偏好时用）。
+ * 只在本次工具调用内生效：术语由调用方 setProtectedTerms + try/finally 清理，不写全局配置。
+ */
+export interface ProjectProfileInfo {
+  name: string;
+  terms: string[];
+  voiceSample: string;
+}
+
+export function resolveProjectProfile(
+  args: Record<string, unknown>,
+  cwd: string = process.cwd(),
+): ProjectProfileInfo | null {
+  const raw = args.profile;
+  if (raw !== undefined && raw !== null && typeof raw !== "string")
+    throw new ToolError('profile 必须是文件路径字符串（传 "" 关闭自动读取）');
+  const explicit = typeof raw === "string" ? raw.trim() : null;
+  if (explicit === "") return null;
+  const file =
+    explicit === null ? path.resolve(cwd, PROJECT_PROFILE_FILE) : path.resolve(cwd, explicit);
+  if (explicit === null && !fs.existsSync(file)) return null;
+  if (!fs.existsSync(file)) throw new ToolError(`项目偏好文件不存在：${file}`);
+  let content: string;
+  try {
+    content = fs.readFileSync(file, "utf-8");
+  } catch (e) {
+    throw new ToolError(`读项目偏好失败（${file}）：${e instanceof Error ? e.message : String(e)}`);
+  }
+  const parsed = parseProjectProfile(content);
+  return { name: path.basename(file), terms: parsed.terms, voiceSample: parsed.voiceSample };
+}
+
+/** 显式 protect + 项目偏好术语合并去重；两者都没有返回 null（不碰进程级状态） */
+function mergeProtectedTerms(
+  profile: ProjectProfileInfo | null,
+  protect: string[] | null,
+): string[] | null {
+  const merged = [...new Set([...(protect ?? []), ...(profile?.terms ?? [])])];
+  return merged.length ? merged : null;
+}
+
+/** 项目偏好被这条通道真正消费时，给返回文本加一行实话（没用上就不写） */
+function profileNote(profile: ProjectProfileInfo | null, channel: "local" | "llm"): string | null {
+  if (!profile) return null;
+  const bits: string[] = [];
+  if (channel === "local" && profile.terms.length) bits.push(`术语 ${profile.terms.length} 个`);
+  if (channel === "llm" && extractVoiceProfile(profile.voiceSample))
+    bits.push(`声线样本 ${profile.voiceSample.length} 字`);
+  return bits.length ? `项目偏好：${profile.name}（${bits.join(" / ")}）` : null;
+}
+
+/** structuredContent 里的 profile 摘要：偏好文件里解析出了什么（terms / voiceSampleChars） */
+function profileSummary(profile: ProjectProfileInfo | null): Record<string, unknown> | undefined {
+  if (!profile) return undefined;
+  return {
+    file: profile.name,
+    terms: profile.terms.length,
+    voiceSampleChars: profile.voiceSample.length,
+  };
+}
+
+/**
  * 外部检测器配置：给了 detectorUrl 才启用。凭证/路径/刻度不校验语义——
  * 错了会在送检时拿到明确的报错（401 原因、路径取不到分），比在这里猜更诚实。
  */
@@ -945,10 +1034,11 @@ function toolHumanize(args: Record<string, unknown>): ToolResult {
   const text = asText(args);
   const opts = asOptions(args, text);
   const variant = asVariant(args);
-  const protect = asProtect(args);
+  const profile = resolveProjectProfile(args);
+  const protect = mergeProtectedTerms(profile, asProtect(args));
   if (protect) setProtectedTerms(protect);
   try {
-    return runHumanize(text, opts, variant, args.forceLowRisk === true);
+    return runHumanize(text, opts, variant, args.forceLowRisk === true, profile);
   } finally {
     if (protect) setProtectedTerms([]); // 进程级状态用完即清，不许泄漏到下一次调用
   }
@@ -959,6 +1049,7 @@ function runHumanize(
   opts: HumanizeOptions,
   variant: "zh-TW" | undefined,
   forceLowRisk = false,
+  profile: ProjectProfileInfo | null = null,
 ): ToolResult {
   const before = aiScore(text).score;
   // v0.9.96：低收益风险稿默认原样退回（与 CLI --skip-low-risk 同判据同行为）。
@@ -975,6 +1066,8 @@ function runHumanize(
   const after = aiScore(out).score;
   const advice = adviceFor(text, before);
   const notes: string[] = [];
+  const pNote = profileNote(profile, "local");
+  if (pNote) notes.push(pNote);
 
   if (regional && variant) notes.push(`地区校正（${variant}）：${formatRegionalSummary(regional)}`);
   if (skip) {
@@ -1022,6 +1115,7 @@ function runHumanize(
           : undefined,
       lowYieldRisk: lowYield,
       skippedLowRisk: skip,
+      profile: profileSummary(profile),
     },
   };
 }
@@ -1126,10 +1220,11 @@ function toolReport(args: Record<string, unknown>): ToolResult {
   const text = asText(args);
   const opts = asOptions(args, text);
   const variant = asVariant(args);
-  const protect = asProtect(args);
+  const profile = resolveProjectProfile(args);
+  const protect = mergeProtectedTerms(profile, asProtect(args));
   if (protect) setProtectedTerms(protect);
   try {
-    return runReport(text, opts, variant, protect ?? [], args.forceLowRisk === true);
+    return runReport(text, opts, variant, protect ?? [], args.forceLowRisk === true, profile);
   } finally {
     if (protect) setProtectedTerms([]);
   }
@@ -1141,6 +1236,7 @@ function runReport(
   variant: "zh-TW" | undefined,
   protect: string[],
   forceLowRisk = false,
+  profile: ProjectProfileInfo | null = null,
 ): ToolResult {
   const before = aiScore(text).score;
   const lowYield = isLowYieldRisk(text);
@@ -1167,6 +1263,8 @@ function runReport(
   lines.push(
     "去味自评分（aiScore）只用于同篇前后对比，与 detect_ai 的检测分（detectAI）是两套口径，也都与检测器官方分无标定关系。",
   );
+  const pNote = profileNote(profile, "local");
+  if (pNote) lines.push(pNote);
 
   lines.push("");
   lines.push("## 改了什么");
@@ -1265,6 +1363,7 @@ function runReport(
       adviceCode: advice.code,
       lowYieldRisk: lowYield,
       skippedLowRisk: skip,
+      profile: profileSummary(profile),
     },
   };
 }
@@ -1397,7 +1496,8 @@ function toolLongformRewrite(args: Record<string, unknown>): ToolResult {
   if (args.force !== undefined && typeof args.force !== "boolean") {
     throw new ToolError("force 必须是布尔值");
   }
-  const protect = asProtect(args);
+  const profile = resolveProjectProfile(args);
+  const protect = mergeProtectedTerms(profile, asProtect(args));
   if (protect) setProtectedTerms(protect);
   try {
     const r = rewriteLongform(text, {
@@ -1409,6 +1509,7 @@ function toolLongformRewrite(args: Record<string, unknown>): ToolResult {
     const summary = r.report.eligible
       ? `可见 ${r.report.visibleChars} 字 · 目标段 ${r.report.changedTargets}/${r.report.targetCount} · 动作 ${r.report.actionsApplied}（纯动作 ${r.report.actionOnlyTargets}） · 切墙 ${r.report.splitWalls} · compare block ${r.report.fidelityBlocks} / review ${r.report.fidelityReviews}`
       : `可见 ${r.report.visibleChars} 字，未超过 ${1200} 字门槛，原样返回`;
+    const pNote = profileNote(profile, "local");
     const lines = [
       "# 长文定向重写（离线）",
       "",
@@ -1416,6 +1517,7 @@ function toolLongformRewrite(args: Record<string, unknown>): ToolResult {
       "",
       "---",
       summary,
+      ...(pNote ? [pNote] : []),
       r.report.eligible
         ? "边界：只改模板段与墙段排版；每段 compare block/review 必须为 0，否则回退。长文骨架的章节重排不在此工具范围内。"
         : "边界：长文重写只处理 >1200 可见字；短稿请用 humanize_text。",
@@ -1426,6 +1528,7 @@ function toolLongformRewrite(args: Record<string, unknown>): ToolResult {
         text: r.text,
         ...r.report,
         summary,
+        profile: profileSummary(profile),
       },
     };
   } finally {
@@ -1551,6 +1654,10 @@ async function toolHumanizeWithLlm(args: Record<string, unknown>): Promise<ToolR
   const model =
     optStr(args, "model") || (process.env.QUAIWEI_MODEL ?? "").trim() || DEFAULT_API.model;
   const style = asStyleArg(args, "plain");
+  const profile = resolveProjectProfile(args);
+  // 显式 voiceSample 优先（同 CLI：--voice-sample 显式给出时以它为准）；没给才落到项目偏好 `## 语感样本`
+  const explicitVoice = optStr(args, "voiceSample").slice(0, 5000);
+  const profileVoice = explicitVoice ? "" : (profile?.voiceSample ?? "");
   const autoBudget = args.llmAuto === true ? planLlmBudget(routeIntensity(text).tier) : null;
   const intensity =
     args.intensity === "auto"
@@ -1578,7 +1685,7 @@ async function toolHumanizeWithLlm(args: Record<string, unknown>): Promise<ToolR
     autoLlmBudget: autoBudget ? true : undefined,
     strictFidelity: autoBudget ? autoBudget.strictFidelity : args.strict === true,
     style,
-    voiceSample: optStr(args, "voiceSample").slice(0, 5000),
+    voiceSample: explicitVoice || profileVoice,
     judgeModel: optStr(args, "judgeModel"),
     altModel: optStr(args, "altModel"),
     aggressiveLongRewrite: args.longAggressive === true,
@@ -1606,9 +1713,13 @@ async function toolHumanizeWithLlm(args: Record<string, unknown>): Promise<ToolR
   notes.push(
     `LLM 通道：engine=${r.engine} ｜ usedApi=${r.usedApi} ｜ 模型 ${model} ｜ ${deep ? "深度闭环" : "单轮"}`,
   );
-  if (cfg.voiceSample) {
+  if (cfg.voiceSample && extractVoiceProfile(cfg.voiceSample)) {
     notes.push("声线样本：已注入（只学句长/标点/口气，不取样本事实）");
+  } else if (cfg.voiceSample) {
+    notes.push(`声线样本不足 ${VOICE_SAMPLE_MIN} 可见字符，未注入（短样本不画像）`);
   }
+  const pNote = profileVoice ? profileNote(profile, "llm") : null;
+  if (pNote) notes.push(pNote);
   notes.push(
     `本地去味自评分（aiScore）${before} → ${after}（与引擎共用词表，只作同篇参考，不是 detect_ai 的检测分或检测器官方分）`,
   );
@@ -1642,6 +1753,7 @@ async function toolHumanizeWithLlm(args: Record<string, unknown>): Promise<ToolR
       numberWarning: numWarn,
       adviceCode: advice.code,
       longSelective: r.longSelective,
+      profile: profileSummary(profile),
     },
   };
 }
@@ -1669,7 +1781,8 @@ function toolBatchHumanize(args: Record<string, unknown>): ToolResult {
     );
   const opts = asOptions(args, texts[0]);
   const variant = asVariant(args);
-  const protect = asProtect(args);
+  const profile = resolveProjectProfile(args);
+  const protect = mergeProtectedTerms(profile, asProtect(args));
   const forceLowRisk = args.forceLowRisk === true;
   if (protect) setProtectedTerms(protect);
   let items: {
@@ -1717,8 +1830,10 @@ function toolBatchHumanize(args: Record<string, unknown>): ToolResult {
   }
   const changed = items.filter((it) => it.changed).length;
   const skippedLow = items.filter((it) => it.skippedLowRisk).length;
+  const pNote = profileNote(profile, "local");
   const lines: string[] = [
     `批量去味完成：${items.length} 篇，改动 ${changed} 篇${skippedLow ? `，低收益风险原样退回 ${skippedLow} 篇` : ""}（本地引擎，同 seed 可复现）`,
+    ...(pNote ? [pNote] : []),
   ];
   for (const it of items) {
     lines.push(
@@ -1729,7 +1844,13 @@ function toolBatchHumanize(args: Record<string, unknown>): ToolResult {
   }
   return {
     content: [{ type: "text", text: lines.join("\n") }],
-    structuredContent: { count: items.length, changed, skippedLowRisk: skippedLow, items },
+    structuredContent: {
+      count: items.length,
+      changed,
+      skippedLowRisk: skippedLow,
+      items,
+      profile: profileSummary(profile),
+    },
   };
 }
 

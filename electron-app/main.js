@@ -218,6 +218,32 @@ function createWindow() {
   // 加载打包进来的 Web 构建（dist 内容）
   win.loadFile(path.join(__dirname, "index.html"));
 
+  // 导出保存框：给系统对话框一个可读标题（默认是 blob:file:///...），
+  // 用户点保存/取消后把真实结果回报渲染层，避免对话框还没确认就显示「已导出」。
+  const sendDownloadDone = (state, filename) => {
+    if (!win.isDestroyed()) win.webContents.send("download-done", { state, filename });
+  };
+  session.defaultSession.on("will-download", (_event, item) => {
+    const filename = item.getFilename();
+    const ext = (filename.split(".").pop() || "").toLowerCase();
+    const filters =
+      ext === "docx"
+        ? [{ name: "Word 文档", extensions: ["docx"] }]
+        : ext === "zip"
+          ? [{ name: "ZIP 压缩包", extensions: ["zip"] }]
+          : [{ name: "文本文件", extensions: ["txt"] }];
+    try {
+      item.setSaveDialogOptions({
+        title: "保存导出的文件",
+        defaultPath: filename,
+        filters,
+      });
+    } catch {
+      /* 旧版 Electron 不支持 setSaveDialogOptions 时沿用默认保存框 */
+    }
+    item.once("done", (_e, state) => sendDownloadDone(state, filename));
+  });
+
   // 隐藏默认菜单，更像原生产品
   win.setMenuBarVisibility(false);
 

@@ -34,4 +34,11 @@ describe("改写概览", () => {
     fireEvent.click(getByText(/打开审阅 · 核对作者视角/));
     expect(go).toHaveBeenCalledOnce();
   });
+  it("脚注不点名具体检测器品牌（v0.9.103）", () => {
+    const { getByText, container } = render(
+      <EditOverview input="原稿。" output="改写。" style="plain" onReview={() => {}} />,
+    );
+    expect(getByText("仅本地分析 · 不代表任何外部检测器结果")).toBeTruthy();
+    expect(container.textContent).not.toContain("朱雀");
+  });
 });

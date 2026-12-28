@@ -793,6 +793,7 @@ export default function App({
    * 这里只做状态接线；行为与文案逐字保留。
    */
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const pendingDownloadRef = useRef<{ kind: "txt" | "docx"; name: string } | null>(null);
 
   function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
@@ -823,8 +824,15 @@ export default function App({
     try {
       const name = makeDatedName("docx");
       const blob = await exportDocxBlob(output);
+      pendingDownloadRef.current = { kind: "docx", name };
+      const desktop = Boolean(window.downloads?.onDone);
       downloadBlob(blob, name);
-      setNote("已导出 .docx（纯文本内容，Word/WPS 可打开）。");
+      // 桌面版保存框要等用户选位置：先报「正在导出」，完成后由主进程事件回填真实结果
+      setNote(
+        desktop
+          ? `正在导出 ${name}…请在弹窗里选择保存位置`
+          : "已导出 .docx（纯文本内容，Word/WPS 可打开）。",
+      );
     } catch (err: unknown) {
       setNote(`docx 导出失败：${err instanceof Error ? err.message : String(err)}`);
     }
@@ -833,14 +841,37 @@ export default function App({
   function handleExport() {
     if (!output) return;
     const name = makeDatedName("txt");
+    pendingDownloadRef.current = { kind: "txt", name };
+    const desktop = Boolean(window.downloads?.onDone);
     downloadBlob(makeTxtBlob(output), name);
-    setNote(`已导出 ${name}`);
+    setNote(desktop ? `正在导出 ${name}…请在弹窗里选择保存位置` : `已导出 ${name}`);
   }
 
   const checkPanel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (academic || review) checkPanel.current?.scrollIntoView?.({ block: "nearest" });
-  }, [academic, review]);
+    if (academic || review || claims) checkPanel.current?.scrollIntoView?.({ block: "nearest" });
+  }, [academic, review, claims]);
+
+  // 桌面版导出：主进程在保存框确认/取消后回报 done，避免保存框还没选就谎报「已导出」
+  useEffect(() => {
+    if (!window.downloads?.onDone) return;
+    return window.downloads.onDone((info) => {
+      const pending = pendingDownloadRef.current;
+      if (!pending) return;
+      pendingDownloadRef.current = null;
+      if (info.state === "completed") {
+        setNote(
+          pending.kind === "docx"
+            ? `已导出 ${pending.name}（纯文本内容，Word/WPS 可打开）。`
+            : `已导出 ${pending.name}`,
+        );
+      } else if (info.state === "cancelled") {
+        setNote("已取消导出");
+      } else {
+        setNote(`导出中断：${pending.name}`);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

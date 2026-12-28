@@ -452,7 +452,7 @@ describe("electron 安全基线", () => {
     expect(preload).not.toMatch(/exposeInMainWorld\(\s*["']process["']/);
   });
 
-  it("preload 的暴露面就是这五个 namespace（改名会静默打断渲染层）", () => {
+  it("preload 的暴露面就是这六个 namespace（改名会静默打断渲染层）", () => {
     const exposed = [...preload.matchAll(/exposeInMainWorld\(\s*["']([^"']+)["']/g)]
       .map((m) => m[1])
       .sort();
@@ -462,7 +462,8 @@ describe("electron 安全基线", () => {
     // 桌面版整条 SenseNova 常驻通道必挂。只暴露一个取值函数，不泄漏 ipcRenderer。
     // v0.9.98 新增 appInfo：读取产物内 build-info.json，顶栏展示版本号 + 提交号，
     // 防止同名同版本旧包与新代码混淆。同样只暴露取值函数。
-    expect(exposed).toEqual(["appInfo", "ppl", "preset", "proxy", "secureStore"]);
+    // v0.9.103 新增 downloads：只用 onDone 监听导出保存框的完成/取消结果，不暴露 ipcRenderer。
+    expect(exposed).toEqual(["appInfo", "downloads", "ppl", "preset", "proxy", "secureStore"]);
   });
 
   it("preload 调用的每个 invoke 通道，主进程都必须有 handler", () => {

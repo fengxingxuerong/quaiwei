@@ -79,8 +79,8 @@ export function ReviewPanel({
       </div>
       <div className="bench-row" style={{ justifyContent: "flex-start" }}>
         <span style={{ color: "var(--muted)", fontSize: 11 }}>
-          改前诊断只看本地结构信号，不是 AI 检测率；界面当前固定 0.6 强度，CLI/MCP
-          可按建议强度执行。
+          改前诊断只看本地结构信号，不是 AI 检测率；点「去味」会按建议档位自动选强度（CLI 用
+          --intensity auto，MCP 用 intensity:"auto" 同口径），也可显式指定。
         </span>
       </div>
 

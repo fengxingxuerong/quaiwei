@@ -8,11 +8,28 @@ import { hasDenseFictionTells, rewriteFictionTells } from "./fiction-rewrite";
 const LOGIC_TERMS =
   /没有证据|尚无证据|无证据|尚不足以|不足以|并不能|不能|不得|不予|不允许|不应|不必|无法|并未|尚未|未能|未必|没有|禁止|严禁|不一定|不代表|不等于|不排除|不可能|不会|并非|不是|而非|不再|尚无|未发现|未证明|可能|是否|仅当|只有|只要|除非|否则|如果|一旦|方可|才能|至少|至多|不超过|不少于|不低于|不高于|导致|使得/g;
 
+// 词表里少数口语化改写会带出「不能/不得/可能」字样（不容忽视→不能小看/不能马虎、不可或缺→不能缺、
+// 不可否认→不得不承认、不容小觑→不能小看、打开想象空间→带来更多可能）。它们只是同一俗语的
+// 口语改写，不是新增限制；比对限制词前把两边都归一回原短语，否则 bestOf 会把整篇候选误杀回原文
+// （2026-12-28 实测：一段含「不容忽视」的 181 字 AI 套话，默认 8 候选择优全部被拒 → 界面原样退回）。
+const PARAPHRASE_BACK: [RegExp, string][] = [
+  [/不能小看|不能马虎|可不能小看/g, "不容忽视"],
+  [/不能缺/g, "不可或缺"],
+  [/不得不承认/g, "不可否认"],
+  [/带来更多可能/g, "打开想象空间"],
+];
+
+function canonicalForConstraints(text: string): string {
+  let out = text;
+  for (const [re, to] of PARAPHRASE_BACK) out = out.replace(re, to);
+  return out;
+}
+
 // 逐句记录限制词及其作用范围内的因果谓语。允许句子整体移动。
 // 例如「无法确定 X 是否导致 Y」不能变成「无法确定 X。Y 导致 Z」。
 function constraints(text: string): string {
   const keys: string[] = [];
-  for (const clause of text.split(/[。！？!?；;\n]/)) {
+  for (const clause of canonicalForConstraints(text).split(/[。！？!?；;\n]/)) {
     // 只核对原本出现在同一句中的条件搭配，避免两个词都保留但条件被切开。
     const necessary = clause.indexOf("只有");
     const sufficient = clause.indexOf("只要");

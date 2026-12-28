@@ -160,6 +160,7 @@ afterEach(() => {
   localStorage.clear();
   // 加密桥只在个别用例里临时挂上；测完必摘，避免污染后续用例的 hasSecureStore 判定
   delete (window as unknown as { secureStore?: unknown }).secureStore;
+  delete (window as unknown as { downloads?: unknown }).downloads;
 });
 
 // 标题 / 双输入面板 / 去味按钮 / ⚙设置 等整树渲染断言在 app-smoke.test.tsx 里；
@@ -254,6 +255,26 @@ describe("App 去味闭环", () => {
     await waitFor(() => expect(getByText(/已复查本轮去味结果/)).toBeTruthy());
     expect(getByText(/READY（机器没看见阻断项）/)).toBeTruthy();
     expect(runHumanizeMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("声明审计打开后把面板滚进视野（v0.9.103）", async () => {
+    const scrollSpy = vi.fn();
+    const orig = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView =
+      scrollSpy as unknown as typeof Element.prototype.scrollIntoView;
+    try {
+      const { getByText, getByPlaceholderText } = await renderApp();
+      fireEvent.change(getByPlaceholderText(/把 AI 写的文章粘进来/), {
+        target: { value: INPUT_TEXT },
+      });
+      fireEvent.click(getByText("声明审计"));
+      await waitFor(() => {
+        expect(getByText(/声明审计 · 依据、拔高与模型残留/)).toBeTruthy();
+      });
+      expect(scrollSpy).toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = orig;
+    }
   });
 
   it("地区用词开关关着：产出逐字照搬引擎结果（零漂移）", async () => {
@@ -652,6 +673,42 @@ describe("App 文件导入 / 导出（v0.9.15/16/17 UI 能力补锁）", () => {
     });
     const text = await captured!.text();
     expect(text).toBe(OUTPUT_TEXT);
+  });
+
+  it("桌面版导出：保存框未确认前不谎报「已导出」，完成/取消按真实结果提示（v0.9.103）", async () => {
+    const bridge: {
+      cb:
+        | ((info: { state: "completed" | "cancelled" | "interrupted"; filename: string }) => void)
+        | null;
+    } = { cb: null };
+    (window as unknown as { downloads?: unknown }).downloads = {
+      onDone: (
+        fn: (info: { state: "completed" | "cancelled" | "interrupted"; filename: string }) => void,
+      ) => {
+        bridge.cb = fn;
+        return () => {};
+      },
+    };
+    runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
+    const { getByText, queryByText, getByPlaceholderText } = await renderApp();
+    fireEvent.change(getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: INPUT_TEXT },
+    });
+    fireEvent.click(getByText("去味"));
+    await waitFor(() => {
+      expect((getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe(
+        OUTPUT_TEXT,
+      );
+    });
+    fireEvent.click(getByText("导出 .txt"));
+    expect(getByText(/正在导出 去味-\d{8}-\d{4}\.txt/)).toBeTruthy();
+    expect(queryByText(/^已导出/)).toBeNull();
+    act(() => bridge.cb!({ state: "completed", filename: "去味-20990101-0000.txt" }));
+    expect(getByText(/^已导出 去味-\d{8}-\d{4}\.txt$/)).toBeTruthy();
+
+    fireEvent.click(getByText("导出 .txt"));
+    act(() => bridge.cb!({ state: "cancelled", filename: "去味-20990101-0000.txt" }));
+    expect(getByText("已取消导出")).toBeTruthy();
   });
 });
 

@@ -51,7 +51,8 @@ describe("ReviewPanel", () => {
     // 改前诊断与建议强度同屏，且明确不是检测率
     expect(container.textContent).toContain("改前诊断：建议");
     expect(container.textContent).toContain("不是 AI 检测率");
-    expect(container.textContent).toContain("界面当前固定 0.6");
+    expect(container.textContent).toContain("按建议档位自动选强度");
+    expect(container.textContent).not.toContain("固定 0.6");
     expect(container.textContent).toContain("本地代理分");
     expect(container.textContent).toContain(`共 ${r.total} 句`);
     expect(container.textContent).toContain(`达到痕迹门槛 ${r.marked} 句`);

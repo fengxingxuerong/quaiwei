@@ -104,7 +104,7 @@ export function EditOverview({
         ) : (
           <span>{item ? "高亮显示当前片段的增删" : "当前结果与原文一致，没有可对照的改动"}</span>
         )}
-        <span>仅本地分析 · 不代表朱雀检测结果</span>
+        <span>仅本地分析 · 不代表任何外部检测器结果</span>
       </div>
     </section>
   );

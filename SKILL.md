@@ -8,7 +8,7 @@ description_zh: 趣AI味 QuAiWei（简体中文去 AI 味）——本地离线�
 description_en: Remove AI-sounding Chinese prose with an offline deterministic engine or an optional LLM loop. Local proxy scores only; no detector-pass guarantee.
 license: MIT
 metadata:
-  version: 0.9.102
+  version: 0.9.103
   repo: https://github.com/fengxingxuerong/quaiwei
 ---
 
@@ -114,7 +114,7 @@ QUAIWEI_API_KEY=sk-xxx npx tsx scripts/humanize-cli.ts ./in --out ./out --api \
 
 `--api` 单轮模式处理长文时，先用确定性打分挑出套话/排比最密的段落（短长文最多 4 段、超长文放宽到 5~8 段），只改这些段、其余逐字保留；模型改写后按残留模板词族检测，残留未减少时返修（最多 2 次），首波后再补改最多 2 段。模板标记统计（`src/engine/long-metrics.ts`，29 项词表）可降到 0，**不等于骨架也消失**：把「一是/二是」换成「主题：说明」的冒号并列仍算残留（原段有 ≥2 枚举词且改写稿有 ≥2 处句首主题冒号时触发返修）。2026-12-18 两篇复跑冒号并列 4→1、2→1、保真通过；代理分 23→26、25→28 属同词表自评噪声，语体 100 是书面度而非 AI 味，都不能当独立结论；样本只有 2 篇且参与了调参。`--long-aggressive` 仅对可见字 >1600 的长文生效。证据 `evidence/colon-parallel-2026-12-18/README.md`、`evidence/effectiveness-2026-12-16/README.md`、`evidence/paragraph-2026-12-17/README.md`。
 
-## 作为 MCP 工具（v0.9.84；v0.9.95 扩到九个工具；v0.9.97 候选扩到十二个；声明审计后共十四个；v0.9.102 加改前诊断共十五个）
+## 作为 MCP 工具（v0.9.84；v0.9.95 扩到九个工具；v0.9.97 候选扩到十二个；声明审计后共十四个；v0.9.102 加改前诊断共十五个；v0.9.103 接项目偏好）
 
 同仓还有一个 MCP 服务端（`dist-cli/quaiwei-mcp.mjs`，bin 名 `quaiwei-mcp`），把同一套引擎
 包成十五个工具（全部带 `outputSchema`）：
@@ -134,6 +134,8 @@ MCP 字段：`intensity`（0~1 或 `"auto"` 按诊断选档） / `style` / `seed
 `sentenceBoundary`（`legacy` 默认 / `preserve` 不增删句界） /
 `editScope`（`structural` 默认 / `bounded` 不删句不并句不重排 / `in-place` 另要求不拆句；越界兜底逐句保边界稿） /
 `protect`（自定义保护术语，字符串数组——论文题目、人名、产品名传进来，引擎一字不动）；
+`profile`（v0.9.103：项目偏好 `.quaiwei.md` 路径，不传自动读服务进程 cwd 的 `.quaiwei.md`，显式路径优先，`""` 关闭；
+`## 不动` 术语与 `protect` 合并注入 term-protect，`humanize_with_llm` 没传 `voiceSample` 时用 `## 语感样本`）；
 `detect_ai` 另可选 `detectorUrl`（外部检测器送检，拿真实刻度的分；不传就完全离线）。
 `humanize_with_llm` 另可选 `llmAuto:true`（按诊断选 1/4/20 次预算，默认关，不会自动开 API）。
 更长的文本或目录批量走 CLI：stdin 已支持 `--api`（v0.9.95），`ai-humanizer batch` 子命令读 JSON 输出 JSON。

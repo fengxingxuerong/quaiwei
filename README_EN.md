@@ -19,7 +19,7 @@ It does **not** claim "reads just like a human" and does **not** promise passing
 [the cross-family replication](evidence/cap-hetero-2026-11-26/) and [SCORECARD](SCORECARD.md) §4.
 
 Unlike most projects in this space (a list of rules handed to an LLM), this is a compiled
-TypeScript engine with a **3,354-case regression suite** — every rule is anchored to a real text
+TypeScript engine with a **3,372-case regression suite** — every rule is anchored to a real text
 sample and locked by a test.
 
 > 中文完整文档：[README.md](README.md) · [成绩页 SCORECARD](SCORECARD.md) · [CHANGELOG](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
@@ -28,16 +28,17 @@ sample and locked by a test.
 
 ## 30-second demo (real engine output, reproducible)
 
-**Input** (150 chars, stock-phrase-heavy AI style, local proxy score **30**):
+**Input** (181 chars, stock-phrase-heavy AI style, local proxy score **54**):
 
-> 值得注意的是，数字化转型已经成为企业发展的必然趋势。综上所述，通过持续的创新能力，企业不仅能够提升自身的核心竞争力，更能够在激烈的市场竞争中立于不败之地。首先，企业需要构建全链路的数字化体系；其次，需要打造闭环的运营机制；最后，需要以数据赋能业务增长。总而言之，这一进程标志着行业进入了新的发展阶段。
+> 在当今这个快速发展的时代，人工智能技术正在以前所未有的速度改变着我们的生活和工作方式。值得注意的是，人工智能不仅能够有效提升工作效率，还能够为企业带来全新的发展机遇。与此同时，我们也要清醒地认识到，人工智能的发展也带来了一系列不容忽视的挑战。因此，我们需要在推动技术创新与加强风险防范之间找到平衡点，从而实现可持续发展。总而言之，只有这样才能真正让技术赋能于人。
 
-**Output** (intensity 0.6 · plain style · seed 20260905; proxy score 30→6):
+**Output** (intensity 0.6 · plain style · seed 20260905; proxy score 54→16):
 
-> 数字化转型已经成为企业发展的必然趋势。归结起来，通过持续的创新能力，企业不但能够提高自身的核心竞争力，更能够在激烈的市场竞争中立于不败之地。企业需要构建全流程的数字化体系；再者，需要打造闭环的运营机制；需要以数据助力业务增长。总的来看，这一进程标志着行业进入了新的发展阶段。
+> 人工智能技术正在以前所未有的速度改变着我们的生活和工作方式。人工智能不但能够有效提高工作效率，还能够为企业带来全新的发展机遇。同时，我们也要清醒地认识到，人工智能的发展也带来了一系列不能马虎的挑战。所以，我们需要在推进技术创新与强化风险防范之间找到平衡点，借此实现可持续发展。归结起来，只有这样才能真正让技术助力于人。
 
-Stock openers (`值得注意的是`, `综上所述`, `首先/其次/最后`) are gone; numbers and stance are
-untouched. Reproduce it yourself:
+Stock openers (`在当今这个快速发展的时代`, `值得注意的是`, `总而言之`) are gone, connectives and stock
+words are swapped (`与此同时→同时`, `因此→所以`, `赋能→助力`), numbers and stance are untouched.
+Reproduce it yourself:
 
 ```bash
 git clone https://github.com/fengxingxuerong/quaiwei.git && cd quaiwei
@@ -67,7 +68,7 @@ The local engine keeps sentence order by default. With the API disabled, the edi
 
 |                    | Rule-list skills (blader/humanizer, Humanizer-zh, stop-slop…) | QuAiWei                                                                                                                                                              |
 | ------------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Engine             | A markdown file the LLM reads                                 | TypeScript engine, **3,354 test cases**, CI on every push                                                                                                            |
+| Engine             | A markdown file the LLM reads                                 | TypeScript engine, **3,372 test cases**, CI on every push                                                                                                            |
 | Runs offline       | No (needs an LLM)                                             | **Yes** — default path is local, costs nothing, sends nothing                                                                                                        |
 | Reproducible       | No                                                            | **Yes** — fixed seed; same input + same seed → same output (CLI / MCP)                                                                                               |
 | Built-in scoring   | No                                                            | Yes — heuristic proxy score + explainable per-item trace (`--explain`)                                                                                               |
@@ -113,8 +114,9 @@ Input can be a file or a directory (`.txt` / `.md` / `.docx`). Encoding is auto-
 npm run build:cli && node dist-cli/quaiwei-mcp.mjs
 ```
 
-Tools: `humanize_text`, `detect_ai`, `quality_report`, `academic_report` — stdio JSON-RPC,
-protocol versions `2025-06-18` / `2025-03-26` / `2024-11-05`, zero dependencies.
+Tools: 15 total (`humanize_text`, `detect_ai`, `preflight_diagnosis`, `quality_report`, `academic_report`, `longform_check`, `longform_rewrite`, `review_sentences`, `claim_audit`, `condense_plain`, `humanize_with_llm`, `batch_humanize`, `interview_gaps`, `fact_lock`, `compose_from_notes`) — stdio JSON-RPC,
+protocol versions `2025-06-18` / `2025-03-26` / `2024-11-05`, zero dependencies. See
+[docs/mcp-server.md](docs/mcp-server.md) for parameters and limits.
 
 **As an Agent Skill:** the rule file is [`SKILL.md`](SKILL.md); copy it into your agent's skills
 directory. A one-line `npx skills add <repo>` install is **not shipped yet** — see
@@ -212,7 +214,7 @@ the reader can tell them apart.
 ```bash
 npm ci                # install
 npm run check:env     # environment probe (esbuild platform binary present & runnable)
-npm test              # 2,400+ cases, ~15 s
+npm test              # 3,372 cases, ~3 min
 npm run check:release # the full gate chain CI runs
 ```
 

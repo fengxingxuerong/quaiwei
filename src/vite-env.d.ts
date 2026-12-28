@@ -6,6 +6,12 @@ interface Window {
   appInfo?: {
     get: () => Promise<{ version: string; head: string; dirty: boolean; builtAt: string }>;
   };
+  /** 桌面版导出：主进程在系统保存框完成/取消后回调真实结果（Web 版没有此桥） */
+  downloads?: {
+    onDone: (
+      cb: (info: { state: "completed" | "cancelled" | "interrupted"; filename: string }) => void,
+    ) => () => void;
+  };
 }
 // TS 7（原生编译器）起 noUncheckedSideEffectImports 默认开启：
 // `import "./styles.css"` 这类副作用导入必须解析到模块声明，而 vite/client

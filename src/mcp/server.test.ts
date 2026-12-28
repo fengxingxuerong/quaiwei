@@ -9,7 +9,10 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { PassThrough } from "node:stream";
 import http from "node:http";
-import { attachStdio, handleMessage, TOOLS } from "./server";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { attachStdio, handleMessage, TOOLS, resolveProjectProfile } from "./server";
 
 const AI_ISH = [
   "在当前快速迭代的行业背景下，团队围绕提质增效开展了系统性的实践。",
@@ -992,5 +995,181 @@ describe("compose_from_notes（v0.9.97 候选）", () => {
     const r = (await call(3, "compose_from_notes", { notes: "  ", apiKey: "sk-test" })).result!;
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toContain("notes");
+  });
+});
+
+describe("项目偏好 .quaiwei.md（v0.9.103）", () => {
+  const tmpDirs: string[] = [];
+  const writeProfile = (content: string, name = ".quaiwei.md") => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "quaiwei-mcp-profile-"));
+    tmpDirs.push(dir);
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, content, "utf-8");
+    return { dir, file };
+  };
+  afterAll(() => {
+    for (const d of tmpDirs) fs.rmSync(d, { recursive: true, force: true });
+  });
+
+  /** 与 CLI --voice-sample / 设置面板「声线样本」同一段的 ≥100 可见字符样本 */
+  const VOICE =
+    "我平时写东西不爱绕弯子。先把结论摆出来，再补两句原因。遇到不确定的事，我会直接说不确定，不硬编。句子有长有短，偶尔用个破折号。写报告时我会把话说清楚，能一句说完就不拆成三句，读起来顺口比显得正式更重要。";
+
+  it("tools/list：五个改稿工具声明 profile 参数，只读的 detect_ai 不声明", async () => {
+    const res = (await handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" })) as any;
+    const byName: Record<string, any> = Object.fromEntries(
+      res.result.tools.map((t: any) => [t.name, t]),
+    );
+    for (const n of [
+      "humanize_text",
+      "quality_report",
+      "longform_rewrite",
+      "batch_humanize",
+      "humanize_with_llm",
+    ]) {
+      expect(byName[n].inputSchema.properties.profile?.type).toBe("string");
+    }
+    expect(byName.detect_ai.inputSchema.properties.profile).toBeUndefined();
+  });
+
+  it('resolveProjectProfile：默认读 cwd/.quaiwei.md；显式路径优先；"" 关闭；显式缺失报错', () => {
+    const { dir } = writeProfile(`# 偏好\n## 不动\n- 赋能\n- 组织协同\n## 语感样本\n${VOICE}\n`);
+    expect(resolveProjectProfile({}, dir)).toEqual({
+      name: ".quaiwei.md",
+      terms: ["赋能", "组织协同"],
+      voiceSample: VOICE,
+    });
+    expect(resolveProjectProfile({ profile: "" }, dir)).toBeNull();
+    expect(resolveProjectProfile({}, path.join(dir, "no-such-subdir"))).toBeNull();
+    const other = writeProfile("## 不动\n- 星尘协议\n", "other.md");
+    expect(resolveProjectProfile({ profile: other.file }, dir)?.terms).toEqual(["星尘协议"]);
+    expect(() => resolveProjectProfile({ profile: path.join(dir, "missing.md") }, dir)).toThrow(
+      /不存在/,
+    );
+    expect(() => resolveProjectProfile({ profile: 123 }, dir)).toThrow(/profile/);
+  });
+
+  it("profile 术语注入 protect：一字不动、返回里说清楚，下一次不传不残留", async () => {
+    const { file } = writeProfile("# 项目偏好\n## 不动\n- 赋能\n");
+    const yes = (await call(2, "humanize_text", { text: AI_ISH, profile: file })).result!;
+    expect(yes.isError).toBeUndefined();
+    const yesSc = yes.structuredContent!;
+    expect(yesSc.text).toContain("赋能");
+    expect(yesSc.profile).toEqual({ file: ".quaiwei.md", terms: 1, voiceSampleChars: 0 });
+    expect(yes.content.map((b) => b.text).join("\n")).toContain(
+      "项目偏好：.quaiwei.md（术语 1 个）",
+    );
+
+    const no = (await call(3, "humanize_text", { text: AI_ISH })).result!;
+    const noSc = no.structuredContent!;
+    expect(noSc.profile).toBeUndefined();
+    expect(no.content.map((b) => b.text).join("\n")).not.toContain("项目偏好");
+    if (noSc.text !== yesSc.text) expect(noSc.text).not.toContain("赋能");
+  });
+
+  it("显式 protect 与项目偏好术语合并去重（不是二选一）", async () => {
+    const { file } = writeProfile("## 不动\n- 赋能\n");
+    const r = (
+      await call(4, "humanize_text", { text: AI_ISH, profile: file, protect: ["组织协同"] })
+    ).result!;
+    const text = r.structuredContent!.text as string;
+    expect(text).toContain("赋能");
+    expect(text).toContain("组织协同");
+    expect(r.structuredContent!.profile).toEqual({
+      file: ".quaiwei.md",
+      terms: 1,
+      voiceSampleChars: 0,
+    });
+  });
+
+  it("quality_report / batch_humanize / longform_rewrite 同样吃项目偏好", async () => {
+    const { file } = writeProfile("## 不动\n- 赋能\n");
+    const rep = (await call(5, "quality_report", { text: AI_ISH, profile: file })).result!;
+    expect(rep.isError).toBeFalsy();
+    expect(rep.structuredContent!.text).toContain("赋能");
+    expect((rep.structuredContent!.profile as { terms: number }).terms).toBe(1);
+    expect(rep.content[0].text).toContain("项目偏好：.quaiwei.md（术语 1 个）");
+
+    const batch = (await call(6, "batch_humanize", { texts: [AI_ISH], profile: file })).result!;
+    const items = batch.structuredContent!.items as { text: string }[];
+    expect(items[0].text).toContain("赋能");
+    expect(batch.content[0].text).toContain("项目偏好：.quaiwei.md（术语 1 个）");
+
+    const lr = (await call(7, "longform_rewrite", { text: AI_ISH.repeat(12), profile: file }))
+      .result!;
+    expect(lr.isError).toBeFalsy();
+    expect(lr.content[0].text).toContain("项目偏好：.quaiwei.md（术语 1 个）");
+    expect((lr.structuredContent!.profile as { terms: number }).terms).toBe(1);
+  });
+
+  it("显式 profile 路径不存在 → isError（不静默忽略）", async () => {
+    const r = (
+      await call(8, "humanize_text", {
+        text: AI_ISH,
+        profile: path.join(os.tmpdir(), "no-such-quaiwei-profile.md"),
+      })
+    ).result!;
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("项目偏好文件不存在");
+  });
+
+  it("humanize_with_llm：没传 voiceSample 时用偏好的语感样本；显式 voiceSample 优先", async () => {
+    const bodies: Array<{ messages?: Array<{ role?: string; content?: string }> }> = [];
+    const server = http.createServer((req, res) => {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        bodies.push(JSON.parse(body));
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            choices: [{ message: { content: "行业变化很快，团队围绕提质增效做了实际工作。" } }],
+          }),
+        );
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const port = (server.address() as { port: number }).port;
+    const base = `http://127.0.0.1:${port}/v1`;
+    const { file } = writeProfile(`## 语感样本\n${VOICE}\n`);
+    const text = "在当前快速迭代的行业背景下，团队围绕提质增效开展了系统性的实践。";
+    try {
+      const r = (
+        await call(9, "humanize_with_llm", {
+          text,
+          apiKey: "sk-test",
+          baseUrl: base,
+          model: "mock-model",
+          profile: file,
+        })
+      ).result!;
+      expect(r.isError).toBeUndefined();
+      const system = bodies[0]?.messages?.find((m) => m.role === "system")?.content ?? "";
+      expect(system).toContain("声线样本");
+      const joined = r.content.map((b) => b.text).join("\n");
+      expect(joined).toContain(`项目偏好：.quaiwei.md（声线样本 ${VOICE.length} 字）`);
+      expect((r.structuredContent!.profile as { voiceSampleChars: number }).voiceSampleChars).toBe(
+        VOICE.length,
+      );
+
+      // 显式 voiceSample 优先：给了（哪怕很短的）显式样本，就不再落到偏好里的长样本
+      const r2 = (
+        await call(10, "humanize_with_llm", {
+          text,
+          apiKey: "sk-test",
+          baseUrl: base,
+          model: "mock-model",
+          profile: file,
+          voiceSample: "太短。",
+        })
+      ).result!;
+      const system2 = bodies[1]?.messages?.find((m) => m.role === "system")?.content ?? "";
+      expect(system2).not.toContain("声线样本");
+      const joined2 = r2.content.map((b) => b.text).join("\n");
+      expect(joined2).not.toContain("项目偏好：");
+      expect(joined2).toContain("声线样本不足");
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 });

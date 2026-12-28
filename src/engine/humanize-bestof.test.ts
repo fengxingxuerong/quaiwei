@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { humanizeBestOf } from "./humanize-bestof";
+import { candidateReview } from "./candidate-quality";
 import { createBoundaryLedger } from "./sentence-boundary";
 
 /** 带 AI 特征的样本（套话 + 骨架 + 中英空格） */
@@ -127,4 +128,41 @@ describe("humanizeBestOf：候选数自适应与空输入兜底", () => {
    * （见 humanize.test.ts「空/纯空白输入返回空串」），于是 65 行 `!out.trim()` 必然
    * 先 continue，永远走不到 71 行。两者互斥，任何测试都无法同时满足。
    */
+});
+
+/**
+ * 2026-12-28：限制词比对把词表口语改写（不容忽视→不能小看/不能马虎 等）误当成「新增限制词」，
+ * 于是 bestOf 默认 8 候选全部被拒、界面把整篇原样退回（用户点去味看不到任何变化）。
+ * 修法：candidateReview 的 constraints() 先把这些等价口语归一，再比较限制词。
+ */
+describe("候选评审：词表口语改写不误杀（2026-12-28）", () => {
+  it.each([
+    ["不容忽视的服务意识", "不能小看的服务意识"],
+    ["不容忽视的服务意识", "不能马虎的服务意识"],
+    ["不可或缺的一环", "不能缺的一环"],
+    ["不可否认的事实", "不得不承认的事实"],
+    ["不容小觑的风险", "不能小看的风险"],
+    ["为行业打开想象空间", "为行业带来更多可能"],
+  ])("同一俗语的口语改写放行：%s → %s", (src, draft) => {
+    expect(candidateReview(src)(draft)).toBe("ok");
+  });
+
+  it("真正新增限制词仍拒绝：不能", () => {
+    expect(candidateReview("企业需要加强管理。")("企业不能加强管理。")).toBe("reject");
+  });
+
+  it("含「不容忽视」的 AI 套话：默认 8 候选择优不再整篇退回原文", () => {
+    const src =
+      "在当今这个快速发展的时代，人工智能技术正在以前所未有的速度改变着我们的生活和工作方式。值得注意的是，人工智能不仅能够有效提升工作效率，还能够为企业带来全新的发展机遇。与此同时，我们也要清醒地认识到，人工智能的发展也带来了一系列不容忽视的挑战。因此，我们需要在推动技术创新与加强风险防范之间找到平衡点，从而实现可持续发展。总而言之，只有这样才能真正让技术赋能于人。";
+    const r = humanizeBestOf(src, {
+      intensity: 0.9,
+      seed: 20260905,
+      style: "plain",
+      candidates: 8,
+    });
+    expect(r.keptOriginal).toBeUndefined();
+    expect(r.rejected).toBe(0);
+    expect(r.text).not.toBe(src);
+    expect(r.after.score).toBeLessThan(r.before.score - 20);
+  });
 });

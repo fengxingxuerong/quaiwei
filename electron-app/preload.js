@@ -45,3 +45,18 @@ contextBridge.exposeInMainWorld("proxy", {
 contextBridge.exposeInMainWorld("appInfo", {
   get: () => ipcRenderer.invoke("app-info"),
 });
+
+// v0.9.103 导出完成回报：系统保存框点保存/取消后由主进程推送真实结果。
+contextBridge.exposeInMainWorld("downloads", {
+  onDone: (cb) => {
+    const listener = (_event, info) => {
+      try {
+        cb(info);
+      } catch {
+        /* 回调异常不影响主进程 */
+      }
+    };
+    ipcRenderer.on("download-done", listener);
+    return () => ipcRenderer.removeListener("download-done", listener);
+  },
+});
