@@ -488,7 +488,11 @@ const PULL_OBJECT_RE =
 
 /** 处理 "随着……的发展" 套话 */
 export function replaceWithDevelopment(text: string, rng: () => number, intensity: number): string {
-  const re = /随着([\s\S]{0,18}?)(?:的)?发展[，,]?/g;
+  // 2026-12-29：并列谓语「随着 X 的不断发展和普及，」以前只吃到「发展」，
+  // 留下「X 不断发展，和普及，」。把并列的第二个谓语一起纳入改写范围。
+  const COORD_PRED =
+    "(?:[和与及、](?:发展|进步|普及|应用|到来|推进|变革|升级|推广|深化|完善|成熟|壮大|提高|提升|优化|转型))*";
+  const re = new RegExp(`随着([\\s\\S]{0,18}?)(?:的)?发展${COORD_PRED}[，,]?`, "g");
   const timeTail = /(?:如今|现在|眼下|后来)[，,]?$/;
   /**
    * 2026-10-22 行为修正：原实现把整个「随着X的发展，」删成「如今/现在/空」，
@@ -501,7 +505,10 @@ export function replaceWithDevelopment(text: string, rng: () => number, intensit
     const subject = m
       .replace(/^随着/, "")
       .replace(/[，,]\s*$/, "")
-      .replace(/的(?=(?:快速|迅速|高速|持续|不断)?发展$)/, "");
+      .replace(
+        /的(?=(?:快速|迅速|高速|持续|不断)?(?:发展|进步|普及|到来|推进|应用|变革|升级|推广|深化|完善|成熟|壮大|提高|提升|优化|转型))/,
+        "",
+      );
     const next = str.charAt(offset + m.length);
     if (/[。！？!?]/.test(next)) return subject;
     if (next === "" || next === "\n" || next === "\r") return subject;

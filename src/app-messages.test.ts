@@ -87,6 +87,19 @@ describe("buildHumanizeNote：拼接规则", () => {
     expect(msg).not.toContain("中选种子");
   });
 
+  it("低收益保护原样保留：说明真实原因，不说成候选失败", () => {
+    const msg = base({
+      r: {
+        engine: "local",
+        usedApi: false,
+        bestOf: { tried: 8, rejected: 0, seed: 42, keptOriginal: true, lowBenefit: true },
+      },
+    });
+    expect(msg).toContain("本地 AI 味本来就低，改写没有带来可测改善，已原样保留");
+    expect(msg).not.toContain("均未通过检查");
+    expect(msg).not.toContain("中选种子");
+  });
+
   it("本地检测对照按固定格式拼接", () => {
     const msg = base({});
     expect(msg).toContain("本地特征分 82 → 35（不代表外部检测结果）");

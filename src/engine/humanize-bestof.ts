@@ -44,6 +44,8 @@ export interface BestOfResult {
   rejected: number;
   /** 全部候选均不可用时保留原文，此时 seed 是起始种子。 */
   keptOriginal?: true;
+  /** v0.9.104：原文 AI 味本来就低且改写没有降低分数 → 主动原样保留（不是候选失败）。 */
+  lowBenefit?: true;
   /** 中选稿的种子（可复现） */
   seed: number;
   /** 中选稿的指纹体检 */
@@ -54,6 +56,10 @@ export interface BestOfResult {
 
 export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfResult {
   const before = aiScore(text);
+  /** 低收益保护线：套话指数 ≤30 视为原文本来就低 AI 味（与技术说明/公文场景同口径）。 */
+  const LOW_BENEFIT_MAX_SCORE = 30;
+  /** 低收益保护的改动率上限：≤10% 的微调且分数没降，不值得交付一份“改了但没变好”的稿。 */
+  const LOW_BENEFIT_MAX_CHANGE_RATE = 10;
   // 与 humanize() 同口径：密集网文套式重写会改动大部分内容字符，候选门禁使用专用预算。
   const fictionBudget =
     (opts.intensity ?? 0.6) >= 0.5 &&
@@ -156,6 +162,42 @@ export function humanizeBestOf(text: string, opts: BestOfOptions = {}): BestOfRe
       keptOriginal: true,
       before,
       after: aiScore(out),
+      tried: n,
+      rejected,
+      seed: base,
+      fingerprint: fingerprintCheck(out),
+      gate,
+    };
+  }
+  // v0.9.104：低收益保护。原文套话指数本来就低（≤30），全部候选里最好的
+  // 也没把分数降下来（持平或反升），而且只是 ≤10% 的微调（技术说明 18→25、
+  // 改动率 6%；公文 26→26、改动率 7~9%）。这类稿子继续输出只是「为改而改」，
+  // 甚至把低风险文档改得更像 AI；原样保留并标记 lowBenefit，让 UI 给出真实原因，
+  // 而不是复用「候选均未通过检查」的失败文案。改动率大的等义改写（如否定对比句、
+  // 网文套式）即使分数没降也照常放行。
+  if (
+    before.score <= LOW_BENEFIT_MAX_SCORE &&
+    best.after.score >= before.score &&
+    best.gate.change.rate <= LOW_BENEFIT_MAX_CHANGE_RATE &&
+    best.text !== text
+  ) {
+    const out = text.trim() ? text : "";
+    const gate = rewriteGate(text, out, fictionBudget);
+    opts.onRewriteGate?.(gate);
+    const scope = opts.editScope ?? "structural";
+    if (opts.onEditScope)
+      opts.onEditScope({
+        scope,
+        enforced: scope !== "structural",
+        ok: true,
+        violations: [],
+      });
+    return {
+      text: out,
+      keptOriginal: true,
+      lowBenefit: true,
+      before,
+      after: before,
       tried: n,
       rejected,
       seed: base,

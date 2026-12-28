@@ -255,6 +255,24 @@ describe("replaceWithDevelopment：保留内容而不是删除整条状语", () 
     const src = "随着人工智能技术的不断发展，其在各个领域的应用越来越广泛。";
     expect(replaceWithDevelopment(src, () => 0, 1)).toBe(src);
   });
+
+  it("并列谓语「不断发展和普及」整段保留，不拆出「不断发展，和普及，」病句", () => {
+    const out = replaceWithDevelopment(
+      "随着人工智能技术的不断发展和普及，教育领域正在经历深刻的变革。",
+      () => 0,
+      1,
+    );
+    expect(out).toBe("人工智能技术不断发展和普及，教育领域正在经历深刻的变革。");
+  });
+
+  it("并列谓语「发展与应用」同样不被截断", () => {
+    const out = replaceWithDevelopment(
+      "随着数字技术的发展与应用，教学方式发生了变化。",
+      () => 0,
+      1,
+    );
+    expect(out).toBe("数字技术发展与应用，教学方式发生了变化。");
+  });
 });
 
 describe("relaxIntensifierVerb：程度副词+动词的两条分支", () => {

@@ -44,7 +44,9 @@ export interface BuildHumanizeNoteArgs {
 export function buildHumanizeNote({ r, din, dout, detectorNote }: BuildHumanizeNoteArgs): string {
   let msg: string;
   if (r.bestOf?.keptOriginal) {
-    msg = `本地引擎的 ${r.bestOf.tried} 份候选均未通过检查，已保留原文。请人工复核。`;
+    msg = r.bestOf.lowBenefit
+      ? "这篇的本地 AI 味本来就低，改写没有带来可测改善，已原样保留。"
+      : `本地引擎的 ${r.bestOf.tried} 份候选均未通过检查，已保留原文。请人工复核。`;
   } else if (r.engine === "llm") {
     msg = r.roundScores?.length ? "已使用 API 深度去味" : "已使用 API（LLM）去味";
   } else if (r.engine === "mixed") {

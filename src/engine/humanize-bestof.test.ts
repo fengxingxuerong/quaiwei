@@ -166,3 +166,38 @@ describe("候选评审：词表口语改写不误杀（2026-12-28）", () => {
     expect(r.after.score).toBeLessThan(r.before.score - 20);
   });
 });
+
+/**
+ * 2026-12-29：低收益保护。原文本地套话指数本来就低（≤30），最好的候选也没把
+ * 分数降下来（持平或反升）→ 原样保留并标 lowBenefit，而不是输出一份更差的改写。
+ */
+describe("低收益保护：低分文档不硬改（v0.9.104）", () => {
+  const TECH_DOC =
+    "本系统采用前后端分离架构，前端基于 React 19 与 Vite 构建，后端使用 Node.js 20 提供 REST API。系统支持单次导入最大 2MB 的 txt、md 和 docx 文件，并在 3 秒内返回处理结果。为了保障数据安全，所有本地处理均在浏览器沙箱内完成，不会将用户文本上传至服务器。需要注意的是，如果启用 LLM 模式，请求将发送至用户自行配置的 OpenAI 兼容接口，调用上限默认为 4 次，超时时间为 120 秒。";
+
+  it("技术说明（套话指数本来就低）：改写无收益时原样保留并标 lowBenefit", () => {
+    const r = humanizeBestOf(TECH_DOC, {
+      intensity: 0.9,
+      seed: 20260905,
+      style: "plain",
+      candidates: 8,
+    });
+    expect(r.before.score).toBeLessThanOrEqual(30);
+    expect(r.keptOriginal).toBe(true);
+    expect(r.lowBenefit).toBe(true);
+    expect(r.text).toBe(TECH_DOC);
+    expect(r.after).toEqual(r.before);
+  });
+
+  it("套话密集稿不会触发低收益保护", () => {
+    const r = humanizeBestOf(AI_TEXT, {
+      intensity: 0.9,
+      seed: 42,
+      style: "plain",
+      candidates: 4,
+    });
+    expect(r.lowBenefit).toBeUndefined();
+    expect(r.keptOriginal).toBeUndefined();
+    expect(r.after.score).toBeLessThan(r.before.score);
+  });
+});

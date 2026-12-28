@@ -74,7 +74,7 @@ export interface RunResult {
   /** 深度模式各轮评分 */
   roundScores: number[];
   /** 多候选择优信息（仅本地引擎路径有） */
-  bestOf?: Pick<BestOfResult, "tried" | "rejected" | "seed" | "keptOriginal">;
+  bestOf?: Pick<BestOfResult, "tried" | "rejected" | "seed" | "keptOriginal" | "lowBenefit">;
   /** --api 单轮多候选采样择优（contestSamples≥2 时才有）：选中第几稿、各稿质检与评分 */
   contest?: Pick<ContestOutcome, "picked" | "candidates">;
   /** v0.9.4 P2 压缩率（去空白产出/原文，仅 API 路径）：UI 知情用 */
@@ -143,7 +143,13 @@ function runLocal(
     return {
       text: r.text,
       after: r.after,
-      bestOf: { tried: r.tried, rejected: r.rejected, seed: r.seed, keptOriginal: r.keptOriginal },
+      bestOf: {
+        tried: r.tried,
+        rejected: r.rejected,
+        seed: r.seed,
+        keptOriginal: r.keptOriginal,
+        lowBenefit: r.lowBenefit,
+      },
     };
   }
   if (collectTrace) {

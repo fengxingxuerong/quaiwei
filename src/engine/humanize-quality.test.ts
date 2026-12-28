@@ -96,6 +96,17 @@ describe("本地引擎输出质量（v0.8.4 反指纹回归）", () => {
     }
   });
 
+  it("教育学术固定术语「个性化学习/个性化教育」不替换（v0.9.104）", () => {
+    for (let seed = 0; seed < 15; seed++) {
+      const out = humanize("它能有效促进个性化学习的实现，推动个性化教育发展。", {
+        intensity: 0.9,
+        seed,
+      });
+      expect(out, `seed=${seed}：${out}`).toContain("个性化学习");
+      expect(out, `seed=${seed}：${out}`).toContain("个性化教育");
+    }
+  });
+
   it("正常语境下「通过/个性化」仍会被替换（守卫不误伤）", () => {
     const src = "这个方法通过实践检验是可行的。个性化的服务更受欢迎。";
     let replaced = 0;

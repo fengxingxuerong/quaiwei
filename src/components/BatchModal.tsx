@@ -30,6 +30,8 @@ interface Item {
   after: number;
   status: Status;
   keptOriginal?: boolean;
+  /** v0.9.104：原文 AI 味本来就低，bestOf 主动原样保留 */
+  lowBenefit?: boolean;
   error?: string;
   /** v0.9.72：外部检测器逐档读数（没接检测器 / 未勾选时为空数组） */
   ext?: ExtScore[];
@@ -100,7 +102,14 @@ export function buildBatchReport(rows: Item[], opts: { llm: boolean; detector: s
     const errorNote = errors.length
       ? `外部检测失败：${errors.map((e) => `${e.name}=${(e.error ?? "").slice(0, 30)}`).join("；")}`
       : "";
-    const note = [r.keptOriginal ? "候选均未通过检查，已保留原文" : "", errorNote]
+    const note = [
+      r.keptOriginal
+        ? r.lowBenefit
+          ? "AI 味本来就低，已原样保留"
+          : "候选均未通过检查，已保留原文"
+        : "",
+      errorNote,
+    ]
       .filter(Boolean)
       .join("；");
     if (extNames.length > 0) {
@@ -258,6 +267,7 @@ export function BatchModal({
           status: "done",
           output: delivered,
           keptOriginal: r.bestOf?.keptOriginal,
+          lowBenefit: r.bestOf?.lowBenefit,
           before: r.before.score,
           after: v === "none" ? r.after.score : aiScore(delivered).score,
         });
