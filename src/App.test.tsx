@@ -1229,6 +1229,26 @@ describe("App 「为什么这么改」接线（v0.9.30）", () => {
   });
 });
 
+describe("专业视图工具收进更多菜单（v0.9.112）", () => {
+  it("低频检查收进 details，导出与对比保留在外层", () => {
+    const utils = render(<App />);
+    const details = utils.container.querySelector("details.tools-more") as HTMLDetailsElement;
+    expect(details).toBeTruthy();
+    expect(details.querySelector("summary")?.textContent).toContain("更多工具");
+    expect([...details.querySelectorAll("button")].map((b) => b.textContent.trim())).toEqual([
+      "为什么这么改",
+      "历史",
+      "指纹体检",
+      "本地检测",
+    ]);
+    expect(details.open).toBe(false);
+    details.open = true;
+    expect(details.open).toBe(true);
+    expect(utils.getByText("导出 .txt")).toBeTruthy();
+    expect(utils.getByText("对比")).toBeTruthy();
+  });
+});
+
 describe("检查类工具面板互斥（v0.9.110）", () => {
   const setPanes = (utils: ReturnType<typeof render>, before: string, after: string) => {
     fireEvent.change(utils.getByPlaceholderText(/把 AI 写的文章粘进来/), {

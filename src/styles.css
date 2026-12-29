@@ -554,6 +554,66 @@ button.run:disabled {
   flex-wrap: wrap;
   margin-bottom: 16px;
 }
+.tools-more {
+  position: relative;
+}
+.tools-more > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.tools-more > summary::-webkit-details-marker {
+  display: none;
+}
+.tools-more > summary::after {
+  content: "▾";
+  font-size: 11px;
+}
+.tools-more[open] > summary::after {
+  content: "▴";
+}
+.tools-more > summary:hover {
+  color: var(--text);
+  background: var(--panel-raised);
+}
+.tools-more[open] > summary {
+  color: var(--cyan);
+  border-color: var(--border-strong);
+  background: var(--panel-raised);
+}
+.tools-more-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 150px;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.tools-more-menu button {
+  justify-content: flex-start;
+  width: 100%;
+  white-space: nowrap;
+}
 .resultbar,
 .bench,
 .pipe,

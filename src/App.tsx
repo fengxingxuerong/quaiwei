@@ -1380,28 +1380,33 @@ export default function App({
           >
             对比
           </button>
-          <button
-            className="ghost"
-            onClick={handleExplain}
-            disabled={!inputHasText || !outputHasText}
-            title="逐条列出这次改动属于哪类规则、依据是哪张表"
-          >
-            为什么这么改
-          </button>
-          <button className="ghost" onClick={() => setShowHistory(true)}>
-            <Icon name="history" />
-            历史
-          </button>
-          <button
-            className="ghost"
-            onClick={handleFingerprint}
-            disabled={!outputHasText && !inputHasText}
-          >
-            指纹体检
-          </button>
-          <button className="ghost" onClick={handleLocalDetect} disabled={!inputHasText}>
-            本地检测
-          </button>
+          <details className="tools-more">
+            <summary>更多工具</summary>
+            <div className="tools-more-menu">
+              <button
+                className="ghost"
+                onClick={handleExplain}
+                disabled={!inputHasText || !outputHasText}
+                title="逐条列出这次改动属于哪类规则、依据是哪张表"
+              >
+                为什么这么改
+              </button>
+              <button className="ghost" onClick={() => setShowHistory(true)}>
+                <Icon name="history" />
+                历史
+              </button>
+              <button
+                className="ghost"
+                onClick={handleFingerprint}
+                disabled={!outputHasText && !inputHasText}
+              >
+                指纹体检
+              </button>
+              <button className="ghost" onClick={handleLocalDetect} disabled={!inputHasText}>
+                本地检测
+              </button>
+            </div>
+          </details>
         </div>
       )}
 
