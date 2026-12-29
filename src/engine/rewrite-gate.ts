@@ -422,6 +422,8 @@ export interface RewriteGateOptions {
   documentLike?: boolean;
   /** v0.9.99：长文强改档。跳过低改动/标点膨胀回退，硬退化（截断/复读/语言漂移）仍拦。 */
   force?: boolean;
+  /** v0.9.115：显式 sentenceBoundary="legacy" 逃生口允许纯标点切句，不按纯切碎回退。 */
+  allowPurePunctuationSplit?: boolean;
 }
 
 export function rewriteGate(
@@ -431,19 +433,30 @@ export function rewriteGate(
 ): RewriteGateReport {
   const change = changeRateGate(source, rewritten, opts.changeRateBudget);
   const degeneration = degenerationIssues(source, rewritten);
-  // 2026-12-24：正式说明/报告才拦「只切标点」——内容改动率 <5% 且句末标点净增。
-  // 对话/随笔/人写稿不传 documentLike，保持原行为（上次全局回退误伤见 §10.3）。
-  if (opts.documentLike && opts.force !== true) {
+  // v0.9.115：内容字符完全没变、只是把逗号/分号/破折号切成句号——自评分可能因
+  // 句长变化“变好”，但用户看到的文字一个字没改，反而把句子切碎。
+  // 2026-12-27 竞品语料复跑：18 条句末标点膨胀中有 11 条属于此类纯标点改动。
+  // 对话/随笔例外仍由 opts.documentLike 控制；这里只拦截“内容完全等价”的纯切碎。
+  if (opts.force !== true) {
     const ends = (t: string) => (t.match(/[。！？!?]/g) ?? []).length;
     const srcEnds = ends(source);
     const outEnds = ends(rewritten);
-    // 只有净增达到 max(3, 句子数 2%) 才视为「批量切碎」；长文 +3 属噪声。
     const inflation = outEnds - srcEnds;
-    if (change.rate < 5 && inflation >= Math.max(3, Math.ceil(srcEnds * 0.02))) {
+    // 保留空白/换行差异：段落重排或行结构修复不是“纯标点切碎”，不能一票回退。
+    const punctuationFree = (t: string) => t.replace(/[\p{P}\p{S}]/gu, "");
+    const sameContent =
+      punctuationFree(source).trim().length > 0 &&
+      punctuationFree(source) === punctuationFree(rewritten);
+    const pureSplit = !opts.allowPurePunctuationSplit && sameContent && inflation > 0;
+    const documentSplit =
+      opts.documentLike && change.rate < 5 && inflation >= Math.max(3, Math.ceil(srcEnds * 0.02));
+    if (pureSplit || documentSplit) {
       degeneration.unshift({
         code: "punctuation-inflation",
         severity: "blocking",
-        message: `正式稿内容几乎未改（改动率 ${change.rate}%），句末标点却从 ${srcEnds} 增到 ${outEnds}：只切碎句子、没有编辑收益，回退原文`,
+        message: pureSplit
+          ? `实质内容未改（仅标点变化），句末标点却从 ${srcEnds} 增到 ${outEnds}：只切碎句子、没有编辑收益，回退原文`
+          : `正式稿内容几乎未改（改动率 ${change.rate}%），句末标点却从 ${srcEnds} 增到 ${outEnds}：只切碎句子、没有编辑收益，回退原文`,
       });
     }
   }

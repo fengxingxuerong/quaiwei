@@ -800,6 +800,8 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
         ...rewriteGateBudget,
         documentLike: officialDoc,
         force: opts.force,
+        allowPurePunctuationSplit:
+          opts.sentenceBoundary === "legacy" || opts.allowPunctuationOnly === true,
       });
       opts.onRewriteGate?.(gate);
       if (gate.action === "rollback") {
@@ -1595,6 +1597,8 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
       documentLike:
         (officialDoc || reportLike || academicDocLike) && opts.sentenceBoundary !== "legacy",
       force: opts.force,
+      allowPurePunctuationSplit:
+        opts.sentenceBoundary === "legacy" || opts.allowPunctuationOnly === true,
     });
     opts.onRewriteGate?.(gate);
     if (gate.action === "rollback") {

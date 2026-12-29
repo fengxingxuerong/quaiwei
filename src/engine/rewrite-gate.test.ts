@@ -305,16 +305,21 @@ describe("标点膨胀只在正式稿拦截（2026-12-24）", () => {
     expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(true);
   });
 
-  it("documentLike=false：同样的切句不拦（对话/随笔保持原行为）", () => {
+  it("纯标点切碎：内容字符完全一致、句末标点净增 → v0.9.115 起全局回退", () => {
     const gate = rewriteGate(src, out);
-    expect(gate.action).not.toBe("rollback");
-    expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(false);
+    expect(gate.action).toBe("rollback");
+    expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(true);
   });
 
   it("长文容差：200 句只多 3 个句号不整篇回退（6.5 万字论文场景）", () => {
     const longSrc = "内容保持不变，继续推进此项工作。".repeat(200);
     const longOut = longSrc.replace(/，/g, (_m: string, i: number) => (i < 3 ? "。" : _m));
     const gate = rewriteGate(longSrc, longOut, { documentLike: true });
+    expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(false);
+  });
+
+  it("allowPurePunctuationSplit=true 保留历史逃生口（sentenceBoundary=legacy）", () => {
+    const gate = rewriteGate(src, out, { allowPurePunctuationSplit: true });
     expect(gate.degeneration.some((i) => i.code === "punctuation-inflation")).toBe(false);
   });
 

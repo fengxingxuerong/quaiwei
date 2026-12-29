@@ -37,7 +37,7 @@ describe("低强度（<0.35）默认保句界（2026-12-20 第三轮优化）", 
     expect(count(out)).toBe(count(changingSample));
   });
 
-  it("0.6 档仍走原有 legacy 路径", () => {
+  it("0.6 档默认回退纯标点切碎，显式 legacy 仍保留旧行为", () => {
     const def = humanize(splittingSample, { intensity: 0.6, style: "plain", seed: 20261220 });
     const legacy = humanize(splittingSample, {
       intensity: 0.6,
@@ -45,7 +45,8 @@ describe("低强度（<0.35）默认保句界（2026-12-20 第三轮优化）", 
       seed: 20261220,
       sentenceBoundary: "legacy",
     });
-    expect(def).toBe(legacy);
+    expect(count(def)).toBe(count(splittingSample));
+    expect(count(legacy)).toBeGreaterThan(count(splittingSample));
   });
 
   it("保边界路径不改句中的 URL / 邮箱（含链接的句子整句冻结）", () => {
