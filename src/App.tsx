@@ -284,6 +284,17 @@ export default function App({
   const analysisSeqRef = useRef(0);
   const localJob = useRef<LocalJob | null>(null);
   const [progress, setProgress] = useState("");
+  // v0.9.111：改写/LLM 等待期间显示已等待秒数，慢网下避免界面像卡死
+  const [runElapsed, setRunElapsed] = useState(0);
+  useEffect(() => {
+    if (!loading) {
+      setRunElapsed(0);
+      return;
+    }
+    setRunElapsed(0);
+    const timer = window.setInterval(() => setRunElapsed((s) => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [loading]);
   useEffect(
     () => () => {
       runSeqRef.current++;
@@ -1283,7 +1294,10 @@ export default function App({
                 }}
               >
                 <span>取消</span>
-                <small aria-live="polite">{progress}</small>
+                <small aria-live="polite">
+                  {progress}
+                  {runElapsed > 0 ? ` · 已等待 ${runElapsed} 秒` : ""}
+                </small>
               </button>
             ) : (
               <button
@@ -1295,6 +1309,11 @@ export default function App({
               >
                 <Icon name="bolt" size={19} />
                 <span>{loading ? "处理中…" : "去味"}</span>
+                {loading && runElapsed > 0 && (
+                  <small className="run-elapsed" aria-live="polite">
+                    已等待 {runElapsed} 秒
+                  </small>
+                )}
                 {!loading && <kbd aria-hidden="true">Ctrl ↵</kbd>}
               </button>
             )}

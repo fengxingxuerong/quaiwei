@@ -232,6 +232,36 @@ describe("App 去味闭环", () => {
     expect(getByText(/使用本地引擎去味/)).toBeTruthy();
   });
 
+  it("等待改写时显示已等待秒数，完成后消失（v0.9.111）", async () => {
+    vi.useFakeTimers();
+    try {
+      const d = deferred<ReturnType<typeof makeRunResult>>();
+      runHumanizeMock.mockReturnValue(d.promise);
+      const utils = render(<App />);
+      fireEvent.change(utils.getByPlaceholderText(/把 AI 写的文章粘进来/), {
+        target: { value: INPUT_TEXT },
+      });
+      fireEvent.click(utils.getByText("去味"));
+      expect(utils.container.textContent).toContain("处理中…");
+      expect(utils.container.textContent).not.toContain("已等待");
+      await act(async () => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(utils.container.textContent).toContain("已等待 3 秒");
+      d.resolve(makeRunResult(OUTPUT_TEXT, "local"));
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(utils.container.textContent).not.toContain("已等待");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("学术自检：产出丢了引用键与数字 → 面板判 NOT READY，并点名丢了什么（v0.9.81）", async () => {
     const PAPER = "本文在 3 个数据集上做了消融实验，准确率提升 4.2 个百分点~\\cite{wang2024}。";
     runHumanizeMock.mockResolvedValue(
