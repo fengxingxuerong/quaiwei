@@ -81,6 +81,11 @@ body:has(.sentence-review[open]) {
   color: var(--cyan);
   padding-inline: 9px;
 }
+.review-controls button[aria-pressed="true"] {
+  background: var(--panel-raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
 .revision-list {
   overflow: auto;
   overscroll-behavior: contain;

@@ -108,7 +108,13 @@ export function SentenceReview({ input, draft, previous, onClose, onApply }: Pro
   }, [changes]);
   const [restored, setRestored] = useState(() => new Set(previous));
   const [page, setPage] = useState(0);
-  const pages = Math.ceil(changes.length / pageSize);
+  const [onlyGuess, setOnlyGuess] = useState(false);
+  const visibleChanges = useMemo(
+    () =>
+      onlyGuess ? changes.filter(({ row }) => classifyRevision(row).label === "猜测") : changes,
+    [changes, onlyGuess],
+  );
+  const pages = Math.ceil(visibleChanges.length / pageSize);
   const result = useMemo(() => composeRevision(groups, restored), [groups, restored]);
   const conflicts = useMemo(
     () => (input === result ? [] : explicitConflicts(input, result)),
@@ -121,7 +127,11 @@ export function SentenceReview({ input, draft, previous, onClose, onApply }: Pro
   }, []);
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0;
-  }, [page]);
+  }, [page, onlyGuess]);
+  function toggleOnlyGuess() {
+    setOnlyGuess((v) => !v);
+    setPage(0);
+  }
   function select(i: number, original: boolean) {
     setRestored((last) => {
       const next = new Set(last);
@@ -165,6 +175,16 @@ export function SentenceReview({ input, draft, previous, onClose, onApply }: Pro
               )}
             </p>
             <div>
+              {labelCounts.猜测 > 0 && (
+                <button
+                  type="button"
+                  aria-pressed={onlyGuess}
+                  onClick={toggleOnlyGuess}
+                  title="只显示标为「猜测」、需要人工核对的改动；不会改变你的保留/改写选择"
+                >
+                  {onlyGuess ? "显示全部改动" : `只看猜测 ${labelCounts.猜测}`}
+                </button>
+              )}
               <button onClick={() => setRestored(new Set(changes.map((x) => x.i)))}>
                 全部原文
               </button>
@@ -173,8 +193,8 @@ export function SentenceReview({ input, draft, previous, onClose, onApply }: Pro
           </div>
         )}
         <div className="revision-list" ref={list}>
-          {changes.length ? (
-            changes
+          {visibleChanges.length ? (
+            visibleChanges
               .slice(page * pageSize, (page + 1) * pageSize)
               .map(({ row, i }) => (
                 <Change
@@ -184,6 +204,8 @@ export function SentenceReview({ input, draft, previous, onClose, onApply }: Pro
                   choose={(useSource) => select(i, useSource)}
                 />
               ))
+          ) : changes.length ? (
+            <p>没有标为「猜测」的改动，点「显示全部改动」查看其他改动。</p>
           ) : (
             <p>两稿内容一致，无需选择。</p>
           )}

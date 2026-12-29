@@ -91,6 +91,24 @@ it("无变化时不误报修改", () => {
   expect(ui.getByText(/两稿内容一致/)).toBeTruthy();
   expect((ui.getByText("应用到结果") as HTMLButtonElement).disabled).toBe(true);
 });
+it("只看猜测：隐藏等义改动，仍可保留原文并恢复全部", () => {
+  const apply = vi.fn();
+  const ui = render(
+    <SentenceReview input={src} draft={draft} onApply={apply} onClose={() => {}} />,
+  );
+  expect(ui.getByText("第 1 句")).toBeTruthy();
+  expect(ui.getByText("第 2 句")).toBeTruthy();
+  fireEvent.click(ui.getByText("只看猜测 1"));
+  expect(ui.getByText("第 1 句")).toBeTruthy();
+  expect(ui.queryByText("第 2 句")).toBeNull();
+  expect(ui.getByText("显示全部改动")).toBeTruthy();
+  fireEvent.click(ui.getByText("保留原文"));
+  fireEvent.click(ui.getByText("应用到结果"));
+  expect(apply.mock.calls[0][0]).toBe("值得注意的是，甲组完成 16 件。乙组明天跟进。");
+  expect(apply.mock.calls[0][1].restored.has(0)).toBe(true);
+  fireEvent.click(ui.getByText("显示全部改动"));
+  expect(ui.getByText("第 2 句")).toBeTruthy();
+});
 it("按当前逐句选择实时核对跨段转折，恢复后撤销提醒", () => {
   const ui = render(
     <SentenceReview
