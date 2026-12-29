@@ -44,6 +44,25 @@ afterEach(() => {
 });
 
 describe("importFileToText", () => {
+  it("不支持的扩展名（json / png / 无扩展名）明确拒绝，不读成乱码文本", async () => {
+    const json = await importFileToText(new File(["{}"], "data.json"));
+    expect(json.text).toBe("");
+    expect(json.note).toContain("不支持的文件类型");
+    expect(json.note).toContain("data.json");
+    expect(json.note).toContain(".txt / .md / .markdown / .docx / .pdf");
+
+    const png = await importFileToText(
+      new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], "tiny.png"),
+    );
+    expect(png.text).toBe("");
+    expect(png.note).toContain("不支持的文件类型");
+    expect(png.note).toContain("tiny.png");
+
+    const noExt = await importFileToText(new File(["hello"], "README"));
+    expect(noExt.text).toBe("");
+    expect(noExt.note).toContain("不支持的文件类型");
+  });
+
   it("超 2MB：拒绝且不触 docx/pdf 解析，提示走 CLI", async () => {
     const big = new File([new ArrayBuffer(MAX_IMPORT_BYTES + 1)], "大文件.pdf");
     const r = await importFileToText(big);

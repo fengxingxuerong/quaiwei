@@ -49,6 +49,16 @@ export function downloadBlob(blob: Blob, name: string): void {
  * txt FileReader 空 / 成功 / 读取失败。不碰 React 状态，App 只负责接线。
  */
 export function importFileToText(f: File): Promise<ImportOutcome> {
+  // v0.9.109：只接受界面承诺的 4 类扩展名；此前未知扩展名会落到 FileReader 分支，
+  // 把 .json 当纯文本、把 .png 二进制读成乱码并显示「已导入」。拖拽可绕过文件选择框的 accept，
+  // 必须在导入入口拦截，并让批量处理复用同一条校验。
+  if (!/\.(txt|md|markdown|docx|pdf)$/i.test(f.name)) {
+    return Promise.resolve({
+      text: "",
+      name: f.name,
+      note: `不支持的文件类型：${f.name}（仅支持 .txt / .md / .markdown / .docx / .pdf），未导入。`,
+    });
+  }
   if (f.size > MAX_IMPORT_BYTES) {
     return Promise.resolve({
       text: "",
