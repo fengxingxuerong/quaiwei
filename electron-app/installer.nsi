@@ -28,6 +28,17 @@ Unicode True
 !define APP_REG_KEY "Software\QuAiWei"
 !define APP_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuAiWei"
 
+; v0.9.108：安装包 exe 的版本资源（文件属性 / 任务管理器 / 安全提示更正规）
+VIProductVersion "${APP_VERSION}.0"
+VIFileVersion "${APP_VERSION}.0"
+VIAddVersionKey /LANG=2052 "ProductName" "${APP_NAME}"
+VIAddVersionKey /LANG=2052 "FileDescription" "${APP_NAME} 安装程序"
+VIAddVersionKey /LANG=2052 "CompanyName" "${APP_PUBLISHER}"
+VIAddVersionKey /LANG=2052 "LegalCopyright" "Copyright © 2026 ${APP_PUBLISHER}"
+VIAddVersionKey /LANG=2052 "FileVersion" "${APP_VERSION}"
+VIAddVersionKey /LANG=2052 "ProductVersion" "${APP_VERSION}"
+VIAddVersionKey /LANG=2052 "OriginalFilename" "QuAiWei-Setup-v${APP_VERSION}.exe"
+
 Name "${APP_NAME}"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\Programs\QuAiWei"

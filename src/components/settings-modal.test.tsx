@@ -4,7 +4,7 @@
  * Esc 关闭、温度失焦归一化、候选数夹取、三个一键预设。
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import { render, fireEvent, cleanup, waitFor, act } from "@testing-library/react";
 import { SettingsModal } from "./SettingsModal";
 import { DEFAULT_API, SENSENOVA_PRESET } from "../api/llm-config";
 import { DEFAULT_DETECTOR } from "../api/detector";
@@ -17,6 +17,7 @@ const { testApiConnectionMock } = vi.hoisted(() => ({
   testApiConnectionMock: vi.fn(),
 }));
 vi.mock("../api/connection-test", () => ({
+  DEFAULT_TEST_TIMEOUT_MS: 40_000,
   testApiConnection: testApiConnectionMock,
 }));
 
@@ -832,5 +833,27 @@ describe("SettingsModal 测试连接（v0.9.106）", () => {
     });
     expect(queryByText("连接失败：超时")).toBeNull();
     expect(getByText("测试连接")).toBeTruthy();
+  });
+
+  it("测试连接等待时显示已等待秒数与最长等待时间", async () => {
+    vi.useFakeTimers();
+    try {
+      let resolve!: (v: { ok: false; error: string }) => void;
+      testApiConnectionMock.mockReturnValue(new Promise((r) => (resolve = r)));
+      const { container, getByText } = render(<SettingsModal {...base()} />);
+      fireEvent.click(getByText("测试连接"));
+      expect(container.textContent).toContain("已等待 0 秒（最长 40 秒）");
+      await act(async () => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(container.textContent).toContain("已等待 2 秒（最长 40 秒）");
+      resolve({ ok: false, error: "超时" });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(container.textContent).toContain("连接失败：超时");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

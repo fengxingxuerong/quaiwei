@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { testApiConnection } from "./connection-test";
+import { DEFAULT_TEST_TIMEOUT_MS, testApiConnection } from "./connection-test";
 import { DEFAULT_API } from "./llm-config";
 
 afterEach(() => {
@@ -168,6 +168,20 @@ describe("testApiConnection", () => {
     });
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error).toContain("连接超时（5 秒内无响应）");
+  });
+
+  it("默认超时为 40 秒，慢网关不因 20 秒过短误报超时", async () => {
+    expect(DEFAULT_TEST_TIMEOUT_MS).toBe(40_000);
+    const fetchImpl = vi.fn(async () => {
+      const err = new Error("timed out");
+      err.name = "TimeoutError";
+      throw err;
+    });
+    const res = await testApiConnection(makeCfg(), {
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.error).toContain("连接超时（40 秒内无响应）");
   });
 
   it("网络错误：带出原始错误信息", async () => {

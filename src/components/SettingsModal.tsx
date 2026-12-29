@@ -21,7 +21,7 @@ import {
   isDiscoveryBaseUrl,
 } from "../api/providers";
 import { DetectorConfig, DEFAULT_DETECTOR } from "../api/detector";
-import { testApiConnection } from "../api/connection-test";
+import { DEFAULT_TEST_TIMEOUT_MS, testApiConnection } from "../api/connection-test";
 import { hasSecureStore } from "../store";
 import {
   loadDetectorPresets,
@@ -102,6 +102,8 @@ export function SettingsModal({
     message: string;
   }>({ state: "idle", message: "" });
   const connTestSeq = useRef(0);
+  // v0.9.108：测试连接最长等待 40 秒，显示已等待秒数，避免用户误以为界面卡住
+  const [connElapsed, setConnElapsed] = useState(0);
 
   // Esc 关闭模态（桌面应用标配交互）
   useEffect(() => {
@@ -111,6 +113,13 @@ export function SettingsModal({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  useEffect(() => {
+    if (connTest.state !== "testing") return;
+    setConnElapsed(0);
+    const timer = window.setInterval(() => setConnElapsed((s) => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [connTest.state]);
 
   const updateApi = (patch: Partial<ApiConfig>) => {
     connTestSeq.current++;
@@ -415,7 +424,9 @@ export function SettingsModal({
                     : undefined,
             }}
           >
-            {connTest.message}
+            {connTest.state === "testing"
+              ? `正在发送最小请求测试连接…已等待 ${connElapsed} 秒（最长 ${Math.round(DEFAULT_TEST_TIMEOUT_MS / 1000)} 秒）`
+              : connTest.message}
           </p>
         )}
         <label className="row">

@@ -11,7 +11,12 @@ import { resolveDesktopBaseUrl } from "./desktop-proxy";
 export type ConnectionTestResult =
   { ok: true; latencyMs: number; model: string } | { ok: false; error: string };
 
-const DEFAULT_TEST_TIMEOUT_MS = 20_000;
+/**
+ * 默认超时 40 秒。v0.9.107 真实厂商复验时，20 秒内曾出现偶发超时
+ * （重试 12.2 秒成功，实际改写也能成功），说明慢网关下 20 秒偏紧；
+ * 放宽到 40 秒可减少「连接失败」误报，仍保持测试连接独立于正式改写链路。
+ */
+export const DEFAULT_TEST_TIMEOUT_MS = 40_000;
 
 function errorDetail(text: string): string {
   if (!text) return "";
