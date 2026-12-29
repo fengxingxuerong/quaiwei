@@ -252,10 +252,24 @@ export default function App({
     getAnalysisTarget: () => (output.trim() ? output : input),
   });
 
+  /** v0.9.110：检查类面板互斥，避免审题/学术/声明/为什么/指纹/本地检测堆叠 */
+  function closeToolPanels() {
+    setReview(null);
+    setAcademic(null);
+    setClaims(null);
+    setExplainItems(null);
+    setFingerprint(null);
+    setFidelity(null);
+    setDetectIn(null);
+    setDetectOut(null);
+    setShowDetectFeatures(false);
+  }
+
   function handleFingerprint() {
     const target = output.trim() ? output : input;
     if (!target.trim()) return;
     const fid = output.trim() ? checkFidelityLocal(input, output) : null;
+    closeToolPanels();
     setFingerprint(fingerprintCheck(target));
     setFidelity(fid);
     setPplNote(null);
@@ -562,8 +576,10 @@ export default function App({
   function handleLocalDetect() {
     const target = output.trim() ? output : input;
     if (!target.trim()) return;
+    closeToolPanels();
     setDetectIn(detectAI(input));
     setDetectOut(output.trim() ? detectAI(output) : null);
+    // closeToolPanels 已把展开明细复位，这里再显式写一次保持语义清晰
     setShowDetectFeatures(false);
   }
 
@@ -762,12 +778,11 @@ export default function App({
     if (!input.trim()) return;
     const hasOutput = Boolean(output.trim());
     const candidate = hasOutput ? output : humanize(input, { style: "academic", intensity });
+    closeToolPanels();
     setAcademic({
       audit: academicAudit(input, candidate),
       mode: hasOutput ? "审现成产出（引擎未参与改写）" : "本地引擎按 academic 文风改写后自检",
     });
-    setClaims(null);
-    setReview(null); // 两块面板叠在一起会打架
   }
 
   /**
@@ -776,6 +791,7 @@ export default function App({
   function handleClaimAudit() {
     if (!input.trim()) return;
     const hasOutput = Boolean(output.trim());
+    closeToolPanels();
     setClaims({
       report: auditClaims(
         hasOutput ? output : input,
@@ -783,8 +799,6 @@ export default function App({
       ),
       mode: hasOutput ? "审现成产出（对照原文）" : "审原文（尚未去味）",
     });
-    setAcademic(null);
-    setReview(null);
   }
 
   function handleClear() {
@@ -818,7 +832,7 @@ export default function App({
     invalidateAnalysis();
     setInput(SAMPLE_TEXT);
     setOutput("");
-    setExplainItems(null);
+    closeToolPanels();
     setAutoRoute(null);
     setNote("已载入示例文本，点「去味」试一把。");
   }
@@ -827,6 +841,7 @@ export default function App({
    * 所以每次都要拿当前的两稿重算，没有缓存态。 */
   function handleExplain() {
     if (!input.trim() || !output.trim()) return;
+    closeToolPanels();
     setExplainItems(explainChanges(input, output));
   }
 
@@ -836,7 +851,7 @@ export default function App({
    */
   function handleReview() {
     if (!input.trim()) return;
-    setAcademic(null);
+    closeToolPanels();
     setReview(reviewText(input));
   }
 

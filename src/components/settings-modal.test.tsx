@@ -856,4 +856,17 @@ describe("SettingsModal 测试连接（v0.9.106）", () => {
       vi.useRealTimers();
     }
   });
+
+  it("模型与测试连接排在 Key 池之前（v0.9.110 缩短首次配置动线）", () => {
+    const { container } = render(<SettingsModal {...base()} />);
+    const labels = [...container.querySelectorAll("label.row > span, div.row > span")].map((e) =>
+      e.textContent.trim().replace(/\s+/g, " "),
+    );
+    const model = labels.indexOf("模型");
+    const test = labels.indexOf("连通性检查");
+    const keyPool = labels.findIndex((t) => t.startsWith("Key 池"));
+    expect(model).toBeGreaterThan(-1);
+    expect(test).toBeGreaterThan(model);
+    expect(keyPool).toBeGreaterThan(test);
+  });
 });

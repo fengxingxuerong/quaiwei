@@ -1199,6 +1199,43 @@ describe("App 「为什么这么改」接线（v0.9.30）", () => {
   });
 });
 
+describe("检查类工具面板互斥（v0.9.110）", () => {
+  const setPanes = (utils: ReturnType<typeof render>, before: string, after: string) => {
+    fireEvent.change(utils.getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: before },
+    });
+    fireEvent.change(utils.getByPlaceholderText(/点击「去味」生成/), { target: { value: after } });
+  };
+
+  it("打开后一个检查面板会收起前一个，不再纵向堆叠", () => {
+    const utils = render(<App />);
+    setPanes(utils, INPUT_TEXT, OUTPUT_TEXT);
+
+    fireEvent.click(utils.getByText("为什么这么改"));
+    expect(utils.queryByText(/句级 diff 反查规则表/)).toBeTruthy();
+
+    fireEvent.click(utils.getByText("本地检测"));
+    expect(utils.queryByText(/句级 diff 反查规则表/)).toBeNull();
+    expect(utils.getByText(/本地启发式检测（三档/)).toBeTruthy();
+
+    fireEvent.click(utils.getByText("指纹体检"));
+    expect(utils.queryByText(/本地启发式检测（三档/)).toBeNull();
+    expect(utils.getByText(/指纹体检（本地，不联网）/)).toBeTruthy();
+
+    fireEvent.click(utils.getByText("声明审计"));
+    expect(utils.queryByText(/指纹体检（本地，不联网）/)).toBeNull();
+    expect(utils.getByText(/声明审计 · 依据、拔高与模型残留/)).toBeTruthy();
+
+    fireEvent.click(utils.getByText("审题"));
+    expect(utils.queryByText(/声明审计 · 依据、拔高与模型残留/)).toBeNull();
+    expect(utils.getByText(/AI 味痕迹地图/)).toBeTruthy();
+
+    fireEvent.click(utils.getByText("学术自检"));
+    expect(utils.queryByText(/AI 味痕迹地图/)).toBeNull();
+    expect(utils.getByText(/审现成产出（引擎未参与改写）/)).toBeTruthy();
+  });
+});
+
 /* -------------------------------------------------------------------------
  * 行覆盖补锁（第六轮）：针对 App.tsx 此前 100% 未触达的守卫/回调行——
  * 草稿 saveDraft 分支 / 输出面板 onChange / 导入空选择 / 表达增强开关 /

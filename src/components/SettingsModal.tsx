@@ -324,52 +324,6 @@ export function SettingsModal({
             Electron 桌面版（系统级加密存储），或退出前手动清除浏览器数据。
           </p>
         )}
-        <label className="row" style={{ alignItems: "flex-start" }}>
-          <span>
-            Key 池
-            <br />
-            <small style={{ color: "var(--muted)" }}>
-              每行一个
-              <br />
-              429 自动切换
-            </small>
-          </span>
-          <textarea
-            value={draftApi.apiKeys ?? ""}
-            onChange={(e) => updateApi({ apiKeys: e.target.value })}
-            placeholder={amd ? "rc-...\nrc-..." : "sk-...\nsk-..."}
-          />
-        </label>
-        <label className="row">
-          <span>SenseNova 预置</span>
-          <button
-            className="ghost sm"
-            onClick={() =>
-              updateApi({
-                enabled: true,
-                baseUrl: SENSENOVA_PRESET.baseUrl,
-                apiKey: SENSENOVA_PRESET.keys[0] ?? "",
-                apiKeys: SENSENOVA_PRESET.keys.join("\n"),
-                model: "deepseek-v4-flash",
-                judgeModel: "glm-5.2",
-                // v0.9.56：原为 deepseek-v4-pro，2026-10-19 实测网关已下线（404），
-                // 改写后的 deepseek-v4.1-flash 又在售但套餐无权限（403）。
-                // kimi-k3 实测可用，且与主模型 deepseek 跨族——竞争要的是多样性。
-                altModel: "kimi-k3",
-              })
-            }
-            disabled={SENSENOVA_PRESET.keys.length === 0}
-            title={
-              SENSENOVA_PRESET.keys.length === 0
-                ? "未检测到本地 Key（环境变量 SENSENOVA_KEYS 或 scripts/.sensenova-keys），请手动填入或参考 README 配置"
-                : "内置 SenseNova 网关常驻通道（2026-09-01 实测可用）：deepseek-v4-flash 主力 + glm-5.2 交叉评判 + " +
-                  SENSENOVA_PRESET.keys.length +
-                  " Key 自动轮换"
-            }
-          >
-            填入 SenseNova 常驻通道{SENSENOVA_PRESET.keys.length === 0 ? "（未配置 Key）" : ""}
-          </button>
-        </label>
         <label className="row">
           <span>模型</span>
           <input
@@ -429,6 +383,52 @@ export function SettingsModal({
               : connTest.message}
           </p>
         )}
+        <label className="row" style={{ alignItems: "flex-start" }}>
+          <span>
+            Key 池
+            <br />
+            <small style={{ color: "var(--muted)" }}>
+              每行一个
+              <br />
+              429 自动切换
+            </small>
+          </span>
+          <textarea
+            value={draftApi.apiKeys ?? ""}
+            onChange={(e) => updateApi({ apiKeys: e.target.value })}
+            placeholder={amd ? "rc-...\nrc-..." : "sk-...\nsk-..."}
+          />
+        </label>
+        <label className="row">
+          <span>SenseNova 预置</span>
+          <button
+            className="ghost sm"
+            onClick={() =>
+              updateApi({
+                enabled: true,
+                baseUrl: SENSENOVA_PRESET.baseUrl,
+                apiKey: SENSENOVA_PRESET.keys[0] ?? "",
+                apiKeys: SENSENOVA_PRESET.keys.join("\n"),
+                model: "deepseek-v4-flash",
+                judgeModel: "glm-5.2",
+                // v0.9.56：原为 deepseek-v4-pro，2026-10-19 实测网关已下线（404），
+                // 改写后的 deepseek-v4.1-flash 又在售但套餐无权限（403）。
+                // kimi-k3 实测可用，且与主模型 deepseek 跨族——竞争要的是多样性。
+                altModel: "kimi-k3",
+              })
+            }
+            disabled={SENSENOVA_PRESET.keys.length === 0}
+            title={
+              SENSENOVA_PRESET.keys.length === 0
+                ? "未检测到本地 Key（环境变量 SENSENOVA_KEYS 或 scripts/.sensenova-keys），请手动填入或参考 README 配置"
+                : "内置 SenseNova 网关常驻通道（2026-09-01 实测可用）：deepseek-v4-flash 主力 + glm-5.2 交叉评判 + " +
+                  SENSENOVA_PRESET.keys.length +
+                  " Key 自动轮换"
+            }
+          >
+            填入 SenseNova 常驻通道{SENSENOVA_PRESET.keys.length === 0 ? "（未配置 Key）" : ""}
+          </button>
+        </label>
         <label className="row">
           <span>评判模型</span>
           <input
