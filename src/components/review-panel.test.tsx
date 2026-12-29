@@ -65,6 +65,16 @@ describe("ReviewPanel", () => {
     expect(container.textContent).toContain("→ ");
   });
 
+  it("审题时把材料缺口作为只读问题列出（v0.9.117 竞品对齐）", () => {
+    const text = "这套方案运行高效，体验出色，为客户提供有力保障。";
+    const { container } = renderPanel(text);
+    expect(container.textContent).toContain("材料缺口");
+    expect(container.textContent).toContain("只提问，不改稿、不替你编");
+    expect(container.textContent).toContain("原句「");
+    expect(container.textContent).toContain("问：");
+    expect(container.textContent).not.toMatch(/语气|受众|读者是谁|格式|排版/);
+  });
+
   it("无痕迹时给的是限定语，不是「像人写」的承诺", () => {
     const r = reviewText(HUMAN_TEXT);
     expect(r.marked).toBe(0);

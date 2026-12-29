@@ -713,7 +713,8 @@ export function SettingsModal({
 
         <div className="modal-divider">表达增强（可选）</div>
         <p className="modal-tip">
-          叠加方言词汇、句中插入语、主观意见短语、括号自语、句式片段等特征。强度 ≥0.5 时效果更明显。
+          叠加方言词汇、句中插入语、主观意见短语、括号自语、句式片段等特征。强度 ≥0.5
+          时效果更明显。注意：此模式可能补入原文没有的口语插话或自问自答，要严格保留原意请关闭并开启严格保真。
         </p>
         <label className="row">
           <span>表达增强模式</span>

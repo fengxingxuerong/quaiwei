@@ -405,7 +405,12 @@ export function deParallelizeStructure(
   sentences: string[],
   rng: () => number,
   intensity: number,
+  allowExpressive = true,
 ): string[] {
+  // v0.9.117：默认标准路径（未开启表达增强）不能用「为什么这么说？」「哦不对，」
+  // 等前插/反问来破坏排比——这会新增原文没有的判断或否定语气。保留原句，
+  // 只有用户显式开启表达增强时才允许这套表演性改写。
+  if (!allowExpressive) return sentences;
   if (sentences.length < 3) return sentences;
   if (intensity < 0.55) return sentences;
   // 找连续 3+ 句共同开头签名：前 2~5 个 CJK/ASCII 字重复
@@ -646,7 +651,7 @@ export function structuralShuffleParagraph(
   const { sentences: afterSummary, splitAfter } = opts.preserveOrder
     ? { sentences: working, splitAfter: undefined }
     : breakSummaryTail(working, rng, intensity);
-  working = deParallelizeStructure(afterSummary, rng, intensity);
+  working = deParallelizeStructure(afterSummary, rng, intensity, opts.enhancementMode ?? false);
   // 2026-08-26 v2 P3-1/P3-2：论说结构语义级拆毁（插叙/颠倒顺序/拆编号）
   // P7-B 体裁门控：(enhancementMode AND expoScore≥0.55) OR (enhancementMode AND expoForceP3)
   //           → 当 genre==main 且强度≥0.75 时，即使 expo 分略低于 0.55 也拆（覆盖边缘论说文）
@@ -669,7 +674,15 @@ export function structuralShuffleParagraph(
   // academic 承诺仅消结构规律与套话，不得引入口语注入）
   // v0.9.1：narrative/humanHand 体裁级跳过全部自问自答（"例子呢？"不属于叙事/人写原稿）
   const sceneBlockPara = (opts.skipSceneInject ?? false) && paraHasSceneBlock(paragraph);
-  if (!sceneBlockPara && style !== "academic" && !(opts.skipSelfQA ?? false)) {
+  // v0.9.117：自问自答会凭空新增一整句原文没有的问答（如「这意味着什么？往下看会更清楚。」），
+  // 属于内容新增而非单纯去味。只有用户显式开启「表达增强」（enhancementMode=true）才允许注入；
+  // 默认的 plain/标准路径不得改写语义或替作者加话。
+  const selfQaAllowed =
+    (opts.enhancementMode ?? false) &&
+    style !== "academic" &&
+    !(opts.skipSelfQA ?? false) &&
+    !sceneBlockPara;
+  if (selfQaAllowed) {
     // v0.9.28 P0：同 applyExpressionFeatures 那一处，注入也要"换到分"才留。
     // 只关掉本地模式时本处是唯一的自问自答入口，不一起加就漏掉半条路径。
     const beforeQA = working.join("");

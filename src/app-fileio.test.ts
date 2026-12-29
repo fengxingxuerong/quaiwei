@@ -79,12 +79,12 @@ describe("importFileToText", () => {
     expect(r.note).not.toContain("文件超过 2MB");
   });
 
-  it(".docx 成功：返回提取文本与格式不保留提示", async () => {
+  it(".docx 成功：返回提取文本与保格式导出提示", async () => {
     readDocxTextMock.mockResolvedValue("从 Word 提取的正文。");
     const r = await importFileToText(new File(["x"], "报告.docx"));
     expect(r.text).toBe("从 Word 提取的正文。");
     expect(r.note).toContain("已导入 报告.docx");
-    expect(r.note).toContain("格式不保留");
+    expect(r.note).toContain("保格式导出");
   });
 
   it(".docx 空文档：text 为空 + 无文字提示", async () => {

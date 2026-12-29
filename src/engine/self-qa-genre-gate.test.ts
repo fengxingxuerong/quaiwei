@@ -298,13 +298,19 @@ describe("端到端：该拦的不注入，该留的保留", () => {
     }
   });
 
-  it("⑨C2 观点文：20 个 seed 里仍能注入（装置没被门控整体废掉）", () => {
-    let injected = 0;
+  it("⑨C2 观点文：默认标准路径零自问自答，显式表达增强时才允许注入（v0.9.117）", () => {
     for (let seed = 1; seed <= 20; seed++) {
       const out = humanize(C2, { intensity: 0.9, seed });
+      for (const q of [...PLAIN_QA_HEADS, ...CASUAL_QA_HEADS]) {
+        expect(out, `seed=${seed}：默认路径不应新增自问自答「${q}」`).not.toContain(q);
+      }
+    }
+    let injected = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const out = humanize(C2, { intensity: 0.9, seed, enhancementMode: true });
       if ([...PLAIN_QA_HEADS, ...CASUAL_QA_HEADS].some((q) => out.includes(q))) injected++;
     }
-    expect(injected, "20 个 seed 全部零注入——门控把观点文的人味装置也废了").toBeGreaterThan(0);
+    expect(injected, "enhancementMode=true 时观点文仍应保留自问自答装置").toBeGreaterThan(0);
   });
 
   it("⑩表达增强路径同样受门控（①调用点）", () => {

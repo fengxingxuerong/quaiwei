@@ -14,6 +14,7 @@ import { aiScore, humanize } from "./engine/humanize";
 import { routeIntensity } from "./engine/intensity-route";
 import { planLlmBudget } from "./engine/llm-budget";
 import { loadHistory } from "./store-history";
+import { readZipDirectory, readZipEntry, writeDocxText } from "./docx-io";
 import {
   saveDraft,
   loadDraft,
@@ -590,7 +591,11 @@ describe("App 文件导入 / 导出（v0.9.15/16/17 UI 能力补锁）", () => {
     const file = new File(["binary-docx-bytes"], "报告.docx");
     fireEvent.change(getFileInput(container), { target: { files: [file] } });
     await waitFor(() => {
-      expect(getByText(/已导入 报告\.docx（\d+ 字，格式不保留）/)).toBeTruthy();
+      expect(
+        getByText(
+          /已导入 报告\.docx（\d+ 字，编辑区为纯文本；去味后可点「保格式导出」保留原样式）/,
+        ),
+      ).toBeTruthy();
     });
     expect((getByPlaceholderText(/把 AI 写的文章粘进来/) as HTMLTextAreaElement).value).toBe(
       "从 Word 文档里提取出来的正文。",
@@ -739,6 +744,64 @@ describe("App 文件导入 / 导出（v0.9.15/16/17 UI 能力补锁）", () => {
     expect(createObjectURLMock).toHaveBeenCalledTimes(1);
     expect(captured).toBeInstanceOf(Blob);
     expect(captured!.size).toBeGreaterThan(0);
+  });
+
+  it("导入 docx 去味后「保格式导出」：重写原 docx 文本节点并保留 ZIP 结构（v0.9.117）", async () => {
+    const sourceText = "值得注意的是，这个方案至关重要。我们需要继续推进。";
+    readDocxTextMock.mockResolvedValue(sourceText);
+    runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
+    const { getByText, getByPlaceholderText, queryByText, container } = await renderApp();
+    const srcDocx = await writeDocxText(sourceText);
+    const file = new File([await srcDocx.arrayBuffer()], "报告.docx");
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(fileInput, { target: { files: [file] } });
+    await waitFor(() => expect(getByText(/已导入 报告\.docx/)).toBeTruthy());
+    fireEvent.click(getByText("去味"));
+    await waitFor(() => {
+      expect((getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe(
+        OUTPUT_TEXT,
+      );
+    });
+    let captured: Blob | null = null;
+    createObjectURLMock.mockImplementation((b: Blob) => {
+      captured = b;
+      return "blob:mock-url";
+    });
+    fireEvent.click(getByText("保格式导出"));
+    await waitFor(() => {
+      expect(getByText(/已保格式导出 去味-保格式-\d{8}-\d{4}\.docx/)).toBeTruthy();
+    });
+    expect(captured).toBeInstanceOf(Blob);
+    const bytes = new Uint8Array(await captured!.arrayBuffer());
+    const entries = readZipDirectory(bytes);
+    const xmlEntry = entries.get("word/document.xml");
+    expect(xmlEntry).toBeTruthy();
+    const xml = new TextDecoder().decode(await readZipEntry(bytes, xmlEntry!));
+    expect(xml).toContain("<w:t");
+    // 手动编辑输入后原始 docx 不再对应，保格式按钮消失
+    fireEvent.change(getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: "手动改过的内容" },
+    });
+    expect(queryByText("保格式导出")).toBeNull();
+  });
+
+  it("保格式导出失败给出明确提示，不产生半改坏的下载（v0.9.117）", async () => {
+    readDocxTextMock.mockResolvedValue("从 Word 提取的正文。");
+    runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
+    const { getByText, getByPlaceholderText, container } = await renderApp();
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(fileInput, {
+      target: { files: [new File(["not-a-zip"], "坏格式.docx")] },
+    });
+    await waitFor(() => expect(getByText(/已导入 坏格式\.docx/)).toBeTruthy());
+    fireEvent.click(getByText("去味"));
+    await waitFor(() => {
+      expect((getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe(
+        OUTPUT_TEXT,
+      );
+    });
+    fireEvent.click(getByText("保格式导出"));
+    await waitFor(() => expect(getByText(/保格式导出失败：/)).toBeTruthy());
   });
 
   it("无输出时导出按钮禁用：点击不触发任何下载", () => {

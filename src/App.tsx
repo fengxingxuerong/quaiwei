@@ -8,6 +8,7 @@ import {
   DEEP_TARGET_SCORE,
 } from "./api/llm";
 import { fingerprintCheck, checkFidelityLocal, aiScore, humanize } from "./engine/humanize";
+import { rewriteDocxInplace } from "./docx-inplace";
 import { LONGFORM_REWRITE_MIN_VISIBLE } from "./engine/longform-rewrite";
 import { runLongformLocal } from "./api/longform-local";
 import { applyRegionalVariant, formatRegionalSummary } from "./engine/regional-zh";
@@ -758,6 +759,7 @@ export default function App({
     cancelPendingRun();
     invalidateAnalysis();
     setInput(v);
+    setSourceDocx(null);
     setAutoRoute(null);
   }, []);
   const handleOutputChange = useCallback((v: string) => {
@@ -817,6 +819,7 @@ export default function App({
     invalidateAnalysis();
     setInput("");
     setOutput("");
+    setSourceDocx(null);
     setNote("");
     setExplainItems(null);
     setReview(null);
@@ -843,6 +846,7 @@ export default function App({
     invalidateAnalysis();
     setInput(SAMPLE_TEXT);
     setOutput("");
+    setSourceDocx(null);
     closeToolPanels();
     setAutoRoute(null);
     setNote("已载入示例文本，点「去味」试一把。");
@@ -871,8 +875,12 @@ export default function App({
    * 这里只做状态接线；行为与文案逐字保留。
    */
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const pendingDownloadRef = useRef<{ kind: "txt" | "docx"; name: string } | null>(null);
+  const pendingDownloadRef = useRef<{ kind: "txt" | "docx" | "docx-inplace"; name: string } | null>(
+    null,
+  );
   const [dragActive, setDragActive] = useState(false);
+  /** v0.9.117：单篇导入的原始 .docx，用于「保格式导出」（只改 document.xml 文本，保留样式/图片/表格）。 */
+  const [sourceDocx, setSourceDocx] = useState<{ name: string; bytes: Uint8Array } | null>(null);
 
   async function handleImportFiles(files: File[]) {
     if (!files.length) return;
@@ -889,6 +897,15 @@ export default function App({
       setInput(res.text);
       setOutput("");
       setAutoRoute(null);
+      if (/\.docx$/i.test(f.name)) {
+        try {
+          setSourceDocx({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
+        } catch {
+          setSourceDocx(null);
+        }
+      } else {
+        setSourceDocx(null);
+      }
     }
     setNote(
       res.text && scenarioId
@@ -955,6 +972,39 @@ export default function App({
     }
   }
 
+  /**
+   * v0.9.117：保留原格式导出 .docx（竞品对齐：HumanPen / sgaofen 的原地编辑）。
+   * 只改原始 .docx 的 word/document.xml 文本节点，样式、表格、图片、批注、公式原样保留。
+   * 只使用当前本地设置，不调用 API；若要用 LLM 结果请用普通「导出 .docx」。
+   */
+  async function handleExportDocxInplace() {
+    if (!sourceDocx || !input.trim()) return;
+    try {
+      const route = autoRoute ?? routeIntensity(input);
+      const rewritten = await rewriteDocxInplace(sourceDocx.bytes, {
+        rewrite: (para) =>
+          humanize(para, {
+            intensity: route.intensity,
+            style: api.style,
+            conservative: api.strictFidelity,
+            enhancementMode,
+            genre: genreOverride ?? undefined,
+          }),
+      });
+      const name = makeDatedName("docx", "保格式");
+      pendingDownloadRef.current = { kind: "docx-inplace", name };
+      const desktop = Boolean(window.downloads?.onDone);
+      downloadBlob(rewritten.blob, name);
+      setNote(
+        desktop
+          ? `正在导出 ${name}…请在弹窗里选择保存位置`
+          : `已保格式导出 ${name}（改写 ${rewritten.result.paragraphs} 段，跳过 ${rewritten.result.skipped} 段；保留原样式/图片/表格）。`,
+      );
+    } catch (err: unknown) {
+      setNote(`保格式导出失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
   function handleExport() {
     if (!output) return;
     const name = makeDatedName("txt");
@@ -979,9 +1029,11 @@ export default function App({
       if (info.state === "completed") {
         const savedName = info.filename || pending.name;
         setNote(
-          pending.kind === "docx"
-            ? `已导出 ${savedName}（纯文本内容，Word/WPS 可打开）。`
-            : `已导出 ${savedName}`,
+          pending.kind === "docx-inplace"
+            ? `已导出 ${savedName}（保留原格式，Word/WPS 可打开）。`
+            : pending.kind === "docx"
+              ? `已导出 ${savedName}（纯文本内容，Word/WPS 可打开）。`
+              : `已导出 ${savedName}`,
         );
       } else if (info.state === "cancelled") {
         setNote("已取消导出");
@@ -1083,7 +1135,7 @@ export default function App({
               title={
                 longformEligible
                   ? "长文定向下不参与表达增强；关掉长文定向或把稿子降到 1200 字以内即可使用"
-                  : "表达增强：叠加方言/插入语/句式片段/主观意见/括号自语等表达特征"
+                  : "表达增强：叠加方言/插入语/句式片段/主观意见/括号自语等表达特征；可能新增原文没有的口语插话或自问自答，要严格保原意请开启严格保真或选论文/周报/公文预设"
               }
             >
               <input
@@ -1368,6 +1420,17 @@ export default function App({
             <Icon name="download" />
             导出 .txt
           </button>
+          {sourceDocx && (
+            <button
+              className="ghost"
+              onClick={() => void handleExportDocxInplace()}
+              disabled={!output}
+              title="按当前本地设置改写原始 .docx，保留原样式、图片、表格、批注和公式；不调用 API；LLM 结果请用「导出 .docx」"
+            >
+              <Icon name="download" />
+              保格式导出
+            </button>
+          )}
           <button
             className="ghost"
             onClick={handleExportDocx}
@@ -1465,6 +1528,16 @@ export default function App({
               <Icon name="copy" />
               复制结果
             </button>
+            {sourceDocx && (
+              <button
+                className="ghost"
+                onClick={() => void handleExportDocxInplace()}
+                title="按当前本地设置改写原始 .docx，保留原样式、图片、表格、批注和公式；不调用 API；LLM 结果请用「导出 .docx」"
+              >
+                <Icon name="download" />
+                保格式导出
+              </button>
+            )}
             <button className="ghost" onClick={handleExportDocx}>
               <Icon name="download" />
               导出 .docx
@@ -1620,6 +1693,7 @@ export default function App({
             invalidateAnalysis();
             setInput(text);
             setOutput(outputText);
+            setSourceDocx(null);
             setAutoRoute(null);
             setBefore(aiScore(text));
             setAfter(aiScore(outputText));
@@ -1683,6 +1757,7 @@ export default function App({
             invalidateAnalysis();
             setInput(e.input);
             setOutput(e.output);
+            setSourceDocx(null);
             setAutoRoute(null);
             setNote(`已载入历史记录（${e.timestamp}）`);
           }}

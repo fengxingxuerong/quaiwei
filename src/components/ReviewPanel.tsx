@@ -1,6 +1,7 @@
 import { type ReviewReport } from "../engine/review";
 import { diagnoseBeforeRewrite } from "../engine/preflight-diagnosis";
 import { scanInputJunk, cleanInputJunk, type JunkKindHits } from "../engine/input-hygiene";
+import { detectInterviewGaps } from "../engine/interview-gaps";
 
 /**
  * 审题面板（detector-only）——**只读**。它不持有任何改写能力，也不碰 input/output，
@@ -32,6 +33,7 @@ export function ReviewPanel({
   const sevColor = (risk: number) => (risk >= 60 ? "#ff5d6c" : risk >= 45 ? "#ffb454" : "#8a98b5");
   const junk = scanInputJunk(text);
   const diagnosis = diagnoseBeforeRewrite(text);
+  const interview = detectInterviewGaps(text);
   const diagnosisColor =
     diagnosis.action.id === "deep"
       ? "#ff5d6c"
@@ -83,6 +85,31 @@ export function ReviewPanel({
           --intensity auto，MCP 用 intensity:"auto" 同口径），也可显式指定。
         </span>
       </div>
+
+      {interview.shouldInterview && (
+        <div
+          className="bench-row"
+          style={{
+            justifyContent: "flex-start",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            gap: 4,
+          }}
+        >
+          <span style={{ fontSize: 12 }}>
+            材料缺口 <b>{interview.gaps.length}</b> 处（只提问，不改稿、不替你编）
+          </span>
+          {interview.gaps.map((g, i) => (
+            <div key={`${g.kind}-${i}`} style={{ fontSize: 12 }}>
+              · 原句「{g.quote}」
+              <div style={{ fontSize: 11, color: "var(--muted)", paddingLeft: 10 }}>
+                问：{g.question}
+              </div>
+            </div>
+          ))}
+          <span style={{ fontSize: 11, color: "var(--muted)" }}>{interview.note}</span>
+        </div>
+      )}
 
       <div className="bench-row">
         <span>

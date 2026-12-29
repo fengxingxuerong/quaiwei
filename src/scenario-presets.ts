@@ -63,7 +63,8 @@ export const SCENARIO_PRESETS: readonly ScenarioPreset[] = [
     id: "wechat",
     label: "公众号",
     summary: "平实 · 表达增强",
-    detail: "允许更自然的语气和表达增强，适合观点文、科普和运营稿。",
+    detail:
+      "允许更自然的语气和表达增强，适合观点文、科普和运营稿；可能新增口语插话或自问自答，要严格保留原意请选论文/周报/公文预设。",
     style: "plain",
     strictFidelity: false,
     enhancementMode: true,
@@ -73,7 +74,8 @@ export const SCENARIO_PRESETS: readonly ScenarioPreset[] = [
     id: "xiaohongshu",
     label: "小红书",
     summary: "自然口语 · 表达增强",
-    detail: "更口语、更像真人分享；正式通知和论文不要选这个。",
+    detail:
+      "更口语、更像真人分享；可能新增口语插话或自问自答，正式通知、论文和要求严格保真的稿子不要选这个。",
     style: "casual",
     strictFidelity: false,
     enhancementMode: true,

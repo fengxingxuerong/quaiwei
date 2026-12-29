@@ -104,7 +104,7 @@ export function importFileToText(f: File): Promise<ImportOutcome> {
         return {
           text: t,
           name: f.name,
-          note: `已导入 ${f.name}（${t.length} 字，格式不保留），点「去味」开始。`,
+          note: `已导入 ${f.name}（${t.length} 字，编辑区为纯文本；去味后可点「保格式导出」保留原样式）。`,
         };
       })
       .catch((err: unknown) => ({

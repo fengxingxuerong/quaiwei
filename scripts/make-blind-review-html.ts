@@ -13,7 +13,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DIR = path.join(ROOT, "artifacts/human-blind-2026-12-27");
+const DIR = process.argv[2]
+  ? path.resolve(process.argv[2])
+  : path.join(ROOT, "artifacts/human-blind-2026-12-27");
 const PACK = path.join(DIR, "review-pack.md");
 const OUT = path.join(DIR, "review.html");
 
@@ -53,7 +55,7 @@ const html = `<!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QuAiWei 中文去 AI 味 · 人工盲评</title>
+<title>中文改写稿 · 人工盲评</title>
 <style>
   :root{--bg:#f6f3ec;--panel:#fffdf8;--ink:#1c2430;--muted:#667085;--line:#ddd5c8;--accent:#1f6f5c;--warn:#b54708;--ok:#087443}
   *{box-sizing:border-box}
@@ -75,13 +77,16 @@ const html = `<!doctype html>
   .text{white-space:pre-wrap;word-break:break-word;border-left:3px solid var(--line);padding-left:14px;margin:10px 0 16px}
   .orig{background:#fbf8f1;border-left-color:#c8bda9}
   .ab{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:760px){.ab{grid-template-columns:1fr}.wrap{padding:12px}}
+  @media(max-width:760px){header{position:static}.ab{grid-template-columns:1fr}.wrap{padding:12px}}
   .ab h3{font-size:14px;margin:0 0 4px;color:var(--muted);font-weight:600}
   .ab .text{border-left-color:#9fc6b9;background:#f7fbf8}
   .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
   @media(max-width:760px){.fields{grid-template-columns:1fr}}
+  details summary{cursor:pointer}
   label{font-size:13px;color:var(--muted);display:block;margin-bottom:2px}
+  label select,label textarea{margin-top:2px;cursor:pointer}
   select,input,textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 8px;color:var(--ink)}
+  select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   textarea{min-height:42px;resize:vertical}
   .missing{outline:2px solid var(--warn);outline-offset:1px}
   .foot{color:var(--muted);font-size:13px;margin:24px 0 60px}
@@ -94,8 +99,8 @@ const html = `<!doctype html>
     <div class="sub">同一篇原文的两个改写稿 A/B，顺序已随机。原文只作忠实度参考，不是 A/B 之一。不要猜工具。</div>
     <div class="sub">填完 15 组后点“导出 CSV”；刷新不丢，评分只存在本机浏览器。</div>
     <div class="bar">
-      <div class="progress"><i id="bar"></i></div>
-      <span class="sub" id="count">0 / 15 完成</span>
+      <div class="progress" role="progressbar" aria-label="完成进度" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"><i id="bar"></i></div>
+      <span class="sub" id="count" aria-live="polite">0 / 15 完成</span>
       <button class="ghost" id="reset" type="button">清空</button>
       <button class="primary" id="export" type="button">导出 CSV</button>
     </div>
@@ -103,10 +108,10 @@ const html = `<!doctype html>
 </header>
 <main class="wrap" id="app"></main>
 <noscript><p class="wrap">这个表单需要 JavaScript；请用浏览器打开，或直接用 review-template.csv 填写。</p></noscript>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const GROUPS = ${payload};
-const KEY = "quaiwei-blind-review-v1";
+const KEY = "zh-blind-review-2026-12-30";
 const store = (() => {
   try { localStorage.setItem("__q", "1"); localStorage.removeItem("__q"); return localStorage; }
   catch { return { getItem: () => null, setItem: () => {}, removeItem: () => {} }; }
@@ -133,12 +138,12 @@ function render() {
         <div><h3>文本 B</h3><div class="text">\${esc(g.b)}</div></div>
       </div>
       <div class="fields">
-        <div><label>更自然 / 更像真人</label><select data-f="more_natural">\${opts([{value:"",label:"请选择"},{value:"A",label:"A"},{value:"B",label:"B"},{value:"平",label:"平"}], s.more_natural)}</select></div>
-        <div><label>更忠实原文</label><select data-f="more_faithful">\${opts([{value:"",label:"请选择"},{value:"A",label:"A"},{value:"B",label:"B"},{value:"平",label:"平"}], s.more_faithful)}</select></div>
-        <div><label>新增原文没有的事实/观点/建议</label><select data-f="added_content">\${opts([{value:"",label:"请选择"},{value:"无",label:"无"},{value:"A",label:"A"},{value:"B",label:"B"},{value:"两者",label:"两者"}], s.added_content)}</select></div>
-        <div><label>A 自然度（1–5）</label><select data-f="natural_A_1_5">\${opts([{value:"",label:"请选择"},...["1","2","3","4","5"].map(v=>({value:v,label:v}))], s.natural_A_1_5)}</select></div>
-        <div><label>B 自然度（1–5）</label><select data-f="natural_B_1_5">\${opts([{value:"",label:"请选择"},...["1","2","3","4","5"].map(v=>({value:v,label:v}))], s.natural_B_1_5)}</select></div>
-        <div><label>备注（可选）</label><textarea data-f="notes">\${esc(s.notes || "")}</textarea></div>
+        <div><label>更自然 / 更像真人<select data-f="more_natural">\${opts([{value:"",label:"请选择"},{value:"A",label:"A"},{value:"B",label:"B"},{value:"平",label:"平"}], s.more_natural)}</select></label></div>
+        <div><label>更忠实原文<select data-f="more_faithful">\${opts([{value:"",label:"请选择"},{value:"A",label:"A"},{value:"B",label:"B"},{value:"平",label:"平"}], s.more_faithful)}</select></label></div>
+        <div><label>新增原文没有的事实/观点/建议<select data-f="added_content">\${opts([{value:"",label:"请选择"},{value:"无",label:"无"},{value:"A",label:"A"},{value:"B",label:"B"},{value:"两者",label:"两者"}], s.added_content)}</select></label></div>
+        <div><label>A 自然度（1–5）<select data-f="natural_A_1_5">\${opts([{value:"",label:"请选择"},...["1","2","3","4","5"].map(v=>({value:v,label:v}))], s.natural_A_1_5)}</select></label></div>
+        <div><label>B 自然度（1–5）<select data-f="natural_B_1_5">\${opts([{value:"",label:"请选择"},...["1","2","3","4","5"].map(v=>({value:v,label:v}))], s.natural_B_1_5)}</select></label></div>
+        <div><label>备注（可选）<textarea data-f="notes">\${esc(s.notes || "")}</textarea></label></div>
       </div>
     </section>\`;
   }).join("");
@@ -162,6 +167,8 @@ function updateProgress() {
   const n = GROUPS.filter(g => complete(g.code)).length;
   document.getElementById("count").textContent = \`\${n} / \${GROUPS.length} 完成\`;
   document.getElementById("bar").style.width = \`\${(n / GROUPS.length) * 100}%\`;
+  const progress = document.querySelector(".progress");
+  if (progress) progress.setAttribute("aria-valuenow", String(n));
 }
 function toast(msg) {
   const t = document.getElementById("toast");
