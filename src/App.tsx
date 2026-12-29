@@ -890,7 +890,11 @@ export default function App({
       setOutput("");
       setAutoRoute(null);
     }
-    setNote(res.note);
+    setNote(
+      res.text && scenarioId
+        ? `${res.note} 当前仍沿用场景预设「${findScenarioPreset(scenarioId).label}」，稿型不同可重新选择。`
+        : res.note,
+    );
   }
 
   function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {

@@ -124,6 +124,24 @@ describe("简洁模式：默认形态", () => {
     }
   });
 
+  it("场景预设保持选中时导入新稿，会提示仍沿用当前预设（v0.9.113）", async () => {
+    const ui = render(<App />);
+    const bar = ui.getByRole("group", { name: "场景预设" });
+    fireEvent.click(within(bar).getByRole("button", { name: "论文摘要" }));
+    const input = ui.container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(["新导入周报正文"], "周报.txt", { type: "text/plain" })] },
+    });
+    await waitFor(() => {
+      expect(ui.getByText(/已导入 周报\.txt（7 字）/)).toBeTruthy();
+    });
+    expect(ui.getByText(/当前仍沿用场景预设「论文摘要」，稿型不同可重新选择/)).toBeTruthy();
+    // 提示只是提醒，不偷偷重置用户已选的预设
+    expect(within(bar).getByRole("button", { name: "论文摘要" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+  });
+
   it("场景预设一键切文风/保真开关并持久化，手动开关后高亮清空不跳到别的预设", async () => {
     const ui = render(<App />);
     const bar = ui.getByRole("group", { name: "场景预设" });
