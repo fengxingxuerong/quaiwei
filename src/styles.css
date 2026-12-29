@@ -1353,6 +1353,10 @@ select:focus-visible,
   .tools button {
     flex: auto;
   }
+  .tools-more-menu {
+    left: auto;
+    right: 0;
+  }
   .diff-grid {
     grid-template-columns: minmax(0, 1fr);
   }
