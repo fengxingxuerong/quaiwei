@@ -542,7 +542,7 @@ export function SettingsModal({
           <textarea
             value={draftApi.voiceSample ?? ""}
             onChange={(e) => updateApi({ voiceSample: e.target.value })}
-            placeholder={`粘贴 2~3 段你自己写的东西（≥${VOICE_SAMPLE_MIN} 字）。改写会模仿你的句长节奏、标点习惯和口气；样本用破折号，就按你的密度保留。仅对 LLM 改写生效。`}
+            placeholder={`粘贴 2~3 段你自己写的东西（≥${VOICE_SAMPLE_MIN} 字）。本地引擎会按样本调整句长、起伏目标与破折号/省略号上限；LLM 通道还会模仿你的口气。请先去掉个人信息。`}
           />
         </label>
         {voiceProfile ? (
@@ -558,13 +558,15 @@ export function SettingsModal({
           </p>
         ) : (
           <p className="modal-tip" style={{ marginTop: -6 }}>
-            声线样本（可选）：粘贴你自己的写作节选，改写优先向你本人的句长节奏、标点习惯和口气
-            靠拢——样本里的破折号密度会覆盖默认的"整篇最多一次"限制。
+            声线样本（可选）：粘贴你自己的写作节选。本地引擎会按样本调整句长/起伏目标，并把破折号、
+            省略号上限向你的习惯靠拢（只统计画像，不把样本原句写进改写稿）；走 LLM 通道时还会模仿
+            口气与过渡方式。
           </p>
         )}
         {voiceProfile && (
           <p className="modal-tip">
-            样本节选会随改写请求发送给所选模型，请先去掉个人信息。
+            走 LLM 通道时，样本节选会随改写请求发送给所选模型，请先去掉个人信息；本地引擎只在
+            内存中统计画像，不发送任何请求。
             {voiceProfile.sentences < 3
               ? "样本不足三句，暂不参与候选节奏比较。"
               : "首轮多稿时，会比较有足够句子的候选与样本的节奏。"}

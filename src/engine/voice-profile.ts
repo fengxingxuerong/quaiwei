@@ -9,7 +9,8 @@
  * 定位：**纯统计、零模型**。把样本拆成可复述给 LLM 的数字与习惯
  * （句长均值/起伏、短长句占比、破折号/省略号/问号/叹号密度），
  * 由 voiceDirectiveBlock() 拼成定向提示词注入 system prompt。
- * 本地引擎不消费画像——只服务 LLM 侧，引擎阈值标定面不动。
+ * v0.9.120 起本地引擎也做有限消费（localVoiceAdjust）：只调句长/起伏目标与
+ * 破折号/省略号上限，不改规则词表、不注入样本原句；阈值标定面保持不动。
  *
  * 契约：纯函数、确定性。样本过短（< VOICE_SAMPLE_MIN 可见字符）返回 null，
  * 宁可不注入，也不拿两句话的样本瞎画像。
@@ -103,6 +104,45 @@ function truncateQuote(text: string): string {
   const m = cut.match(/^[\s\S]*[。！？…；」』”）)]/);
   if (m && m[0].length >= Math.floor(cut.length / 3)) return m[0].trim();
   return cut.trim();
+}
+
+/** 本地引擎可消费的有限声线偏好：句长/起伏目标 + 标点上限（不改词表、不注入原句） */
+export interface LocalVoiceAdjust {
+  /** 句长均值目标（18~36 字） */
+  avgLenTarget: number;
+  /** burstiness CV 目标（0.45~0.75，不低于指纹红线 0.45） */
+  burstTarget: number;
+  /** 破折号「——」整篇上限（1~8 处） */
+  dashCap: number;
+  /** 省略号「……」整篇上限（1~8 处） */
+  ellipsisCap: number;
+}
+
+/**
+ * 本地引擎的声线映射：样本不足 / 正文为空返回 null（调用方沿用现有阈值）。
+ * 只把样本画像折算成三个安全旋钮，范围都做钳制：
+ *  · 句长均值 → avgLenTarget（18~36，避免把目标压到离谱的短或放到完全不切）
+ *  · 句长起伏 CV → burstTarget（0.45~0.75）
+ *  · 破折号/省略号密度 → 按正文字数折算对应上限（1~8 处）
+ * 样本本身不用破折号/省略号时上限仍为默认 1 处，与既有行为一致。
+ */
+export function localVoiceAdjust(
+  sample: string | undefined,
+  text: string,
+): LocalVoiceAdjust | null {
+  const prof = extractVoiceProfile(sample ?? "");
+  if (!prof) return null;
+  const chars = visibleLen(text);
+  if (chars <= 0) return null;
+  const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
+  const capFor = (per1k: number): number =>
+    Math.min(8, Math.max(1, Math.ceil((per1k * chars) / 1000)));
+  return {
+    avgLenTarget: clamp(prof.avgLen, 18, 36),
+    burstTarget: clamp(prof.cv, 0.45, 0.75),
+    dashCap: capFor(prof.dashPer1k),
+    ellipsisCap: capFor(prof.ellipsisPer1k),
+  };
 }
 
 /**

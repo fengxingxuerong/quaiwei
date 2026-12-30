@@ -12,6 +12,8 @@ export interface LocalRequest {
   /** 长文定向：走 rewriteLongform，而不是普通 humanize。 */
   longform?: boolean;
   terms: string[];
+  /** v0.9.120：声线样本（本地引擎按画像调句长/起伏目标与标点上限）。 */
+  voiceSample?: string;
 }
 
 export type LocalMessage =

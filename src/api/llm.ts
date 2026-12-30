@@ -110,6 +110,8 @@ export interface LocalOptions {
   structural?: boolean;
   /** 严格保真兜底：关闭自问自答等新增表达。 */
   conservative?: boolean;
+  /** v0.9.120：声线样本——本地引擎按画像调整句长/起伏目标与破折号、省略号上限。 */
+  voiceSample?: string;
 }
 
 /** 本地引擎统一出口：按是否开启择优分流（API 失败回退同样尊重该设置） */
@@ -137,6 +139,7 @@ function runLocal(
       onCandidate: local.onCandidate,
       structural: local.structural,
       conservative: local.conservative,
+      voiceSample: local.voiceSample,
     });
     // 多候选择优：N 个候选各自跑完整条流水线，逐步记录会互相穿插，
     // 这里刻意不产出 trace（UI 侧说明原因，而不是给一份会误导人的合并记录）
@@ -161,6 +164,7 @@ function runLocal(
       genre,
       structural: local?.structural,
       conservative: local?.conservative,
+      voiceSample: local?.voiceSample,
       onStage: (s: StageTrace) => events.push(s),
     });
     return {
@@ -177,6 +181,7 @@ function runLocal(
     genre,
     structural: local?.structural,
     conservative: local?.conservative,
+    voiceSample: local?.voiceSample,
   });
   return { text: out, after: aiScore(out), bestOf: undefined };
 }

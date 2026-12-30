@@ -18,6 +18,8 @@ export interface LongformLocalOptions {
   style?: ApiConfig["style"];
   strictFidelity?: boolean;
   enhancementMode?: boolean;
+  /** v0.9.120：声线样本（按画像调句长/起伏目标与标点上限） */
+  voiceSample?: string;
 }
 
 /** 把长文报告压成一句人话；数字都来自 report，不猜。 */
@@ -48,6 +50,7 @@ export function runLongformLocal(text: string, opts: LongformLocalOptions): RunR
     style: opts.style,
     conservative: opts.strictFidelity,
     enhancementMode: opts.enhancementMode,
+    voiceSample: opts.voiceSample,
   });
   return {
     text: result.text,

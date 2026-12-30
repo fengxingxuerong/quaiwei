@@ -373,10 +373,11 @@ export default function App({
     setTrace(null);
     try {
       const localOptions =
-        local.bestOf || structuralMode
+        local.bestOf || structuralMode || api.voiceSample?.trim()
           ? {
               ...(local.bestOf ? { bestOf: true, candidates: local.candidates } : {}),
               ...(structuralMode ? { structural: true } : {}),
+              ...(api.voiceSample?.trim() ? { voiceSample: api.voiceSample } : {}),
             }
           : undefined;
       const visibleChars = input.replace(/\s+/g, "").length;
@@ -397,6 +398,7 @@ export default function App({
             local: localOptions,
             longform: useLongform,
             terms: parseProtectedTerms(protectedTermsRaw),
+            voiceSample: api.voiceSample?.trim() ? api.voiceSample : undefined,
           },
           (position, total) => {
             if (runSeqRef.current === seq) setProgress(position + " / " + total);
@@ -419,6 +421,7 @@ export default function App({
               style: api.style,
               strictFidelity: api.strictFidelity,
               enhancementMode,
+              voiceSample: api.voiceSample?.trim() ? api.voiceSample : undefined,
             })
           : null;
       const r =

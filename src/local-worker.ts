@@ -9,12 +9,18 @@ const send = (message: LocalMessage) => self.postMessage(message);
 self.onmessage = async ({ data }: MessageEvent<LocalRequest>) => {
   try {
     setProtectedTerms(data.terms);
+    const local = {
+      ...(data.local ?? {}),
+      ...(data.voiceSample ? { voiceSample: data.voiceSample } : {}),
+      onCandidate: (position: number, total: number) => send({ type: "progress", position, total }),
+    };
     const result = data.longform
       ? runLongformLocal(data.text, {
           intensity: data.intensity,
           style: data.style,
           strictFidelity: data.strictFidelity,
           enhancementMode: data.enhancementMode,
+          voiceSample: data.voiceSample,
         })
       : await runHumanize(
           data.text,
@@ -24,14 +30,12 @@ self.onmessage = async ({ data }: MessageEvent<LocalRequest>) => {
             enabled: false,
             style: data.style,
             strictFidelity: data.strictFidelity,
+            voiceSample: data.voiceSample,
           },
           undefined,
           data.enhancementMode,
           data.genre,
-          {
-            ...data.local,
-            onCandidate: (position, total) => send({ type: "progress", position, total }),
-          },
+          local,
           true,
         );
     send({ type: "completed", result });

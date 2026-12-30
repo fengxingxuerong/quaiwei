@@ -120,6 +120,7 @@ describe("SettingsModal（设置弹窗）", () => {
 
     fireEvent.change(ta, { target: { value: VOICE_SAMPLE } });
     expect(container.textContent).toContain("已识别声线");
+    expect(container.textContent).toContain("本地引擎");
 
     fireEvent.click(getByText("保存"));
     const [apiArg] = onSave.mock.calls[0] as [ApiConfig];

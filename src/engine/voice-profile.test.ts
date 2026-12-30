@@ -2,9 +2,11 @@ import { describe, it, expect } from "vitest";
 import {
   extractVoiceProfile,
   voiceDirectiveBlock,
+  localVoiceAdjust,
   VOICE_SAMPLE_MIN,
   VOICE_QUOTE_MAX,
 } from "./voice-profile";
+import { humanize } from "./humanize";
 import { splitSentences } from "./humanize-text";
 
 /** 确定性样本：全短句（每句 ≤10 可见字符，重复到过 100 字门槛） */
@@ -69,6 +71,66 @@ describe("voice-profile · extractVoiceProfile", () => {
 
   it("确定性：同一输入两次画像逐字段相同", () => {
     expect(extractVoiceProfile(MIXED)).toEqual(extractVoiceProfile(MIXED));
+  });
+});
+
+describe("voice-profile · localVoiceAdjust（本地引擎有限消费）", () => {
+  const DASH_SAMPLE =
+    "我写东西喜欢用破折号——想到哪儿写到哪儿——有时候一句话拉得很长——也不太爱收着。" +
+    "早上起来先看窗外——天气好的话就出门走两圈——回来再慢慢写点东西……说实话，我挺喜欢这种节奏的……" +
+    "有时候也会犯懒……不过该做的事还是会做完。";
+
+  it("样本不足 / 正文为空返回 null（沿用默认阈值）", () => {
+    expect(localVoiceAdjust("太短。", "正文")).toBeNull();
+    expect(localVoiceAdjust(undefined, "正文")).toBeNull();
+    expect(localVoiceAdjust(DASH_SAMPLE, "  \n ")).toBeNull();
+  });
+
+  it("高破折号/省略号密度样本：上限按正文长度折算并钳制在 1~8", () => {
+    const adj = localVoiceAdjust(DASH_SAMPLE, "字".repeat(1000))!;
+    expect(adj.dashCap).toBeGreaterThan(1);
+    expect(adj.dashCap).toBeLessThanOrEqual(8);
+    expect(adj.ellipsisCap).toBeGreaterThan(1);
+    expect(adj.avgLenTarget).toBeGreaterThanOrEqual(18);
+    expect(adj.avgLenTarget).toBeLessThanOrEqual(36);
+    expect(adj.burstTarget).toBeGreaterThanOrEqual(0.45);
+    expect(adj.burstTarget).toBeLessThanOrEqual(0.75);
+  });
+
+  it("全短句 / 单长句样本：句长目标与起伏目标都做上下限钳制", () => {
+    const short = localVoiceAdjust(ALL_SHORT, "正文内容")!;
+    expect(short.avgLenTarget).toBe(18);
+    expect(short.burstTarget).toBe(0.45);
+    const long = localVoiceAdjust(ALL_LONG, "正文内容")!;
+    expect(long.avgLenTarget).toBe(36);
+    expect(long.burstTarget).toBe(0.45);
+    expect(long.dashCap).toBe(1);
+  });
+
+  it("本地引擎真实消费：同一段多破折号文本，带声线样本比不带保留更多破折号", () => {
+    const text =
+      "这个方案的核心在于三点：一是效率——让流程更快；二是体验——让操作更顺；三是稳定——让系统更可靠。";
+    const plain = humanize(text, { intensity: 0.9, style: "plain", genre: "main", seed: 7 });
+    const voiced = humanize(text, {
+      intensity: 0.9,
+      style: "plain",
+      genre: "main",
+      seed: 7,
+      voiceSample: DASH_SAMPLE,
+    });
+    const count = (s: string) => (s.match(/——/g) ?? []).length;
+    expect(count(plain)).toBe(1);
+    expect(count(voiced)).toBeGreaterThan(count(plain));
+    // 过短样本不改变产出（逐字等价）
+    expect(
+      humanize(text, {
+        intensity: 0.9,
+        style: "plain",
+        genre: "main",
+        seed: 7,
+        voiceSample: "太短。",
+      }),
+    ).toBe(plain);
   });
 });
 

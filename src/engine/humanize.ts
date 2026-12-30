@@ -109,6 +109,7 @@ import {
 } from "./classify-genre.ts";
 import { stripAiTells } from "./ai-tells.ts";
 import { stripArtifactLeakage } from "./artifact-clean.ts";
+import { localVoiceAdjust } from "./voice-profile.ts";
 // v0.9.82：受限句序重排（--structural，默认关；守卫与设计缘由见模块头注释）
 import { structuralSentenceShuffle } from "./structural-shuffle.ts";
 // v0.9.99：改写后质量门禁（改动率预算 + 退化检查），默认在最终返回前生效
@@ -620,7 +621,17 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
       text,
     );
   }
-  const knobs = getGenreKnobs(effectiveGenre);
+  const localVoice = localVoiceAdjust(opts.voiceSample, text);
+  const baseKnobs = getGenreKnobs(effectiveGenre);
+  const knobs = localVoice
+    ? {
+        ...baseKnobs,
+        avgLenTarget: localVoice.avgLenTarget,
+        burstTarget: localVoice.burstTarget,
+      }
+    : baseKnobs;
+  const dashCap = localVoice?.dashCap ?? 1;
+  const ellipsisCap = localVoice?.ellipsisCap ?? 1;
   // 2026-12-20 第五轮全项目实测（C7 叙事小说）：带大段引号外叙述的对话稿
   // （小说/故事）不是纯剧本。原流程按 dialogue 处理，会把叙述段切碎并在叙述
   // 句尾加「呢/嘛」（「把凉茶倒进水池呢。那一刻，她忽然觉得。…东西嘛。」）。
@@ -1025,6 +1036,7 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
         reportLike ||
         academicDocLike ||
         isDenseFormalProse(text),
+      dashCap,
     });
     zqRan = true;
   }
@@ -1368,11 +1380,13 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
   }
   // P7-C + P4-B（P5 增强版）：按体裁拉 burstiness CV（论说0.63 / 叙事0.59 / 对话0.57 / 人写0.50）
   //       （原全局固定 0.61 → 现按体裁分档，论说最严、人写最松，避免负斜率体裁被过度注入锚点）
-  // P4-A：最终保险整篇破折号/省略号硬上限，解决指纹自检"破折号超标×2/×3"红项
-  result = ensureEmDashCountHardCap(result, 1);
+  // P4-A：最终保险整篇破折号/省略号硬上限（默认各 1 处；有声线样本时按画像上限，
+  // 见 humanize-primitives 的 voiceSample 选项），解决指纹自检"破折号超标×2/×3"红项
+  result = ensureEmDashCountHardCap(result, dashCap);
   // …… → 。会新增句末边界；preserve 下只保留不改变句界的破折号处理。
-  if (!preserveBoundaries && !boundaryLocked) result = limitPunctuation(result, "……", 1, "。");
-  result = limitPunctuation(result, "——", 1, "，");
+  if (!preserveBoundaries && !boundaryLocked)
+    result = limitPunctuation(result, "……", ellipsisCap, "。");
+  result = limitPunctuation(result, "——", dashCap, "，");
   if (onStage)
     emitStage(
       onStage,
@@ -1381,7 +1395,7 @@ function humanizeCore(text: string, opts: HumanizeOptions = {}): string {
         name: "句长钳制 + 标点硬上限",
         why: "按体裁目标压平均句长（论说 23 / 叙事 28 / 对话 32 / 人写 36），并给破折号、省略号设整篇硬上限——这两样一旦超标就是一眼可见的机器痕迹。",
         charsBefore: text.length,
-        metric: `avgLen 目标 ${knobs.avgLenTarget} 字 · 破折号/省略号各限 1 处`,
+        metric: `avgLen 目标 ${knobs.avgLenTarget} 字 · 破折号上限 ${dashCap} 处 · 省略号上限 ${ellipsisCap} 处${localVoice ? "（已按声线样本调整）" : ""}`,
       },
       tClamp0,
       result,

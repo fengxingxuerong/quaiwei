@@ -153,7 +153,7 @@ export function applyExpressionFeatures(
   style: RewriteStyle = "casual",
   // P7-E：对话体剧本场景块跳过自问自答注入
   // v0.9.1：narrative/humanHand 跳过全部自问自答+碎片注入
-  opts: { skipSceneInject?: boolean; skipSelfQA?: boolean } = {},
+  opts: { skipSceneInject?: boolean; skipSelfQA?: boolean; dashCap?: number } = {},
 ): string {
   if (!text || intensity < 0.35) return text;
   // 2026-12-20 docs Markdown 压测：增强模式整篇处理会扫进围栏代码块——bash 示例的
@@ -233,7 +233,7 @@ export function applyExpressionFeatures(
     result = injectFragments(result, zrng, 0.06 * eff);
   }
   result = dedupePadWords(result);
-  result = limitPunctuation(result, "——", 1, "，");
+  result = limitPunctuation(result, "——", Math.max(1, opts.dashCap ?? 1), "，");
   // v0.8：自问自答（增强句式跳脱，AI 极少写自问自答，人类日常到处是）
   // P7-E：对话体剧本【场景/人物/背景】块跳过注入，避免台词区被塞"问：…答：…"违和
   // v0.9.1：narrative/humanHand 跳过全部自问自答（"例子呢？"不属于叙事/人写原稿）

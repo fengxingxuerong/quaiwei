@@ -201,6 +201,22 @@ describe("App 去味闭环", () => {
     expect(getByText(/使用本地引擎去味/)).toBeTruthy();
   });
 
+  it("声线样本：本地引擎路径把 voiceSample 透传到 localOptions", async () => {
+    const voiceSample =
+      "我写东西喜欢用破折号——想到哪儿写到哪儿——有时候一句话拉得很长——也不太爱收着。" +
+      "早上起来先看窗外——天气好的话就出门走两圈——回来再慢慢写点东西……说实话，我挺喜欢这种节奏的……";
+    localStorage.setItem("aihumanizer.api", JSON.stringify({ ...DEFAULT_API, voiceSample }));
+    runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
+    const { getByText, getByPlaceholderText } = await renderApp();
+    fireEvent.change(getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: INPUT_TEXT },
+    });
+    fireEvent.click(getByText("去味"));
+    await waitFor(() => expect(runHumanizeMock).toHaveBeenCalledTimes(1));
+    const localOptions = runHumanizeMock.mock.calls[0][6] as { voiceSample?: string } | undefined;
+    expect(localOptions?.voiceSample).toBe(voiceSample);
+  });
+
   it("LLM 引擎产出：界面文案如实写「已使用 API 深度去味」", async () => {
     runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "llm", true, [88]));
     const { getByText, getByPlaceholderText } = await renderApp();
