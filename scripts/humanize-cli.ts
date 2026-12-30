@@ -91,6 +91,7 @@ import {
   type BoundarySummary,
 } from "../src/engine/sentence-boundary.ts";
 import { rewriteDocxInplace } from "../src/docx-inplace";
+import { readPptxText, rewritePptxInplace } from "../src/pptx-inplace";
 import {
   structureMetrics,
   formatMetrics,
@@ -131,7 +132,11 @@ function toArrayBuffer(b: Buffer): ArrayBuffer {
  * 产物侧无条件落 UTF-8（writeOutput 的 encoding 参数固定 "utf-8"）。
  */
 async function readInputText(f: string): Promise<string> {
-  if (!f.toLowerCase().endsWith(".docx")) return decodeTextBuffer(fs.readFileSync(f), f);
+  const lower = f.toLowerCase();
+  if (lower.endsWith(".pptx")) {
+    return readPptxText(toArrayBuffer(fs.readFileSync(f)));
+  }
+  if (!lower.endsWith(".docx")) return decodeTextBuffer(fs.readFileSync(f), f);
   return readDocxText(toArrayBuffer(fs.readFileSync(f)));
 }
 
@@ -272,6 +277,8 @@ interface Args {
   pinFile: string;
   /** v0.9.89：docx 原地编辑——只改 word/document.xml 的 <w:t>，保样式/批注/公式/文本框 */
   docxInplace: boolean;
+  /** v0.9.119：pptx 原地编辑——只改 ppt/slides/slideN.xml 的 <a:t>，保主题/图片/动画/备注 */
+  pptxInplace: boolean;
   /** v0.9.17：输出格式。follow = 跟随输入扩展名（.docx 进 → .docx 出） */
   outFormat: "follow" | "txt" | "docx";
   /** v0.9.30：改完附「为什么这么改」清单（句级 diff 反查规则表，事后归因） */
@@ -377,7 +384,7 @@ const USAGE =
   " [--alt-model <name>] [--no-deep] [--contest <n>] [--priority-preamble] [--max-calls <n>] [--max-wait <sec>]" +
   " [--llm-timeout <sec>] [--reasoning-effort low|medium|high|max|x-high]" +
   " [--reasoning-format nested|top-level] [--no-think]" +
-  " [--voice-sample <本人写作样本.txt>] [--profile <项目偏好.md>] [--pin <逐字保留清单.txt>] [--docx-inplace]" +
+  " [--voice-sample <本人写作样本.txt>] [--profile <项目偏好.md>] [--pin <逐字保留清单.txt>] [--docx-inplace] [--pptx-inplace]" +
   " [--target <1-100>] [--strict] [--llm-auto] [--long-aggressive] [--persona default|netgen|classic] [--report <file.json>]" +
   " [--out-format follow|txt|docx] [--explain] [--detect-only] [--apply-only 1,3,5] [--variant none|zh-TW]" +
   " [--gate <0-100>]" +
@@ -438,6 +445,8 @@ const USAGE =
   "空行与 # 注释行忽略，单段至少 4 个可见字符，单篇最多 64 段。" +
   "\n  --docx-inplace：docx 富文本原地编辑（只吃 .docx）。只改 word/document.xml 的 <w:t>，" +
   "样式/批注/修订/公式/文本框/图片逐字节保留；改写单位是段落、不跨段。保格式但去味强度受限。" +
+  "\n  --pptx-inplace：pptx 幻灯片原地编辑（只吃 .pptx）。只改 ppt/slides/slideN.xml 的 <a:t>，" +
+  "主题/母版/图片/图表/动画/备注逐字节保留；含页码/日期域、段内换行、兼容回退块的段落跳过；段内多 run 合并到首 run。" +
   "\n  --variant zh-TW：台湾用词 + 半角标点转全角（默认 none 不动）。" +
   "\n  --edit-scope structural|bounded|in-place：编辑范围契约（默认 structural，旧行为不变）。" +
   "bounded = 段落数不变、不删整句、不并句、不重排整段/整句（允许拆长句）；" +
@@ -563,6 +572,7 @@ function parseArgs(argv: string[]): Args {
     profileVoiceSample: "",
     pinFile: "",
     docxInplace: false,
+    pptxInplace: false,
     outFormat: "follow",
     explain: false,
     recursive: false,
@@ -921,6 +931,9 @@ function parseArgs(argv: string[]): Args {
       case "--docx-inplace":
         args.docxInplace = true;
         break;
+      case "--pptx-inplace":
+        args.pptxInplace = true;
+        break;
       case "--out-format": {
         const v = (a[++i] ?? "").toLowerCase();
         if (v === "follow" || v === "txt" || v === "docx") args.outFormat = v;
@@ -1112,8 +1125,8 @@ function buildApiConfig(args: Args): ApiConfig {
  * 会把这段 JSDoc 提前掐断——这正是 v0.9.17 接线卡住的根因（esbuild 报
  * Unterminated string literal），所以只能转述为「星斜杠」，后人别手痒改回原样。
  */
-const INPUT_EXTS = [".txt", ".md", ".docx"] as const;
-const INPUT_EXTS_LABEL = ".txt / .md / .docx";
+const INPUT_EXTS = [".txt", ".md", ".docx", ".pptx"] as const;
+const INPUT_EXTS_LABEL = ".txt / .md / .docx / .pptx";
 
 function isSupportedInput(f: string): boolean {
   const lower = f.toLowerCase();
@@ -1250,6 +1263,8 @@ interface FileReport {
   regional?: { variant: string; terms: RegionalHit[]; punctuation: number };
   /** v0.9.89：docx 原地编辑（--docx-inplace）逐篇结果 */
   docxInplace?: { paragraphs: number; skipped: number };
+  /** v0.9.119：pptx 原地编辑（--pptx-inplace）逐篇结果 */
+  pptxInplace?: { paragraphs: number; skipped: number; slides: number };
   /* v0.9.89：事实钉住（--pin）逐篇结果 */
   pins?: {
     requested: number;
@@ -2533,9 +2548,16 @@ async function main() {
 
   // v0.9.89：docx 原地编辑与 --api/--pin/--variant 不兼容——后几者都作用在纯文本流水线上，
   // 混用会产出「保了格式但没做声口/钉住/地区校正」的稿子，用户以为生效其实没有。
-  if (args.docxInplace && (args.api || args.pinFile || args.variant !== "none")) {
+  if (args.docxInplace && args.pptxInplace) {
+    console.error("✗ --docx-inplace 与 --pptx-inplace 不能同时使用");
+    process.exit(1);
+  }
+  if (
+    (args.docxInplace || args.pptxInplace) &&
+    (args.api || args.pinFile || args.variant !== "none")
+  ) {
     console.error(
-      "✗ --docx-inplace 不能和 --api / --pin / --variant 同用（它们作用在纯文本流水线，与保格式档互斥）",
+      "✗ --docx-inplace / --pptx-inplace 不能和 --api / --pin / --variant 同用（它们作用在纯文本流水线，与保格式档互斥）",
     );
     process.exit(1);
   }
@@ -2681,7 +2703,9 @@ async function main() {
         const docxIntensity = pickIntensity(args, rawText);
         if (args.autoIntensity) {
           const route = routeIntensity(rawText);
-          console.log(`${step}   ⓘ 自动选档：${route.tierLabel}（${route.intensity}，${route.actionLabel}）`);
+          console.log(
+            `${step}   ⓘ 自动选档：${route.tierLabel}（${route.intensity}，${route.actionLabel}）`,
+          );
         }
         const rewritten = await rewriteDocxInplace(bytes, {
           rewrite: (para) =>
@@ -2716,6 +2740,54 @@ async function main() {
         );
         return;
       }
+      // v0.9.119：pptx 原地编辑——独立路径，只改 slide XML 的 <a:t>（保 ZIP 其余条目）。
+      if (args.pptxInplace) {
+        const t0 = Date.now();
+        if (!f.toLowerCase().endsWith(".pptx")) {
+          throw new Error("--pptx-inplace 只吃 .pptx（收到 " + f + "）");
+        }
+        const bytes = new Uint8Array(fs.readFileSync(f));
+        const rawText = await readInputText(f);
+        const pptxIntensity = pickIntensity(args, rawText);
+        if (args.autoIntensity) {
+          const route = routeIntensity(rawText);
+          console.log(
+            `${step}   ⓘ 自动选档：${route.tierLabel}（${route.intensity}，${route.actionLabel}）`,
+          );
+        }
+        const rewritten = await rewritePptxInplace(bytes, {
+          rewrite: (para) =>
+            humanize(para, {
+              intensity: pptxIntensity,
+              seed: args.seed,
+              enhancementMode: args.enhancement,
+              style: args.style,
+              genre: args.genre,
+              force: args.forceRewrite,
+            }),
+        });
+        const dest = path.join(args.out, name.replace(/\.pptx$/i, "") + args.suffix + ".pptx");
+        const outBytes = new Uint8Array(await rewritten.blob.arrayBuffer());
+        fs.writeFileSync(dest, Buffer.from(outBytes));
+        const afterText = await readPptxText(toArrayBuffer(Buffer.from(outBytes)));
+        const rep: FileReport = {
+          file: name,
+          ms: Date.now() - t0,
+          charsIn: rawText.length,
+          charsOut: afterText.length,
+          detectBefore: detectAI(rawText).probability,
+          detectAfter: detectAI(afterText.replace(/<[^>]+>/g, "")).probability,
+          ok: true,
+          outPath: dest,
+          pptxInplace: rewritten.result,
+        };
+        reports[idx] = rep;
+        ok++;
+        console.log(
+          `${step}✅ ${name}：原地改写 ${rewritten.result.paragraphs} 段（跳过 ${rewritten.result.skipped}，涉及 ${rewritten.result.slides} 张幻灯片）→ ${path.basename(dest)}`,
+        );
+        return;
+      }
       const raw = await readInputText(f);
       if (!raw.trim()) {
         console.log(`${step}⏭  ${name}：空文件，跳过`);
@@ -2724,7 +2796,9 @@ async function main() {
       const itemIntensity = pickIntensity(args, raw);
       if (args.autoIntensity) {
         const route = routeIntensity(raw);
-        console.log(`${step}   ⓘ 自动选档：${route.tierLabel}（${route.intensity}，${route.actionLabel}）`);
+        console.log(
+          `${step}   ⓘ 自动选档：${route.tierLabel}（${route.intensity}，${route.actionLabel}）`,
+        );
       }
       const itemCfg = cfg ? withAutoLlmBudget(cfg, args, raw) : null;
       if (itemCfg && args.llmAuto) {
@@ -2950,7 +3024,10 @@ async function main() {
       rep.templateColonAfter = templateMarkerStats(out, { rewritePolicyTerms }).colonTopicClauses;
       rep.registerAfter = briefRegister(registerIndex(out));
       const ext = outExtOf(f, args.outFormat);
-      const dest = path.join(args.out, name.replace(/\.(txt|md|docx)$/i, "") + args.suffix + ext);
+      const dest = path.join(
+        args.out,
+        name.replace(/\.(txt|md|docx|pptx)$/i, "") + args.suffix + ext,
+      );
       await writeOutput(dest, out, ext === ".docx");
       rep.outPath = dest;
       console.log(

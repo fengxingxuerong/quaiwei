@@ -2,6 +2,15 @@
 
 > 完整版本历史，细节以对应 Git 提交为准。
 
+## v0.9.119 更新（CLI `--pptx-inplace` 与 pptx 批量输入，2026-12-31）
+
+> **未发版：命令行与桌面端对齐 pptx 保格式能力**
+
+> - **CLI `--pptx-inplace`**：新增 `--pptx-inplace`，只吃 `.pptx`、只改 `ppt/slides/slideN.xml` 的 `<a:t>` 文本节点，保留主题/母版/图片/图表/动画/备注等 ZIP 条目；输出 `<name>.humanized.pptx`；`--report` 写入 `pptxInplace { paragraphs, skipped, slides }`；与 `--docx-inplace` 互斥，与 `--api/--pin/--variant` 互斥并明确报错。
+> - **CLI 普通批量支持 `.pptx` 输入**：不带原地开关时按纯文本处理并输出 `.txt`（不谎称保留版式）；`INPUT_EXTS` 与文件名去扩展名逻辑加入 `.pptx`。
+> - **测试**：新增 `scripts/humanize-cli-pptx.test.ts` 4 条真进程端到端用例（原地改写/非 pptx 拒绝/互斥拒绝/普通批量 .pptx→.txt），`npx tsc --noEmit` 通过。
+> - **版本**：根包 / Electron 包 / 锁文件 / README / 两份使用说明 / 使用教程 / 两个启动脚本 / SKILL / 能力总览统一升到 **0.9.119**。
+
 ## v0.9.118 更新（桌面端 .pptx 导入与保格式导出，2026-12-31）
 
 > **未发版：桌面端补齐 .pptx 导入与保格式导出（对齐 HumanPen）**
