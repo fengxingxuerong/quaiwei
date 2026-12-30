@@ -14,7 +14,7 @@ import { aiScore, humanize } from "./engine/humanize";
 import { routeIntensity } from "./engine/intensity-route";
 import { planLlmBudget } from "./engine/llm-budget";
 import { loadHistory } from "./store-history";
-import { readZipDirectory, readZipEntry, writeDocxText } from "./docx-io";
+import { buildZip, readZipDirectory, readZipEntry, writeDocxText } from "./docx-io";
 import {
   saveDraft,
   loadDraft,
@@ -744,6 +744,60 @@ describe("App 文件导入 / 导出（v0.9.15/16/17 UI 能力补锁）", () => {
     expect(createObjectURLMock).toHaveBeenCalledTimes(1);
     expect(captured).toBeInstanceOf(Blob);
     expect(captured!.size).toBeGreaterThan(0);
+  });
+
+  it("导入 pptx 去味后「保格式导出」：只改 slide XML 并保留原版式结构（v0.9.118）", async () => {
+    const sourceText = "值得注意的是，这个方案至关重要。我们需要继续推进。";
+    runHumanizeMock.mockResolvedValue(makeRunResult(OUTPUT_TEXT, "local"));
+    const { getByText, getByPlaceholderText, queryByText, container } = await renderApp();
+    const enc = new TextEncoder();
+    const slideXml =
+      `<p:sld xmlns:a="a" xmlns:p="p"><p:cSld><p:spTree><p:sp><p:txBody><a:bodyPr/>` +
+      `<a:p><a:r><a:rPr lang="zh-CN" b="1"/><a:t>${sourceText}</a:t></a:r></a:p>` +
+      `</p:txBody></p:sp></p:spTree></p:cSld></p:sld>`;
+    const themeXml = `<a:theme name="Office"/>`;
+    const buf = await buildZip([
+      { name: "ppt/slides/slide1.xml", data: enc.encode(slideXml) },
+      { name: "ppt/theme/theme1.xml", data: enc.encode(themeXml) },
+    ]);
+    const file = new File([buf as BlobPart], "汇报.pptx");
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(fileInput, { target: { files: [file] } });
+    await waitFor(() => expect(getByText(/已导入 汇报\.pptx/)).toBeTruthy());
+    expect((getByPlaceholderText(/把 AI 写的文章粘进来/) as HTMLTextAreaElement).value).toBe(
+      sourceText,
+    );
+    fireEvent.click(getByText("去味"));
+    await waitFor(() => {
+      expect((getByPlaceholderText(/点击「去味」生成/) as HTMLTextAreaElement).value).toBe(
+        OUTPUT_TEXT,
+      );
+    });
+    let captured: Blob | null = null;
+    createObjectURLMock.mockImplementation((b: Blob) => {
+      captured = b;
+      return "blob:mock-url";
+    });
+    fireEvent.click(getByText("保格式导出"));
+    await waitFor(() => {
+      expect(getByText(/已保格式导出 去味-保格式-\d{8}-\d{4}\.pptx/)).toBeTruthy();
+    });
+    expect(captured).toBeInstanceOf(Blob);
+    expect(captured!.type).toContain("presentationml");
+    const outBuf = new Uint8Array(await captured!.arrayBuffer());
+    const entries = readZipDirectory(outBuf);
+    const slide = new TextDecoder().decode(
+      await readZipEntry(outBuf, entries.get("ppt/slides/slide1.xml")!),
+    );
+    expect(slide).toContain("<a:t>");
+    expect(slide).not.toContain("值得注意的是，");
+    expect(
+      new TextDecoder().decode(await readZipEntry(outBuf, entries.get("ppt/theme/theme1.xml")!)),
+    ).toBe(themeXml);
+    fireEvent.change(getByPlaceholderText(/把 AI 写的文章粘进来/), {
+      target: { value: "手动改过的内容" },
+    });
+    expect(queryByText("保格式导出")).toBeNull();
   });
 
   it("导入 docx 去味后「保格式导出」：重写原 docx 文本节点并保留 ZIP 结构（v0.9.117）", async () => {

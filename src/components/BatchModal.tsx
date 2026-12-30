@@ -372,8 +372,8 @@ export function BatchModal({
           </button>
         </div>
         <p className="modal-tip">
-          多选 .txt / .md / .docx / .pdf 后逐个处理；默认走本地引擎，勾选下方选项可改用当前 LLM
-          设置。 每个文件上限 2MB，原文件不会被修改，结果默认按<code>原名.humanized.txt</code>{" "}
+          多选 .txt / .md / .docx / .pptx / .pdf 后逐个处理；默认走本地引擎，勾选下方选项可改用当前
+          LLM 设置。 每个文件上限 2MB，原文件不会被修改，结果默认按<code>原名.humanized.txt</code>{" "}
           导出。
         </p>
         {canUseLlm && (

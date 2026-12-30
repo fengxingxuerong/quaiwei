@@ -15,15 +15,22 @@ import {
 } from "./app-fileio";
 import { writeDocxText } from "./docx-io";
 
-const { readDocxTextMock, extractPdfTextMock, createObjectURLMock } = vi.hoisted(() => ({
-  readDocxTextMock: vi.fn(),
-  extractPdfTextMock: vi.fn(),
-  createObjectURLMock: vi.fn(),
-}));
+const { readDocxTextMock, readPptxTextMock, extractPdfTextMock, createObjectURLMock } = vi.hoisted(
+  () => ({
+    readDocxTextMock: vi.fn(),
+    readPptxTextMock: vi.fn(),
+    extractPdfTextMock: vi.fn(),
+    createObjectURLMock: vi.fn(),
+  }),
+);
 
 vi.mock("./docx-io", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./docx-io")>()),
   readDocxText: readDocxTextMock,
+}));
+vi.mock("./pptx-inplace", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./pptx-inplace")>()),
+  readPptxText: readPptxTextMock,
 }));
 vi.mock("./pdf-io", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./pdf-io")>()),
@@ -32,6 +39,7 @@ vi.mock("./pdf-io", async (importOriginal) => ({
 
 beforeEach(() => {
   readDocxTextMock.mockReset();
+  readPptxTextMock.mockReset();
   extractPdfTextMock.mockReset();
   (URL as unknown as Record<string, unknown>).createObjectURL = createObjectURLMock;
   (URL as unknown as Record<string, unknown>).revokeObjectURL = vi.fn();
@@ -49,7 +57,7 @@ describe("importFileToText", () => {
     expect(json.text).toBe("");
     expect(json.note).toContain("不支持的文件类型");
     expect(json.note).toContain("data.json");
-    expect(json.note).toContain(".txt / .md / .markdown / .docx / .pdf");
+    expect(json.note).toContain(".txt / .md / .markdown / .docx / .pptx / .pdf");
 
     const png = await importFileToText(
       new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], "tiny.png"),
@@ -85,6 +93,31 @@ describe("importFileToText", () => {
     expect(r.text).toBe("从 Word 提取的正文。");
     expect(r.note).toContain("已导入 报告.docx");
     expect(r.note).toContain("保格式导出");
+  });
+
+  it(".pptx 成功：返回提取文本与保格式导出提示", async () => {
+    readPptxTextMock.mockResolvedValue("从 PPT 提取的正文。");
+    const r = await importFileToText(new File(["x"], "汇报.pptx"));
+    expect(r.text).toBe("从 PPT 提取的正文。");
+    expect(r.note).toContain("已导入 汇报.pptx");
+    expect(r.note).toContain("保格式导出");
+    expect(r.note).toContain("原版式");
+  });
+
+  it(".pptx 空文档：text 为空 + 无文字提示", async () => {
+    readPptxTextMock.mockResolvedValue("   ");
+    const r = await importFileToText(new File(["x"], "空.pptx"));
+    expect(r.text).toBe("");
+    expect(r.note).toContain("pptx 里没有可提取的文字");
+  });
+
+  it(".pptx 解析失败：报真实原因", async () => {
+    readPptxTextMock.mockRejectedValue(
+      new Error("不是有效的 .pptx（找不到 ppt/slides/slide*.xml）"),
+    );
+    const r = await importFileToText(new File(["x"], "坏.pptx"));
+    expect(r.text).toBe("");
+    expect(r.note).toContain("pptx 解析失败：不是有效的 .pptx");
   });
 
   it(".docx 空文档：text 为空 + 无文字提示", async () => {

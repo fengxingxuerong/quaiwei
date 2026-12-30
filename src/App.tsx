@@ -9,6 +9,7 @@ import {
 } from "./api/llm";
 import { fingerprintCheck, checkFidelityLocal, aiScore, humanize } from "./engine/humanize";
 import { rewriteDocxInplace } from "./docx-inplace";
+import { rewritePptxInplace } from "./pptx-inplace";
 import { LONGFORM_REWRITE_MIN_VISIBLE } from "./engine/longform-rewrite";
 import { runLongformLocal } from "./api/longform-local";
 import { applyRegionalVariant, formatRegionalSummary } from "./engine/regional-zh";
@@ -759,7 +760,7 @@ export default function App({
     cancelPendingRun();
     invalidateAnalysis();
     setInput(v);
-    setSourceDocx(null);
+    setSourceOffice(null);
     setAutoRoute(null);
   }, []);
   const handleOutputChange = useCallback((v: string) => {
@@ -819,7 +820,7 @@ export default function App({
     invalidateAnalysis();
     setInput("");
     setOutput("");
-    setSourceDocx(null);
+    setSourceOffice(null);
     setNote("");
     setExplainItems(null);
     setReview(null);
@@ -846,7 +847,7 @@ export default function App({
     invalidateAnalysis();
     setInput(SAMPLE_TEXT);
     setOutput("");
-    setSourceDocx(null);
+    setSourceOffice(null);
     closeToolPanels();
     setAutoRoute(null);
     setNote("已载入示例文本，点「去味」试一把。");
@@ -875,12 +876,17 @@ export default function App({
    * 这里只做状态接线；行为与文案逐字保留。
    */
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const pendingDownloadRef = useRef<{ kind: "txt" | "docx" | "docx-inplace"; name: string } | null>(
-    null,
-  );
+  const pendingDownloadRef = useRef<{
+    kind: "txt" | "docx" | "office-inplace";
+    name: string;
+  } | null>(null);
   const [dragActive, setDragActive] = useState(false);
-  /** v0.9.117：单篇导入的原始 .docx，用于「保格式导出」（只改 document.xml 文本，保留样式/图片/表格）。 */
-  const [sourceDocx, setSourceDocx] = useState<{ name: string; bytes: Uint8Array } | null>(null);
+  /** v0.9.118：单篇导入的原始 .docx/.pptx，用于「保格式导出」（只改文本节点，保留样式/图片/表格）。 */
+  const [sourceOffice, setSourceOffice] = useState<{
+    name: string;
+    kind: "docx" | "pptx";
+    bytes: Uint8Array;
+  } | null>(null);
 
   async function handleImportFiles(files: File[]) {
     if (!files.length) return;
@@ -897,14 +903,18 @@ export default function App({
       setInput(res.text);
       setOutput("");
       setAutoRoute(null);
-      if (/\.docx$/i.test(f.name)) {
+      if (/\.(docx|pptx)$/i.test(f.name)) {
         try {
-          setSourceDocx({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
+          setSourceOffice({
+            name: f.name,
+            kind: /\.pptx$/i.test(f.name) ? "pptx" : "docx",
+            bytes: new Uint8Array(await f.arrayBuffer()),
+          });
         } catch {
-          setSourceDocx(null);
+          setSourceOffice(null);
         }
       } else {
-        setSourceDocx(null);
+        setSourceOffice(null);
       }
     }
     setNote(
@@ -973,26 +983,30 @@ export default function App({
   }
 
   /**
-   * v0.9.117：保留原格式导出 .docx（竞品对齐：HumanPen / sgaofen 的原地编辑）。
-   * 只改原始 .docx 的 word/document.xml 文本节点，样式、表格、图片、批注、公式原样保留。
-   * 只使用当前本地设置，不调用 API；若要用 LLM 结果请用普通「导出 .docx」。
+   * v0.9.117/118：保留原格式导出 .docx/.pptx（竞品对齐：HumanPen / sgaofen 的原地编辑）。
+   * .docx 只改 word/document.xml 文本节点，.pptx 只改 ppt/slides/slideN.xml 的 <a:t>；
+   * 样式、表格、图片、批注、公式/动画原样保留。仅使用当前本地设置，不调用 API；
+   * 若要用 LLM 结果请用普通「导出 .docx」。
    */
-  async function handleExportDocxInplace() {
-    if (!sourceDocx || !input.trim()) return;
+  async function handleExportOfficeInplace() {
+    if (!sourceOffice || !input.trim()) return;
     try {
       const route = autoRoute ?? routeIntensity(input);
-      const rewritten = await rewriteDocxInplace(sourceDocx.bytes, {
-        rewrite: (para) =>
-          humanize(para, {
-            intensity: route.intensity,
-            style: api.style,
-            conservative: api.strictFidelity,
-            enhancementMode,
-            genre: genreOverride ?? undefined,
-          }),
-      });
-      const name = makeDatedName("docx", "保格式");
-      pendingDownloadRef.current = { kind: "docx-inplace", name };
+      const rewrite = (para: string) =>
+        humanize(para, {
+          intensity: route.intensity,
+          style: api.style,
+          conservative: api.strictFidelity,
+          enhancementMode,
+          genre: genreOverride ?? undefined,
+        });
+      const rewritten =
+        sourceOffice.kind === "pptx"
+          ? await rewritePptxInplace(sourceOffice.bytes, { rewrite })
+          : await rewriteDocxInplace(sourceOffice.bytes, { rewrite });
+      const ext = sourceOffice.kind === "pptx" ? "pptx" : "docx";
+      const name = makeDatedName(ext, "保格式");
+      pendingDownloadRef.current = { kind: "office-inplace", name };
       const desktop = Boolean(window.downloads?.onDone);
       downloadBlob(rewritten.blob, name);
       setNote(
@@ -1029,8 +1043,8 @@ export default function App({
       if (info.state === "completed") {
         const savedName = info.filename || pending.name;
         setNote(
-          pending.kind === "docx-inplace"
-            ? `已导出 ${savedName}（保留原格式，Word/WPS 可打开）。`
+          pending.kind === "office-inplace"
+            ? `已导出 ${savedName}（保留原格式，Office/WPS 可打开）。`
             : pending.kind === "docx"
               ? `已导出 ${savedName}（纯文本内容，Word/WPS 可打开）。`
               : `已导出 ${savedName}`,
@@ -1071,7 +1085,9 @@ export default function App({
         <div className="drop-overlay" role="status" aria-live="polite">
           <div className="drop-card">
             <strong>松开即可导入文件</strong>
-            <span>支持 .txt / .md / .docx / .pdf，单文件 ≤2MB；一次拖多个会进入批量处理</span>
+            <span>
+              支持 .txt / .md / .docx / .pptx / .pdf，单文件 ≤2MB；一次拖多个会进入批量处理
+            </span>
           </div>
         </div>
       )}
@@ -1292,13 +1308,13 @@ export default function App({
                 ref={fileInputRef}
                 type="file"
                 multiple
-                accept=".txt,.md,.markdown,.docx,.pdf,text/plain,application/pdf"
+                accept=".txt,.md,.markdown,.docx,.pptx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"
                 onChange={handleImportFile}
                 hidden
               />
               <button
                 onClick={() => fileInputRef.current?.click()}
-                title="导入 .txt / .md / .docx / .pdf，可多选批量处理，单文件 ≤2MB；也可直接拖文件到窗口"
+                title="导入 .txt / .md / .docx / .pptx / .pdf，可多选批量处理，单文件 ≤2MB；也可直接拖文件到窗口"
               >
                 <Icon name="upload" />
                 导入
@@ -1420,12 +1436,12 @@ export default function App({
             <Icon name="download" />
             导出 .txt
           </button>
-          {sourceDocx && (
+          {sourceOffice && (
             <button
               className="ghost"
-              onClick={() => void handleExportDocxInplace()}
+              onClick={() => void handleExportOfficeInplace()}
               disabled={!output}
-              title="按当前本地设置改写原始 .docx，保留原样式、图片、表格、批注和公式；不调用 API；LLM 结果请用「导出 .docx」"
+              title="按当前本地设置改写原始 .docx/.pptx，保留原样式、图片、表格、批注、公式/动画；不调用 API；LLM 结果请用「导出 .docx」"
             >
               <Icon name="download" />
               保格式导出
@@ -1528,11 +1544,11 @@ export default function App({
               <Icon name="copy" />
               复制结果
             </button>
-            {sourceDocx && (
+            {sourceOffice && (
               <button
                 className="ghost"
-                onClick={() => void handleExportDocxInplace()}
-                title="按当前本地设置改写原始 .docx，保留原样式、图片、表格、批注和公式；不调用 API；LLM 结果请用「导出 .docx」"
+                onClick={() => void handleExportOfficeInplace()}
+                title="按当前本地设置改写原始 .docx/.pptx，保留原样式、图片、表格、批注、公式/动画；不调用 API；LLM 结果请用「导出 .docx」"
               >
                 <Icon name="download" />
                 保格式导出
@@ -1693,7 +1709,7 @@ export default function App({
             invalidateAnalysis();
             setInput(text);
             setOutput(outputText);
-            setSourceDocx(null);
+            setSourceOffice(null);
             setAutoRoute(null);
             setBefore(aiScore(text));
             setAfter(aiScore(outputText));
@@ -1757,7 +1773,7 @@ export default function App({
             invalidateAnalysis();
             setInput(e.input);
             setOutput(e.output);
-            setSourceDocx(null);
+            setSourceOffice(null);
             setAutoRoute(null);
             setNote(`已载入历史记录（${e.timestamp}）`);
           }}

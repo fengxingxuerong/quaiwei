@@ -1,4 +1,4 @@
-# 趣AI味 · QuAiWei v0.9.117
+# 趣AI味 · QuAiWei v0.9.118
 
 [![CI](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/fengxingxuerong/quaiwei)](https://github.com/fengxingxuerong/quaiwei/releases/latest)
@@ -8,7 +8,7 @@
 把 AI 稿里的套话、公式化句式和书面腔改掉：**本地离线、免 Key、不新增事实，每处改动都能逐句核对**。不是只给你一份提示词——Web / Windows 桌面版（安装版、免安装版）/ CLI / MCP / Agent Skill 同一套引擎。
 
 - **不知道从哪下手？** 粘贴 → 点「去味」→ 看红绿对比，逐句决定保留还是采用。
-- **怕改坏？** 先点「审题」看改前诊断和材料缺口，改完能「逐句审阅」、看「为什么这么改」，不满意整句退回原文；导入的 `.docx` 还可用「保格式导出」保留原样式。
+- **怕改坏？** 先点「审题」看改前诊断和材料缺口，改完能「逐句审阅」、看「为什么这么改」，不满意整句退回原文；导入的 `.docx`/`.pptx` 还可用「保格式导出」保留原样式/版式。
 - **想接进工作流？** CLI 批量、`--gate` 门禁、MCP 15 个工具、`.quaiwei.md` 项目偏好（保护术语 + 你的语感样本）。
 
 **👉 在线试玩（不用装任何东西）**：<https://fengxingxuerong.github.io/quaiwei/>  
@@ -28,7 +28,7 @@
 
 它**不是 AI 检测器**，不承诺通过任何检测器，也不替你补事实。改完要自己核对数字、条件、指代和术语。
 
-当前版本 **v0.9.117**。
+当前版本 **v0.9.118**。
 
 ---
 
@@ -87,7 +87,7 @@ npx tsx scripts/humanize-cli.ts in.txt --out out --intensity 0.6 --seed 20260905
 | 长文定向               | 专业视图「长文定向」/ `npm run longform`                            | 只改模板密度高的目标段（可见字 >1200）；学术 / 政策 / 报告向；其他文体可能 0 目标、原样返回                                                                  |
 | 可选 LLM 深度模式      | 设置里填 `baseUrl / apiKey / model`，可先点「测试连接」，或 `--api` | 结构级重写、严格保真、多候选择优；`llmAuto` 按诊断给 1/4/20 次预算与路由；失败自动回退本地                                                                   |
 | 项目偏好 `.quaiwei.md` | 项目根放一份；桌面「设置 → 导入项目偏好」；MCP `profile`            | `## 不动` 术语一字不动；`## 语感样本` 只作用 LLM 通道，让改写跟着你的句长节奏和口气走                                                                        |
-| 批量与多种格式         | 界面导入/拖入文件 / CLI 目录批量 / MCP `batch_humanize`             | txt / md / docx / pdf（PDF 只提取文字层，扫描版先 OCR）；单篇 docx 去味后「保格式导出」保留样式/图片/表格（本地引擎）；可多选或一次拖多个进批量；MCP 批量 1~50 篇、合计 ≤20 万字 |
+| 批量与多种格式         | 界面导入/拖入文件 / CLI 目录批量 / MCP `batch_humanize`             | txt / md / docx / pptx / pdf（PDF 只提取文字层，扫描版先 OCR）；单篇 docx/pptx 去味后「保格式导出」保留样式/版式/图片/表格（本地引擎）；可多选或一次拖多个进批量；MCP 批量 1~50 篇、合计 ≤20 万字 |
 | CLI 与 CI 门禁         | `ai-humanizer 稿.txt --gate 30`                                     | 产出本地检测分高于阈值时退出码 1，可接进 CI                                                                                                                  |
 | MCP / Agent Skill      | `quaiwei-mcp`（15 个工具）+ `SKILL.md`                              | Claude Code / Cursor / Codex 直接调用；全部带 `outputSchema`                                                                                                 |
 | 隐私与可控             | 本地引擎 / 隐私模式 / 设置里关历史草稿                              | 本地引擎原文不上传、零 Key；Web 版 Key 存 `localStorage`，桌面版走系统加密 `safeStorage`                                                                     |
@@ -129,7 +129,7 @@ npx tsx scripts/humanize-cli.ts in.txt --out out --intensity 0.6 --seed 20260905
 
 ### 第一次去味：4 步
 
-1. 把原文粘进左侧「原文」，或点「导入」选 txt/docx/pdf，也可以直接把文件拖进窗口（一次拖多个会进入批量处理；单文件 ≤2MB）。
+1. 把原文粘进左侧「原文」，或点「导入」选 txt/docx/pptx/pdf，也可以直接把文件拖进窗口（一次拖多个会进入批量处理；单文件 ≤2MB）。
 2. 默认设置就可以：本地引擎、按诊断自动选强度、平实文风。先不要开 API，也不要开表达增强。拿不准选什么文风时，在主界面「场景预设」点一个接近稿子类型的（论文摘要 / 工作周报 / 公文通知 / 公众号 / 小红书）；它只切文风和三个开关，不会自动开启 API，也不会改原文。
 3. 点「去味」，等结果出现在右侧。
 4. 想看逐处改动，点右上角「专业」→「对比」；也可以直接在结果区点「逐句审阅」，逐条选择保留原文或采用改写。满意后点「复制」或「导出」。
@@ -179,7 +179,7 @@ flowchart LR
 | 本地离线去套话、切句、换词；固定 seed 可复现             | 不保证通过任何 AI 检测器，不承诺“像真人”                      |
 | 改前诊断、自动选档、逐句审阅、对比、历史草稿             | 不替你补事实、数据、引用，不改变原文立场                      |
 | 声明审计、学术自检、长文定向                             | 长文定向只服务模板密度高的学术/政策/报告；其他文体可能 0 目标 |
-| 批量 txt/md/docx、CLI、MCP 15 个工具、Agent Skill        | 不替代人工复核；LLM 通道可能回退本地引擎                      |
+| 批量 txt/md/docx/pptx、CLI、MCP 15 个工具、Agent Skill        | 不替代人工复核；LLM 通道可能回退本地引擎                      |
 | 可选 LLM 深度模式、严格保真、调用预算与路由、项目偏好    | 不内置任何 Key，不托管你的文本                                |
 | 外部检测器送检、PPL 困惑度（首次需联网下载约 99MB 模型） | 外部检测器 / PPL 要自己接或下载，不是开箱即用的能力           |
 
@@ -265,4 +265,4 @@ npm run check:release # 版本、正则、覆盖率、回归、真实语料、�
 
 MIT License，见 [LICENSE](LICENSE)。版本变化见 [CHANGELOG.md](CHANGELOG.md)；发版流程见[版本与发版](docs/版本与发版.md)。
 
-当前版本 **v0.9.117**。
+当前版本 **v0.9.118**。

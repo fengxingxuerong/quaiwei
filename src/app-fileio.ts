@@ -6,6 +6,7 @@
  * .docx 走零依赖 OOXML 提取（src/docx-io.ts）；.pdf 走 PDF.js 提取文字层（src/pdf-io.ts）。
  */
 import { readDocxText, writeDocxText } from "./docx-io";
+import { readPptxText } from "./pptx-inplace";
 import { extractPdfTextFromArrayBuffer } from "./pdf-io";
 
 /** 2MB 上限：引擎是纯字符串操作，超大文本会卡住 UI（长文本应走 CLI 批量） */
@@ -44,19 +45,19 @@ export function downloadBlob(blob: Blob, name: string): void {
 }
 
 /**
- * 导入 .txt/.md/.docx/.pdf 并归一化为「文本 + 提示」结果。
- * 分支：超 2MB 拒绝（提示走 CLI）/ pdf 文字层提取 / docx 空文档 / docx 解析失败（报真实原因）/
- * txt FileReader 空 / 成功 / 读取失败。不碰 React 状态，App 只负责接线。
+ * 导入 .txt/.md/.docx/.pptx/.pdf 并归一化为「文本 + 提示」结果。
+ * 分支：超 2MB 拒绝（提示走 CLI）/ pdf 文字层提取 / docx 空文档 / pptx 空文档 /
+ * docx/pptx 解析失败（报真实原因）/ txt FileReader 空 / 成功 / 读取失败。不碰 React 状态，App 只负责接线。
  */
 export function importFileToText(f: File): Promise<ImportOutcome> {
   // v0.9.109：只接受界面承诺的 4 类扩展名；此前未知扩展名会落到 FileReader 分支，
   // 把 .json 当纯文本、把 .png 二进制读成乱码并显示「已导入」。拖拽可绕过文件选择框的 accept，
   // 必须在导入入口拦截，并让批量处理复用同一条校验。
-  if (!/\.(txt|md|markdown|docx|pdf)$/i.test(f.name)) {
+  if (!/\.(txt|md|markdown|docx|pptx|pdf)$/i.test(f.name)) {
     return Promise.resolve({
       text: "",
       name: f.name,
-      note: `不支持的文件类型：${f.name}（仅支持 .txt / .md / .markdown / .docx / .pdf），未导入。`,
+      note: `不支持的文件类型：${f.name}（仅支持 .txt / .md / .markdown / .docx / .pptx / .pdf），未导入。`,
     });
   }
   if (f.size > MAX_IMPORT_BYTES) {
@@ -89,6 +90,28 @@ export function importFileToText(f: File): Promise<ImportOutcome> {
         text: "",
         name: f.name,
         note: `PDF 解析失败：${err instanceof Error ? err.message : String(err)}`,
+      }));
+  }
+  if (/\.pptx$/i.test(f.name)) {
+    return readPptxText(f)
+      .then((t) => {
+        if (!t.trim()) {
+          return {
+            text: "",
+            name: f.name,
+            note: "pptx 里没有可提取的文字（可能是纯图片/空幻灯片），未导入。",
+          };
+        }
+        return {
+          text: t,
+          name: f.name,
+          note: `已导入 ${f.name}（${t.length} 字，编辑区为纯文本；去味后可点「保格式导出」保留原版式）。`,
+        };
+      })
+      .catch((err: unknown) => ({
+        text: "",
+        name: f.name,
+        note: `pptx 解析失败：${err instanceof Error ? err.message : String(err)}`,
       }));
   }
   if (/\.docx$/i.test(f.name)) {
