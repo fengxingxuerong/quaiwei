@@ -98,6 +98,8 @@ button {
   line-height: 1.4;
   padding: 7px 11px;
   min-height: 36px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background-color 0.15s,
     border-color 0.15s,
@@ -221,6 +223,21 @@ button.sm,
 }
 .gear {
   padding-inline: 9px;
+}
+.install-btn {
+  white-space: nowrap;
+}
+.install-guide {
+  width: min(100%, 520px);
+}
+.install-steps {
+  margin: 0 0 16px;
+  padding-left: 22px;
+  color: var(--text-dim);
+  line-height: 1.75;
+}
+.install-steps li + li {
+  margin-top: 6px;
 }
 .workspace-head {
   min-height: 72px;
@@ -1243,6 +1260,12 @@ select:focus-visible,
   .topbar {
     min-height: 68px;
   }
+  /* iOS 聚焦 16px 以下输入框会强制放大页面；移动端统一 16px，避免突然缩放 */
+  input:not([type="checkbox"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
   .workspace-head {
     min-height: 64px;
     gap: 10px;
@@ -1383,6 +1406,13 @@ select:focus-visible,
   }
 }
 @media (max-width: 550px) {
+  .install-btn span {
+    display: none;
+  }
+  .install-btn {
+    width: 42px;
+    padding-inline: 0;
+  }
   .genre-select {
     flex-basis: 100%;
     font-size: 16px;

@@ -1,19 +1,24 @@
-# 趣AI味 · QuAiWei v0.9.120
+# 趣AI味 · QuAiWei v0.9.121
 
 [![CI](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml/badge.svg)](https://github.com/fengxingxuerong/quaiwei/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/fengxingxuerong/quaiwei)](https://github.com/fengxingxuerong/quaiwei/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 [![Language](https://img.shields.io/badge/lang-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-red.svg)](#)
 
-把 AI 稿里的套话、公式化句式和书面腔改掉：**本地离线、免 Key、不新增事实，每处改动都能逐句核对**。不是只给你一份提示词——Web / Windows 桌面版（安装版、免安装版）/ CLI / MCP / Agent Skill 同一套引擎。
+把 AI 稿里的套话、公式化句式和书面腔改掉：**本地离线、免 Key、不新增事实，每处改动都能逐句核对**。不是只给你一份提示词——Windows 桌面版 / 电脑网页版 / 手机端 PWA / CLI / MCP / Agent Skill 同一套引擎。
 
 - **不知道从哪下手？** 粘贴 → 点「去味」→ 看红绿对比，逐句决定保留还是采用。
 - **怕改坏？** 先点「审题」看改前诊断和材料缺口，改完能「逐句审阅」、看「为什么这么改」，不满意整句退回原文；导入的 `.docx`/`.pptx` 还可用「保格式导出」保留原样式/版式。
 - **想接进工作流？** CLI 批量、`--gate` 门禁、MCP 15 个工具、`.quaiwei.md` 项目偏好（保护术语 + 你的语感样本）。
 
-**👉 在线试玩（不用装任何东西）**：<https://fengxingxuerong.github.io/quaiwei/>  
-**👉 下载 Windows 安装版（推荐新手）**：[release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest) 里的 `QuAiWei-Setup-v*.exe`，双击安装，自带桌面/开始菜单快捷方式和卸载器  
-**👉 下载 Windows 免安装版**：[release 页](https://github.com/fengxingxuerong/quaiwei/releases/latest)（约 208MB，解压后双击 `QuAiWei.exe`）  
+## 三端入口：桌面端 / 网页端 / 手机端
+
+| 端                             | 入口                                                                                                                                                                       | 怎么用                                                                                                                                                        |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **桌面端**（Windows）          | [Release 最新安装版](https://github.com/fengxingxuerong/quaiwei/releases/latest) 里的 `QuAiWei-Setup-v*.exe`（推荐新手）；或免安装 zip（约 208MB，解压双击 `QuAiWei.exe`） | Electron 桌面应用；本地引擎、设置、历史、docx/pptx 保格式导出；API Key 走系统安全存储                                                                         |
+| **网页端**（电脑浏览器）       | <https://fengxingxuerong.github.io/quaiwei/>                                                                                                                               | 不用装任何东西，GitHub Pages 静态站；本地引擎直接在浏览器离线跑，稿件不上传                                                                                   |
+| **手机端**（手机浏览器 / PWA） | 手机打开同一个网址 <https://fengxingxuerong.github.io/quaiwei/>                                                                                                            | 点页面顶部「装到手机」（下载图标）或浏览器菜单里的「安装应用 / 添加到主屏幕」；装好后全屏独立窗口，**断网也能用本地引擎**。当前手机端是 PWA，不是原生 APK/IPA |
+
 **👉 看图文步骤**：[使用教程.md](使用教程.md) ｜ **English**：[README_EN.md](README_EN.md)
 
 **快速导航**：[30 秒看真实效果](#30-秒看真实效果你愿意发哪一版) · [能力一览](#能力一览不止一键换词) · [3 分钟用起来](#新手先看3-分钟用起来) · [能做什么 / 不能做什么](#能做什么--不能做什么) · [更多用法](#更多用法) · [隐私](#隐私) · [验证与证据](#验证与证据) · [常见问题](#新手常见问题)
@@ -28,7 +33,7 @@
 
 它**不是 AI 检测器**，不承诺通过任何检测器，也不替你补事实。改完要自己核对数字、条件、指代和术语。
 
-当前版本 **v0.9.120**。
+当前版本 **v0.9.121**。
 
 ---
 
@@ -265,4 +270,4 @@ npm run check:release # 版本、正则、覆盖率、回归、真实语料、�
 
 MIT License，见 [LICENSE](LICENSE)。版本变化见 [CHANGELOG.md](CHANGELOG.md)；发版流程见[版本与发版](docs/版本与发版.md)。
 
-当前版本 **v0.9.120**。
+当前版本 **v0.9.121**。

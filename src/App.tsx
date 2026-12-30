@@ -64,6 +64,7 @@ import {
   copyText,
 } from "./app-fileio";
 import { SettingsModal } from "./components/SettingsModal";
+import { InstallAppButton } from "./components/InstallAppButton";
 import { ScoreBadge } from "./components/ScoreBadge";
 import { Icon } from "./components/Icon";
 import { startLocalJob, type LocalJob } from "./local-job";
@@ -1126,6 +1127,7 @@ export default function App({
               专业
             </button>
           </div>
+          <InstallAppButton />
           <button className="gear" onClick={openSettings} aria-label="设置" title="设置">
             <Icon name="settings" size={19} />
             <span>设置</span>

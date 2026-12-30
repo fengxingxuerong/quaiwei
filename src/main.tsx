@@ -6,6 +6,7 @@ import { adoptSecureApiKeys, loadApi, loadDetector, loadDetectorKeySecure } from
 import type { ApiConfig } from "./api/llm";
 import { hydratePresetKeys } from "./api/llm-config";
 import type { DetectorConfig } from "./api/detector";
+import { setupServiceWorker } from "./pwa";
 import "./styles.css";
 
 // 桌面版（Electron）：主 API Key、Key 池与外部检测器 Key 都通过 window.secureStore
@@ -38,6 +39,8 @@ async function bootstrap() {
     </React.StrictMode>,
   );
 }
+
+setupServiceWorker();
 
 // v0.9.54：bootstrap 失败必须留下可见出口。它发生在 React 挂载**之前**
 // （安全存储桥/预置 Key/配置读取），ErrorBoundary 护不到这个阶段——

@@ -2,6 +2,17 @@
 
 > 完整版本历史，细节以对应 Git 提交为准。
 
+## v0.9.121 更新（三端入口：桌面端 + 网页端 + 手机端 PWA，2026-12-31）
+
+> **网页端不再只是“电脑网页”：手机浏览器打开可安装到主屏、离线可用**
+
+> - **手机端 PWA**：新增 `public/manifest.webmanifest`（standalone、主题色、192/512 普通图标与 maskable 图标、apple-touch-icon）与 `public/sw.js` Service Worker（导航 network-first 回退缓存 index.html；同源静态资源 cache-first；不缓存 API/检测器/Range 请求）。
+> - **页面安装入口**：`InstallAppButton` 显示在顶栏右侧（手机布局或浏览器触发 beforeinstallprompt 时）：Android/桌面 Chrome 直接拉起系统安装确认框；iOS Safari 或没有安装事件的手机浏览器弹出「添加到主屏幕 / 安装应用」分步指引；已以独立窗口运行时不显示。
+> - **移动端适配细节**：移动端输入框字号统一 16px 防 iOS 聚焦放大；按钮加 `touch-action: manipulation`、去点按高亮；安装按钮在窄屏收成下载图标避免顶栏溢出。
+> - **首页与文档**：`index.html` 增加 manifest、apple-touch-icon、mobile-web-app-capable 等元信息；README 顶部新增「三端入口」表（桌面端 / 网页端 / 手机端），使用教程、能力总览、竞品对齐同步更新。
+> - **验证**：`npm run test:cov` 205 文件 / 3,483 用例通过，覆盖率 94.6% / 91.1% / 96.7% / 95.7%；Chrome CDP 在 390×844 手机视口与 `/quaiwei/` 子路径下验证 manifest 0 错误、installabilityErrors 为空、Service Worker 激活、断网刷新可打开页面并完成本地去味、滚动宽度无横向溢出；桌面 1440×900 网页版同样无溢出。
+> - **边界（如实说明）**：手机端目前是 PWA（手机浏览器安装到主屏），不是原生 Android APK / iOS IPA；不需要上架应用商店，也不需要签名证书；如需原生商店安装包需另加 Capacitor/Tauri 壳并配置签名。
+
 ## v0.9.120 更新（本地引擎有限消费声线样本，2026-12-31）
 
 > **桌面端设置里的「声线样本」不再只对 LLM 生效：本地引擎按画像调整节奏与标点上限**
